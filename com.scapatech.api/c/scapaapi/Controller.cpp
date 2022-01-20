@@ -1,0 +1,282 @@
+#include "scapaapi.hpp"
+
+// Controller - Connect
+extern "C" __declspec(dllexport) int __cdecl ControllerConnect(int* id, char* host, int port, int* errId, int* errMsgLen)
+{
+	return ConnectController(NULL, errId, errMsgLen, SC__CONNECT, host, port, id);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerConnect(int* id, char* host, int port, int* errId, int* errMsgLen)
+{
+	return ControllerConnect(id, host, port, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerConnect(JNIEnv* env, jobject caller, jstring jHost, jint jPort)
+{
+	return JConnectController(env, caller, jHost, jPort);
+}
+
+// Controller - Disconnect
+extern "C" __declspec(dllexport) int __cdecl ControllerDisconnect(int id, int* errId, int* errMsgLen)
+{
+	return DisconnectController(NULL, errId, errMsgLen, id);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerDisconnect(int id, int* errId, int* errMsgLen)
+{
+	return ControllerDisconnect(id, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerDisconnect(JNIEnv* env, jobject caller)
+{
+	return JDisconnectController(env, caller);
+}
+
+// Controller - Ping
+extern "C" __declspec(dllexport) int __cdecl ControllerPing(int id, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__PING, NULL);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerPing(int id, int* errId, int* errMsgLen)
+{
+	return ControllerPing(id, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerPing(JNIEnv* env, jobject caller)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__PING, NULL);
+}
+
+// Controller - Validate Engine Distribution
+extern "C" __declspec(dllexport) int __cdecl ControllerValidateEngineDistribution(int id, char* engineDistribution, char* engineDistributionReport, unsigned int* engineDistributionReportCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__VALIDATE_ENGINE_DISTRIBUTION, ENGINE_DISTRIBUTION_REPORT_DESC, engineDistributionReport, engineDistributionReportCapacity, "Z", ENGINE_DISTRIBUTION_DESC, engineDistribution);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerValidateEngineDistribution(int id, char* engineDistribution, char* engineDistributionReport, unsigned int* engineDistributionReportCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerValidateEngineDistribution(id, engineDistribution, engineDistributionReport, engineDistributionReportCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerValidateEngineDistribution(JNIEnv* env, jobject caller, jstring jEngineDistribution)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__VALIDATE_ENGINE_DISTRIBUTION, ENGINE_DISTRIBUTION_REPORT_DESC, 1024, "Z", ENGINE_DISTRIBUTION_DESC, jEngineDistribution);
+}
+
+// Controller - Log
+extern "C" __declspec(dllexport) int __cdecl ControllerLog(int id, char* msg, int type, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__LOG, "ZI", LOG_MSG_DESC, msg, LOG_TYPE_DESC, type);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerLog(int id, char* msg, int type, int* errId, int* errMsgLen)
+{
+	return ControllerLog(id, msg, type, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerLog(JNIEnv* env, jobject caller, jstring jMsg, jint jType)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__LOG, "ZI", LOG_MSG_DESC, jMsg, LOG_TYPE_DESC, jType);
+}
+
+
+// Controller - GetLogLevel
+extern "C" __declspec(dllexport) int __cdecl ControllerGetLogLevel(int id, unsigned int* logLevel, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_LOG_LEVEL, LOG_LEVEL_DESC, logLevel, NULL);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetLogLevel(int id, unsigned int* logLevel, int* errId, int* errMsgLen)
+{
+	return ControllerGetLogLevel(id, logLevel, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetLogLevel(JNIEnv* env, jobject caller)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_LOG_LEVEL, LOG_LEVEL_DESC, NULL);
+}
+
+// Controller - SetLogLevel
+extern "C" __declspec(dllexport) int __cdecl ControllerSetLogLevel(int id, int logLevel, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__SET_LOG_LEVEL, "I", LOG_LEVEL_DESC, logLevel);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerSetLogLevel(int id, int logLevel, int* errId, int* errMsgLen)
+{
+	return ControllerSetLogLevel(id, logLevel, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerSetLogLevel(JNIEnv* env, jobject caller, jint jLogLevel)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__SET_LOG_LEVEL, "I", LOG_LEVEL_DESC, jLogLevel);
+}
+
+// ControllerRunSnapshot (deprecated)
+extern "C" __declspec(dllexport) int __cdecl ControllerRunSnapshot(int id, char* snapshotPath, char* runId, unsigned int* runIdCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__RUN_SNAPSHOT, RUN_ID_DESC, runId, runIdCapacity, "Z", SNAPSHOT_PATH_DESC, snapshotPath);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerRunSnapshot(int id, char* snapshotPath, char* runId, unsigned int* runIdCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerRunSnapshot(id, snapshotPath, runId, runIdCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerRunSnapshot(JNIEnv* env, jobject caller, jstring jSnapshotPath)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__RUN_SNAPSHOT, RUN_ID_DESC, 33, "Z", SNAPSHOT_PATH_DESC, jSnapshotPath);
+}
+
+// ControllerRunResultsDbSnapshot
+extern "C" __declspec(dllexport) int __cdecl ControllerRunResultsDbSnapshot(int id, char* resultsDbPath, char* snapshotId, char* runId, unsigned int* runIdCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__RUN_RESULTSDB_SNAPSHOT, RUN_ID_DESC, runId, runIdCapacity, "ZZ", RESULTS_PATH_DESC, resultsDbPath, SNAPSHOT_ID_DESC, snapshotId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerRunResultsDbSnapshot(int id, char* resultsDbPath, char* snapshotId, char* runId, unsigned int* runIdCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerRunResultsDbSnapshot(id, resultsDbPath, snapshotId, runId, runIdCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerRunResultsDbSnapshot(JNIEnv* env, jobject caller, jstring jResultsDbPath, jstring jSnapshotId)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__RUN_RESULTSDB_SNAPSHOT, RUN_ID_DESC, 33, "ZZ", RESULTS_PATH_DESC, jResultsDbPath, SNAPSHOT_ID_DESC, jSnapshotId);
+}
+
+// ControllerUpgrade
+extern "C" __declspec(dllexport) int __cdecl ControllerUpgrade(int id, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__UPGRADE, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerUpgrade(int id, int* errId, int* errMsgLen)
+{
+	return ControllerUpgrade(id, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerUpgrade(JNIEnv* env, jobject caller)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__UPGRADE, "");
+}
+
+// Controller - Get Mediator is Collator?
+extern "C" __declspec(dllexport) int __cdecl ControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__NEEDS_UPGRADE, NEEDS_UPGRADE_DESC, (unsigned int*)needsUpgrade, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen)
+{
+	return ControllerNeedsUpgrade(id, needsUpgrade, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerNeedsUpgrade(JNIEnv* env, jobject caller)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__NEEDS_UPGRADE, NEEDS_UPGRADE_DESC, "");
+}
+
+// ControllerGetTestControllerPorts
+extern "C" __declspec(dllexport) int __cdecl ControllerGetTestControllerPorts(int id, char* testControllerPortsList, unsigned int* testControllerPortsListCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_TESTCONTROLLER_PORTS, PORTS_DESC, testControllerPortsList, testControllerPortsListCapacity, NULL);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetTestControllerPorts(int id, char* testControllerPortsList, unsigned int* testControllerPortsListCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetTestControllerPorts(id, testControllerPortsList, testControllerPortsListCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetTestControllerPorts(JNIEnv* env, jobject caller)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_TESTCONTROLLER_PORTS, PORTS_DESC, 64, NULL);
+}
+
+// ControllerGetConnectors
+extern "C" __declspec(dllexport) int __cdecl ControllerGetConnectors(int id, char* connectorIdsList, unsigned int* connectorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_CONNECTORS, CONNECTORS_DESC, connectorIdsList, connectorIdsListCapacity, NULL);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetConnectors(int id, char* connectorIdsList, unsigned int* connectorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetConnectors(id, connectorIdsList, connectorIdsListCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetConnectors(JNIEnv* env, jobject caller)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_CONNECTORS, CONNECTORS_DESC, 512, NULL);
+}
+
+// Controller - Get Collators
+extern "C" __declspec(dllexport) int __cdecl ControllerGetCollators(int id, char* connectorId, char* collatorIdsList, unsigned int* collatorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_COLLATORS, COLLATORS_DESC, collatorIdsList, collatorIdsListCapacity, "Z", CONNECTOR_DESC, connectorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetCollators(int id, char* connectorId, char* collatorIdsList, unsigned int* collatorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetCollators(id, connectorId, collatorIdsList, collatorIdsListCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetCollators(JNIEnv* env, jobject caller, jstring jConnectorId)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_COLLATORS, COLLATORS_DESC, 512, "Z", CONNECTOR_DESC, jConnectorId);
+}
+
+// Controller - Get Mediators
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediators(int id, char* connectorId, char* mediatorIdsList, unsigned int* mediatorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATORS, MEDIATORS_DESC, mediatorIdsList, mediatorIdsListCapacity, "Z", CONNECTOR_DESC, connectorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediators(int id, char* connectorId, char* mediatorIdsList, unsigned int* mediatorIdsListCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediators(id, connectorId, mediatorIdsList, mediatorIdsListCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediators(JNIEnv* env, jobject caller, jstring jConnectorId)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATORS, MEDIATORS_DESC, 512, "Z", CONNECTOR_DESC, jConnectorId);
+}
+
+// Controller - Get Mediator Name
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediatorName(int id, char* connectorId, char* mediatorId, char* mediatorName, unsigned int* mediatorNameCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATOR_NAME, MEDIATOR_NAME_DESC, mediatorName, mediatorNameCapacity, "ZZ", CONNECTOR_DESC, connectorId, MEDIATOR_DESC, mediatorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediatorName(int id, char* connectorId, char* mediatorId, char* mediatorName, unsigned int* mediatorNameCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediatorName(id, connectorId, mediatorId, mediatorName, mediatorNameCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediatorName(JNIEnv* env, jobject caller, jstring jConnectorId, jstring jMediatorId)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATOR_NAME, MEDIATOR_NAME_DESC, 128, "ZZ", CONNECTOR_DESC, jConnectorId, MEDIATOR_DESC, jMediatorId);
+}
+
+// Controller - Get Mediator Description
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediatorDescription(int id, char* connectorId, char* mediatorId, char* mediatorDescription, unsigned int* mediatorDescriptionCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATOR_DESCRIPTION, MEDIATOR_DESC_DESC, mediatorDescription, mediatorDescriptionCapacity, "ZZ", CONNECTOR_DESC, connectorId, MEDIATOR_DESC, mediatorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediatorDescription(int id, char* connectorId, char* mediatorId, char* mediatorDescription, unsigned int* mediatorDescriptionCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediatorDescription(id, connectorId, mediatorId, mediatorDescription, mediatorDescriptionCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediatorDescription(JNIEnv* env, jobject caller, jstring jConnectorId, jstring jMediatorId)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATOR_DESCRIPTION, MEDIATOR_DESC_DESC, 1024, "ZZ", CONNECTOR_DESC, jConnectorId, MEDIATOR_DESC, jMediatorId);
+}
+
+// Controller - Get Mediator is Collator?
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediatorIsCollator(int id, char* connectorId, char* mediatorId, int* isCollator, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATOR_IS_COLLATOR, MEDIATOR_IS_COLLATOR_DESC, (unsigned int*)isCollator, "ZZ", CONNECTOR_DESC, connectorId, MEDIATOR_DESC, mediatorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediatorIsCollator(int id, char* connectorId, char* mediatorId, int* isCollator, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediatorIsCollator(id, connectorId, mediatorId, isCollator, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediatorIsCollator(JNIEnv* env, jobject caller, jstring jConnectorId, jstring jMediatorId)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATOR_IS_COLLATOR, MEDIATOR_IS_COLLATOR_DESC, "ZZ", CONNECTOR_DESC, jConnectorId, MEDIATOR_DESC, jMediatorId);
+}
+
+// Controller - Get Mediator is Stoppable?
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediatorIsStoppable(int id, char* connectorId, char* mediatorId, int* isStoppable, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATOR_IS_STOPPABLE, MEDIATOR_IS_STOPPABLE_DESC, (unsigned int*)isStoppable, "ZZ", CONNECTOR_DESC, connectorId, MEDIATOR_DESC, mediatorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediatorIsStoppable(int id, char* connectorId, char* mediatorId, int* isStoppable, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediatorIsStoppable(id, connectorId, mediatorId, isStoppable, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediatorIsStoppable(JNIEnv* env, jobject caller, jstring jConnectorId, jstring jMediatorId)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATOR_IS_STOPPABLE, MEDIATOR_IS_STOPPABLE_DESC, "ZZ", CONNECTOR_DESC, jConnectorId, MEDIATOR_DESC, jMediatorId);
+}
+
+// Controller - Get Mediator is Timeable?
+extern "C" __declspec(dllexport) int __cdecl ControllerGetMediatorIsTimeable(int id, char* connectorId, char* mediatorId, int* isTimeable, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_MEDIATOR_IS_TIMEABLE, MEDIATOR_IS_TIMEABLE_DESC, (unsigned int*)isTimeable, "ZZ", CONNECTOR_DESC, connectorId, MEDIATOR_DESC, mediatorId);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetMediatorIsTimeable(int id, char* connectorId, char* mediatorId, int* isTimeable, int* errId, int* errMsgLen)
+{
+	return ControllerGetMediatorIsTimeable(id, connectorId, mediatorId, isTimeable, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetMediatorIsTimeable(JNIEnv* env, jobject caller, jstring jConnectorId, jstring jMediatorId)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_MEDIATOR_IS_TIMEABLE, MEDIATOR_IS_TIMEABLE_DESC, "ZZ", CONNECTOR_DESC, jConnectorId, MEDIATOR_DESC, jMediatorId);
+}

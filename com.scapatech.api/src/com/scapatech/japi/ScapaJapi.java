@@ -1,0 +1,112 @@
+package com.scapatech.japi;
+
+import java.util.ArrayList;
+
+public class ScapaJapi
+{
+	public static final int SCAPAAPI_SUCCESS = 0;
+	
+	public static final int LOG_LEVEL_ERROR = 0;
+	public static final int LOG_LEVEL_WARNING = 1;
+	public static final int LOG_LEVEL_INFO = 2;
+	public static final int LOG_LEVEL_VERBOSE = 3;
+	public static final int LOG_LEVEL_DEBUG = 4;
+	
+	static
+	{
+		//System.out.println(System.getProperty("java.library.path"));
+		System.loadLibrary("scapaapi");
+	}
+	
+	public ScapaJapiFileSystem Utilities_FileSystem = new ScapaJapiFileSystem();
+	
+	public void setLogLevel(int level) throws ScapaJapiException
+    {
+		jniSetLogLevel(level);
+    }
+	private native int jniSetLogLevel(int level) throws ScapaJapiException;
+	
+	public int getLogLevel() throws ScapaJapiException
+    {
+		return jniGetLogLevel();
+    }
+	private native int jniGetLogLevel() throws ScapaJapiException;
+
+	public int log(String msg, int type) throws ScapaJapiException
+    {
+		return jniLog(msg, type);
+    }
+	private native int jniLog(String msg, int type) throws ScapaJapiException;
+
+	public void setConnectBackPort(int port) throws ScapaJapiException
+    {
+  		jniSetConnectBackPort(port);
+    }
+	private native int jniSetConnectBackPort(int port) throws ScapaJapiException;
+	
+	public void setLogArgMaxLen(int maxLen) throws ScapaJapiException
+    {
+		jniSetLogArgMaxLen(maxLen);
+    }
+	private native int jniSetLogArgMaxLen(int maxLen) throws ScapaJapiException;
+	
+	public int getLogArgMaxLen() throws ScapaJapiException
+    {
+		return jniGetLogArgMaxLen();
+    }
+	private native int jniGetLogArgMaxLen() throws ScapaJapiException;
+
+	public String getMethodName(short method)
+	{
+		return jniGetMethodName(method);
+	}
+	private native String jniGetMethodName(short method);
+
+	public ScapaJapiController controllerConnect(String host, int port) throws ScapaJapiException
+	{
+		ScapaJapiController controller = new ScapaJapiController(this);
+		
+		if (controller.connect(host, port) == SCAPAAPI_SUCCESS)
+			return controller;
+		
+		return null;
+	}
+	
+    public static String[] string2StringArray(String str)
+    {
+		return string2StringArray(str, ",");
+    }
+    
+    public static String stringArray2String(String [] stringArray)
+    {
+    	return stringArray2String(stringArray, ",");
+    }
+    
+    public static String [] string2StringArray(String str, String separator)
+    {
+    	return str == null || str.equals("") ? new String[0] : str.split(separator);
+    }
+    
+    public static String stringArray2String(String [] stringArray, String separator)
+    {
+		StringBuffer buffy = new StringBuffer();
+		if (stringArray != null)
+		{
+			if (separator == null)
+				separator = "";
+			
+			for (int i=0; i<stringArray.length; i++)
+				buffy.append((i==0 ? "" : separator) + stringArray[i]);
+		}
+		return buffy.toString();
+    }
+    
+    public static ArrayList<String> string2StringList(String str)
+    {
+    	ArrayList<String> result = new ArrayList<String>();
+    	String [] array = string2StringArray(str);
+    	for (int i=0; i<array.length; i++)
+    		result.add(array[i]);
+    	return result;
+    }
+}
