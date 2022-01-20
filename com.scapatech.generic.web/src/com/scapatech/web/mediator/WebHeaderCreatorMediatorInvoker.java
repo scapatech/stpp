@@ -1,0 +1,325 @@
+package com.scapatech.web.mediator;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.w3c.dom.Document;
+
+import com.scapatech.controller.mediator.MediatorAbandonException;
+import com.scapatech.controller.mediator.MediatorDomException;
+import com.scapatech.sdom.Element;
+import com.scapatech.sdom.SDOMException;
+import com.scapatech.sdom.XMLDoc;
+import com.scapatech.utils.document.DOMConverter;
+import com.scapatech.utils.document.DOMConverterException;
+import com.scapatech.web.collator.WebCollatorException;
+import com.scapatech.web.collator.proxy.WebHeader;
+
+public final class WebHeaderCreatorMediatorInvoker extends WebMediatorInvoker
+{
+	private Document m_w3c_DOM = null;
+	private XMLDoc m_sdom = null;	
+	
+	
+	/**
+	 *	Empty constructor.
+	 */
+	public WebHeaderCreatorMediatorInvoker()
+	{
+	}//constructor.
+	
+	
+	/**
+	 *	The execute function of this mediator invoker.
+	 *	
+	 *	@throws MediatorDomException, MediatorAbandonException		Error!
+	 */
+	public final void execute()throws MediatorDomException, MediatorAbandonException
+	{
+		//
+		//add all the named headers (obtained from the list of parameters in 
+		//the application.xml).
+		//
+				
+		super.displayer.setStatus(WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_DISP_ADD_HEAD"));		
+		
+		//check "DomCentral" has been set.
+		if(super.domCentral == null)
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_DOM_NOT_SET");
+			throw (new MediatorDomException(err_msg));
+		}//if.
+		
+		//check that there are any headers to be added.
+		if(super.parameters != null)
+		{
+			if( ((int)super.parameters.length) <= ((int)0) )
+			{
+				String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD")+"\n"
+								+WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD1");
+				throw (new MediatorDomException(err_msg));
+			}//if.
+		}
+		else
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD")+"\n"
+							+WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD1");
+			throw (new MediatorDomException(err_msg));
+		}//if/else.
+		
+		//request a lock on the DOM.
+		super.domCentral.requestLock(this);
+		
+		super.displayer.setStatus(WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_DISP_START_PROC"));
+		
+		try
+		{
+			//get the DOM.
+			this.m_w3c_DOM = super.domCentral.getUsecase(this);				
+
+			// at this point we will convert our DOM usecase (this.m_w3c_DOM) in an 
+			// instance of SDOM; all references to the usecase and its elements
+			// our now referencing SDOM instances
+			// NOTE: that the application Document remains a DOM instance  			
+		
+			try 
+			{
+				this.m_sdom = DOMConverter.convert_From_DOM_To_SDOM(this.m_w3c_DOM);
+				
+			} 
+			catch(DOMConverterException dce) 
+			{				
+				throw (new MediatorDomException(dce.getMessage()));
+			}//try/catch.			
+			
+			//add the headers named in "super.parameters" string array.
+			addHeaders(this.m_sdom);
+		}
+		catch(Throwable thr)
+		{			
+			super.displayer.setStatus(WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_DISP_ERR_ADD_HED"));			
+			
+			//release the lock without update on the DOM.
+			super.domCentral.releaseLockWithoutUpdate(this);
+			
+			//throw the original exception.
+			if(thr instanceof MediatorDomException)
+			{
+				throw((MediatorDomException)thr);
+			}
+			else if(thr instanceof MediatorAbandonException)
+			{
+				throw((MediatorAbandonException)thr);
+			}
+			else
+			{
+				throw (new MediatorDomException(thr.getMessage()));
+			}//if/else.
+		}//try/catch.
+		
+		// at this point we have to convert the SDOM back to DOM and replace
+		// the execute element (since no parameters are created by this 
+		// processor the declare will not have changed)
+		Document updated_DOM;
+		
+		try 
+		{
+			updated_DOM = DOMConverter.convert_From_SDOM_To_DOM(this.m_sdom);
+			
+		} 
+		catch(DOMConverterException dce) 
+		{
+			throw (new MediatorDomException(dce.getMessage()));
+		}//try/catch.
+		
+		org.w3c.dom.NodeList execute_DOM_list = this.m_w3c_DOM.getDocumentElement().getElementsByTagName("execute");//$NON-NLS-1$
+		if(! (((int)execute_DOM_list.getLength()) == ((int)1)) )
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_FIND_ZERO_EXEC");
+			throw (new MediatorDomException(err_msg));
+		}//if. 
+		     
+		org.w3c.dom.Element execute_DOM = (org.w3c.dom.Element)execute_DOM_list.item(0);				
+		this.m_w3c_DOM.getDocumentElement().removeChild(execute_DOM);		
+		
+		org.w3c.dom.NodeList updated_execute_DOM_list = updated_DOM.getDocumentElement().getElementsByTagName("execute");//$NON-NLS-1$
+		if(! (((int)updated_execute_DOM_list.getLength()) == ((int)1)) )
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_FIND_ZERO_EXEC");
+			throw (new MediatorDomException(err_msg));
+		}//if. 
+		     
+		org.w3c.dom.Element updated_execute_DOM = (org.w3c.dom.Element)updated_execute_DOM_list.item(0);		
+		((com.sun.xml.tree.XmlDocument)this.m_w3c_DOM).changeNodeOwner(updated_execute_DOM.getOwnerDocument().getDocumentElement());		
+		this.m_w3c_DOM.getDocumentElement().appendChild(updated_execute_DOM);				
+		
+		//mark the usecase as having been changed.
+		super.domCentral.setChanged(true);
+		
+		super.displayer.setStatus(WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_DISP_COMPLETED_PROC"));
+		
+		//release the lock with update on the DOM.
+		super.domCentral.releaseLockWithUpdate(this);		 		
+		
+	}//function.
+		
+	
+	/**
+	 *	This will add the headers named in "super.parameters" string array.
+	 *
+	 *	@param dom							The document usecase.
+	 *	@throws MediatorDomException		Error!
+	 */
+	public final void addHeaders(XMLDoc dom)throws MediatorDomException, SDOMException
+	{
+		ArrayList add_these_headers_list = new ArrayList();
+		
+		//populate the "add_these_headers_list" with the strings
+		//in the "parameters" string array.
+		for(int a=0; a<super.parameters.length; ++a)
+		{
+			if(!add_these_headers_list.contains(super.parameters[a]))
+			{
+				add_these_headers_list.add(super.parameters[a]);
+			}//if.
+		}//for.
+		
+		//get the "<execute>" node.
+		List execute_list = dom.getElementsByTagName("execute");//$NON-NLS-1$
+		if(execute_list == null)
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_CANT_FIND_EXEC");
+			throw (new MediatorDomException(err_msg));
+		}//if.
+		
+		if(execute_list.size() != 1)
+		{
+			String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NO_EXEC");
+			throw (new MediatorDomException(err_msg));
+		}//if.
+		
+		Element execute_node = (Element)execute_list.get(0);
+		
+		//get all the call nodes.
+		List call_list = ((Element)execute_node).getElementsByTagName("call");//$NON-NLS-1$
+		
+		//iterate across all the "<call>" nodes.
+		if(call_list != null)
+		{				
+			for(int a=0; a<call_list.size(); ++a)
+			{
+				Element call_node = (Element)call_list.get(a);
+				
+				String att_val = call_node.getAttributeValue("procedure");//$NON-NLS-1$
+				if(att_val != null)
+				{
+					if (isWebCall(att_val))
+					{
+						int headersArgIndex = 6;
+					
+						//get the "<data>" nodes.
+						List data_list = call_node.getChildren();
+						
+						if(data_list == null)
+						{
+							String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_CALL_NO_ARGU");
+							throw new MediatorDomException(err_msg);
+						}//if.														
+						
+						if(((int)data_list.size()) < ((int)(headersArgIndex + 1)))
+						{
+							String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_CALL_WRONG_ARGU");
+							throw new MediatorDomException(err_msg);
+						}//if.
+						
+						//get the "Header" "<data>" node.
+						Element headers_node = (Element)data_list.get(headersArgIndex);
+						
+						//get the "Header" "<in>" node.
+						Element headers_in = (Element)headers_node.getElementsByTagName("in").get(0);//$NON-NLS-1$
+						
+						//remove "parameter" attribute if present.
+						headers_in.removeAttributeByName("parameter");//$NON-NLS-1$
+						
+						//get what should be a single text node.
+						if(headers_in.hasChildren() || headers_in.hasValue())
+						{
+							//remove any nested strings.
+							super.domCentral.removeNestedStrings((Element)headers_in, true);
+							
+							//there should only be one child node left.
+							if(headers_in.hasChildren())
+							{
+								String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_WRONG_NO_IN")+"\n"
+												+WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_WRONG_NO_IN1")+"\n"
+												+WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_WRONG_NO_IN2");
+								throw (new MediatorDomException(err_msg));
+							}//if.
+							
+							//it should be a Text node.
+							if(!headers_in.hasValue())
+							{
+								String err_msg = WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NODE")+"\n"
+												+WebMediatorPresentationStrings.get("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NODE1");
+								throw (new MediatorDomException(err_msg));
+							}//if.
+							
+							//get the text.
+							String the_text = null;
+							if (headers_in.hasValue()) {
+								the_text = headers_in.getElmtVal().getValueString();
+							}
+													
+							if(the_text != null && !the_text.equals(""))//$NON-NLS-1$
+							{
+								//parse the headers text.
+								ArrayList current_headers_list = parseHeadersText(the_text);																
+								
+								//iterate across the "add_these_headers_list".
+								for(int b=0; b<add_these_headers_list.size(); ++b)
+								{
+									String head_txt = (String)add_these_headers_list.get(b);
+									
+									WebHeader head_obj = null;
+									
+									try
+									{
+										//create the "HttpHeader" object.
+										head_obj = new WebHeader(head_txt);
+									}
+									catch(WebCollatorException hce)
+									{
+										throw (new MediatorDomException(hce.getMessage()));
+									}//try/catch.																		
+									
+									//add the new header to the list of current headers.
+									current_headers_list.add(head_obj);
+									
+								}//for.
+								
+								//now create the text node from the headers list.
+								String headers_lines = "";//$NON-NLS-1$
+								WebHeader temp_header = null;
+								String temp_name = "";//$NON-NLS-1$
+								String temp_value = "";//$NON-NLS-1$
+								for(int b=0; b<current_headers_list.size(); ++b)
+								{
+									temp_header = (WebHeader)current_headers_list.get(b);
+									temp_name = temp_header.getName();
+									temp_value = temp_header.getValue();
+									headers_lines += temp_name+": "+temp_value+"\r\n";//$NON-NLS-1$ //$NON-NLS-2$
+								}//for.
+								
+								//create the new text node.
+								headers_in.setElmtVal(headers_lines);
+							}//if.
+						}//if.
+					}//if.
+				}//if.
+			}//for.
+		}//if.
+		
+	}//function.
+	
+	
+}//class.
