@@ -1,0 +1,14 @@
+; scapaboost.def : Declares the module parameters for the DLL.
+
+LIBRARY      "scapaboost"
+
+EXPORTS
+	BoostRegexReplace
+	BoostRegexSearch
+	BoostGzip
+	BoostGunzip
+	BoostEncodeBase64
+	BoostDecodeBase64
+	BoostJSONQuery
+	BoostBase64Encode
+	BoostBase64Decode
