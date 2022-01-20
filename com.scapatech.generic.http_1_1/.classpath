@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="src/java"/>
+	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.testeditor"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.ui"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.controller"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.utils"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.sdom"/>
+	<classpathentry kind="lib" path="../../3rdParty/jvm_classpath/xmlsec-1.3.0.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

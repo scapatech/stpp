@@ -1,0 +1,21 @@
+<?xml version='1.0'?>
+<project name="BUILD" default="jar_http" basedir=".">
+
+<property name="applications_dir" value="../com.scapatech.hyades.core/applications/" />
+
+<property name="rootdir" value="../" />
+
+<target name="make plugin jar">
+	<echo>Making JAR for ${plugin}</echo>
+	<delete verbose="false" failonerror="false" file="${plugindir}/${jarfile}" />
+    <jar jarfile="${plugindir}/${jarfile}" 
+         basedir="${plugindir}/${bindir}/" />
+</target>
+<target name="jar_http">
+	<property name="plugin" value="com.scapatech.generic.http_1_1" />
+	<property name="plugindir" value="${rootdir}/${plugin}/" />
+	<property name="jarfile" value="${applications_dir}${plugin}/http.jar" />
+	<property name="bindir" value="bin" />
+	<antcall target="make plugin jar" />
+</target>
+</project>
