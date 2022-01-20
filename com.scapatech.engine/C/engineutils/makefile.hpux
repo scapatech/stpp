@@ -1,0 +1,31 @@
+EXTRAFLAGS = 
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS) -I. -I../component -I../system
+LFLAGS = -L/usr/lib -G
+
+SRCS = engineutils.c
+
+HDRS = engineutils.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+library: objects
+	$(CC) -o ../../lib/libengineutils.so $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)
+

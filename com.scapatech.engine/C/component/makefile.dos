@@ -1,0 +1,22 @@
+CC = gcc
+CFLAGS = -c -O -Wall -I. -I../engine -I../system -I../mercury -I../venus  -DLINUX
+
+SRCS = component.c
+
+HDRS = component.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+$(SRCS): $(HDRS)
+$(OBJS): $(SRCS)
+
+library: objects
+	$(CC) -G -o ../../libvulcan.so $(OBJS) -L../../lib -lvenus
+
+objects: $(OBJS)
+
+clean:
+	-rm -f *~ *.o
+

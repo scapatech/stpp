@@ -1,0 +1,32 @@
+EXTRAFLAGS = 
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS)
+LFLAGS = -L/usr/lib -G
+
+SRCS = channel.c clock.c environment.c event.c library.c logger.c mutex.c process.c service.c thread.c types.c memory.c random.c signal.c
+
+
+HDRS = system.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+library: objects
+	$(CC)  -o ../../lib/libsystem.so $(LFLAGS) $(OBJS) -lm -ldl -lpthread -lsocket -lnsl -lkrb
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)
+

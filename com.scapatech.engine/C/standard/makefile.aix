@@ -1,0 +1,45 @@
+EXTRAFLAGS = 
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS) -I. -I../component -I../system
+LFLAGS = -L/usr/lib -shared -fPIC -fpic -Wl,-bM:SRE,-bE:standard.exp,-brtl,-G,-bexpall,-bnoentry,-lc,-ldl
+
+SRCS = saturn.c
+
+HDRS = saturn.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+library: objects
+#	gcc -o ../../lib/libstandard.so $(OBJS) -L../../lib -lc -lm -lsystem -lcomponent -shared -ldl -Wl,-bM:SRE,-brtl,-bdynamic,-bnosymbolic,-bnortllib,-bexpall,-bE:standard.exp,-bnoentry
+	rm -f ../../bin/standard.so
+#	rm -f ../../lib/libstandard.so
+#	ld -o ../../lib/libstandard.so $(OBJS) -bE:standard.exp -bnoentry -G -bM:SRE -lc -lsystem -lcomponent -lm -lgcc -L../../lib -L../../gcc/lib/gcc-lib
+	ld -o ../../bin/standard.so $(OBJS) -bE:standard.exp -bnoentry -G -bM:SRE -lc -lsystem -lcomponent -lm -lgcc -L../../lib -L../../gcc/lib/gcc-lib
+
+#	$(CC) -o ../../lib/libstandard.so $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+#	$(CC) -o ../../bin/standard.so $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+#	$(CC) -o ../../lib/libstandard.a $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+## testlink example
+#
+#	gcc -o ../../lib/libstandard.so $(OBJS) -L../../lib -shared -fPIC -Wl,-bM:SRE,-bE:standard.exp,-brtl,-G,-bexpall,-bnoentry -lc -ldl
+#	ld -o ../../lib/libstandard.so saturn.o -bnoentry -G -bexpall -bM:SRE -lc
+#
+##	ld -o ../../lib/libstandard.so saturn.o -bnoentry -G -bdynamic -bexpall -lc -ldl -lsystem -lcomponent -L../../lib -lm
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)
+

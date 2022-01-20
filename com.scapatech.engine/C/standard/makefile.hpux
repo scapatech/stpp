@@ -1,0 +1,34 @@
+EXTRAFLAGS = 
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS) -I. -I../component -I../system
+LFLAGS = -L/usr/lib -G
+
+SRCS = saturn.c
+
+HDRS = saturn.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+library: objects
+	$(CC) -o ../../lib/libstandard.so $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+	$(CC) -o ../../bin/standard.so $(LFLAGS) $(OBJS) -lm -L../../lib -lsystem -lcomponent
+#	$(CC) -o ../../lib/libsaturn.so $(LFLAGS) $(OBJS) -lm -L../../lib -lvenus -lvulcan
+#	$(CC) -o ../../bin/standard.so $(LFLAGS) $(OBJS) -lm -L../../lib -lvenus -lvulcan
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)
+

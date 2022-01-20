@@ -1,0 +1,93 @@
+This document describes how to compile the engine using the engine makefile (this will probably only apply on UNIX).
+
+The engine has so far been ported to:
+
+	Windows NT/2000
+	Solaris (Sparc)
+	Solaris (Intel)
+	AIX (RS6000)
+	Linux (Intel)
+	Linux (IBM S390)
+
+Variables are in place for the following future ports:
+
+	HPUX
+	USS
+
+
+1. Get the source code
+
+Get a copy of the latest source code from sourcesafe and ftp it to the
+relevant machine
+
+
+2. Make
+
+There is a master makefile in the root Engine directory.
+
+To use this makefile type "make"
+
+This will list the configuration of the makefile and the various commands
+the makefile can accept
+
+To configure the makefile, edit it and change the switches at the top of
+the file.
+
+e.g.  to set the makefile to compile on AIX alter the "Architecture
+switches" so that the everything bt the "OS=aix" line is commented out
+
+	#OS=solaris
+	#OS=linux
+	OS=aix
+	#OS=uss
+	#OS=hpux
+
+    change the build number to whatever you want
+
+	BUILD=21
+
+Once you have configured the makefile type "make scratch" to build the
+entire engine from scratch.  If you wish to alter the code and rebuild
+type "make all"
+
+
+3. Creating a Release
+
+Again making use of the master makefile (and a shell script called
+"dist.sh") type
+
+	make release
+
+This will create a TAR GZ of the engine in the scapa root directory.
+
+The file will be of the format
+
+  engine_<architecture>_<os>_<date>_<build>.tar.gz
+
+
+
+
+4. Troubleshooting
+
+Problem: I get something like "ld.so fatal: couldnt load system.so" when I
+run the engine
+
+Answer: The engine cannot find it's shared libraries.  Either copy
+system.so, component.so and standard.so to a valid lib path (e.g. /lib or
+/usr/lib) so that the runtime linker can find the libraries or change the
+environment variable LD_LIBRARY_PATH to include scapa's lib directory
+
+
+Problem: I get warnings when i compile the engine
+
+Answer: Ignore them if the code is stable - if they arise as a result of your changes - fix them
+
+
+Problem: I get errors when I compile the engine
+
+Answer: seek further advice
+
+
+Problem: I get errors about not being able to find "jni.h" or "jni_md.h"
+
+Answer: ensure that the JAVA path in the makefile configuration is valid

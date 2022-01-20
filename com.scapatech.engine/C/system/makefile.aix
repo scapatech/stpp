@@ -1,0 +1,38 @@
+EXTRAFLAGS = 
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS)
+LFLAGS = -L/usr/lib -shared -fPIC -fpic -L/home/antony/pth/lib -Wl,-bE:system.exp,-bM:SRE,-brtl,-bnoentry,-G,-bexpall,-lc
+
+SRCS = channel.c clock.c environment.c event.c library.c logger.c mutex.c process.c service.c thread.c types.c memory.c random.c signal.c
+
+
+HDRS = system.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+library: objects
+## testlink example
+
+	gcc -o ../../lib/libsystem.so $(OBJS) -shared -fPIC -Wl,-bE:system.exp,-bM:SRE,-brtl,-bnoentry,-G,-bE:system.exp -lc -ldl -lpthreads
+#	ld -o ../../lib/libsystem.so $(OBJS) -bnoentry -G -bexpall -bM:SRE -lc -ldl
+
+##	ld -o ../../lib/libsystem.so $(OBJS) -bnoentry -G -bdynamic -bexpall -bM:SRE -lc -ldl -lm -lpthreads
+#	$(CC)  -o ../../lib/libsystem.so $(LFLAGS) $(OBJS) -lm -ldl -lpthreads -lpth
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)
+

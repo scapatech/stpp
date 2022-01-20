@@ -1,0 +1,37 @@
+LIBRARY component
+EXPORTS
+	SE_Native
+	SE_Neutral
+	SE_Identifier
+	SE_Printf
+	SE_VPrintf
+	SE_Constant
+	SE_Manifest
+	SE_Procedure
+	SE_Symbol
+	SE_Trace
+	SE_Traceh
+	SE_Spawn
+	SE_Await
+	SE_SemaphoreCreate
+	SE_SemaphoreAttach
+	SE_SemaphoreDetach
+	SE_SemaphoreDelete
+	SE_SemaphoreSignal
+	SE_SemaphoreWait
+	SE_SemaphoreFetch
+	SE_SemaphoreStore
+	SE_VariableCreate
+	SE_VariableAttach
+	SE_VariableDetach
+	SE_VariableDelete
+	SE_VariableStore
+	SE_VariableFetch
+	SE_VariableFetchAdd
+	SE_TimerRead
+	SE_TimerWait
+	SE_MemoryAlloc
+	SE_MemoryFree
+	SE_Random
+	SE_IPAddrFromPool
+

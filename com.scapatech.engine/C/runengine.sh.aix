@@ -1,0 +1,28 @@
+#!/bin/bash
+
+###############################
+# USER CONFIGURABLE VARIABLES #
+
+# Java installation directory
+JAVA_DIR=/usr/java/j2sdk1.4.0
+
+#                             #
+###############################
+
+
+# set up the library linker path
+LD_LIBRARY_PATH=./lib:./bin
+LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$JAVA_DIR/jre/lib/i386/client:$JAVA_DIR/jre/lib/i386
+LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib:$JAVA_DIR/jre/lib/sparc
+
+export LD_LIBRARY_PATH
+
+
+# set up the path
+PATH=$JAVA_DIR/bin:$PATH
+
+export PATH
+
+
+# run the engine
+./bin/engine listener sock,null

@@ -1,0 +1,6 @@
+LIBRARY standard
+EXPORTS
+	SE_ComponentInitialiseProcedure
+	SE_ComponentExecuteProcedure
+	SE_ComponentFinaliseProcedure
+	SE_ConvertNativeBlock

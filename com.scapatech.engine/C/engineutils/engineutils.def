@@ -1,0 +1,14 @@
+LIBRARY engineutils
+EXPORTS
+	SE_TraceIsBroken
+	SE_TraceVerdict
+	SE_TraceSSTimer
+	SE_TraceSSTimerDS
+	SE_TraceSleepTime
+	SE_GetPickerIndex
+	SE_GetPickerUniform	
+	SE_GetPickerSequential
+	SE_TraceStats
+	SE_ManageAgent
+	SE_Transport
+	SE_TraceHost

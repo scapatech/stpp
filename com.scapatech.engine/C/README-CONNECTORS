@@ -1,0 +1,26 @@
+This document describes how to organise and compile a connector on UNIX
+
+
+On unix, connector source code should be inside a directory called
+
+	"applications_src"
+
+This directory should contain a directory for each of the connectors,
+called the same as the corresponding directory in "applications"
+
+The makefile for each of the connectors should place the shared object (library)
+in the corresponding directory inside "applications"
+
+e.g.  for the Command Line connector
+
+	applications_src/com.scapatech.microsoft.CommandLine/command.hpp
+	applications_src/com.scapatech.microsoft.CommandLine/makefile
+
+	with the output set to:
+
+	applications/com.scapatech.microsoft.CommandLine/CommandLine.so
+
+
+The applications directory should NOT contain any source code for the connector
+
+It should contain ONLY RELEASE DATA such as the shared object

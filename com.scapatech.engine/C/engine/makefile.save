@@ -1,0 +1,33 @@
+EXTRAFLAGS = 
+CC = gcc
+JAVA = /usr/j2se/
+CFLAGS = -c -g -DDEBUG -Wall -I. -I../vulcan -I../venus -I../component -I../system -I../standard -I$(JAVA)/include -I$(JAVA)/include/solaris -DSOLARIS
+
+#developer.c and developer.h have been removed - they are not part of Win32
+#best guess would be that they were never intended for inclusion
+#but the SRCS and HDRS were built up using ls
+SRCS = container.c controller.c engine.c listener.c message.c packing.c program.c random.c simulater.c synchronise.c userface.c interface.c virtual.c native.c profile.c
+
+HDRS = container.h controller.h engine.h listener.h message.h packing.h profile.h program.h random.h simulater.h synchronise.h userface.h interface.h virtual.h native.h profile.h
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+objects: $(OBJS)
+
+program: objects
+	$(CC) -o ../../bin/mercury $(OBJS) -L../../lib -lvenus -lvulcan
+
+clean:
+	-rm -f *~ *.o
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+$(SRCS): $(HDRS)

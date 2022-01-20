@@ -1,0 +1,32 @@
+EXTRAFLAGS = 
+JAVA = /usr/j2se/
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS) -I. -I../engine -I../system -I$(JAVA)/include -I$(JAVA)/include/solaris
+
+SRCS = component.c
+
+HDRS = component.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+$(SRCS): $(HDRS)
+$(OBJS): $(SRCS)
+
+library: objects
+	$(CC) -fPIC -shared -Wl,-soname,libcomponent.so -o ../../lib/libcomponent.so $(OBJS) -L../../lib -L/usr/kerberos/lib -lsystem -lc
+
+objects: $(OBJS)
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+clean:
+	-rm -f *~ *.o
+

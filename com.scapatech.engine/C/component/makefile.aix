@@ -1,0 +1,37 @@
+EXTRAFLAGS = 
+JAVA = /usr/j2se/
+CC = gcc
+CFLAGS = -c $(EXTRAFLAGS) -I. -I../engine -I../system -I$(JAVA)/include -I$(JAVA)/include/solaris
+
+SRCS = component.c
+
+HDRS = component.h 
+
+OBJS = $(SRCS:.c=.o)
+
+default: objects
+
+$(SRCS): $(HDRS)
+$(OBJS): $(SRCS)
+
+library: objects
+## testlink example
+	rm -f ../../lib/libcomponent.so
+	ld -o ../../lib/libcomponent.so component.o -L../../lib -bnoentry -G -bexpall -bM:SRE -lc -lsystem
+##	ld -o ../../lib/libcomponent.so component.o -bnoentry -G -bdynamic -bexpall -bM:SRE -lc -ldl -lsystem -L../../lib
+#	$(CC) -o componentsharedaix.o -shared -fPIC -fpic -Wl,-bE:component.exp,-bM:SRE,-brtl,-bnoentry,-G,-bexpall,-lc $(OBJS) -L../../lib -lsystem
+#	ar qv ../../lib/libcomponent.a componentsharedaix.o
+
+objects: $(OBJS)
+
+dos2unix:
+	bash dtu.sh dos2unix $(SRCS)
+	bash dtu.sh dos2unix $(HDRS)
+
+unix2dos:
+	bash dtu.sh unix2dos $(SRCS)
+	bash dtu.sh unix2dos $(HDRS)
+
+clean:
+	-rm -f *~ *.o
+
