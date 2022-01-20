@@ -1,0 +1,187 @@
+#include "replayer.hpp"
+
+int Replayer::ThinClientSetScript(char *methodDesc, SE_HANDLE *handle, char *scriptExecutable, char *scriptFile, char *initializeCommand, char *supportFiles, int type, BOOL bList, int listStartIndex)
+{
+	int status = REPLAYER_ERROR;
+	char* quotedExecutable = NULL;
+	char* quotedScriptFile = NULL;
+	char* desc = NULL;
+
+	unmodifiedScript = type;
+	scriptListIndex = listStartIndex;
+	scriptListCount = 0;
+
+	if (QuoteStoreValue(methodDesc, handle, scriptExecutable, !bList && autoQuoteScriptExecutable, &quotedExecutable))
+	{
+		if (QuoteStoreValue(methodDesc, handle, scriptFile, autoQuoteScriptArguments, &quotedScriptFile))
+		{
+			if (logger->RealloChar(methodDesc, handle, logData, &scriptCommand, (isValid(quotedExecutable) ? strlen(quotedExecutable) : 0) + ((!bList && isValid(quotedScriptFile)) ? strlen(quotedScriptFile) : 0) + 2))
+			{
+				strcpy(scriptCommand, "");
+
+				if (isValid(scriptExecutable))
+					sprintf(scriptCommand, "%s\0", quotedExecutable);
+
+				if (bList)
+				{
+					char* start = scriptCommand;
+					char* delimiter = NULL;
+
+					while (start && strlen(start))
+					{
+						scriptListCount++;
+
+						delimiter = strstr(start, SCAPA_CMDLIST_DELIM);
+
+						start = delimiter ? delimiter + (sizeof(char) * strlen(SCAPA_CMDLIST_DELIM)) : NULL;
+					}
+				}
+				else 
+				{
+					if (isValid(scriptFile))
+					{
+						if (strlen(scriptCommand))
+							sprintf(scriptCommand + (sizeof(char) * strlen(scriptCommand)), " %s\0", quotedScriptFile);
+						else
+							sprintf(scriptCommand, "%s\0", quotedScriptFile);
+					}
+
+					if (isValid(scriptCommand))
+						scriptListCount = 1;
+				}
+
+				setStppdbTimer(handle, "Script", scriptCommand, TRUE);
+				logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Script Command%s:[%s]", bList?"s List":"", present(scriptCommand));
+				if (bList)
+					logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Script List Size:[%d], Script List Start Index:[%d]", scriptListCount, listStartIndex);
+				logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Script%s Contain%s Scapa Functions:[%s]", bList?"s":"", bList?"":"s", presentBoolean(!unmodifiedScript));
+
+				if (!bList || scriptListCount == 1)
+				{
+					desc = (char*)malloc(sizeof(char) * (strlen(scriptCommand) + 64));
+					sprintf(desc, "Script:[%s]\0", present(scriptCommand));
+				}
+				else
+				{
+					desc = (char*)malloc(sizeof(char) * (strlen(scriptCommand) + 96));
+					sprintf(desc, "ScriptListSize:[%d]\0", scriptListCount);
+				}
+				sprintf(desc + (sizeof(char) * strlen(desc)), ", ScapaFunctions:[%s]\0", presentBoolean(!unmodifiedScript));
+
+				if (QuoteStoreValue(methodDesc, handle, supportFiles, FALSE, &generalisationFiles))
+				{
+					setStppdbTimer(handle, "Supporting Files", generalisationFiles, TRUE);
+					logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Script Generalisation Files:[%s]", present(generalisationFiles));
+
+					if (bList || QuoteStoreValue(methodDesc, handle, initializeCommand, autoQuoteInitializationCmd, &sessionInitialisationCommand))
+					{
+						if (!bList)
+						{
+							setStppdbTimer(handle, "Initialization Script", sessionInitialisationCommand, TRUE);
+							logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Session Initialisation Command:[%s]", present(sessionInitialisationCommand));
+						}
+
+						if (IsConnected(methodDesc, handle, LOG_DEBUG))
+						{
+							BOOL restartKeepAlive = IsKeepAliveRunning(0);
+
+							if (StopKeepAlive(methodDesc, handle))
+							{
+								status = SetScript(methodDesc, handle);
+
+								if (restartKeepAlive)
+									StartKeepAlive(methodDesc, handle);
+							}
+						}
+						else
+							status = REPLAYER_SUCCESS;
+					}
+				}
+			}
+		}
+	}
+
+	free(quotedExecutable);
+	free(quotedScriptFile);
+
+	LogStatus(methodDesc, handle, status, desc);
+
+	free(desc);
+
+	return status;
+}
+
+int Replayer::SetScript(char *callingMethod, SE_HANDLE *handle)
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 16));
+	int sts = REPLAYER_ERROR;
+
+	sprintf(methodDesc, "%s::SetScript\0", callingMethod);
+
+	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(	writeChannel, handle, logger, logData, methodDesc, channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_ERROR, METAFRAME_CLIENT_RQ_SETSCRIPT,
+																			"ZZIZZIIIIIIIIIIIZI",
+																			denull(scriptCommand),
+																			denull(sessionInitialisationCommand),
+																			sessionInitialisationCommandTimeout,
+																			denull(scriptCleanupCommand),
+																			denull(generalisationFiles),
+																			unmodifiedScript,
+																			scriptIdleTimeout,
+																			scriptStartupTimeout,
+																			scriptInitialisationTimeout,
+																			scriptFinalisationTimeout,
+																			scriptExecutionTimeout,
+																			scriptShutdownTimeout,
+																			maxScriptRecoveries,
+																			doScreenDumpOnTimeout,
+																			checkTestStoppedPeriod,
+																			scriptCleanupCommandTimeout,
+																			denull(sessionFinalisationCommand),
+																			sessionFinalisationCommandTimeout))) == REPLAYER_SUCCESS)
+		sts = AwaitMessage(methodDesc, METAFRAME_AGENT_RS_SETSCRIPT, handle);
+
+	free(methodDesc);
+
+	return sts;
+}
+
+int Replayer::ThinClientSetScriptNames(char *methodDesc, SE_HANDLE *handle, char *scriptNames)
+{
+	setStppdbTimer(handle, "ScriptNames", scriptNames, TRUE);
+
+	return REPLAYER_SUCCESS;
+
+	/*
+	int status = REPLAYER_ERROR;
+	char* desc = NULL;
+
+	if (QuoteStoreValue(methodDesc, handle, scriptNamesList, FALSE, &scriptNames))
+	{
+		setStppdbTimer(handle, "ScriptNames", scriptNames, TRUE);
+
+		if (IsConnected(methodDesc, handle, LOG_DEBUG))
+		{
+			BOOL restartKeepAlive = IsKeepAliveRunning(0);
+
+			if (StopKeepAlive(methodDesc, handle))
+			{
+				status = SetScript(methodDesc, handle);
+
+				if (restartKeepAlive)
+					StartKeepAlive(methodDesc, handle);
+			}
+		}
+		else
+			status = REPLAYER_SUCCESS;
+	}
+
+	free(quotedExecutable);
+	free(quotedScriptFile);
+
+	LogStatus(methodDesc, handle, status, desc);
+
+	free(desc);
+
+	return status;
+	*/
+}

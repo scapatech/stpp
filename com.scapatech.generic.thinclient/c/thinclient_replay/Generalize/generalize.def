@@ -1,0 +1,8 @@
+LIBRARY generalize.dll
+EXPORTS
+
+LoadGenFiles
+GetParamValue
+GetMaxVariants
+GetPickerType
+GetGroupIndex

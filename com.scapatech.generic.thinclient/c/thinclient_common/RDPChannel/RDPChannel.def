@@ -1,0 +1,5 @@
+LIBRARY RDPChannel.dll
+EXPORTS
+  VirtualChannelEntry
+  DllRegisterServer PRIVATE
+  DllUnregisterServer PRIVATE

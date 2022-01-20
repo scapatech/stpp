@@ -1,0 +1,7 @@
+picker	uniform	
+group	Themes
+choice
+Artsy
+Blends
+Checkers
+ClearDay

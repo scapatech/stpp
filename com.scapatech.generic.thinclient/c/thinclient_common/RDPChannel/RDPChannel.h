@@ -1,0 +1,8 @@
+#define RDPCHANNEL_SUCCESS	0x00000000
+#define RDPCHANNEL_ERROR	0x00000001
+
+extern "C"
+{
+	BOOL VCAPITYPE VirtualChannelEntry(PCHANNEL_ENTRY_POINTS pEntryPoints);
+}
+

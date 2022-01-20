@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AWTTestScript>
+  <component class="javax.swing.JLayeredPane" id="JLayeredPane Instance" index="1" parent="JRootPane Instance" window="Stylepad" />
+  <component class="javax.swing.JPanel" id="JPanel Instance" index="0" parent="JLayeredPane Instance" window="Stylepad" />
+  <component class="javax.swing.JPanel" id="JPanel Instance 2" index="1" parent="Stylepad Instance" window="Stylepad" />
+  <component class="javax.swing.JRootPane" id="JRootPane Instance" index="0" parent="Stylepad" />
+  <component class="javax.swing.JScrollPane" id="JScrollPane Instance" index="1" parent="JPanel Instance 2" window="Stylepad" />
+  <component class="javax.swing.JTextPane" id="JTextPane Instance" index="0" parent="JViewport Instance" window="Stylepad" />
+  <component class="javax.swing.JToolBar" id="JToolBar Instance" index="0" parent="JPanel Instance 2" window="Stylepad" />
+  <component class="javax.swing.JViewport" id="JViewport Instance" index="0" parent="JScrollPane Instance" window="Stylepad" />
+  <component class="javax.swing.JFrame" id="Stylepad" root="true" title="Stylepad" />
+  <component class="Stylepad" id="Stylepad Instance" index="0" parent="JPanel Instance" window="Stylepad" />
+  <component class="javax.swing.JButton" icon="new.gif" id="new.gif" index="0" parent="JToolBar Instance" text="" window="Stylepad" />
+  <launch args="[]" class="Stylepad" classpath="Stylepad.jar" desc="Launch Stylepad([])" method="main" />
+  <sequence>
+    <call args="0" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Start" method="ScapaStart" />
+    <action args="new.gif" class="javax.swing.AbstractButton" method="actionClick" />
+    <action args="JTextPane Instance,0" class="javax.swing.text.JTextComponent" method="actionClick" />
+    <action args="JTextPane Instance,S" method="actionKeyString" />
+    <event component="JTextPane Instance" keyCode="VK_SHIFT" kind="KEY_RELEASED" type="KeyEvent" />
+    <action args="JTextPane Instance,capa StressTest: " method="actionKeyString" />
+    <call args="3000" class="com.scapatech.bbextern.ScapaJava" method="ScapaSleep" />
+    <call args="JTextPane Instance, captures,points,choice,                                                       ,50" class="com.scapatech.bbextern.ScapaJava" desc="ScapaGetLocalString Text" method="ScapaGeneralizeAbbotText" />
+    <action args="JTextPane Instance, user activity  " method="actionKeyString" />
+    <call args="3000" class="com.scapatech.bbextern.ScapaJava" method="ScapaSleep" />
+    <call args="0" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Finish" method="ScapaFinish" />
+  </sequence>
+  <terminate />
+</AWTTestScript>
+

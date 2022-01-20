@@ -1,0 +1,222 @@
+'-------------------------------------------------------------------------------
+' Test            : Excel Demonstration.
+' Language        : Visual Basic
+' Description     : Produces a simple report
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  ExcelDemo1
+'
+'-------------------------------------------------------------------------------
+'                        Scapa Functions and Declarations
+'-------------------------------------------------------------------------------
+
+Private Declare Function StdScapaStart Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+() As Integer
+Private Declare Function StdScapaAutoBeginLoop Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+() As Integer
+Private Declare Function StdScapaAutoEndLoop Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal ErrorFlag As Integer) As Integer
+Private Declare Function StdScapaRendezvous Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal id As Integer, ByVal sleeptime As Integer) As Integer
+Private Declare Function StdScapaGetLocalString Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Sample As String, ByVal Group As String, ByVal Column As String, ByVal runtime As String, _
+ByVal rtSize As Integer) As Integer
+Private Declare Function StdScapaSleep Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Time As Integer) As Integer
+Private Declare Function StdScapaMsg Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Message As String) As Integer
+Private Declare Function StdScapaTimer Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Name As String, ByVal TimerType As String) As Integer
+Private Declare Function StdScapaFinish Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal ErrorFlag As Integer) As Integer
+Sub Main()
+'
+Dim S_Theme As String * 255, S As String
+
+Dim E As Excel.Application
+Dim W As Excel.Workbook
+Dim xS As Excel.Worksheet
+
+n = StdScapaStart
+
+While StdScapaAutoBeginLoop
+
+' Define Excel 2000 application object (E), Workbook (W), and WorkSheet (xS)
+' Make W part of E's document collection and make E visible
+Set E = New Excel.Application
+Set W = E.Workbooks.Add
+Set xS = W.ActiveSheet
+E.Visible = True
+
+' Generate the Report
+
+n = StdScapaSleep(1000)
+n = StdScapaTimer("Timer1", "start")
+Call Report(E)
+n = StdScapaTimer("Timer1", "finish")
+n = StdScapaSleep(1000)
+
+' Change AutoFormat
+
+S_Theme = String(255, " ")
+n = StdScapaGetLocalString("4", "Themes", "choice", S_Theme, 255)
+S = Left(S_Theme, n)
+
+' Select cells
+E.Range("A1:D12").Select
+
+' Switch to required AutoFormat setting
+
+Select Case Val(S)
+Case 1
+E.Selection.AutoFormat Format:=xlRangeAutoFormatClassic1, Number:=True, Font _
+        :=True, Alignment:=True, Border:=True, Pattern:=True, Width:=True
+Case 2
+E.Selection.AutoFormat Format:=xlRangeAutoFormatClassic2, Number:=True, Font _
+        :=True, Alignment:=True, Border:=True, Pattern:=True, Width:=True
+Case 3
+E.Selection.AutoFormat Format:=xlRangeAutoFormatList2, Number:=True, Font:= _
+        True, Alignment:=True, Border:=True, Pattern:=True, Width:=True
+Case 4
+E.Selection.AutoFormat Format:=xlRangeAutoFormat3DEffects2, Number:=True, _
+        Font:=True, Alignment:=True, Border:=True, Pattern:=True, Width:=True
+End Select
+     
+StdScapaSleep (1000)
+
+' Set workbook W as SAVED to prevent File Save dialog appearing
+W.Saved = True
+
+' Quit Excel application E
+E.Quit
+
+' Clear all the Excel objects
+Set xS = Nothing
+Set W = Nothing
+Set E = Nothing
+
+StdScapaSleep (1000)
+n = StdScapaMsg("Visual Basic Excel 2000 script completed.")
+
+StdScapaAutoEndLoop (0)
+Wend
+
+n = StdScapaFinish(0)
+
+End Sub
+Sub Report(Excel As Excel.Application)
+Dim S_String As String
+With Excel
+
+    .Range("A1").Select
+    .ActiveCell.FormulaR1C1 = "ITEM"
+    .Range("B1").Select
+    .ActiveCell.FormulaR1C1 = "CODE"
+    .Range("C1").Select
+    .ActiveCell.FormulaR1C1 = "NUMBER"
+    .Range("D1").Select
+    .ActiveCell.FormulaR1C1 = "ORDER"
+    .Range("A3").Select
+    .ActiveCell.FormulaR1C1 = "Table"
+    .Range("B3").Select
+    .ActiveCell.FormulaR1C1 = "T199"
+    .Range("C3").Select
+    .ActiveCell.FormulaR1C1 = "57"
+    .Range("D3").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A4").Select
+    .ActiveCell.FormulaR1C1 = "Table"
+    .Range("B4").Select
+    .ActiveCell.FormulaR1C1 = "T452"
+    .Range("C4").Select
+    .ActiveCell.FormulaR1C1 = "10"
+    .Range("D4").Select
+    .ActiveCell.FormulaR1C1 = "YES"
+    .Range("A5").Select
+    .ActiveCell.FormulaR1C1 = "Table"
+    .Range("B5").Select
+    .ActiveCell.FormulaR1C1 = "T332"
+    .Range("C5").Select
+    .ActiveCell.FormulaR1C1 = "60"
+    .Range("D5").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A6").Select
+    .ActiveCell.FormulaR1C1 = "Table"
+    .Range("B6").Select
+    .ActiveCell.FormulaR1C1 = "T055"
+    .Range("C6").Select
+    .ActiveCell.FormulaR1C1 = "12"
+    .Range("D6").Select
+    .ActiveCell.FormulaR1C1 = "YES"
+    .Range("A7").Select
+    .ActiveCell.FormulaR1C1 = "Chair"
+    .Range("B7").Select
+    .ActiveCell.FormulaR1C1 = "C075"
+    .Range("C7").Select
+    .ActiveCell.FormulaR1C1 = "80"
+    .Range("D7").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A8").Select
+    .ActiveCell.FormulaR1C1 = "Chair"
+    .Range("B8").Select
+    .ActiveCell.FormulaR1C1 = "C180"
+    .Range("C8").Select
+    .ActiveCell.FormulaR1C1 = "17"
+    .Range("D8").Select
+    .ActiveCell.FormulaR1C1 = "YES"
+    .Range("A9").Select
+    .ActiveCell.FormulaR1C1 = "Chair"
+    .Range("B9").Select
+    .ActiveCell.FormulaR1C1 = "C754"
+    .Range("C9").Select
+    .ActiveCell.FormulaR1C1 = "15"
+    .Range("D9").Select
+    .ActiveCell.FormulaR1C1 = "YES"
+    .Range("A10").Select
+    .ActiveCell.FormulaR1C1 = "Sofa"
+    .Range("B10").Select
+    .ActiveCell.FormulaR1C1 = "S194"
+    .Range("C10").Select
+    .ActiveCell.FormulaR1C1 = "20"
+    .Range("D10").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A11").Select
+    .ActiveCell.FormulaR1C1 = "Sofa"
+    .Range("B11").Select
+    .ActiveCell.FormulaR1C1 = "S122"
+    .Range("C11").Select
+    .ActiveCell.FormulaR1C1 = "35"
+    .Range("D11").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A12").Select
+    .ActiveCell.FormulaR1C1 = "Sofa"
+    .Range("B12").Select
+    .ActiveCell.FormulaR1C1 = "S567"
+    .Range("C12").Select
+    .ActiveCell.FormulaR1C1 = "40"
+    .Range("D12").Select
+    .ActiveCell.FormulaR1C1 = "NO"
+    .Range("A13").Select
+
+    n = StdScapaSleep(1000)
+    
+End With
+
+End Sub

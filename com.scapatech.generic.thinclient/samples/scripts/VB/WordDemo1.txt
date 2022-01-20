@@ -1,0 +1,86 @@
+'-------------------------------------------------------------------------------
+' Test            : Word Demonstration.
+' Language        : Visual Basic
+' Description     :
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  WordDemo1
+'
+'-------------------------------------------------------------------------------
+'                        Scapa Functions and Declarations
+'-------------------------------------------------------------------------------
+Private Declare Function StdScapaStart Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+() As Integer
+Private Declare Function StdScapaAutoBeginLoop Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+() As Integer
+Private Declare Function StdScapaAutoEndLoop Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal ErrorFlag As Integer) As Integer
+Private Declare Function StdScapaRendezvous Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal id As Integer, ByVal sleeptime As Integer) As Integer
+Private Declare Function StdScapaGetLocalString Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Sample As String, ByVal Group As String, ByVal Column As String, ByVal runtime As String, _
+ByVal rtSize As Integer) As Integer
+Private Declare Function StdScapaSleep Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Time As Integer) As Integer
+Private Declare Function StdScapaMsg Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Message As String) As Integer
+Private Declare Function StdScapaTimer Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal Name As String, ByVal TimerType As String) As Integer
+Private Declare Function StdScapaFinish Lib _
+"c:\program files\scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll" _
+(ByVal ErrorFlag As Integer) As Integer
+Sub Main()
+'
+Dim n As Integer, S_Theme As String * 255, S As String
+Dim W As Word.Application
+n = StdScapaStart
+
+While StdScapaAutoBeginLoop
+
+Set W = New Word.Application
+Dim D As Word.Document
+Set D = W.Documents.Add
+W.Visible = True
+n = StdScapaTimer("Timer1", "Start")
+W.Selection.TypeText Text:=" Capturing a Word 2000 Session to be used as the basis for a Visual Basic program, which, using OLE Automation, will be used to recreate that session programmatically "
+n = StdScapaTimer("Timer1", "Finish")
+n = StdScapaSleep(1000)
+W.Selection.TypeParagraph
+
+S_Theme = String(30, " ")
+n = StdScapaGetLocalString("Artsy", "Themes", "choice", S_Theme, 30)
+S = Left(S_Theme, n)
+W.ActiveDocument.ApplyTheme Name:=S
+
+n = StdScapaSleep(1000)
+
+D.Saved = True
+W.Quit
+'Set W = Nothing
+
+n = StdScapaMsg("VB Word 2000 script finished.")
+n = StdScapaSleep(500)
+
+n = StdScapaAutoEndLoop(0)
+Wend
+
+n = StdScapaFinish(0)
+End Sub
+
+

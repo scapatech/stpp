@@ -1,0 +1,36 @@
+#ifndef __SHARED_HPP__
+#define __SHARED_HPP__
+
+#include "logger.hpp"
+#include "io.hpp"
+
+// PROTOCOLS
+#define PROTOCOL_NONE	0
+#define PROTOCOL_RDP	1
+#define PROTOCOL_ICA	2
+#define PROTOCOL_TCP	3
+
+#define PIPE_NAME_SIZE	128
+#define CHANNEL_NAME	"STPP_VC"
+
+#define SCAPA_REGKEY		"SOFTWARE\\Scapa\\com.scapatech.generic.thinclient"
+#define SHMEM_REGKEY		"SharedMemory"
+#define SRVPID_REGKEY		"ServerPID"
+#define PIPENAME_REGKEY		"NamedPipe"
+
+int SetPipeName(char* methodDesc, void* se, Logger *logger, LoggerUser *logData, char shmem[], char pipeName[]);
+int ConnectPipe(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe);
+
+BOOL ConnectClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe, int** shmem, int protocol);
+
+void UnmapSharedMemory(int *shmem);
+
+void CheckThrottle(DWORD size, BYTE *data, BOOL *throttle, int *sleepTime);
+
+int RunCommand(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char *cmd, char **out);
+
+BOOL AwaitPipeClientConnection(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HANDLE pipe, char* clientDesc, int* timeout, char* timeoutDesc, HANDLE interruptEvent, int onFails);
+
+LONGLONG Now();
+
+#endif

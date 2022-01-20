@@ -1,0 +1,205 @@
+'-------------------------------------------------------------------------------
+' Test            : Excel Demonstration.
+' Language        : Visual Test
+' Description     : 
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  WordDemo1
+'
+'-------------------------------------------------------------------------------
+'                        Scapa Functions and Declarations
+'-------------------------------------------------------------------------------
+'$INCLUDE 'RECORDER.INC'
+
+DECLARE FUNCTION ScapaStart CDECL LIB "bbexternal.dll" () AS INTEGER
+DECLARE FUNCTION ScapaAutoBeginLoop CDECL LIB "bbexternal.dll" () AS INTEGER
+DECLARE FUNCTION ScapaAutoEndLoop CDECL LIB "bbexternal.dll" (retVal AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaGetLocalString CDECL LIB "bbexternal.dll" (sample$, group$, choice$, runtime$, rtSize%) AS INTEGER
+DECLARE FUNCTION ScapaFinish CDECL LIB "bbexternal.dll" (retVal AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaSleep CDECL LIB "bbexternal.dll" (sleeptime AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaMsg CDECL LIB "bbexternal.dll" (message$) AS INTEGER
+DECLARE FUNCTION ScapaTimer CDECL LIB "bbexternal.dll" (timerName$, timerType$) AS INTEGER
+
+SetDefaultWaitTimeout(Timeout)
+
+ScapaStart()
+
+WHILE ScapaAutoBeginLoop()
+
+Scenario "TutorialOpenClose"
+
+'	Minimize the Visual Test window.
+
+	If GetHandle(GH_HWNDCLIENT) Then WMinWnd(GetHandle(GH_HWNDCLIENT))
+
+'	Check the resolution that this script was recorded on.
+
+	CheckResolution (800, 600)
+	ScapaTimer("Timer1", "start")
+	RUNEX("C:\Program Files\Microsoft Office\Office\EXCEL.EXE")
+	ScapaTimer("Timer1", "finish")
+	ScapaSleep (500)
+	
+	CurrentWindow = WFndWndC("Microsoft Excel - Book1", "XLMAIN", FINDWINDOWFLAGS, Timeout)
+
+
+	Play "ITEM{Tab}"
+	Play "CODE{Tab}"
+	Play "NUMBER{Tab}"
+	Play " ORDER{Down}"
+	Play "{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Table{Tab}"
+	Play "T199{Tab}"
+	Play "57{Tab}"
+	Play " NO{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Table{Tab}"
+	Play "T452{Tab}"
+	Play "10{Tab}"
+	Play " YES{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Table{Tab}"
+	Play "T332{Tab}"
+	Play "60{Tab}"
+	Play " NO{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Table{Tab}"
+	Play "T055{Tab}"
+	Play "12{Tab}"
+	Play " YES{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+	
+	Play "Chair{Tab}"
+	Play "C075{Tab}"
+	Play "80{Tab}"
+	Play " NO{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Chair{Tab}"
+	Play "C180{Tab}"
+	Play "17{Tab}"
+	Play " YES{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Chair{Tab}"
+	Play "C754{Tab}"
+	Play "15{Tab}"
+	Play " YES{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Sofa{Tab}"
+	Play "S194{Tab}"
+	Play "20{Tab}"
+	Play " NO{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+	
+	Play "Sofa{Tab}"
+	Play "S122{Tab}"
+	Play "35{Tab}"
+	Play " NO{Down}"
+	Play "{Left}{Left}{Left}"
+
+	ScapaSleep (500)
+
+	Play "Sofa{Tab}"
+	Play "S567{Tab}"
+	Play "40{Tab}"
+	Play " NO{Down}"
+
+	ScapaSleep (500)
+
+	Play "{LEFT}{LEFT}{LEFT}"
+
+	Play "{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}"
+
+    Play "+({RIGHT})+({RIGHT})+({RIGHT})"
+	'+({RIGHT})+({LEFT})^(b)+({DOWN})"
+    Play "+({DOWN})+({DOWN})+({DOWN})+({DOWN})+({DOWN})+({DOWN})"
+	Play "+({DOWN})+({DOWN})+({DOWN})+({DOWN}+({DOWN})+({DOWN}))"
+
+	
+	ScapaSleep(500)
+
+'	Theme
+
+ 	WHILE NOT WMenuExists("F&ormat", 1)
+	WEND
+
+	WMenuSelect("F&ormat")
+	WHILE NOT WMenuExists("&AutoFormat...", 1)
+	WEND
+
+	WMenuSelect("&AutoFormat...")	
+
+	CurrentWindow = WFndWndC("AutoFormat", NULL, FINDWINDOWFLAGS, Timeout)
+
+	ScapaSleep(500)
+
+	Theme$ = SPACE$(512)
+
+    ScapaGetLocalString ("{DOWN}","Themes", "choice", Theme$, LEN(Theme$) - 1)
+    
+	Play Theme$
+
+	ScapaSleep(500)
+
+	PLAY "{TAB}"
+	PLAY"{ENTER}"
+
+	ScapaSleep(500)
+
+	CurrentWindow = WFndWndC("Microsoft Excel - Book1", "XLMAIN", FINDWINDOWFLAGS, Timeout)	
+
+'	Exit without saving file
+
+	ScapaSleep(500)
+
+	Play "%f"
+	ScapaSleep(500)
+	Play "x"
+    ScapaSleep(500)
+	Play "n"
+	ScapaSleep(500)
+End Scenario
+
+ScapaAutoEndLoop(0)
+WEND
+
+ScapaFinish(0)
+	
+
+
+
+
+

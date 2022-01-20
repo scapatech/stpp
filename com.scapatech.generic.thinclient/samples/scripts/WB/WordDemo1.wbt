@@ -1,0 +1,89 @@
+;-------------------------------------------------------------------------------
+; Test            : Word Demonstration.
+; Language        : WinBatch
+; Description     : 
+;-------------------------------------------------------------------------------
+; Dependencies    :
+;
+;
+; Notes           :
+;-------------------------------------------------------------------------------
+; Revision History:
+;
+; Version   Date         Name              Change Description
+; ------------------------------------------------------------------------------
+; 2.0       03-Apr-2003  WordDemo1
+;
+;-------------------------------------------------------------------------------
+
+; Load the Scapa DLL
+dllhandle=DllLoad("c:\Program Files\Scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll")
+
+; Initialize some variables
+INT_DefaultTimeout = 10
+MainWin = "~Microsoft Word"
+ThemeWin = "Theme"
+DialogWin = "Microsoft Word"
+
+;Tell Scapa about Script starting
+DllCall(dllhandle, word:"StdScapaStart")
+
+;Start the Scapa loop
+While DllCall(dllhandle, word:"StdScapaAutoBeginLoop")
+
+;Launch Word
+Run("C:\Program Files\Microsoft Office\Office\WINWORD.EXE","")
+WinWaitExist(MainWin, INT_DefaultTimeout) ;wait for the application to load.
+
+;Time the typing
+DllCall(dllhandle, word:"StdScapaTimer", lpstr:"Timer1", lpstr:"start")
+SendKeysTo(MainWin, "Capturing a Word 2000 Session to be used as the basis for a WinBatch script that will be used to recreate that session programmatically.")
+DllCall(dllhandle, word:"StdScapaTimer", lpstr:"Timer1", lpstr:"finish")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+;Open Themes dialog
+SendKeysTo(MainWin, "!oh")
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+WinWaitExist(ThemeWin, INT_DefaultTimeout) ;wait for the ThemeWin to appear.
+WinActivate(ThemeWin)  ;set focus
+TimeDelay(1)
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+; Generalize Theme
+binbuf=BinaryAlloc(30)
+DllCall(dllhandle, word:"StdScapaGetLocalString", lpstr:"{DOWN}", lpstr:"Themes", lpstr:"choice", lpbinary:binbuf, word:30)
+BinaryEodSet(binbuf, 30)
+Theme=BinaryPeekStr(binbuf, 0, 30)
+BinaryFree(binbuf)
+SendKeysTo(ThemeWin, Theme)
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+;Close Themes dialog
+SendKeysTo(ThemeWin, "{TAB}{TAB}{TAB}{TAB}{ENTER}")
+
+;Exit Word
+WinActivate(MainWin)  ;set focus
+TimeDelay(1)
+SendKeysTo(MainWin, "!fx")
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+WinWaitExist(DialogWin, INT_DefaultTimeout) ;wait for the Dialog Box to appear.
+WinActivate(DialogWin)  ;set focus
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+SendKeysTo(DialogWin, "^n")
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+;Send a message to TestBench
+DllCall(dllhandle, word:"StdScapaMsg", lpstr:"WinBatch Word 2000 script completed.")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+;End the Scapa loop
+DllCall(dllhandle, word:"StdScapaAutoEndLoop", word:0)
+End While
+
+;Tell Scapa about Script finishing
+DllCall(dllhandle, word:"StdScapaFinish", word:0) 
+

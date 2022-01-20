@@ -1,0 +1,166 @@
+'-------------------------------------------------------------------------------
+' Test            : Excel Demonstration.
+' Language        : WinTask
+' Description     : 
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  ExcelDemo1
+'
+'-------------------------------------------------------------------------------
+
+External("bbexternal.dll", "ScapaStart")
+	
+	While External("bbexternal.dll", "ScapaAutoBeginLoop")
+        
+    External("bbexternal.dll", "ScapaTimer","Timer1","Start")
+	Shell(Chr$(34)+"C:\Program Files\Microsoft Office\Office\EXCEL.EXE"+Chr$(34),3)
+    External("bbexternal.dll", "ScapaTimer","Timer1","Finish")
+	External("bbexternal.dll", "ScapaSleep",1000)
+
+	UseWindow("EXCEL.EXE|EXCEL7|Book1",1)
+	SendKeys("ITEM<Tab>")
+	SendKeys("CODE<Tab>")
+	SendKeys("NUMBER<Tab>")
+	SendKeys(" ORDER<Down>")
+	SendKeys("<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Table<Tab>")
+	SendKeys("T199<Tab>")
+	SendKeys("57<Tab>")
+	SendKeys(" NO<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Table<Tab>")
+	SendKeys("T452<Tab>")
+	SendKeys("10<Tab>")
+	SendKeys(" YES<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Table<Tab>")
+	SendKeys("T332<Tab>")
+	SendKeys("60<Tab>")
+	SendKeys(" NO<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+	SendKeys("Table<Tab>")
+	SendKeys("T055<Tab>")
+	SendKeys("12<Tab>")
+	SendKeys(" YES<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+	
+	SendKeys("Chair<Tab>")
+	SendKeys("C075<Tab>")
+	SendKeys("80<Tab>")
+	SendKeys(" NO<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Chair<Tab>")
+	SendKeys("C180<Tab>")
+	SendKeys("17<Tab>")
+	SendKeys(" YES<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Chair<Tab>")
+	SendKeys("C754<Tab>")
+	SendKeys("15<Tab>")
+	SendKeys(" YES<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Sofa<Tab>")
+	SendKeys("S194<Tab>")
+	SendKeys("20<Tab>")
+	SendKeys(" NO<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("Sofa<Tab>")
+	SendKeys("S122<Tab>")
+	SendKeys("35<Tab>")
+	SendKeys(" NO<Down>")
+	SendKeys("<Left><Left><Left>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+	SendKeys("Sofa<Tab>")
+	SendKeys("S567<Tab>")
+	SendKeys("40<Tab>")
+	SendKeys(" NO<Down>")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	UseWindow("EXCEL.EXE|EXCEL7|Book1",1)
+	SendKeys("<Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>>")
+	SendKeys("<Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>><Shift <Up>>")
+	SendKeys("<Shift <Left>><Shift <Left>><Shift <Left>>")
+	
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	UseWindow("EXCEL.EXE|EXCEL7|Book1",1)
+	SendKeys("<Alt o>a")
+
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	UseWindow("EXCEL.EXE|bosa_sdm_XL9|AutoFormat",1)
+
+	themes$ = "                                        "
+    n = External("bbexternal.dll", "ScapaGetLocalString", "<Down><down><down>", "Themes", "choice", themes$, 40)
+	s$ = Left$(themes$, n)
+    SendKeys(themes$)
+	External("bbexternal.dll", "ScapaSleep", 500)
+	UseWindow("EXCEL.EXE|bosa_sdm_XL9|AutoFormat",1)
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	SendKeys("<tab>")
+	SendKeys("<enter>")
+
+'msgbox (themes$)
+	External("bbexternal.dll", "ScapaSleep", 500)
+
+	UseWindow("EXCEL.EXE|EXCEL7|Book1",1)
+	External("bbexternal.dll", "ScapaSleep", 500)
+	SendKeys("<Alt f>x")
+    External("bbexternal.dll", "ScapaSleep", 500)
+	
+    SendKeys("n")
+   
+    External("bbexternal.dll", "ScapaSleep", 1000)
+    External("bbexternal.dll", "ScapaMsg", "WinTask Excel 2000 script completed")
+
+External("bbexternal.dll", "ScapaAutoEndLoop", 0)
+
+Wend
+
+External("bbexternal.dll", "ScapaFinish", 0)
+
+	
+
+
+
+
+

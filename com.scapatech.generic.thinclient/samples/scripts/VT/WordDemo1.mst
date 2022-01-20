@@ -1,0 +1,108 @@
+'-------------------------------------------------------------------------------
+' Test            : Word Demonstration.
+' Language        : Visual Test
+' Description     : 
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  WordDemo1
+'
+'-------------------------------------------------------------------------------
+'                        Scapa Functions and Declarations
+'-------------------------------------------------------------------------------
+'$INCLUDE 'RECORDER.INC'
+
+DECLARE FUNCTION ScapaStart CDECL LIB "bbexternal.dll" () AS INTEGER
+DECLARE FUNCTION ScapaAutoBeginLoop CDECL LIB "bbexternal.dll" () AS INTEGER
+DECLARE FUNCTION ScapaAutoEndLoop CDECL LIB "bbexternal.dll" (retVal AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaGetLocalString CDECL LIB "bbexternal.dll" (sample$, group$, choice$, runtime$, rtSize%) AS INTEGER
+DECLARE FUNCTION ScapaFinish CDECL LIB "bbexternal.dll" (retVal AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaSleep CDECL LIB "bbexternal.dll" (sleeptime AS INTEGER) AS INTEGER
+DECLARE FUNCTION ScapaMsg CDECL LIB "bbexternal.dll" (message$) AS INTEGER
+DECLARE FUNCTION ScapaTimer CDECL LIB "bbexternal.dll" (timerName$, timerType$) AS INTEGER
+SetDefaultWaitTimeout(Timeout)
+
+ScapaStart()
+
+WHILE ScapaAutoBeginLoop()
+
+Scenario "TutorialOpenClose"
+
+'	Minimize the Visual Test window.
+
+	If GetHandle(GH_HWNDCLIENT) Then WMinWnd(GetHandle(GH_HWNDCLIENT))
+
+'	Check the resolution that this script was recorded on.
+
+	CheckResolution (800, 600)
+
+	RUNEX("C:\Program Files\Microsoft Office\Office\WINWORD.EXE")
+	
+	ScapaSleep (500)
+	
+	'CurrentWindow = WFndWndC("Document1 - Microsoft Word", "OpusApp", FINDWINDOWFLAGS, Timeout)
+	CurrentWindow = WFndWndC("Document1 - Microsoft Word", NULL, FINDWINDOWFLAGS, Timeout)
+
+	ScapaSleep(500)
+
+	ScapaTimer("Timer1", "start")
+	Play "Capturing a Word 2000 Session to be used as the basis for a Visual Test script which will be used to recreate that session programmatically."
+    ScapaTimer("Timer1", "finish")
+
+	ScapaSleep(500)
+
+'	Theme
+
+ 	WHILE NOT WMenuExists("F&ormat", 1)
+	WEND
+
+	WMenuSelect("F&ormat")
+	WHILE NOT WMenuExists("T&heme...", 1)
+	WEND
+
+	WMenuSelect("T&heme...")	
+
+	CurrentWindow = WFndWndC("Theme", "bosa_sdm_Microsoft Word 9.0", FINDWINDOWFLAGS, Timeout)
+
+	ScapaSleep(500)
+
+	Theme$ = SPACE$(512)
+
+    ScapaGetLocalString ("{DOWN}","Themes", "choice", Theme$, LEN(Theme$) - 1)
+    
+	Play Theme$
+
+	ScapaSleep(500)
+
+	Play "{TAB}"
+	Play "{ENTER}"
+
+	ScapaSleep(500)
+
+	CurrentWindow = WFndWndC("Document1 - Microsoft Word", "OpusApp", FINDWINDOWFLAGS, Timeout)	
+
+	ScapaSleep(500)
+
+'	Exit without saving file
+	Play "%f"
+
+	Play "x"
+
+	ScapaSleep(500)
+
+	Play "n"
+	
+End Scenario
+
+ScapaAutoEndLoop(0)
+
+WEND
+
+ScapaFinish(0)

@@ -18,6 +18,7 @@ hlp/
 *.aps
 *.asm
 *.cache
+*.ncb
 
 #Wix
 *.wixpdb

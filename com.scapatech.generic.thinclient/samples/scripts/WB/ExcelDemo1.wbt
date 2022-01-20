@@ -1,0 +1,217 @@
+;-------------------------------------------------------------------------------
+; Test            : Excel Demonstration.
+; Language        : WinBatch
+; Description     : 
+;-------------------------------------------------------------------------------
+; Dependencies    :
+;
+;
+; Notes           :
+;-------------------------------------------------------------------------------
+; Revision History:
+;
+; Version   Date         Name              Change Description
+; ------------------------------------------------------------------------------
+; 2.0       03-Apr-2003  ExcelDemo1
+;
+;-------------------------------------------------------------------------------
+;                        Scapa Functions and Declarations
+;-------------------------------------------------------------------------------
+
+dllhandle=DllLoad("c:\Program Files\Scapa\applications\com.scapatech.generic.thinclient\server\bin\bbexternal.dll")
+
+DllCall(dllhandle, word:"StdScapaStart")
+
+While DllCall(dllhandle, word:"StdScapaAutoBeginLoop")
+
+DllCall(dllhandle, word:"StdScapaTimer", lpstr:"Start Excel", lpstr:"start")
+Run("C:\Program Files\Microsoft Office\Office\Excel.EXE","")
+INT_DefaultTimeout = 10
+MainWin = "~Microsoft Excel"
+WinWaitExist(MainWin, INT_DefaultTimeout) ;wait for the application to load.
+WinActivate(MainWin)  ;set focus
+DllCall(dllhandle, word:"StdScapaTimer", lpstr:"Start Excel", lpstr:"finish")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("ITEM{TAB}")
+SendKey("CODE{TAB}")
+SendKey("NUMBER{TAB}")
+SendKey(" ORDER")
+SendKey("{DOWN}")
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Table{TAB}")
+SendKey("T199{TAB}")
+SendKey("57{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Table{TAB}")
+SendKey("T452{TAB}")
+SendKey("10{TAB}")
+SendKey("YES")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Table{TAB}")
+SendKey("T332{TAB}")
+SendKey("60{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Table{TAB}")
+SendKey("T055{TAB}")
+SendKey("12{TAB}")
+SendKey("YES")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Chair{TAB}")
+SendKey("C075{TAB}")
+SendKey("80{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Chair{TAB}")
+SendKey("C180{TAB}")
+SendKey("17{TAB}")
+SendKey("YES")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Chair{TAB}")
+SendKey("C754{TAB}")
+SendKey("15{TAB}")
+SendKey("YES")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Sofa{TAB}")
+SendKey("S194{TAB}")
+SendKey("20{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Sofa{TAB}")
+SendKey("S122{TAB}")
+SendKey("35{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("{DOWN}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+SendKey("{LEFT}")
+
+SendKey("Sofa{TAB}")
+SendKey("S567{TAB}")
+SendKey("40{TAB}")
+SendKey(" NO")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("+{up}+{up}+{up}+{up}+{up}+{up}")
+SendKey("+{up}+{up}+{up}+{up}+{up}+{up}")
+SendKey("+{left}+{left}+{left}")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKeysTo(MainWin, "!oa")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+DialogWin = "~AutoFormat"
+WinWaitExist(DialogWin, INT_DefaultTimeout) ;wait for the dialog to load.
+WinActivate(DialogWin)  ;set focus
+
+; Generalize Theme
+binbuf=BinaryAlloc(30)
+DllCall(dllhandle, word:"StdScapaGetLocalString", lpstr:"{Down}", lpstr:"Themes", lpstr:"choice", lpbinary:binbuf, word:30)
+BinaryEodSet(binbuf, 30)
+Theme=BinaryPeekStr(binbuf, 0, 30)
+BinaryFree(binbuf)
+SendKeysTo(DialogWin, Theme)
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKeysTo(DialogWin, "{ENTER}")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+WinActivate(MainWin)  ;set focus
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+SendKeysTo(MainWin, "!fx")
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+SendKey("^n")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+DllCall(dllhandle, word:"StdScapaMsg", lpstr:"WinBatch Excel 2000 script completed.")
+
+DllCall(dllhandle, word:"StdScapaSleep", long:500)
+
+DllCall(dllhandle, word:"StdScapaAutoEndLoop", word:0)
+End While
+
+DllCall(dllhandle, word:"StdScapaFinish", word:0) 
+

@@ -1,0 +1,54 @@
+'-------------------------------------------------------------------------------
+' Test            : Word Demonstration.
+' Language        : WinTask
+' Description     : 
+'-------------------------------------------------------------------------------
+' Dependencies    :
+'
+'
+' Notes           :
+'-------------------------------------------------------------------------------
+' Revision History:
+'
+' Version   Date         Name              Change Description
+' ------------------------------------------------------------------------------
+' 2.0       03-Apr-2003  WordDemo1
+'
+'-------------------------------------------------------------------------------
+
+External("bbexternal.dll", "ScapaStart")
+
+While External("bbexternal.dll", "ScapaAutoBeginLoop")
+
+Shell(chr$(34)+"c:\program files\microsoft office\office\winword.exe") 
+External("bbexternal.dll", "ScapaSleep", 1000)
+UseWindow("WINWORD.EXE|_WwG|Document1|1",1)
+External("bbexternal.dll", "ScapaSleep", 1000)
+External("bbexternal.dll", "ScapaTimer","Timer1","Start")
+SendKeys("Capturing a Word 2000 Session to be used as the basis for a WinTask script that will be used to recreate that session programmatically.")
+External("bbexternal.dll", "ScapaTimer","Timer1","Finish")
+
+SendKeys("<ALT o>h")
+
+External("bbexternal.dll", "ScapaSleep", 1000)
+
+themes$ = "                                        "    
+n = External("bbexternal.dll", "ScapaGetLocalString", "<Down><Down><Down>","Themes", "choice", themes$, 40)
+s$ = Left$(themes$, n)
+
+SendKeys(s$)
+
+External("bbexternal.dll", "ScapaSleep", 1000)
+
+SendKeys("<TAB><TAB><TAB><TAB><TAB><TAB><TAB><ENTER>")
+External("bbexternal.dll", "ScapaSleep", 1000)
+SendKeys("<ALT f>x")
+External("bbexternal.dll", "ScapaSleep", 1000)
+SendKeys("N")
+
+External("bbexternal.dll", "ScapaMsg", "WinTask Word 2000 script completed")
+
+External("bbexternal.dll", "ScapaAutoEndLoop",0)
+Wend
+
+External("bbexternal.dll", "ScapaFinish", 0)

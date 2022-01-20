@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AWTTestScript>
+  <component class="javax.swing.JLayeredPane" id="JLayeredPane Instance" index="1" parent="JRootPane Instance" window="SwingSet" />
+  <component class="javax.swing.JPanel" id="JPanel Instance" index="1" parent="JLayeredPane Instance" window="SwingSet" />
+  <component class="javax.swing.JPanel" id="JPanel Instance 2" index="0" parent="SwingSet2 Instance" window="SwingSet" />
+  <component class="javax.swing.JPanel" id="JPanel Instance 3" index="1" parent="JPanel Instance 2" window="SwingSet" />
+  <component class="javax.swing.JPanel" id="JPanel Instance 4" index="0" parent="JTabbedPane Instance" window="SwingSet" />
+  <component class="javax.swing.JPanel" id="JPanel Instance 5" index="0" parent="JPanel Instance 4" window="SwingSet" />
+  <component class="javax.swing.JRootPane" id="JRootPane Instance" index="0" parent="SwingSet" />
+  <component class="javax.swing.JScrollPane" id="JScrollPane Instance" index="1" parent="JPanel Instance 5" window="SwingSet" />
+  <component class="javax.swing.JTabbedPane" id="JTabbedPane Instance" index="1" parent="SwingSet2 Instance" window="SwingSet" />
+  <component class="javax.swing.JTable" id="JTable Instance" index="0" parent="JViewport Instance" window="SwingSet" />
+  <component class="javax.swing.JToggleButton" icon="JTable.gif" id="JTable.gif" index="13" parent="JToolBar Instance" window="SwingSet" />
+  <component class="javax.swing.JToolBar" id="JToolBar Instance" index="0" parent="JPanel Instance 3" window="SwingSet" />
+  <component class="javax.swing.JViewport" id="JViewport Instance" index="0" parent="JScrollPane Instance" window="SwingSet" />
+  <component class="javax.swing.JWindow" id="JWindow Instance" parent="SwingSet" />
+  <component class="javax.swing.JFrame" id="SwingSet" root="true" title="SwingSet" />
+  <component class="SwingSet2" id="SwingSet2 Instance" index="0" parent="JPanel Instance" window="SwingSet" />
+  <launch args="[]" class="SwingSet2" classpath="SwingSet2.jar" desc="Launch SwingSet2([])" method="main" />
+  <sequence>
+    <call args="0" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Start" method="ScapaStart" />
+    <call args="Started Script" class="com.scapatech.bbextern.ScapaJava" desc="Started Message" method="ScapaMsg" />
+    <call args="10000" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Sleep1" method="ScapaSleep" />
+    <wait args="JWindow Instance" class="abbot.tester.ComponentTester" invert="true" method="assertComponentShowing" />
+    <call args="5000" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Sleep 2" method="ScapaSleep" />
+    <action args="JTable.gif" class="javax.swing.AbstractButton" method="actionClick" />
+    <action args="JTable Instance,&quot;Mike&quot;" class="javax.swing.JTable" method="actionSelectCell" />
+    <call args="Time Generalize,start" class="com.scapatech.bbextern.ScapaJava" desc="Start Generalize Timer" method="ScapaTimer" />
+    <call args="JTable Instance,{DOWN}{DOWN}{RIGHT},arrows,choice,{                                                                        },50" class="com.scapatech.bbextern.ScapaJava" desc="Generalize 1" method="ScapaGeneralizeAbbotKeyStrokes" />
+    <call args="Time Generalize,finish" class="com.scapatech.bbextern.ScapaJava" desc="Stop Generalize Timer" method="ScapaTimer" />
+    <call args="Got to Finish!,2" class="com.scapatech.bbextern.ScapaJava" desc="Finish Message Status" method="ScapaMsgStatus2" />
+    <call args="0" class="com.scapatech.bbextern.ScapaJava" desc="Scapa Finish" method="ScapaFinish" />
+  </sequence>
+  <terminate />
+</AWTTestScript>
+

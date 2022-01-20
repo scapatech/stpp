@@ -1,0 +1,8 @@
+picker	uniform	
+wraps	no 
+group	points
+choice
+captures
+generates
+simulates
+generalises

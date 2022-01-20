@@ -1,0 +1,16 @@
+picker	uniform	
+wraps	no 
+group	Colours
+Choice
+YELLOW
+ORANGE
+BLUE
+BLACK
+WHITE
+GREEN
+RED
+CYAN
+MAGENTA
+TOPE
+MERLOT
+IVORY
