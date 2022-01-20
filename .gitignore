@@ -65,7 +65,6 @@ com.scapatech.hyades.core/runtime/sniffconfig.dll
 com.scapatech.hyades.core/runtime/sniffreg.exe
 com.scapatech.hyades.core/runtime/sniffservice.exe
 com.scapatech.hyades.core/runtime/sniffshare.dll
-com.scapatech.hyades.core/runtime/CSLauncher.exe
 com.scapatech.hyades.core/runtime/SnapshotLauncher.exe
 com.scapatech.hyades.core/runtime/TaskRunner.exe
 com.scapatech.hyades.core/runtime/TestLauncher.exe
@@ -75,13 +74,9 @@ com.scapatech.hyades.core/runtime/scapa_helper.dll
 com.scapatech.hyades.core/runtime/DCPerfmonProxy.dll
 com.scapatech.hyades.core/runtime/LibraryProxy.exe
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/ICAChannel.dll
-com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/inimod.exe
-com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/Launcher.exe
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/RDPChannel.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/x64/RDPChannel.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/ThinClient.dll
-com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/ThinLaunch.dll
-com.scapatech.testeditor/applications/com.scapatech.generic.thinclient/ThinRunner.exe
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/server/bin/bbexternal.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/server/bin/bbexternal64.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/server/bin/generalize.dll
