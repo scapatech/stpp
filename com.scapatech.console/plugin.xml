@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+   <extension id="application" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="com.scapatech.console.Console"/>
+      </application>
+   </extension>
+   
+   <extension id="helpgen" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="com.scapatech.console.ConsoleHelpGenerator"/>
+      </application>
+   </extension>
+
+   <extension id="product" point="org.eclipse.core.runtime.products"> 
+      <product name="%PRODUCT_NAME" application="com.scapatech.console.application" description="%PRODUCT_BLURB"> 
+          <property name="windowImages" value="console.ico"/> 
+          <property name="aboutImage" value="scapa_name_92.gif"/> 
+          <property name="aboutText" value="%PRODUCT_BLURB"/> 
+          <property name="appName" value="%Product_Name"/> 
+          <property name="preferenceCustomization" value="plugin_customization.ini"/> 
+      </product> 
+   </extension> 
+   
+	<extension point="org.eclipse.ui.perspectives">
+		<perspective	id="com.scapatech.console.perspective"	name="%PRODUCT_NAME"	class="com.scapatech.console.ConsolePerspective" />
+	</extension>
+
+	<extension point="org.eclipse.ui.menus">
+   
+		<menuContribution locationURI="menu:file?before=new_sep">
+			<menu id="com.scapatech.console.menu.new" label="%GENERIC_NEW">
+				<command	id="com.scapatech.console.menuitem.newController"	commandId="com.scapatech.console.commands.newController" />
+				<command	id="com.scapatech.console.menuitem.newProject"		commandId="com.scapatech.console.commands.newProject" />
+				<command	id="com.scapatech.console.menuitem.newTest"			commandId="com.scapatech.console.commands.newTest" />
+				<!--<command	id="com.scapatech.console.menuitem.newWorkflow"		commandId="com.scapatech.console.commands.newWorkflow" />
+				<command	id="com.scapatech.console.menuitem.newScenario"		commandId="com.scapatech.console.commands.newScenario" />-->
+				<command	id="com.scapatech.console.menuitem.newTask"			commandId="com.scapatech.console.commands.newTask" />
+				<command	id="com.scapatech.console.menuitem.newResultsDb"	commandId="com.scapatech.console.commands.newResultsDb" />
+				<command	id="com.scapatech.console.menuitem.newFolder"		commandId="com.scapatech.console.commands.newFolder" />
+			</menu>
+		</menuContribution>
+		
+		<menuContribution locationURI="menu:file?before=save_sep">
+			<command commandId="org.eclipse.ui.file.save"/>
+			<command commandId="org.eclipse.ui.file.saveAs"/>
+			<command commandId="org.eclipse.ui.file.saveAll"/>
+		</menuContribution>
+	
+		<menuContribution locationURI="menu:file?after=save_sep">
+			<command id="com.scapatech.console.menuitem.debugAPI"		commandId="com.scapatech.console.commands.debugAPI" />
+			<command id="com.scapatech.console.menuitem.importProject"	commandId="com.scapatech.console.commands.importProject" />
+			<command id="com.scapatech.console.menuitem.upgrade"		commandId="com.scapatech.console.commands.upgrade" />
+		</menuContribution>
+
+		<!--
+		<menuContribution locationURI="menu:edit?after=cutcopypaste_sep">
+			<command commandId="org.eclipse.ui.edit.cut" />
+			<command commandId="org.eclipse.ui.edit.copy" />
+			<command commandId="org.eclipse.ui.edit.paste" />
+		</menuContribution>-->
+		
+		<menuContribution locationURI="menu:edit?after=scedit_sep">
+			<command id="com.scapatech.console.menuitem.rename" commandId="com.scapatech.console.commands.rename" />
+			<command id="com.scapatech.console.menuitem.describe" commandId="com.scapatech.console.commands.describe" />
+			<!--<command id="com.scapatech.console.menuitem.move" commandId="com.scapatech.console.commands.move" />-->
+			<command id="com.scapatech.console.menuitem.delete" commandId="com.scapatech.console.commands.delete" />
+			<!--<command commandId="org.eclipse.ui.edit.delete" />
+			<command id="com.scapatech.console.menuitem.import" commandId="com.scapatech.console.commands.import" />
+			<command id="com.scapatech.console.menuitem.export" commandId="com.scapatech.console.commands.export" />-->
+		</menuContribution>
+		
+	      com.scapatech.console.commands.delete
+	      
+	      
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.new" >
+			<menu label="%GENERIC_NEW">
+				<command commandId="com.scapatech.console.commands.newProject" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.newTest" ><visibleWhen checkEnabled="true"/></command>
+				<!--<command commandId="com.scapatech.console.commands.newWorkflow" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.newScenario" ><visibleWhen checkEnabled="true"/></command>-->
+				<command commandId="com.scapatech.console.commands.newTask" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.newResultsDb" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.newFolder" ><visibleWhen checkEnabled="true"/></command>
+			</menu>
+		</menuContribution>
+
+
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.copy" >
+			<!--<command commandId="org.eclipse.ui.edit.cut" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="org.eclipse.ui.edit.copy" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="org.eclipse.ui.edit.paste" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="org.eclipse.ui.edit.delete" ><visibleWhen checkEnabled="true"/></command>-->
+			<command commandId="com.scapatech.console.commands.delete" ><visibleWhen checkEnabled="true"/></command>
+		</menuContribution>
+		
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.edit" >
+			<command commandId="com.scapatech.console.commands.rename"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.describe"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.move"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.importProject" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.upgrade" ><visibleWhen checkEnabled="true"/></command>
+			<!--<command commandId="com.scapatech.console.commands.import"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.export"><visibleWhen checkEnabled="true"/></command>-->
+		</menuContribution>
+		
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.tools" >
+			<command commandId="com.scapatech.console.commands.runTest" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.stopTest" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.abortTest" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.completeTest" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.debugTest" ><visibleWhen checkEnabled="true"/></command>
+			<!--<command commandId="com.scapatech.console.commands.setType"><visibleWhen checkEnabled="true"/></command>-->
+			<command commandId="com.scapatech.console.commands.setHint"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.newTemplate"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.vacuum"><visibleWhen checkEnabled="true"/></command>
+		</menuContribution>
+	      
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.view" >
+			<command commandId="com.scapatech.console.commands.info" ><visibleWhen checkEnabled="true"/></command>
+			<!--<command commandId="com.scapatech.console.commands.find" ><visibleWhen checkEnabled="true"/></command>-->
+			<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
+		</menuContribution>
+
+		<menuContribution locationURI="menu:window?after=additions">
+			<command commandId="org.eclipse.ui.window.preferences"/>
+		</menuContribution>
+		
+		<menuContribution locationURI="menu:help?after=additions">
+			<command commandId="org.eclipse.ui.help.displayHelp"/>
+	    </menuContribution>
+	      
+		<menuContribution locationURI="toolbar:org.eclipse.ui.main.toolbar">
+			
+			<toolbar id="com.scapatech.console.toolbar.file">
+				<command	id="com.scapatech.console.toolbaritem.newProject"	commandId="com.scapatech.console.commands.newProject"	mnemonic="P"/>
+				<command	id="com.scapatech.console.toolbaritem.newTest"		commandId="com.scapatech.console.commands.newTest"		mnemonic="T"/>
+				<!--<command	id="com.scapatech.console.toolbaritem.newWorkflow"	commandId="com.scapatech.console.commands.newWorkflow"	mnemonic="W"/>
+				<command	id="com.scapatech.console.toolbaritem.newScenario"	commandId="com.scapatech.console.commands.newScenario"	mnemonic="S"/>-->
+				<command	id="com.scapatech.console.toolbaritem.newTask"		commandId="com.scapatech.console.commands.newTask"		mnemonic="C"/>
+				<command	id="com.scapatech.console.toolbaritem.newResultsDb"	commandId="com.scapatech.console.commands.newResultsDb"	mnemonic="R"/>
+				<command	commandId="org.eclipse.ui.file.save"/>
+				<command	commandId="org.eclipse.ui.file.saveAll"/>
+			</toolbar>
+			
+			<toolbar id="com.scapatech.console.toolbar.edit">
+				<!--<command	commandId="org.eclipse.ui.edit.cut"/>
+				<command	commandId="org.eclipse.ui.edit.copy"/>
+				<command	commandId="org.eclipse.ui.edit.paste"/>
+				<command	commandId="org.eclipse.ui.edit.delete"/>-->
+	    	</toolbar>
+	    	
+	    	<toolbar id="com.scapatech.console.toolbar.view">
+		    	<command	id="com.scapatech.console.toolbaritem.viewTree"			commandId="com.scapatech.console.commands.viewTree"		style="toggle" />
+		    	<command	id="com.scapatech.console.toolbaritem.zoom"				commandId="com.scapatech.console.commands.zoom"		style="toggle" />
+		    	<command	id="com.scapatech.console.toolbaritem.info"			commandId="com.scapatech.console.commands.info" />
+		    	<!--<command	id="com.scapatech.console.toolbaritem.find"			commandId="com.scapatech.console.commands.find" />-->
+		    	<!--<command	id="com.scapatech.console.toolbaritem.import"		commandId="com.scapatech.console.commands.import" />
+		    	<command	id="com.scapatech.console.toolbaritem.export"		commandId="com.scapatech.console.commands.export" />-->
+		    	<!--<command	id="com.scapatech.console.toolbaritem.licensing"	commandId="com.scapatech.console.commands.licensing" />-->
+			</toolbar>
+			
+			<toolbar id="com.scapatech.console.toolbar.test">
+		    	<command	id="com.scapatech.console.toolbaritem.run"		commandId="com.scapatech.console.commands.runTest" />
+		    	<command	id="com.scapatech.console.toolbaritem.stop"		commandId="com.scapatech.console.commands.stopTest" />
+		    	<!--<command	id="com.scapatech.console.toolbaritem.abort"	commandId="com.scapatech.console.commands.abortTest" />-->
+			</toolbar>
+			
+			<toolbar id="com.scapatech.console.toolbar.component" />
+
+		</menuContribution>
+		
+		<menuContribution	locationURI="menu:org.eclipse.ui.main.menu">
+		
+			<menu	id="com.scapatech.console.menu.view" label="%VIEW_MENU_NAME">
+	 			
+	 			<command	id="com.scapatech.console.menuitem.viewTree"		commandId="com.scapatech.console.commands.viewTree"		style="toggle" />
+	 			<command	id="com.scapatech.console.menuitem.zoom"			commandId="com.scapatech.console.commands.zoom"			style="toggle" />
+	 			<command	id="com.scapatech.console.menuitem.viewProjects"	commandId="com.scapatech.console.commands.viewProjects"	style="toggle" />
+				<!--<command	id="com.scapatech.console.menuitem.viewTasks"		commandId="com.scapatech.console.commands.viewTasks"	style="toggle" />-->
+				<command	id="com.scapatech.console.menuitem.viewResults"		commandId="com.scapatech.console.commands.viewResults"	style="toggle" />
+				<!--<command	id="com.scapatech.console.menuitem.viewRuntime"		commandId="com.scapatech.console.commands.viewRuntime"	style="toggle" />-->
+				<!--<command	id="com.scapatech.console.menuitem.viewStdTemplates"		commandId="com.scapatech.console.commands.viewStdTemplates"	style="toggle" />-->
+				<command	id="com.scapatech.console.menuitem.viewCusTemplates"		commandId="com.scapatech.console.commands.viewCusTemplates"	style="toggle" />
+				<command	id="com.scapatech.console.menuitem.licensing"		commandId="com.scapatech.console.commands.licensing" />
+				<command	id="com.scapatech.console.menuitem.info"			commandId="com.scapatech.console.commands.info" />
+				<!--<command	id="com.scapatech.console.menuitem.find"			commandId="com.scapatech.console.commands.find" />-->
+				<command	id="com.scapatech.console.menuitem.showIds"			commandId="com.scapatech.console.commands.showIds"		style="toggle" />
+				<command	id="com.scapatech.console.menuitem.viewMinTree"		commandId="com.scapatech.console.commands.viewMinTree"	style="toggle" />
+				<!--<command	id="com.scapatech.console.menuitem.useAdvRunView"	commandId="com.scapatech.console.commands.useAdvRunView"	style="toggle" />-->
+				<command	id="com.scapatech.console.menuitem.refresh"			commandId="com.scapatech.console.commands.refresh" />
+				<command	id="com.scapatech.console.menuitem.autoRefresh"		commandId="com.scapatech.console.commands.autoRefresh" 	style="toggle" />
+			</menu>
+	  	
+	  		<menu id="com.scapatech.console.menu.test" label="%TEST_MENU_NAME">
+				<command	id="com.scapatech.console.menuitem.run"			commandId="com.scapatech.console.commands.runTest" />
+				<command	id="com.scapatech.console.menuitem.stop"		commandId="com.scapatech.console.commands.stopTest" />
+				<command	id="com.scapatech.console.menuitem.abort"		commandId="com.scapatech.console.commands.abortTest" />
+				<command 	id="com.scapatech.console.menuitem.complete"	commandId="com.scapatech.console.commands.completeTest" />
+				<command	id="com.scapatech.console.menuitem.debugTest"	commandId="com.scapatech.console.commands.debugTest" />
+			</menu>
+			
+			<menu id="com.scapatech.console.menu.component" label="%COMPONENT_MENU_NAME" />
+			
+		</menuContribution>
+      
+	</extension>
+	
+	<extension point="org.eclipse.help.toc">
+      <toc
+            file="help/generated_toc/toc.xml"
+            primary="true">
+      </toc>
+   </extension>
+   
+</plugin>
