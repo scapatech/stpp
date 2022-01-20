@@ -1,0 +1,1249 @@
+/*
+ * Created on 06-Oct-2011
+ */
+package com.scapatech.controller;
+
+import java.io.BufferedReader;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Hashtable;
+
+import com.scapatech.controller.dataservice.stppdb.FileSTPPDB;
+import com.scapatech.controller.projects.SCLegacyProject;
+import com.scapatech.controller.projects.SCProject;
+import com.scapatech.controller.projects.SCProjectsHelper;
+import com.scapatech.japi.ScapaJapi;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.utils.Utilities;
+import com.scapatech.utils.application.Application;
+import com.scapatech.utils.logger.FileLogger;
+import com.scapatech.utils.logger.Logger;
+/**
+ * @author Neil Sanderson
+ */
+public class SCController implements Runnable
+{
+	public static final boolean ALWAYS_RUN_TESTCONTROLLERS_IN_PROCESS = false;
+	
+	public static final String SCAPA_CONTROLLER_NAME 	= "ScapaController";
+	
+	public static final String RUNNING_TESTS_DIRECTORY 	= "running";
+	public static final String RUNTIME_FILE_EXTENSION 	= "test";
+	
+	public static final String RESULTS_DIRECTORY		= "results";	// legacy results files (from Scapa 3)
+	public static final String RESULTS_FILE_EXTENSION 	= "db";			// legacy results files (from Scapa 3)
+	
+	public static final String TASKS_DIRECTORY			= "tasks";
+	public static final String TASK_FILE_EXTENSION		= "task";
+	
+	public static final String PROJECTS_DIRECTORY				= "projects";
+	public static final String PROJECT_FILE_EXTENSION			= "prj";
+	public static final String SNAPSHOT_FILE_EXTENSION			= "snp";
+	public static final String TEST_STPPDB_FILE_EXTENSION		= "tdb";
+	public static final String RESULTSDB_FILE_EXTENSION			= "rdb";
+	
+	public static final String LEGACY_PROJECTS_DIRECTORY	= "legacy_projects";
+	
+	public static final String [] workspaceLocationEnv = new String[]{"SCAPA_CONTROLLER_WORKSPACE", "PROGRAMDATA", "ALLUSERSPROFILE", "USERPROFILE", "SCAPA_INST", "HOMEDRIVE"};
+	
+	public static final String STANDARD_TEMPLATES_PROJECT_ID	= "%%%__STANDARD_TEMPLATES__%%%";
+	public static final String STANDARD_TEMPLATES_PROJECT_FILENAME	= "stdtmpl.prj";
+
+	public static final String CUSTOM_TEMPLATES_PROJECT_ID	= "%%%__CUSTOM_TEMPLATES__%%%";
+	public static final String CUSTOM_TEMPLATES_PROJECT_FILENAME	= "custmpl.prj";
+	
+	static ThreadGroup threadGroup = new ThreadGroup(SCAPA_CONTROLLER_NAME);
+	
+	public ScapaJapi scapi;
+	public Logger logger;
+	
+	public SCResultsDatabases resultsDatabases;
+	
+	SCSnapshotQueries snapshotQueries;
+	SCTasks tasks;
+	
+	String workspace;
+	
+	int port = SCProtocol.SC_DEFAULT_PORT;
+	
+	boolean ok = true;
+	
+	String stppdbPath = null;
+	
+	boolean tmpController = false;	// A tmpController terminates itself when it has no more active connections 
+	Hashtable<SCConnection, Thread>activeConnections = new Hashtable<SCConnection, Thread>();
+	boolean paused = false;
+	
+	Hashtable<String, Application> applications = new Hashtable<String, Application>();
+	
+	public static void main(String[] args)
+    {
+		SCController sc = new SCController(args);
+		
+		if (sc.ok)
+			sc.run();
+		
+		System.exit(sc.ok ? 0:1);
+    }
+    
+    public SCController(String []args)
+    {
+    	scapi = new ScapaJapi();
+    	
+    	resultsDatabases = new SCResultsDatabases(this);
+    	snapshotQueries = new SCSnapshotQueries(this);
+    	tasks = new SCTasks();
+    	
+    	logger = new FileLogger(SCAPA_CONTROLLER_NAME);
+    	int argsCount = 4;
+    	
+    	try 
+		{	
+			logger.setLogLevel(args[3].equalsIgnoreCase("NULL") ? logger.getLogLevel() : Integer.parseInt(args[3]));	// try to pick up the log level as early as possible
+		}
+		catch(Exception e){}
+    	logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
+    	
+		if (args.length != argsCount && args.length != 0)
+		{
+			logger.error(SCAPA_CONTROLLER_NAME, "Invalid command-line arguments. There must be 0 or " + argsCount + " arguments. In the latter case they must specify RootDir, Workspace, Port and LogLevel in that order. Use \"NULL\" for any argument to use application default value");
+			ok = false;
+		}
+		else
+		{
+			try
+			{
+				for (int i=0; i<argsCount; i++)
+				{
+					String value = null;
+					
+					if (args.length > i)
+						value = args[i].equalsIgnoreCase("NULL") ? null : args[i];
+					
+					switch (i)
+					{
+						case 0:
+							
+							if (value == null)
+								Utilities.setStdPath(Utilities.getEnvironmentVariable(Utilities.SCAPA_ROOT_ENVAR, null));
+							else
+								Utilities.setStdPath(value);
+							
+							logger.log(SCAPA_CONTROLLER_NAME, "RootDir: [" + Utilities.getStdPath() + "]");
+							
+							break;
+							
+						case 1:
+					    	if (value == null)
+					    	{
+					    		int envIndex = 0;
+					    		
+					    		while (workspace == null && envIndex < workspaceLocationEnv.length)
+					    		{
+					    			String msgBase = "Determining default workspace location. Checking environment variable " + workspaceLocationEnv[envIndex];
+					    			
+					    			workspace = Utilities.getEnvironmentVariable(workspaceLocationEnv[envIndex], null);
+					    			
+					    			if (workspace != null)
+					    			{
+					    				msgBase += ". Value = \"" + workspace + "\"";
+					    				
+					    				workspace = workspace + (workspace.endsWith("\\") || workspace.endsWith("/") ? "" : "\\") + "Scapa\\Controller";
+					    				
+					    				if (!createWorkspace(workspace))
+					    				{
+					    					workspace = null;
+					    					logger.warning(SCAPA_CONTROLLER_NAME, msgBase + ". Not suitable. Cannot create workspace structure.");
+					    				}
+					    				else
+					    					logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Succeeded. Workspace is valid.");
+					    			}
+					    			else
+					    				logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Not Found.");
+					    			
+					    			envIndex++;
+					    		}
+					    		
+					    		if (workspace == null)
+					    		{
+					    			StringBuffer envDesc = new StringBuffer();
+					    			
+					    			for (envIndex=0; envIndex<workspaceLocationEnv.length; envIndex++)
+					    				envDesc.append((envIndex > 0 ? ", " : "") + workspaceLocationEnv[envIndex]);
+					    			
+					    			logger.error(SCAPA_CONTROLLER_NAME, "Cannot determine default Scapa Controller workspace location from selection of standard Windows environment variables: (" + envDesc + ")");
+					    			ok = false;
+					    		}
+					    	}
+					    	else
+					    	{
+								workspace = value;
+								
+								if (!createWorkspace(workspace))
+								{
+									logger.error(SCAPA_CONTROLLER_NAME, "Specified workspace: \"" + workspace + "\" is not suitable. Cannot create workspace structure.");
+									ok = false;
+								}
+					    	}
+					    	
+					    	logger.log(SCAPA_CONTROLLER_NAME, "Workspace: [" + workspace + "]");
+					    	
+							break;
+						case 2:
+							
+							if (value != null)
+								try
+								{
+									port = Integer.parseInt(value);
+								}
+								catch(Exception e)
+								{
+									logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for port number. Default port will be used.");
+								}
+								
+							logger.log(SCAPA_CONTROLLER_NAME, "Port: [" + port + "]");
+							
+							break;
+							
+						case 3:
+
+							if (value != null)
+								try
+								{
+									logger.setLogLevel(Integer.parseInt(value));
+								}
+								catch(Exception e)
+								{
+									logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for log level. Default log level will be used.");
+								}
+							
+							logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
+							
+							break;
+					}
+				}
+			}
+			catch(Exception e)
+			{
+				logger.error(SCAPA_CONTROLLER_NAME, "Unexpected exception while parsing command-line arguments", e);
+				ok = false;
+			}
+		}
+		
+		if (ok)
+			logger.log(SCAPA_CONTROLLER_NAME, "Successfully Initialised!");
+		else
+			logger.error(SCAPA_CONTROLLER_NAME, "Initialisation Failed!");
+    }
+    
+    public SCController(String name)
+    {
+    	tmpController = true;
+    	
+    	resultsDatabases = new SCResultsDatabases(this);
+    	snapshotQueries = new SCSnapshotQueries(this);
+    	
+    	logger = new FileLogger(SCAPA_CONTROLLER_NAME + "_" + name); 
+		workspace = "C:\\ProgramData\\Scapa\\Executor\\" + name;
+
+		port = 0;
+		
+		if (!createWorkspace(workspace))
+		{
+			logger.error(SCAPA_CONTROLLER_NAME, "Specified workspace: \"" + workspace + "\" is not suitable. Cannot create workspace structure.");
+			ok = false;
+		}
+		
+		if (ok)
+			logger.log(SCAPA_CONTROLLER_NAME, "Successfully Initialised!");
+		else
+			logger.error(SCAPA_CONTROLLER_NAME, "Initialisation Failed!");
+	}
+    
+    public void setTmpController(boolean tmpController)
+    {
+    	this.tmpController = tmpController;
+    }
+    
+	class Janitor implements Runnable
+	{
+		public void run()
+		{
+			while (ok)
+			{
+				SCWorkspace.cleanRunningTests(SCController.this);
+				
+				SCWorkspace.cleanSnapshots(SCController.this);
+				
+				for (int i=0; i<30 && ok; i++)
+					try
+					{
+						Thread.sleep(500);
+					}
+					catch(Exception e){}
+			}
+		}
+	}
+	
+    public void run()
+	{
+		String methodDesc = SCAPA_CONTROLLER_NAME + " - Main Service Loop";
+		
+		Thread janitorThread = null;
+		
+    	try
+		{
+    		logger.log(methodDesc, "Started");
+    		
+    		ServerSocket serverSocket = new ServerSocket(port);
+			serverSocket.setSoTimeout(1500);
+			port = serverSocket.getLocalPort();
+			
+			try
+			{
+    			Janitor janny = new Janitor();
+    			
+    			janitorThread = new Thread(threadGroup, janny);
+    			janitorThread.setName(janny.getClass().getSimpleName() + ":" + janny.hashCode());
+    			janitorThread.start();
+			}
+    		catch (Exception e)
+			{
+    			logger.error(SCAPA_CONTROLLER_NAME, "Unexpected exception starting " + Janitor.class.getSimpleName(), e);
+    			ok = false;
+			}
+    		
+    		if (ok)
+    		{
+	    		logger.log(methodDesc, "Listening for connection requests on port " + port + "...");
+				
+				while (ok)
+				{
+					try
+					{
+						if (paused)
+							Thread.sleep(223);
+						else
+						{
+							SCConnection connection = new SCConnection(this, serverSocket.accept());
+							
+							logger.log(methodDesc, "Received connection request - Created new connection: " + connection.getClass().getSimpleName() + ":" + connection.hashCode());
+			
+							Thread t = new Thread(threadGroup, connection);
+							t.setName(connection.getClass().getSimpleName() + ":" + connection.hashCode());
+
+							activeConnections.put(connection, t);
+							
+							//System.out.println("+ size: " + activeConnections.size());
+							
+							t.start();
+						}
+					}
+					catch (SocketTimeoutException e){}
+					
+					Enumeration<SCConnection> connections = activeConnections.keys();
+					
+					while (connections.hasMoreElements())
+					{
+						SCConnection connection = connections.nextElement();
+						Thread t = activeConnections.get(connection);
+						
+						if (t == null || !t.isAlive())
+						{
+							activeConnections.remove(connection);
+							
+							//System.out.println("- size: " + activeConnections.size());
+						}
+					}
+
+					if (activeConnections.size() == 0 && tmpController)
+					{
+						ok = false;
+						logger.error(SCAPA_CONTROLLER_NAME, "No more active connections - Controller will terminate");
+					}
+				}
+    		}
+		}
+    	catch (Exception e)
+		{
+    		logger.error(SCAPA_CONTROLLER_NAME, "Unexpected fatal exception managing connections: [" + e.getClass().getName() + " (" + e.getMessage() + ")]");
+		}
+    	
+    	ok = false;
+    	
+    	if (janitorThread != null)
+    		try{janitorThread.join(1000);}catch(Exception ignore){}
+    	
+    	logger.log(methodDesc, "Completed");
+    	
+    	try
+    	{
+    		((FileLogger)logger).close();
+    	}
+    	catch (Exception e){}
+	}
+	
+	private boolean createWorkspace(String workspace)
+	{
+		//String methodDesc = SCAPA_CONTROLLER_NAME + " - createWorkspace";
+		
+		boolean success = false;
+		
+		File f = null;
+		
+		try
+		{
+			f = new File(workspace);
+			
+			if ((f.exists() || f.mkdirs()) && f.exists())
+			{
+				File customTemplates = new File(workspace + "\\" + SCController.CUSTOM_TEMPLATES_PROJECT_FILENAME);
+				
+				if (!customTemplates.exists())
+				{
+					File oldTemplates = new File(workspace + "\\wsptmpl.prj");
+					
+					if (oldTemplates.exists())
+					{
+						oldTemplates.renameTo(customTemplates);
+						customTemplates = oldTemplates;
+					}
+					else
+						SCProjectsHelper.createProject(SCAPA_CONTROLLER_NAME, this, CUSTOM_TEMPLATES_PROJECT_ID);
+				}
+				
+				success = true;
+				
+				for (int i=0; i<4 && success; i++)
+				{
+					success = false;
+					
+					f = new File(workspace + "\\" + (i==0?RUNNING_TESTS_DIRECTORY:(i==1?RESULTS_DIRECTORY:(i==2?TASKS_DIRECTORY:PROJECTS_DIRECTORY))));
+					
+					if ((f.exists() || f.mkdirs()) && f.exists())
+					{
+						try
+						{
+							File t = File.createTempFile(SCAPA_CONTROLLER_NAME + "InitTest", null, f);
+							
+							if (t != null)
+							{
+								if (t.exists())
+								{
+									FileWriter writer = new FileWriter(t);
+									writer.write("This is a temporary test file, created by the " + SCAPA_CONTROLLER_NAME + ". It can be ignored or deleted safely");
+									writer.flush();
+									writer.close();
+									
+									if (t.delete())
+									{
+										logger.log(SCAPA_CONTROLLER_NAME, "Successfully created and deleted workspace test file: \"" + t + "\"");
+										success = true;
+									}
+									else
+										logger.warning(SCAPA_CONTROLLER_NAME, "Failed to delete workspace test file : \"" + t + "\"");
+								}
+								else
+									logger.warning(SCAPA_CONTROLLER_NAME, "Failed to create workspace test file : \"" + t + "\"");
+							}
+							else
+								logger.warning(SCAPA_CONTROLLER_NAME, "Failed to create workspace test file in: \"" + f + "\"");
+						}
+						catch (Exception e)
+						{
+							logger.warning(SCAPA_CONTROLLER_NAME, "Failed to create workspace test file in: \"" + f + "\"", e);
+						}
+					}
+				}
+			}
+			
+			if (!success)
+				logger.warning(SCAPA_CONTROLLER_NAME, "Failed to find or create workspace directory: \"" + f + "\"");
+		}
+		catch (Exception e)
+		{
+			logger.warning(SCAPA_CONTROLLER_NAME, "Unexpected exception creating workspace directory structure in \"" + workspace + "\"", e);				
+		}
+		
+		return success;
+	}
+	
+	public boolean needsUpgrade(String methodDesc) throws SCException
+	{
+		boolean legacy = false;
+		
+		File legacyProjectsDir = new File(workspace + "\\" + SCController.LEGACY_PROJECTS_DIRECTORY);
+		
+		if (!legacyProjectsDir.exists())
+		{
+			File projectsDir = new File(workspace + "\\" + SCController.PROJECTS_DIRECTORY);
+			
+			if (projectsDir.exists())
+			{
+				File [] projects = projectsDir.listFiles();
+				boolean foundAProject = false;
+				
+				for (int i=0; i<projects.length && !foundAProject; i++)
+				{
+					if (foundAProject = projects[i].isDirectory() && new File(workspace + "\\" + SCController.PROJECTS_DIRECTORY + "\\" + projects[i].getName() + "\\.prj").exists())
+					{	
+						SCProject project = new SCProject(this, projects[i].getName());
+						legacy = project.isLegacy(methodDesc);
+						//SCProject.disconnectAll(methodDesc, project.getProjectOSFilePath(), false);
+					}
+				}
+				
+				if (!legacy)
+				{
+					File customTemplates = new File(workspace + "\\" + SCController.CUSTOM_TEMPLATES_PROJECT_FILENAME);
+					
+					if (customTemplates.exists())
+					{
+						SCLegacyProject custmplPrj = new SCLegacyProject(this, CUSTOM_TEMPLATES_PROJECT_ID);
+						legacy = custmplPrj.confirmAsLegacy(methodDesc);
+						//new SCLegacyProject(this, CUSTOM_TEMPLATES_PROJECT_ID).confirmAsLegacy(methodDesc);
+					}
+				}
+			}
+			else if (!projectsDir.mkdir())
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Unable to find (or create) "  + SCController.PROJECTS_DIRECTORY + " root folder in workspace");
+		}
+		
+		return legacy;
+	}
+	
+	public void upgradeWorkspace(String methodDesc, SCConnection conn) throws SCException
+	{
+		methodDesc += ".upgradeWorkspace";
+		SCException exc = null;
+		
+		paused = true; // Stop Controller from accepting new connections
+
+		try	// Wrap everything in a big try/catch so we can be pretty sure of reaching the end and setting pause = false again.
+		{
+			// Wait a few seconds for any other active connections to complete
+			/*
+			long start = System.currentTimeMillis();
+			while(activeConnections.size() > (conn == null ? 0 : 1) && (System.currentTimeMillis() - start) < 4000)
+				try{Thread.sleep(200);}catch(InterruptedException ignore){}
+
+			if (activeConnections.size() > 0 && (conn == null || activeConnections.size() > 1 || activeConnections.get(conn) == null))
+				exc = new SCException(SCProtocol.USEAGE_ERR, "Too many active connections detected");
+			*/
+			
+			if (exc == null)
+			{
+				// First, handle the 'projects' root folder - upgrading this means renaming it to 'legacy_projects' and creating a new empty 'projects' folder.
+				
+				File legacyProjectsDir = new File(workspace + "\\" + SCController.LEGACY_PROJECTS_DIRECTORY);
+				
+				if (!legacyProjectsDir.exists())
+				{
+					File projectsDir = new File(workspace + "\\" + SCController.PROJECTS_DIRECTORY);
+					
+					if (projectsDir.exists())
+					{
+						File [] projects = projectsDir.listFiles();
+						boolean foundAProject = false;
+						
+						for (int i=0; i<projects.length && !foundAProject; i++)
+						{
+							if (foundAProject = projects[i].isDirectory() && new File(workspace + "\\" + SCController.PROJECTS_DIRECTORY + "\\" + projects[i].getName() + "\\.prj").exists())
+							{	
+								SCProject project = new SCProject(this, projects[i].getName());
+								boolean legacy = project.isLegacy(methodDesc);
+								//SCProject.disconnectAll(methodDesc, project.getProjectOSFilePath(), false);
+		
+								if (legacy)
+								{
+									// We won't be able to rename the projects directory if there are active connections to any of the databases it contains.
+									
+									try
+									{
+										SCProject.disconnectAll(methodDesc, false);	// Disconnect all idle Project connections
+										
+										try
+										{
+											resultsDatabases.disconnectAllIdleConnections(methodDesc, conn);	// Disconnect all idle ResultsDb connections
+										}
+										catch (SCException e)
+										{
+											exc = new SCException(SCProtocol.USEAGE_ERR, "Active Results-Database connections detected", e);
+										}
+									}
+									catch (Exception e)
+									{
+										exc = new SCException(SCProtocol.USEAGE_ERR, "Active Project database connections detected", e);
+									}
+
+									if (exc == null)
+									{
+										if (projectsDir.renameTo(legacyProjectsDir))
+										{
+											if (new File(workspace + "\\" + SCController.PROJECTS_DIRECTORY).mkdir())
+											{
+												logger.log(methodDesc, "Projects folder upgrade succeeded - Legacy " + SCController.PROJECTS_DIRECTORY + " root folder renamed to '"  + SCController.LEGACY_PROJECTS_DIRECTORY + "' and new empty " + SCController.PROJECTS_DIRECTORY + " root folder created.");
+											}
+											else
+												exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to create new "  + SCController.PROJECTS_DIRECTORY + " root folder in workspace");
+										}
+										else
+											exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to rename '" + SCController.PROJECTS_DIRECTORY + "' to '" + SCController.LEGACY_PROJECTS_DIRECTORY + "'");
+									}
+								}
+								else
+									logger.log(methodDesc, "Projects folder has already been upgraded (no action taken)");
+							}
+						}
+					}
+					else if (!projectsDir.mkdir())
+						exc = new SCException(SCProtocol.INTERNAL_ERR, "Unable to find (or create) "  + SCController.PROJECTS_DIRECTORY + " root folder in workspace");
+				}
+				else
+					logger.log(methodDesc, "Legacy "  + SCController.PROJECTS_DIRECTORY + " root folder '" + SCController.LEGACY_PROJECTS_DIRECTORY + "' already exists in workspace (no action taken)");
+				
+				if (exc == null)
+				{
+					// Second, handle/upgrade the Custom-Templates database
+					
+					File customTemplates = new File(workspace + "\\" + SCController.CUSTOM_TEMPLATES_PROJECT_FILENAME);
+					
+					if (customTemplates.exists())
+					{
+						SCLegacyProject legacyCustmplPrj = new SCLegacyProject(this, CUSTOM_TEMPLATES_PROJECT_ID);
+						
+						if (legacyCustmplPrj.confirmAsLegacy(methodDesc))
+						{
+				    		// Do the Custom Templates database upgrade (into a new, temporary project).
+				    		
+				    		SCProject upgradedCustmplPrj = null;
+					    	String upgName = "%%%__CUSTOM_TEMPLATES_UPGRADED_TMP__%%%";
+					    	
+					    	// Find an unused name for the temporary project
+					    	File upg = new File(getWorkspace() + File.separator + SCController.PROJECTS_DIRECTORY + File.separator + upgName);
+					    	int index = 1;
+					    	while (upg.exists())
+					    	{
+					    		upgName = "%%%__CUSTOM_TEMPLATES_UPGRADED_TMP_" + index++ + "__%%%";
+					    		upg = new File(getWorkspace() + File.separator + SCController.PROJECTS_DIRECTORY + File.separator + upgName);
+					    	}
+					    	
+					    	try
+					    	{
+					    		// Do the database upgrade
+					    		
+						    	upgradedCustmplPrj = SCProjectsHelper.projectFromName(this, upgName);
+						    	upgradedCustmplPrj.createTables(methodDesc);
+						    	
+						    	ArrayList<SCException> toleratedExceptions = new ArrayList<SCException>();
+						    	
+						    	legacyCustmplPrj.dumpComponentsToProject(methodDesc, this, upgradedCustmplPrj, toleratedExceptions);
+						    	
+						    	legacyCustmplPrj.disconnectAll(methodDesc, legacyCustmplPrj.getProjectOSFilePath(), false);
+						    	SCProject.disconnectAll(methodDesc, upgradedCustmplPrj.getProjectOSFilePath(), false);
+					    	}
+					    	catch (Throwable t)
+					    	{
+					    		exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to upgrade legacy Custom-Templates database", t);
+					    	}
+					    	
+					    	if (exc == null && upgradedCustmplPrj != null)
+					    	{
+								// Make a backup of the legacy custom templates database (as a new project in the legacy_projects folder)
+						    	
+					    		String custmplBak = "%%%__CUSTOM_TEMPLATES_BACKUP__%%%";
+						    	
+						    	File bak = new File(workspace + File.separator + SCController.LEGACY_PROJECTS_DIRECTORY + File.separator + custmplBak);
+						    	index = 1;
+						    	while (bak.exists())
+						    	{
+						    		custmplBak = "%%%__CUSTOM_TEMPLATES_BACKUP_" + index++ + "__%%%";
+						    		bak = new File(workspace + File.separator + SCController.LEGACY_PROJECTS_DIRECTORY + File.separator + custmplBak);
+						    	}
+						    	
+						    	if (bak.mkdir())
+						    	{
+							    	File backupPrj = new File(bak.getPath() + File.separator + "." + SCController.PROJECT_FILE_EXTENSION);
+							    	try
+							    	{
+							    		Utilities.copyFile(customTemplates, backupPrj);
+							    	}
+							    	catch (Throwable t)
+							    	{
+							    		exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to copy/backup legacy Custom-Templates project file '" + SCController.CUSTOM_TEMPLATES_PROJECT_FILENAME + "' to '" + custmplBak + "'", t);
+							    	}
+						    	}
+						    	else
+						    		exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to create backup legacy Custom-Templates project folder '"  + custmplBak + "' in workspace");
+		
+					    		if (exc == null)
+					    		{
+					    			// Copy the upgraded database (from the temporary project) over the original Custom Templates database	
+					    			
+					    			try
+							    	{
+							    		Utilities.copyFile(new File(upgradedCustmplPrj.getProjectOSFilePath()), customTemplates);
+							    		
+							    		logger.log(methodDesc, "Custom-Templates database '" + customTemplates.getPath() + "' upgraded successfully");
+							    	}
+							    	catch (Throwable t)
+							    	{
+							    		exc = new SCException(SCProtocol.INTERNAL_ERR, "Failed to copy upgraded Custom-Templates project file '" + upgName + "\\." + SCController.PROJECT_FILE_EXTENSION + "' to '" + SCController.CUSTOM_TEMPLATES_PROJECT_FILENAME + "'", t);
+							    	}
+					    		}
+					    	}
+					    	
+					    	// Delete the temporary project
+					    	try
+					    	{
+						    	if (conn != null && upgradedCustmplPrj != null)
+						    		SCProjectsHelper.deleteProject(methodDesc, conn, upgName);
+						    	else if (upg.exists()) 
+						    		Utilities.deleteFile(upg);
+					    	}
+					    	catch (Throwable t)
+					    	{
+					    		logger.warning(methodDesc, "Failed to delete temporary, upgraded, Custom-Templates project '" + upgName + "'", t);
+					    	}
+						}
+						else
+							logger.log(methodDesc, "Custom-Templates database '" + customTemplates.getPath() + "' has already been upgraded (no action taken)");
+					}
+				}
+				
+				if (exc == null)
+				{
+					// Finally we'll move the legacy results files (the ones in the Project's results folder) into their own archive legacy project 
+					
+					File legacyResultsDir = new File(workspace + "\\" + SCController.RESULTS_DIRECTORY);
+					
+					if (legacyResultsDir.exists())
+					{
+						File [] legacyStppdbFiles = legacyResultsDir.listFiles();
+						
+						if (legacyStppdbFiles.length > 0)
+						{
+				    		String resultsBak = "%%%__LEGACY_RESULTS_BACKUP__%%%";
+					    	
+					    	File bak = new File(workspace + File.separator + SCController.LEGACY_PROJECTS_DIRECTORY + File.separator + resultsBak);
+					    	int index = 1;
+					    	while (bak.exists())
+					    	{
+					    		resultsBak = "%%%__LEGACY_RESULTS_BACKUP__" + index++ + "__%%%";
+					    		bak = new File(workspace + File.separator + SCController.LEGACY_PROJECTS_DIRECTORY + File.separator + resultsBak);
+					    	}
+					    	
+					    	SCLegacyProject legacyResultsProject = new SCLegacyProject(this, resultsBak);
+					    	legacyResultsProject.createTables(methodDesc);
+					    	
+					    	File sourceFile, targetFile;
+					    	boolean live = false;
+					    	SCException resultsException = null;
+					    	
+							for (int i=0; i<legacyStppdbFiles.length; i++)
+							{
+								String name = legacyStppdbFiles[i].getName();
+								if (name.endsWith(".db"))
+								{
+									sourceFile = new File(legacyStppdbFiles[i].getPath());
+									
+									File shmFile = new File(sourceFile.getPath() + "-shm");
+									File walFile = new File(sourceFile.getPath() + "-wal");
+									
+									if (live = shmFile.exists() || walFile.exists())
+									{
+										try
+										{
+											resultsDatabases.disconnectAllIdleConnections(methodDesc, sourceFile, conn);
+											
+			    							int wConn = resultsDatabases.connect(methodDesc, conn, sourceFile, false);
+			    							resultsDatabases.disconnect(methodDesc, conn, wConn);
+
+			    							try
+			    							{
+			    								for (int z=0; z<20 && live; z++)
+			    								{
+			    									Thread.sleep(100);
+			    									live = shmFile.exists() || walFile.exists();
+			    								}
+			    							}
+			    							catch(InterruptedException ignore){}
+										}
+										catch (SCException e)
+										{
+											resultsException = e;
+										}
+									}
+									
+									if (!live)
+									{
+		    							int dotIndex = name.lastIndexOf(".");
+										name = name.substring(0, dotIndex);
+										name += "." + SCController.TEST_STPPDB_FILE_EXTENSION;
+									
+										targetFile = new File(bak.getPath() + File.separator + name);
+									
+										Utilities.copyFile(sourceFile, targetFile);
+										
+										sourceFile.delete();
+									}
+									else
+										logger.warning(methodDesc, "Unable to archive Results Database:[" + sourceFile.getPath() + "] - Active connections detected.", resultsException);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		catch (Throwable t)
+		{
+			exc = new SCException(SCProtocol.INTERNAL_ERR, "Unexpected Problem", t);
+		}
+		
+		paused = false;	// Resume Controller accepting new connections
+		
+		if (exc != null)
+			throw exc;
+	}
+	
+	public String getWorkspace()
+	{
+		return workspace;
+	}
+	
+	public Logger getLogger()
+	{
+		return logger;
+	}
+	
+	public ScapaJapi getScapi()
+	{
+		return scapi;
+	}
+	
+	public int getPort()
+	{
+		return port;
+	}
+	
+	public Application getApplication(String id) throws SCException
+	{
+		Application application = applications.get(id);
+		
+		if (application == null)
+		{
+			try
+			{
+				applications.put(id, application = new Application(id));
+			}
+			catch (Exception e)
+			{
+				throw new SCException(SCProtocol.USEAGE_ERR, "Cannot construct " + Application.class.getSimpleName(), e);
+			}
+		}
+		
+		return application;
+	}
+	
+	public int getTestControllerPort(String testID) throws FileNotFoundException, IOException
+    {
+    	return getTestControllerPort(new File(getWorkspace() + "\\" + RUNNING_TESTS_DIRECTORY + "\\" + testID + "." + RUNTIME_FILE_EXTENSION));
+    }
+    
+    public int getTestControllerPort(File runtimeFile) throws FileNotFoundException, IOException
+    {
+    	int result = 0;
+    	
+    	if (runtimeFile.exists())
+    	{
+    		BufferedReader reader = new BufferedReader(new FileReader(runtimeFile));
+    		
+    		result = Integer.parseInt(reader.readLine());
+    		
+    		reader.close();
+    	}
+    		
+    	return result;
+    }
+    
+    public String getTestControllerClasspath()
+    {
+    	String pluginsDir = new File(Utilities.getStdPath()).getParent();
+    	
+    	StringBuffer classpath = new StringBuffer();
+    	
+    	String version = Utilities.getVersion();
+    	version = version==null ? "" : ("_" + version);
+    		
+    	classpath.append("\"");
+    	classpath.append(pluginsDir + "\\com.scapatech.controller" + version + "\\runtime\\controller.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.sdom" + version + "\\runtime\\sdom.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.sdom" + version + "\\runtime\\comsunxml.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\utils.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.23.1.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\b2j.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\data_service.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\scapajapi.jar");
+    	classpath.append(";");
+    	classpath.append(pluginsDir + "\\com.scapatech.engine" + version + "\\runtime\\engine.jar");
+    	classpath.append("\"");
+    	
+    	return classpath.toString();
+    }
+    
+    private static String [] parseProjectComponentRef(String ref)
+    {
+    	if (ref.length() < (260 + 1 + 32))	// MAX_PATH + '\' + max-componentId-length.
+    	{
+    		if (!(ref.startsWith("<?xml ") && ref.endsWith("</usecase>"))) // ref is small, but it could still be raw Task xml.
+    		{
+				int lastBackSlashIndex = ref.lastIndexOf("/");
+				
+				if (lastBackSlashIndex > 0)
+				{
+					String projectName = ref.substring(0, lastBackSlashIndex);
+					String componentId = ref.substring(lastBackSlashIndex + 1);
+					
+					if (componentId.length() <= 32)
+						return new String[]{projectName, componentId};
+				}
+    		}
+    	}
+    	
+    	return null;
+    }
+
+    public static String fetchTaskFromProjectComponentRef(String ref, ScapaJapiController controller)
+    {
+    	String result = ref;
+    	String [] projComp = parseProjectComponentRef(ref);
+    	
+    	if (projComp != null)
+    	{
+    		try
+    		{
+    			result = controller.projectGetComponentBehaviour(projComp[0], projComp[1]);
+    		}
+    		catch (ScapaJapiException e)
+    		{
+    			
+    		}
+    	}
+    	
+    	return result;
+    }
+    
+    public static String fetchTaskFromProjectComponentRef(String ref, String controllerHost, int controllerPort)
+    {
+    	String result = ref;
+    	String [] projComp = parseProjectComponentRef(ref);
+    	
+    	if (projComp != null)
+    	{
+	    	ScapaJapiController controller = null;
+	    	
+	    	try
+	    	{
+	    		controller = new ScapaJapi().controllerConnect(controllerHost, controllerPort);
+	    		result = controller.projectGetComponentBehaviour(projComp[0], projComp[1]);
+	    	}
+			catch (ScapaJapiException e)
+			{
+				//e.printStackTrace();
+				//throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to convert possible Project/Component reference into Task", e);
+			}
+	    	
+	    	if (controller != null)
+	    		try{controller.disconnect();}catch(Exception ignore){}
+    	}
+    	
+		return result;
+    }
+    
+    public static String receiveString(DataInputStream in) throws IOException
+    {
+    	int size = in.readInt();
+		byte [] bytes = new byte[size];
+		in.readFully(bytes, 0, size);
+		
+		try
+		{
+			return new String(bytes, Utilities.TEXT_ENCODING);
+		}
+		catch (UnsupportedEncodingException e)
+		{
+			throw new IOException(e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
+		}
+    }
+    
+    public static long receiveLong(DataInputStream in) throws IOException
+    {
+    	return Long.parseLong(receiveString(in));
+    }
+    
+    public static float receiveFloat(DataInputStream in) throws IOException
+    {
+    	return Float.parseFloat(receiveString(in));
+    }
+
+    public static void sendString(DataOutputStream out, String data) throws IOException
+    {
+    	try
+    	{
+    		byte [] bytes = data.getBytes(Utilities.TEXT_ENCODING);
+    	
+    		sendBytes(out, bytes, bytes.length);
+    	}
+    	catch(UnsupportedEncodingException e)
+    	{
+    		throw new IOException(e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
+    	}
+    }
+    
+    public static void sendBytes(DataOutputStream out, byte[] bytes, int size) throws IOException
+    {
+		out.writeInt(size);						
+      	if (size > 0)
+      		out.write(bytes, 0, size);
+      	out.flush();
+    }
+    
+    public static void sendLong(DataOutputStream out, long data) throws IOException
+    {
+    	sendString(out, "" + data);
+    }
+    
+    public static void sendFloat(DataOutputStream out, float data) throws IOException
+    {
+    	sendString(out, "" + data);
+    }
+    
+    public static void returnString(DataOutputStream out, String data) throws IOException
+    {
+		writeSuccess(out);
+		sendString(out, data);
+    }
+    
+    public static void returnInt(DataOutputStream out, int data) throws IOException
+    {
+		writeSuccess(out);
+		out.writeInt(data);
+		out.flush();
+    }
+    
+    public static void returnLong(DataOutputStream out, long data) throws IOException
+    {
+    	returnString(out, "" + data);
+    }
+
+    public static void returnFloat(DataOutputStream out, float data) throws IOException
+    {
+    	returnString(out, "" + data);
+    }
+
+    public static void returnBool(DataOutputStream out, boolean data) throws IOException
+    {
+		writeSuccess(out);
+		out.writeBoolean(data);
+		out.flush();
+    }
+
+    public static void writeSuccess(DataOutputStream out) throws IOException
+    {
+    	out.writeInt(0);
+    	out.flush();
+    }
+    
+	public void writeFailure(String methodDesc, DataOutputStream out, int type, String failureMessage) throws IOException
+	{
+		failureMessage = failureMessage == null || failureMessage.trim().length() == 0 ? "No error message available" : failureMessage.trim();
+		
+		writeFailure(out, type, failureMessage);
+		
+		getLogger().error(methodDesc, failureMessage);
+	}
+
+    public static void writeFailure(DataOutputStream out, int type, String failureMessage) throws IOException
+	{
+		failureMessage = failureMessage == null || failureMessage.trim().length() == 0 ? "No error message available" : failureMessage.trim();
+		
+		int len = failureMessage.length();
+		
+		out.writeInt(type);
+		out.writeInt(len);
+		out.flush();
+		out.write(failureMessage.getBytes(), 0, len);
+		out.flush();
+	}
+	
+	public static void receiveSuccess(DataInputStream in, String opDesc) throws IOException, SCException
+	{
+      	int errorTypeCode = in.readInt();
+      	
+      	if (errorTypeCode != 0)
+      	{
+      		String errorMsg = opDesc + " Failed";
+      		
+	    	int errorMsgLen = in.readInt();
+	    	
+	    	if (errorMsgLen > 0)
+	    	{
+				byte [] errorMsgBytes = new byte[errorMsgLen];
+				in.readFully(errorMsgBytes, 0, errorMsgLen);
+				errorMsg += " - " + new String(errorMsgBytes);
+	    	}
+	    	
+	    	throw new SCException(errorTypeCode, errorMsg);
+     	}
+	}
+	
+	public static String receiveSuccessString(DataInputStream in, String opDesc) throws IOException, SCException
+	{
+		receiveSuccess(in, opDesc);
+		return receiveString(in);
+	}
+	
+	public static int receiveSuccessInt(DataInputStream in, String opDesc) throws IOException, SCException
+	{
+		receiveSuccess(in, opDesc);
+		return in.readInt();
+	}
+	
+	public static boolean receiveSuccessBool(DataInputStream in, String opDesc) throws IOException, SCException
+	{
+		receiveSuccess(in, opDesc);
+		return in.readBoolean();
+	}
+	
+	public static long receiveSuccessLong(DataInputStream in, String opDesc) throws IOException, SCException
+	{
+		String received = "";
+		
+		try
+		{
+			return Long.parseLong(received = receiveSuccessString(in, opDesc));
+		}
+		catch (NumberFormatException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to parse string '" + received + "' as a long");
+		}
+	}
+	
+	/*
+	public static SCException getSCException(int type, String msg, Exception e)
+	{
+		return new SCException(type, msg, e);
+	}
+	*/
+	
+	public void logString(String methodDesc, int logLevel, String name, String thing)
+	{
+		if (logger.getLogLevel() >= logLevel)
+		{
+			switch (logLevel)
+			{
+			case Logger.ERROR:
+				getLogger().error(methodDesc, name + ":['" + thing + "']");
+				break;
+			case Logger.WARNING:
+				getLogger().warning(methodDesc, name + ":['" + thing + "']");
+				break;
+			case Logger.INFO:
+				getLogger().log(methodDesc, name + ":['" + thing + "']");
+				break;
+			case Logger.VERBOSE:
+				getLogger().verbose(methodDesc, name + ":['" + thing + "']");
+				break;
+			default:
+				getLogger().debug(methodDesc, name + ":['" + thing + "']");
+				break;
+			}
+		}
+	}
+	
+	public void logTruncatedString(String methodDesc, int logLevel, String name, String thing)
+	{
+		if (logger.getLogLevel() >= logLevel)
+		{
+			int MAXLEN = 512;
+			logString(methodDesc, logLevel, name, (logger.getLogLevel() > Logger.VERBOSE || thing.length() < MAXLEN) ? thing : (thing.substring(0, MAXLEN) + "...<truncated>"));
+		}
+	}
+
+	public void logStringArray(String methodDesc, int logLevel, String name, String [] things)
+	{
+		if (logger.getLogLevel() >= logLevel)
+		{
+			StringBuffer buf = new StringBuffer();
+			for (int i=0; i<things.length; i++)
+				buf.append((i==0?"":",") + things[i]);
+		
+			logString(methodDesc, logLevel, name, buf.toString());
+		}
+	}
+
+	public void logStringArrayList(String methodDesc, int logLevel, String name, ArrayList<String> things)
+	{
+		if (logger.getLogLevel() >= logLevel)
+		{
+			int size = things.size();
+			StringBuffer buf = new StringBuffer();
+			for (int i=0; i<size; i++)
+				buf.append((i==0?"":",") + things.get(i));
+		
+			logString(methodDesc, logLevel, name, buf.toString());
+		}
+	}
+	
+	public static String padIndex(long paddy)
+	{
+		//long thousands = 3 + (3 * (paddy/1000)); 
+		String padStr = "" + paddy;
+		//while (padStr.length() < thousands)
+		//	padStr = "0" + padStr;
+		
+		return padStr;
+	}
+	
+    // We allow single quote characters in item names and descriptions, but that means we have to escape 
+    // them (by replacing each single quote with a pair of single quotes) before using them in sql
+    public static String escapeSingleQuotes(String str)
+    {
+    	StringBuffer buffy = new StringBuffer(str);
+    	int len = buffy.length();
+    	int quindex = buffy.indexOf("'");
+    	
+    	while (quindex >= 0 && quindex < len)
+    	{
+    		buffy.insert(quindex, "'");
+    		len += 1;
+    		quindex += 2;
+    		
+    		if (quindex < len)
+    			quindex = buffy.indexOf("'", quindex);
+    	}
+    	
+    	return buffy.toString();
+    }
+
+
+}
