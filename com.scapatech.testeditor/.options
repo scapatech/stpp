@@ -1,0 +1,13 @@
+com.scapatech.testeditor/debug = false
+com.scapatech.testeditor/debug/error = true
+com.scapatech.testeditor/debug/warning = true
+com.scapatech.testeditor/debug/verbose = false
+com.scapatech.testeditor/debug/info = false
+com.scapatech.testeditor/debug/debug = false
+com.scapatech.testeditor/debug/showthread = true
+com.scapatech.testeditor/debug/showclass = true
+com.scapatech.testeditor/debug/configuration = true
+com.scapatech.testeditor/debug/show_xml = false
+com.scapatech.testeditor/debug/stdout2file = false
+com.scapatech.testeditor/debug/debug2logger = false
+

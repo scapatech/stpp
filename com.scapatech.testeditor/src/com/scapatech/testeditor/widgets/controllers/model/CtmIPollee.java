@@ -1,0 +1,22 @@
+package com.scapatech.testeditor.widgets.controllers.model;
+
+import java.util.ArrayList;
+
+import org.eclipse.swt.widgets.Display;
+
+import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+
+public interface CtmIPollee
+{
+	public boolean isPollable();
+	
+	public Display getDisplay();
+	
+	public void refreshElements(ArrayList<CtmElement> modelElements);
+	
+	public boolean isPolleeExpanded(CtmElement modelElement);
+	
+	public boolean isPolleeHidden(CtmElement modelElement);
+	
+	public CtmElement getVisibleRoot();
+}

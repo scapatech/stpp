@@ -1,0 +1,376 @@
+package com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales;
+
+import java.util.ArrayList;
+import java.util.Hashtable;
+
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
+
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.RunningTest;
+import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
+import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
+import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
+import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
+import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
+
+public class Scales extends Composite
+{
+	RunWidget parentRunWidget;
+	
+	public static final int CONCURRENCY_SCALE 		= 0;
+	public static final int THROUGHPUT_SCALE 		= 1;
+	public static final int RESPONSE_TIME_SCALE		= 2;
+	public static final int FAILED_APIS_SCALE 		= 3;
+	public static final int ITERATIONS_SCALE 		= 4;
+	public static final int AGENTS_SCALE 			= 5;
+	public static final int TEST_SCALES_COUNT		= 6;
+	
+	public static final int PERCENT_SCALE 	= 0;
+	public static final int BYTES_SCALE		= 1;
+	public static final int KBYTES_SCALE	= 2;
+	public static final int MBYTES_SCALE	= 3;
+	public static final int GBYTES_SCALE	= 4;
+	public static final int PERSEC_SCALE	= 5;
+	public static final int SECS_SCALE		= 6;
+	public static final int QLEN_SCALE		= 7;
+	public static final int COUNT_SCALE		= 8;
+	public static final int UNTITLED_SCALE	= 9;
+	public static final int SYSTEM_SCALES_COUNT = 10;
+	
+	public static final int SCALES_COUNT = TEST_SCALES_COUNT + SYSTEM_SCALES_COUNT;
+
+	ValueScale[] scales = new ValueScale[SCALES_COUNT];
+	
+	transient String cachedTimingsPresentation;
+	transient String cachedThroughputPresentation;
+
+	public static String [] scaleTitles = new String[]{"Percent", "Bytes", "Kilokbytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", ""};
+	public static String [] scaleNames = new String[]{"Percent", "Bytes", "Kilokbytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", "<untitled>"};
+	public static String [] scaleIds = new String[]{"percent", "bytes", "kbytes", "mbytes", "gbytes", "persec", "secs", "qlen", "count", "untitled"};
+	
+	public Scales(Composite parent, RunWidget runWidget)
+	{
+		super(parent, SWT.NONE);
+		
+		this.parentRunWidget = runWidget;
+		
+		setLayout(new GridLayout());
+	}
+	
+	public void setRun(CtmRun run)
+	{
+		String runSettingsId = run.getUniqueSettingsId();
+		
+		for (int i=0; i<scales.length; i++)
+			if (scales[i] != null)
+				scales[i].setUniqueSettingsId(runSettingsId);
+	}
+	
+	public synchronized boolean updateUI() throws ScapaJapiException, ZoomSliderConfigurationException
+	{
+		String runSettingsId = parentRunWidget.getRun().getUniqueSettingsId();
+		StppdbMetrics metrics = parentRunWidget.getMetrics();
+		
+		boolean modified = false;
+		int showingCount = 0;
+		
+		boolean [] oldShow = new boolean [scales.length];
+		boolean [] newShow = new boolean [scales.length];
+		
+		for (int i=0; i<scales.length; i++)
+			oldShow[i] = scales[i] != null;
+		
+		if (parentRunWidget.getFilters().getFilterShowTimers())
+		{	
+			newShow[CONCURRENCY_SCALE] = metrics.includes(StppdbMetrics.MET_CONCURRENCY_ID) || metrics.includes(StppdbMetrics.MET_STRT_CONC_ID) || metrics.includes(StppdbMetrics.MET_FINI_CONC_ID);
+			newShow[THROUGHPUT_SCALE] =  metrics.includes(StppdbMetrics.MET_THROUGHPUT_ID) || metrics.includes(StppdbMetrics.MET_STRT_THRU_ID) || metrics.includes(StppdbMetrics.MET_FINI_THRU_ID);
+			newShow[RESPONSE_TIME_SCALE] = metrics.includes(StppdbMetrics.MET_RESP_TIME_ID) || metrics.includes(StppdbMetrics.MET_WAIT_TIME_ID);
+			newShow[FAILED_APIS_SCALE] = metrics.includes(StppdbMetrics.MET_APIS_FAIL_ID);
+			newShow[ITERATIONS_SCALE] = metrics.includes(StppdbMetrics.MET_ITRNS_ID) || metrics.includes(StppdbMetrics.MET_ITRNS_FAIL_ID);
+			newShow[AGENTS_SCALE] = metrics.includes(StppdbMetrics.MET_AGNTS_ID);
+		}
+		
+		if (parentRunWidget.getFilters().getFilterShowSystem())
+		{
+			ArrayList<String> requiredSystemScales = parentRunWidget.getRequiredSystemScalesList();
+			
+			if (requiredSystemScales.size() > 0)
+				for (int i=TEST_SCALES_COUNT; i<SCALES_COUNT; i++)
+					newShow[i] = requiredSystemScales.contains(Scales.scaleIds[i - TEST_SCALES_COUNT]);
+		}
+		
+		for (int i=0; i<scales.length; i++)
+		{
+			if (newShow[i] != oldShow[i])
+				modified = true;
+			
+			if (newShow[i])
+				showingCount++;
+		}
+		
+		if (modified)
+		{
+			for (int i=0; i<scales.length; i++)
+			{
+				if (scales[i] != null)
+				{
+					scales[i].dispose();
+					scales[i] = null;
+				}
+				oldShow[i] = false;
+			}
+			
+			setLayout(new GridLayout(showingCount, false));
+			((GridLayout)getLayout()).marginHeight = 0;
+			((GridLayout)getLayout()).marginWidth = 0;
+			((GridLayout)getLayout()).horizontalSpacing = 1;
+			
+			
+			for (int i=0; i<scales.length; i++)
+			{
+				if (newShow[i])
+				{
+					switch(i)
+					{
+					case CONCURRENCY_SCALE:
+						scales[i] = new ConcurrencyScale(this, parentRunWidget);
+						break;
+					case THROUGHPUT_SCALE:
+						scales[i] = new ThroughputScale(this, parentRunWidget);
+						break;
+					case RESPONSE_TIME_SCALE:
+						scales[i] = new ResponseTimeScale(this, parentRunWidget);
+						break;
+					case FAILED_APIS_SCALE:
+						scales[i] = new FailedApisScale(this, parentRunWidget);
+						break;
+					case ITERATIONS_SCALE:
+						scales[i] = new IterationsScale(this, parentRunWidget);
+						break;
+					case AGENTS_SCALE:
+						scales[i] = new AgentsScale(this, parentRunWidget);
+						break;
+					default:
+						scales[i] = new SystemScale(this, parentRunWidget, i - TEST_SCALES_COUNT);
+					}
+					
+					if (scales[i] != null)
+					{
+						scales[i].setLayoutData(new GridData(GridData.FILL_VERTICAL));
+						scales[i].setUniqueSettingsId(runSettingsId);
+					}
+				}
+			}
+		}
+
+		return modified;
+	}
+
+	public StatCon getStatCon()
+	{
+		return parentRunWidget.getStatCon();
+	}
+	
+	public ZoomSlider getZoomSlider(int scale)
+	{
+		return scales[scale] != null ? scales[scale].getZoomSlider() : null;
+	}
+	
+	public boolean setDataRanges() throws ZoomSliderConfigurationException
+	{
+		boolean modified = false;
+		
+		TimersModel timersData = getStatCon().getTimersModel();
+		SystemModel systemData = getStatCon().getSystemModel();
+		
+		RunningTest runningTest = parentRunWidget.getRunningTest();
+		
+		ValueScale scale = null;
+		double min = 0, max = 100;
+		
+		for (int i=0; i<scales.length; i++)
+		{
+			scale = scales[i];
+			
+			if (scale != null)
+			{
+				switch (i)
+				{
+				case CONCURRENCY_SCALE:
+
+					if (runningTest == null || scale.isConfigured())
+					{
+						min = timersData.getMinConcurrency();
+						max = timersData.getMaxConcurrency();
+					}
+					else if (!scale.isConfigured())
+					{
+						min = 0;
+						max = runningTest.getMaxPopulationSize();
+					}
+					else
+						scale = null;
+				
+					break;
+					
+				case THROUGHPUT_SCALE:
+
+					max = timersData.getMaxThroughput();
+					
+					if (runningTest == null || scale.isConfigured())
+						min = timersData.getMinThroughput();
+					else if (!scale.isConfigured())
+					{
+						min = 0;
+						
+						if (runningTest.getMaxWaitTime() > 0)
+						{
+							double maxThrougput = (double)runningTest.getMaxPopulationSize() / (runningTest.getMaxWaitTime() * 2.0);
+							if (maxThrougput > max)
+								max = maxThrougput;
+						}
+					}
+					else
+						scale = null;
+
+					break;
+
+				case RESPONSE_TIME_SCALE:
+
+					max = timersData.getMaxResponseTime();
+					
+					if (runningTest == null || scale.isConfigured())
+						min = timersData.getMinResponseTime();
+					else
+					{
+						min = 0;
+						
+						double maxWait = runningTest.getMaxWaitTime() * 2.0;
+						if (maxWait > max)
+							max = maxWait;
+					}
+
+					break;
+	
+				case FAILED_APIS_SCALE:
+					
+					min = timersData.getMinFailedApis();
+					max = timersData.getMaxFailedApis();
+					break;
+					
+				case ITERATIONS_SCALE:
+					
+					min = timersData.getMinIterations();
+					max = timersData.getMaxIterations();
+					break;
+					
+				case AGENTS_SCALE:
+					
+					min = timersData.getMinAgents();
+					max = timersData.getMaxAgents();
+					break;
+					
+				default:
+					
+					min = systemData.getMinValue(i-TEST_SCALES_COUNT);
+					max = systemData.getMaxValue(i-TEST_SCALES_COUNT);
+					break;
+				}
+				
+				if (scale != null)
+					if (scale.setDataRange(min, max))
+						modified = true;
+			}
+		}
+		
+		return modified;
+	}
+	
+	public boolean updateUnits()
+	{
+		boolean modified = false;
+		
+		if (scales[THROUGHPUT_SCALE] != null)
+			if (((ThroughputScale)scales[THROUGHPUT_SCALE]).configureUnits())
+				modified = true;
+		
+		if (scales[RESPONSE_TIME_SCALE] != null)
+			if (((ResponseTimeScale)scales[RESPONSE_TIME_SCALE]).configureUnits())
+				modified = true;
+
+		return modified;
+	}
+
+	public void configureIndicators(double indicatedTimestamp, int aggregationPeriod)
+	{
+		Hashtable<Long, Hashtable<String, Double>> indicatedValues = getStatCon().getTimersModel().indicate(indicatedTimestamp, aggregationPeriod);
+		
+		for (int i=0; i<TEST_SCALES_COUNT; i++)
+			if (scales[i] != null)
+				scales[i].configureIndicators(indicatedValues);
+		
+		Hashtable<Long, Double> indicatedSystemValues = getStatCon().getSystemModel().indicate(indicatedTimestamp);
+		Hashtable<Integer,Integer> metrics2Scales = parentRunWidget.getMetricScaleIds();
+		
+		for (int i=TEST_SCALES_COUNT; i<SCALES_COUNT; i++)
+			if (scales[i] != null)
+				((SystemScale)scales[i]).configureSystemIndicators(indicatedSystemValues, metrics2Scales);
+	}
+	
+	public void configureControls() throws ScapaJapiException
+	{
+		RunningTest runningTest = parentRunWidget.getRunningTest();
+		
+		for (int i=0; i<scales.length; i++)
+			if (scales[i] != null)
+				scales[i].setBackground(runningTest == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+		
+		if (scales[CONCURRENCY_SCALE] != null || scales[THROUGHPUT_SCALE] != null || scales[RESPONSE_TIME_SCALE] != null)
+		{
+			try
+			{
+				boolean testIsControllable = parentRunWidget.getRun().isStoppableRightNow();
+				
+				Hashtable<String, Integer> componentNames2Ids = new Hashtable<String, Integer>();
+				
+				int [] filteredComponentIds = getStatCon().getFilterComponentIds();
+				
+				for (int i=0; i<filteredComponentIds.length; i++)
+					componentNames2Ids.put(parentRunWidget.getRun().helper.getComponentName(filteredComponentIds[i]), new Integer(filteredComponentIds[i]));
+				
+				if (scales[CONCURRENCY_SCALE] != null)
+					testIsControllable = ((ConcurrencyScale)scales[CONCURRENCY_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+
+				if (scales[THROUGHPUT_SCALE] != null)
+					testIsControllable = ((ThroughputScale)scales[THROUGHPUT_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+
+				if (scales[RESPONSE_TIME_SCALE] != null)
+					testIsControllable = ((ResponseTimeScale)scales[RESPONSE_TIME_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+			}
+			catch (Throwable t)
+			{
+				t.printStackTrace();
+			}
+		}
+	}
+
+	
+	public void dispose()
+	{
+		for (int i=0; i<scales.length; i++)
+			if (scales[i] != null && !scales[i].isDisposed())
+			{
+				scales[i].dispose();
+				scales[i] = null;
+			}
+		
+		super.dispose();
+	}
+}

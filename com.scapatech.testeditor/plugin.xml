@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+	
+	<extension point="org.eclipse.ui.commands">
+		<category id="com.scapatech.console.commands" name="Scapa Console Commands" description="All Scapa Console Commands" />
+		<command id="com.scapatech.console.commands.newController"	name="%COMMAND_NEW_CONTROLLER_NAME"	description="%COMMAND_NEW_CONTROLLER_DESC"	categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newProject"		name="%COMMAND_NEW_PROJECT_NAME"	description="%COMMAND_NEW_PROJECT_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.importProject"	name="%COMMAND_IMPORT_PROJECT_NAME"	description="%COMMAND_IMPORT_PROJECT_DESC"	categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.upgrade"		name="%COMMAND_UPGRADE_NAME"		description="%COMMAND_UPGRADE_DESC"			categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTest"		name="%COMMAND_NEW_TEST_NAME"		description="%COMMAND_NEW_TEST_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTask"		name="%COMMAND_NEW_TASK_NAME"		description="%COMMAND_NEW_TASK_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newFolder"		name="%COMMAND_NEW_FOLDER_NAME"		description="%COMMAND_NEW_FOLDER_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTemplate"	name="%COMMAND_NEW_TEMPLATE_NAME"	description="%COMMAND_NEW_TEMPLATE_DESC"	categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newResultsDb"	name="%COMMAND_NEW_RESULTSDB_NAME"	description="%COMMAND_NEW_RESULTSDB_DESC"	categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.delete"			name="%COMMAND_DELETE_NAME"			description="%COMMAND_DELETE_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.rename"			name="%COMMAND_RENAME_NAME"			description="%COMMAND_RENAME_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.move"			name="%COMMAND_MOVE_NAME"			description="%COMMAND_MOVE_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.setType"		name="%COMMAND_SET_TYPE_NAME"		description="%COMMAND_SET_TYPE_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.setHint"		name="%COMMAND_SET_HINT_NAME"		description="%COMMAND_SET_HINT_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.describe"		name="%COMMAND_DESCRIBE_NAME"		description="%COMMAND_DESCRIBE_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.info"			name="%COMMAND_INFO_NAME"			description="%COMMAND_INFO_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.find"			name="%COMMAND_FIND_NAME"			description="%COMMAND_FIND_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.import"			name="%COMMAND_IMPORT_NAME"			description="%COMMAND_IMPORT_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.export"			name="%COMMAND_EXPORT_NAME"			description="%COMMAND_EXPORT_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debug"			name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.licensing"		name="%COMMAND_LICENSING_NAME"		description="%COMMAND_LICENSING_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.vacuum"			name="%COMMAND_VACUUM_NAME"			description="%COMMAND_VACUUM_DESC"			categoryId="com.scapatech.console.commands" />
+		
+	</extension>
+
+	<extension point="org.eclipse.ui.commands">
+		<category id="com.scapatech.testeditor.gui.commands" name="Scapa View Commands" description="Scapa commands concerning the Controllers graphical user interface" />
+	    <command id="com.scapatech.console.commands.viewProjects"	name="%COMMAND_VIEW_PROJECTS_NAME"	description="%COMMAND_VIEW_PROJECTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewTasks"		name="%COMMAND_VIEW_TASKS_NAME"		description="%COMMAND_VIEW_TASKS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewStdTemplates"	name="%COMMAND_VIEW_STD_TEMPLATES_NAME"	description="%COMMAND_VIEW_STD_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewCusTemplates"	name="%COMMAND_VIEW_CUS_TEMPLATES_NAME"	description="%COMMAND_VIEW_CUS_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewResults"	name="%COMMAND_VIEW_RESULTS_NAME"	description="%COMMAND_VIEW_RESULTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewRuntime"	name="%COMMAND_VIEW_RUNTIME_NAME"	description="%COMMAND_VIEW_RUNTIME_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewMinTree"	name="%COMMAND_VIEW_MIN_TREE_NAME"	description="%COMMAND_VIEW_MIN_TREE_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+	    <command id="com.scapatech.console.commands.viewTree"		name="%COMMAND_VIEW_TREE_NAME"		description="%COMMAND_VIEW_TREE_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+	    <command id="com.scapatech.console.commands.zoom"			name="%COMMAND_ZOOM_NAME"			description="%COMMAND_ZOOM_DESC"			categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+		<command id="com.scapatech.console.commands.refresh"		name="%COMMAND_REFRESH_NAME"		description="%COMMAND_REFRESH_DESC"			categoryId="com.scapatech.testeditor.gui.commands" />
+		<command id="com.scapatech.console.commands.autoRefresh"	name="%COMMAND_AUTO_REFRESH_NAME"	description="%COMMAND_AUTO_REFRESH_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+		<command id="com.scapatech.console.commands.useAdvRunView"	name="%COMMAND_USE_ADV_RUN_VIEW_NAME"	description="%COMMAND_USE_ADV_RUN_VIEW_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+	    <command id="com.scapatech.console.commands.showIds"		name="%COMMAND_SHOW_IDS_NAME"		description="%COMMAND_SHOW_IDS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+
+	</extension>
+	
+	<extension point="org.eclipse.ui.commands">
+		<category id="com.scapatech.testeditor.test.execution.commands" name="Scapa Test Commands" description="Scapa commands concerning test execution and control" />
+		<command id="com.scapatech.console.commands.runTest"		name="%COMMAND_RUN_TEST_NAME"		description="%COMMAND_RUN_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.stopTest"		name="%COMMAND_STOP_TEST_NAME"		description="%COMMAND_STOP_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.abortTest"		name="%COMMAND_ABORT_TEST_NAME"		description="%COMMAND_ABORT_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.debugTest"		name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.completeTest"	name="%COMMAND_COMPLETE_TEST_NAME"	description="%COMMAND_COMPLETE_TEST_DESC"	categoryId="com.scapatech.testeditor.test.execution.commands" />
+	</extension>
+	
+	<extension point="org.eclipse.ui.commandImages">
+	    <image commandId="com.scapatech.console.commands.newController"	icon="icons/full/core/host_add.png" />
+	    <image commandId="com.scapatech.console.commands.newProject"	icon="icons/full/core/project_add.png" />
+	    <image commandId="com.scapatech.console.commands.newTest"		icon="icons/full/core/test_add.png" />
+	    <image commandId="com.scapatech.console.commands.newTask"		icon="icons/full/core/component_add.png" />
+	    <image commandId="com.scapatech.console.commands.newFolder"		icon="icons/full/core/folder_add.png" />
+	   	<image commandId="com.scapatech.console.commands.newResultsDb"	icon="icons/full/core/resultsdb_add.png" />
+		<image commandId="com.scapatech.console.commands.runTest"		icon="icons/full/core/run_running.png" />
+	    <image commandId="com.scapatech.console.commands.stopTest"		icon="icons/full/core/stop.gif" />
+	    <image commandId="com.scapatech.console.commands.abortTest"		icon="icons/full/core/abort.gif" />
+	    <image commandId="com.scapatech.console.commands.debugTest"		icon="icons/full/core/debug.png" />
+	    <image commandId="com.scapatech.console.commands.viewTree"		icon="icons/full/core/tree.png" />
+	    <image commandId="com.scapatech.console.commands.zoom"			icon="icons/full/core/magnify.png" />
+	    <image commandId="com.scapatech.console.commands.refresh"		icon="icons/full/core/refresh.png" />
+	    <image commandId="com.scapatech.console.commands.delete"		icon="icons/full/core/remove.gif" />
+	    <image commandId="com.scapatech.console.commands.info"			icon="icons/full/core/info.png" />
+	    <image commandId="com.scapatech.console.commands.find"			icon="icons/full/core/search.gif" />
+	    <image commandId="com.scapatech.console.commands.import"		icon="icons/full/core/import.gif" />
+	    <image commandId="com.scapatech.console.commands.export"		icon="icons/full/core/export.gif" />
+	    <image commandId="com.scapatech.console.commands.debug"			icon="icons/full/core/debug.png" />
+	    <image commandId="com.scapatech.console.commands.debugAPI"		icon="icons/full/core/debug.png" />
+	    <image commandId="com.scapatech.console.commands.licensing"		icon="icons/full/core/licensing.gif" />
+	</extension>
+	
+	<extension point="org.eclipse.ui.views">
+		
+		<category id="com.scapatech.tpp.ui.views" name="%CATEGORY_TPP_NAME" />
+
+		<category id="com.scapatech.scapa5.ui.views" name="%CATEGORY_SCAPA5_NAME" />
+		
+		<view	id="com.scapatech.tpp.ui.views.ControllersView"
+				name="%VIEW_CONTROLLERS_NAME"
+				icon="icons/full/core/logo_red.gif"
+				class="com.scapatech.testeditor.scapa3.views.controllers.Scapa3ControllersView"
+				category="com.scapatech.tpp.ui.views" />
+
+	  	<view 	id="com.scapatech.testeditor.views.controllers"
+	  			name="%VIEW_CONTROLLERS_EXPLORER_NAME"
+	  			icon="icons/full/core/tree.png"
+	  			class="com.scapatech.testeditor.views.ControllersView"	
+            	category="com.scapatech.scapa5.ui.views" />
+            
+		<view	id="com.scapatech.testeditor.views.console"
+				name="%VIEW_CONSOLE_NAME"
+				icon="icons/full/core/logo_red.gif"
+				class="com.scapatech.testeditor.views.ConsoleView"
+				category="com.scapatech.scapa5.ui.views" />
+            
+	</extension>
+
+	<extension point="org.eclipse.ui.editors"> 
+		<editor	id="com.scapatech.tpp.ui.editors.TestComponentEditor" 
+				name="%EDITOR_TEST_COMPONENT_NAME" 
+				icon="icons/full/core/component.png" 
+				extensions="task" 
+				class="com.scapatech.testeditor.scapa3.editors.testcomponent.TestComponentEditorPart">
+		</editor>
+	</extension> 
+
+	<extension point="org.eclipse.ui.newWizards">
+		<category id="com.scapatech.tpp.ui.new" name="%CATEGORY_TPP_NAME" />
+    </extension>
+    
+	<extension point="org.eclipse.ui.preferencePages">
+		<page	id="com.scapatech.prefpage.thinclient.preftest" 
+				name="%SCAPA_THINCLIENT_PREFERENCES" 
+				class="com.scapatech.preferences.ThinClient.PreferencePage"
+				category="com.scapatech.tpp.ui.preferences" /> 
+
+		<page	id="com.scapatech.prefpage.http_1_1.preftest"
+				name="%SCAPA_HTTP_PREFERENCES"
+				class="com.scapatech.prefpage.http_1_1.PrefTest" 
+            	category="com.scapatech.tpp.ui.preferences" /> 
+ 
+		<page	id="com.scapatech.web.prefpage.preftest"
+				name="%SCAPA_WEB_PREFERENCES"
+				class="com.scapatech.web.prefpage.PrefTest"
+				category="com.scapatech.tpp.ui.preferences" /> 
+	</extension>
+	
+	<extension point="org.eclipse.ui.handlers">
+	
+ 		<handler
+  			commandId="com.scapatech.console.commands.newController"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewControllerAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.newProject"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewProjectAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.importProject"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ImportProjectAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.upgrade"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.UpgradeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.newTest"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewTestAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.newTask"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewTaskAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.newFolder"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewFolderAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.newTemplate"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewTemplateAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.newResultsDb"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.NewResultsDbAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.debugAPI"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.DebugAPIAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.rename"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.RenameAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.move"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.MoveAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.setType"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.SetTypeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		<handler
+  			commandId="com.scapatech.console.commands.setHint"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.SetHintAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.describe"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.DescribeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.info"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.InfoAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.find"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.FindAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.import"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ImportAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.export"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ExportAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.licensing"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.LicensingAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.debug"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.DebugAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+		<!--
+ 		<handler
+  			commandId="org.eclipse.ui.edit.delete"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.DeleteAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>-->
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.delete"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.DeleteAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		
+
+		<!-- Don't include these standard cut/copy/paste action handlers until we 
+		     we actually start honouring them, otherwise we'll be stealing the 
+		     cut/copy/paste keyboard shortcuts and then doing nothing with them. -->
+		     
+		<!--
+ 		<handler
+  			commandId="org.eclipse.ui.edit.cut"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.CutAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="org.eclipse.ui.edit.copy"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.CopyAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="org.eclipse.ui.edit.paste"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.PasteAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		-->
+ 		
+
+ 		<handler
+  			commandId="org.eclipse.ui.file.save"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.SaveAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.console"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="org.eclipse.ui.file.saveAs"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.SaveAsAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.console"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="org.eclipse.ui.file.saveAll"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.SaveAllAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.console"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+	
+	 	<handler
+			commandId="com.scapatech.console.commands.runTest"
+			class="com.scapatech.testeditor.widgets.controllers.actions.RunTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+	
+		<handler
+			commandId="com.scapatech.console.commands.stopTest"
+			class="com.scapatech.testeditor.widgets.controllers.actions.StopTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+	
+		<handler
+			commandId="com.scapatech.console.commands.abortTest"
+			class="com.scapatech.testeditor.widgets.controllers.actions.AbortTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+	
+		<handler
+			commandId="com.scapatech.console.commands.completeTest"
+			class="com.scapatech.testeditor.widgets.controllers.actions.CompleteTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+
+		<handler
+			commandId="com.scapatech.console.commands.debugTest"
+			class="com.scapatech.testeditor.widgets.controllers.actions.DebugTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewMinTree"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ViewMinTreeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewTree"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ViewTreeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.zoom"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ZoomAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewProjects"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowProjectsAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewTasks"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowTasksAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewStdTemplates"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowStandardTemplatesAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewCusTemplates"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowCustomTemplatesAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewResults"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowResultsAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.viewRuntime"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowRuntimeAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.refresh"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.RefreshAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.autoRefresh"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.AutoRefreshAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.useAdvRunView"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.UseAdvancedRunViewAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.showIds"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ShowIdsAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.vacuum"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.VacuumAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+	</extension>	
+	
+</plugin>

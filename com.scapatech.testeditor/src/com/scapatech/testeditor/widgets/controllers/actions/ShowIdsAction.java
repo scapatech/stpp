@@ -1,0 +1,53 @@
+package com.scapatech.testeditor.widgets.controllers.actions;
+
+import java.util.Map;
+
+import org.eclipse.core.commands.ExecutionEvent;
+import org.eclipse.core.commands.ExecutionException;
+import org.eclipse.ui.handlers.HandlerUtil;
+import org.eclipse.ui.menus.UIElement;
+
+import com.scapatech.testeditor.widgets.controllers.ControllersTree;
+import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
+
+public class ShowIdsAction extends ControllersTreeAction
+{
+	public boolean enabled(ControllersTree controllersTree)
+	{
+		return true;
+	}
+
+	public Object execute(ExecutionEvent event) throws ExecutionException 
+	{
+		super.execute(event);
+
+		HandlerUtil.toggleCommandState(event.getCommand());
+		
+		return null;
+	}
+	
+	@SuppressWarnings("rawtypes")
+	public void updateElement(UIElement element, Map map)
+	{
+		super.updateElement(element, map);
+		
+		CtmControllers controllers = getCtmControllers();
+		if (controllers != null)
+			element.setChecked(controllers.getShowIds());
+
+		//ControllersView cv = getControllersView();
+		//if (cv != null)
+		//	element.setChecked(cv.getControllersTree().getCtmControllers().getShowIds());
+	}
+
+	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	{
+		CtmControllers ctmControllers = controllersTree.getCtmControllers();
+		
+		ctmControllers.setShowIds(!ctmControllers.getShowIds());
+		
+		controllersTree.getSettings().save();
+		
+		controllersTree.getViewer().refresh();
+	}
+}

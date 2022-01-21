@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="src"/>
+	<classpathentry exported="true" kind="lib" path="applications/com.eu.panacea.peregrine.arsystem/arapi70.jar"/>
+	<classpathentry kind="lib" path="applications/com.eu.panacea.peregrine.arsystem/arutil70.jar"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
+	<classpathentry kind="lib" path="/com.scapatech.controller/bin" sourcepath="/com.scapatech.controller/java"/>
+	<classpathentry kind="lib" path="/com.scapatech.generic.http_1_1/bin" sourcepath="/com.scapatech.generic.http_1_1/src/java"/>
+	<classpathentry kind="lib" path="/com.scapatech.generic.thinclient/bin" sourcepath="/com.scapatech.generic.thinclient/java"/>
+	<classpathentry kind="lib" path="/com.scapatech.generic.web/bin" sourcepath="/com.scapatech.generic.web/src"/>
+	<classpathentry kind="lib" path="/com.scapatech.scapapapi/bin" sourcepath="/com.scapatech.scapapapi/java"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

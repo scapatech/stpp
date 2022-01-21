@@ -1,0 +1,456 @@
+package com.scapatech.testeditor.widgets.controllers.actions;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.Map;
+
+import org.eclipse.core.commands.AbstractHandler;
+import org.eclipse.core.commands.ExecutionEvent;
+import org.eclipse.core.commands.ExecutionException;
+import org.eclipse.core.commands.common.NotDefinedException;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.IViewPart;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.commands.IElementUpdater;
+import org.eclipse.ui.handlers.HandlerUtil;
+import org.eclipse.ui.menus.UIElement;
+
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.testeditor.models.dirtiable.IEdit;
+import com.scapatech.testeditor.models.dirtiable.IEditProvider;
+import com.scapatech.testeditor.models.saveable.ISave;
+import com.scapatech.testeditor.models.saveable.ISaveProvider;
+import com.scapatech.testeditor.views.ConsoleView;
+import com.scapatech.testeditor.views.ControllersView;
+import com.scapatech.testeditor.widgets.controllers.ControllersTree;
+import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
+import com.scapatech.testeditor.widgets.controllers.model.CtmException;
+import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectUserFolder;
+import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDb;
+import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
+import com.scapatech.ui.widgets.Debugger;
+
+public abstract class ControllersTreeAction extends AbstractHandler implements IElementUpdater
+{
+	protected boolean postActionFullRefresh = false;
+	protected CtmElement postActionRefreshee = null;
+	
+	
+	protected ISelection postActionSelection = null;
+	//or
+	protected CtmElement postActionSelectionParent = null;
+	protected String[] postActionSelectionId = null;
+	protected boolean postActionSelectionExpanded = false;
+	protected boolean postActionSelectionFullScan = false;
+	
+	public abstract void run(String commandName, ControllersTree controllersTree) throws Exception;
+	
+	public boolean enabled(ControllersTree controllersTree)
+	{
+		return getApplicableSelection(controllersTree).size() > 0;
+	}
+	
+	public boolean applies(CtmElement element)
+	{
+		return true;
+	}
+	
+	public boolean supportsMultiple()
+	{
+		return true;
+	}
+	
+	public boolean requiresConch()
+	{
+		return false;
+	}
+	
+	public Object execute(ExecutionEvent event) throws ExecutionException 
+	{
+		String commandName = getCommandName(event);
+		String methodDesc = getClass().getSimpleName() + "(" + commandName + ").execute";
+		ExecutionException exc = null;
+		
+		ControllersTree controllersTree = getControllersView(event).getControllersTree(); 
+		
+		try
+		{
+			boolean gotConch = false;
+			boolean immediateConchRefresh = true;
+			
+			CtmControllers controllers = controllersTree.getCtmControllers();
+			
+			if (requiresConch())
+			{
+				controllers.requestConch(methodDesc);
+				gotConch = true;
+			}
+			
+			postActionFullRefresh = false;
+			postActionRefreshee = null;
+			
+			postActionSelection = null;
+			postActionSelectionParent = null;
+			postActionSelectionId = null;
+			postActionSelectionExpanded = false;
+			postActionSelectionFullScan = false;
+
+			try
+			{
+				run(commandName, controllersTree);
+			}
+			catch (Exception e)
+			{
+				Debugger.showErrorDialog(controllersTree.getShell(), getCommandName(event) + " Failed", null, e);	//MessageDialog.openError(ui.getShell(), getCommandName(event), e.getClass().getSimpleName() + " - " + e.getMessage());
+				
+				if (e instanceof ExecutionException)
+					exc = (ExecutionException)e;
+				else
+					exc = new ExecutionException(getCommandName(event) + " Failed");
+			}
+			
+			if (postActionFullRefresh || postActionRefreshee != null || postActionSelection != null || (postActionSelectionParent != null && postActionSelectionId != null))
+			{
+				if (postActionFullRefresh)
+				{
+					controllersTree.getViewer().refresh();
+					controllersTree.applySettings(false);
+				}
+				else if (postActionRefreshee != null)
+				{
+					try
+					{
+						CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmControllers().getCtmTestControllers().createTreeModel(postActionRefreshee);
+						
+						postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests);
+						controllersTree.getViewer().refresh(postActionRefreshee, true);
+						controllersTree.applyExpansion(postActionRefreshee);
+					}
+					catch (ScapaJapiException ignore){}
+				}
+				
+				if (postActionSelection != null)
+				{
+					controllersTree.getTreeViewer().setSelection(postActionSelection, true);
+					controllersTree.fireSelectionChange(postActionSelection);
+				}
+				else if (postActionSelectionParent != null && postActionSelectionId != null)
+				{
+					try
+					{
+						controllersTree.setSelected(postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
+					}
+					catch (ScapaJapiException e)
+					{
+						TestEditorPlugin.debugger.warning(commandName, "Failed to set selection on " + controllersTree.getClass().getSimpleName() + " widget upon command completion.", e);
+					}
+				}
+				
+				getControllersView().refreshActions();
+				
+				immediateConchRefresh = false;
+			}
+
+			if (gotConch)
+				controllersTree.getCtmControllers().relinquishConch(methodDesc, immediateConchRefresh);
+		}
+		catch (CtmException e)
+		{
+			exc = new ExecutionException("Unexpected User-Action Problem", e);
+		}
+		catch (InterruptedException ignore){}
+		
+		if (exc != null)
+			throw exc;
+		
+		return null;
+	}
+	
+	@SuppressWarnings("rawtypes")
+	public void updateElement(UIElement element, Map map)
+	{
+		try
+		{
+			ControllersView cv = getControllersView();
+			
+			if (cv != null)
+				setBaseEnabled(enabled(cv.getControllersTree()));
+			else
+				System.err.println("ControllersView not found!");
+		}
+		catch (Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	protected ArrayList<CtmElement> getApplicableSelection(ControllersTree controllersTree)
+	{
+		ArrayList<CtmElement> applicableSelection = new ArrayList<CtmElement>();
+		IStructuredSelection selection = (IStructuredSelection)controllersTree.getViewer().getSelection();
+		
+		if (selection != null && !selection.isEmpty())
+		{
+			if (!(selection.size() > 1 && !supportsMultiple()))
+			{
+				Iterator<?> iterator = selection.iterator();
+				boolean applicable = true;
+			
+				while (iterator.hasNext() && applicable)
+				{
+					CtmElement element = (CtmElement)iterator.next();
+					
+					if ((applicable = applies(element)))
+						applicableSelection.add(element);
+					else
+						applicableSelection.clear();
+				}
+			}
+		}
+		else
+		{
+			CtmElement visibleRoot = controllersTree.getVisibleRoot();
+			if (visibleRoot != null && applies((CtmElement)visibleRoot))
+				applicableSelection.add(visibleRoot);
+		}
+		
+		return applicableSelection;
+	}
+
+	protected CtmElement getSingleSelected(ControllersTree controllersTree)
+	{
+		ArrayList<CtmElement> applicable = getApplicableSelection(controllersTree);
+		if (applicable.size() > 0)
+			return getApplicableSelection(controllersTree).get(0);
+		else
+			return null;
+	}
+	
+	protected CtmProject getParentProjectFromSelection(ControllersTree controllersTree)
+	{
+		CtmElement selected = null;
+		
+		IStructuredSelection selection = (IStructuredSelection)controllersTree.getViewer().getSelection();
+		
+		if (selection != null && !selection.isEmpty())
+		{
+			if (selection.size() == 1)
+				selected = (CtmElement)selection.getFirstElement();
+		}
+		else
+		{
+			try
+			{
+				selected = controllersTree.getVisibleRoot();
+			}
+			catch(Exception ignore){}
+		}
+
+		if (selected != null)
+		{
+			if (selected instanceof CtmProject)
+				return (CtmProject)selected;
+			//else if (selected instanceof CtmProjectFolder)
+			//	return ((CtmProjectFolder)selected).getCtmProject();
+			else if (selected instanceof CtmProjectUserFolder)
+				return ((CtmProjectUserFolder)selected).getCtmProject();
+			else if (selected instanceof CtmTest)
+				return ((CtmTest)selected).getCtmProject();
+			else if (selected instanceof CtmComponent)
+				return ((CtmComponent)selected).getCtmProject();
+			else if (selected instanceof CtmResultsDb)
+				return ((CtmResultsDb)selected).getCtmProject();
+
+			//else if (selected instanceof CtmRun)
+			//	return ((CtmRun)selected).getCtmProject();
+		}
+
+		return null;
+	}
+	
+	protected String getCommandName(ExecutionEvent event)
+	{
+		try
+		{
+			return event.getCommand().getName();
+		}
+		catch (NotDefinedException e)
+		{
+			return event.getCommand().getId();
+		}
+	}
+	
+	public static CtmControllers getCtmControllers()
+	{
+		ControllersView cv = getControllersView();
+		return cv == null ? null : cv.getControllersTree().getCtmControllers();
+	}
+
+	public static ControllersTree getControllersTree()
+	{
+		ControllersView cv = getControllersView();
+		return cv == null ? null : cv.getControllersTree();
+	}
+
+	public static ControllersView getControllersView()
+	{
+		IViewPart view = getView(ControllersView.VIEW_ID);
+		
+		return view instanceof ControllersView ? (ControllersView)view : null;
+	}
+	
+	public static ControllersView getControllersView(ExecutionEvent event)
+	{
+		return (ControllersView)getView(event, ControllersView.VIEW_ID);
+	}
+	
+	public static ConsoleView getConsoleView()
+	{
+		return (ConsoleView)getView(ConsoleView.VIEW_ID);
+	}
+
+	public static IViewPart getView(String viewId)
+	{
+		try
+		{
+			IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+			
+			IViewPart view = page.findView(viewId);
+			
+			if (view == null)
+			{
+				page.resetPerspective();
+				
+				view = page.findView(viewId);
+			}
+			
+			if (view == null)
+			{
+				view = page.showView(viewId);
+			}
+			
+			return view;
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public static IViewPart getView(ExecutionEvent event, String viewId)
+	{
+		try
+		{
+			return HandlerUtil.getActiveWorkbenchWindow(event).getActivePage().findView(viewId);
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public static IEdit getEditor()
+	{
+		try
+		{
+			return getEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage());
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public static IEdit getEditor(ExecutionEvent event)
+	{
+		try
+		{
+			return getEditor(HandlerUtil.getActiveWorkbenchWindow(event).getActivePage());
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+
+	public static IEdit getEditor(IWorkbenchPage activePage)
+	{
+		try
+		{
+			return ((IEditProvider)activePage.getActivePart()).getIEditor();
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public static ISave getSaver()
+	{
+		try
+		{
+			return getSaver(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage());
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public static ISave getSaver(ExecutionEvent event)
+	{
+		try
+		{
+			return getSaver(HandlerUtil.getActiveWorkbenchWindow(event).getActivePage());
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+
+	public static ISave getSaver(IWorkbenchPage activePage)
+	{
+		try
+		{
+			return ((ISaveProvider)activePage.getActivePart()).getISaver();
+		}
+		catch (Throwable t)
+		{
+			return null;
+		}
+	}
+	
+	public void reportException(Control control, String msg, Exception e)
+	{
+		Display.getDefault().syncExec(new ExceptionReporter(control, msg, e));
+	}
+	
+	class ExceptionReporter implements Runnable
+	{
+		Control control;
+		String msg;
+		Exception e;
+		
+		public ExceptionReporter(Control control, String msg, Exception e)
+		{
+			this.control = control;
+			this.msg = msg;
+			this.e = e;
+		}
+		
+		public void run()
+		{
+			Debugger.showErrorDialog(control.getShell(), msg, null, e); //MessageDialog.openError(control.getShell(), msg, e.getClass().getName() + "\n\n" + e.getMessage());
+		}
+	}
+}

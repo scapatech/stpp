@@ -1,0 +1,56 @@
+package com.scapatech.testeditor.widgets.controllers.actions;
+
+import org.eclipse.jface.dialogs.Dialog;
+
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.japi.ScapaJapiTestController;
+import com.scapatech.testeditor.widgets.controllers.ControllersTree;
+import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+
+public class DebugTestAction extends ControllersTreeAction
+{
+	public boolean applies(CtmElement element)
+	{
+		CtmRun run = null;
+		try
+		{
+			run = element instanceof CtmRun ? (CtmRun)element : (element instanceof CtmStppdb ? ((CtmStppdb)element).getCtmRun() : null);
+		}
+		catch (ScapaJapiException ignore){}
+		
+		return run != null && run.isAbortable();
+	}
+	
+	public boolean supportsMultiple()
+	{
+		return false;
+	}
+	
+	public void run(String commandName, ControllersTree controllersTree) throws Exception 
+	{
+		CtmElement element = getSingleSelected(controllersTree);
+		CtmRun run = null;
+		
+		try
+		{
+			if (element != null)
+				run = element instanceof CtmRun ? (CtmRun)element : ((CtmStppdb)element).getCtmRun();
+		}
+		catch (ScapaJapiException ignore){}
+		
+		if (run != null)
+		{
+			ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort());
+			
+			int logLevel = testController.getLogLevel();
+			DebugDialog dd = new DebugDialog(controllersTree.getShell(), commandName, "TestController", logLevel);
+			
+			dd.open();
+			
+			if (dd.getReturnCode() == Dialog.OK && logLevel != dd.getLogLevel())
+				testController.setLogLevel(dd.getLogLevel());
+		}
+	}
+}
