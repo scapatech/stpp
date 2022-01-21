@@ -103,6 +103,7 @@ com.scapatech.hyades.core/runtime/httpclient-4.1.2.jar
 com.scapatech.hyades.core/runtime/httpclient-cache-4.1.2.jar
 com.scapatech.hyades.core/runtime/httpcore-4.1.2.jar
 com.scapatech.hyades.core/runtime/httpmime-4.1.2.jar
+com.scapatech.sdom/runtime/comsunxml.jar
 
 #3rdParty Native
 com.scapatech.hyades.core/runtime/d3.min.js

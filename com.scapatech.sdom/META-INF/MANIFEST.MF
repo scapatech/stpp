@@ -1,0 +1,19 @@
+Bundle-Version: 3.3.2
+Bundle-SymbolicName: com.scapatech.sdom;singleton=true
+Bundle-ClassPath: runtime/sdom.jar,
+ runtime/comsunxml.jar
+Bundle-Name: Scapa DOM
+Bundle-Vendor: Scapa Technologies Limited
+Provide-Package: com.scapatech.sdom,
+ com.scapatech.sdom.app,
+ com.scapatech.sdom.parser,
+ com.scapatech.sdom.task,
+ com.scapatech.sdom.test,
+ com.scapatech.sdom.type,
+ com.scapatech.sdom.utils.dtd,
+ com.scapatech.sdom.utils.version,
+ com.scapatech.sdom.utils.version.tasklang,
+ com.scapatech.sdom.validate,
+ com.sun.xml.parser,
+ com.sun.xml.tree,
+ com.sun.xml.util
