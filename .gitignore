@@ -40,6 +40,7 @@ com.scapatech.testeditor/runtime/testeditor.jar
 com.scapatech.ui/scapaui.jar
 com.scapatech.utils/runtime/utils.jar
 com.scapatech.utils/runtime/scapajapi.jar
+com.scapatech.hyades.core/runtime/scapa_helper.jar
 com.scapatech.hyades.core/applications/com.scapatech.java/jc.jar
 com.scapatech.hyades.core/applications/com.scapatech.java.jdbc/jdbc_connector.jar
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/server/bin/bbexternal.jar
@@ -74,6 +75,9 @@ com.scapatech.hyades.core/runtime/scapaboost.dll
 com.scapatech.hyades.core/runtime/scapa_helper.dll
 com.scapatech.hyades.core/runtime/DCPerfmonProxy.dll
 com.scapatech.hyades.core/runtime/LibraryProxy.exe
+com.scapatech.hyades.core/runtime/scapa_po_installer.exe
+com.scapatech.hyades.core/runtime/scperfmon.dll
+com.scapatech.hyades.core/runtime/spointerface.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/ICAChannel.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/RDPChannel.dll
 com.scapatech.hyades.core/applications/com.scapatech.generic.thinclient/x64/RDPChannel.dll
