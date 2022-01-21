@@ -51,9 +51,9 @@
 			<Component Id="Comp__UTILS_PLUGIN_MANIFEST" Directory="Dir__PLUGIN_UTILS_META_INF" Guid="655F859D-70D5-419C-B95C-9FFE066B1F50">
 				<File Id="File__UTILS_PLUGIN_MANIFEST" KeyPath="yes" Source="../!(wix.Utils)/META-INF/MANIFEST.MF" />
 			</Component>
-      <Component Id="Comp__SYM_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="8A7A8F7C-8BED-44D7-8B9D-AF586C563201">
+      <!--<Component Id="Comp__SYM_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="8A7A8F7C-8BED-44D7-8B9D-AF586C563201">
         <File Id="File__SYM_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sym.jar" />
-      </Component>
+      </Component>-->
     </ComponentGroup>
 	</Fragment>
 
