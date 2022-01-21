@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="java"/>
+	<classpathentry exported="true" kind="lib" path="runtime/b2j.jar"/>
+	<classpathentry exported="true" kind="lib" path="runtime/sqlite-jdbc-3.23.1.jar"/>
+	<classpathentry exported="true" kind="lib" path="runtime/scapa_dataservice.jar"/>
+	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.scapatech.api"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.scapatech.sdom"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/commons-codec-1.4.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/commons-logging-1.1.1.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/httpclient-4.1.2.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/httpclient-cache-4.1.2.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/httpcore-4.1.2.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/httpmime-4.1.2.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/jna.jar"/>
+	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/platform.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

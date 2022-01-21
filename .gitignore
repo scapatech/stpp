@@ -40,6 +40,8 @@ com.scapatech.testeditor/runtime/testeditor.jar
 com.scapatech.ui/scapaui.jar
 com.scapatech.utils/runtime/utils.jar
 com.scapatech.utils/runtime/scapajapi.jar
+com.scapatech.utils/runtime/b2j.jar
+com.scapatech.utils/runtime/scapa_dataservice.jar
 com.scapatech.hyades.core/runtime/scapa_helper.jar
 com.scapatech.hyades.core/applications/com.scapatech.java/jc.jar
 com.scapatech.hyades.core/applications/com.scapatech.java.jdbc/jdbc_connector.jar

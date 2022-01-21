@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.31101.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RegAccess", "regaccess\RegAccess.vcxproj", "{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "dllmove", "dllmove\dllmove.vcxproj", "{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "launcher", "launcher\launcher.vcxproj", "{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+		Template|Win32 = Template|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Debug|Win32.Build.0 = Debug|Win32
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Release|Win32.ActiveCfg = Release|Win32
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Release|Win32.Build.0 = Release|Win32
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Template|Win32.ActiveCfg = Release|Win32
+		{09357AA1-66DB-4A3D-A5C5-50A0FBF4C85F}.Template|Win32.Build.0 = Release|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Debug|Win32.Build.0 = Debug|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Release|Win32.ActiveCfg = Release|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Release|Win32.Build.0 = Release|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Template|Win32.ActiveCfg = Template|Win32
+		{BD088B45-E1E3-4E82-A2F8-5DEC83ADC14C}.Template|Win32.Build.0 = Template|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Debug|Win32.ActiveCfg = Debug|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Debug|Win32.Build.0 = Debug|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Release|Win32.ActiveCfg = Release|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Release|Win32.Build.0 = Release|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Template|Win32.ActiveCfg = Template|Win32
+		{4F5F8F3B-7066-4F13-852A-1A85F813FEA6}.Template|Win32.Build.0 = Template|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
