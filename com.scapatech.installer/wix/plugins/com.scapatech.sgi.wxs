@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__PLUGIN_SGI" Name="!(wix.SGI)_!(loc.Version)">
+				<Directory Id="Dir__PLUGIN_SGI_RUNTIME" Name="runtime" />
+			</Directory>
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__SGI_Application">
+            <Component Id="Comp__SGI_PLUGIN_XML" Directory="Dir__PLUGIN_SGI" Guid="A832EC46-0D43-4A4E-AE47-654C787A473D">
+                <File Id="File__SGI_PLUGIN_XML" KeyPath="yes" Source="../!(wix.SGI)\plugin.xml" />
+            </Component>
+            <Component Id="Comp__SGI_JAR" Directory="Dir__PLUGIN_SGI_RUNTIME" Guid="62BE15B3-6A0B-4D55-9E70-87C2B0D3DAB3">
+                <File Id="File__SGI_JAR" KeyPath="yes" Source="../!(wix.SGI)\runtime\sgi.jar" />
+            </Component>
+            <Component Id="Comp__SGI_MANIFEST_MF" Directory="Dir__SGI_META_INF" Guid="2A57A0A0-4FF7-4DB0-8A82-ABFF61FD4F54">
+                <File Id="File__SGI_MANIFEST_MF" KeyPath="yes" Source="../!(wix.SGI)\META-INF\MANIFEST.MF" />
+            </Component>			
+        </ComponentGroup>
+    </Fragment>
+	
+	<Fragment>
+        <DirectoryRef Id="Dir__PLUGIN_SGI">
+            <Directory Id="Dir__SGI_META_INF" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

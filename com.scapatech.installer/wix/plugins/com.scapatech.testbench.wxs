@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_SCAPA5_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__TestBenchPlugin" Name="!(wix.TestBench)_!(loc.Version)" />
+        </DirectoryRef>
+        <DirectoryRef Id="SCAPATOOLS">
+          <Directory Id="Dir__TestBenchConfiguration" Name="testbench">
+            <Directory Id="Dir__TestBenchEquinoxSimpleConfigurator" Name="org.eclipse.equinox.simpleconfigurator" />
+          </Directory>
+        </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__TestBench">
+            <Component Id="Comp__TestBench_CONFIG_INI" Directory="Dir__TestBenchConfiguration" Guid="9F5C8B51-0F55-4292-961F-683CC59B9D39">
+              <File Id="File__TestBench_CONFIG_INI" KeyPath="yes" Source="..\!(wix.TestBench)\eclipse\configuration\config.ini" />
+            </Component>
+            <Component Id="Comp__TestBench_BUNDLES_INFO" Directory="Dir__TestBenchEquinoxSimpleConfigurator" Guid="1431522A-C2E7-4489-A602-9A6479C5D57A">
+              <File Id="File__TestBench_BUNDLES_INFO" KeyPath="yes" Source="..\!(wix.TestBench)\eclipse\configuration\org.eclipse.equinox.simpleconfigurator\bundles.info" />
+            </Component>
+          <!--
+            <Component Id="cmpE76C50B4C9C64A58499DBBC60AC333B2" Directory="Dir__TestBenchPlugin" Guid="E34D2276-CACF-45C8-BED7-3123CE8D5039">
+                <File Id="fil172D5F050D05210F5F8F828D7CC4C5F0" KeyPath="yes" Source="..\!(wix.TestBench)\about.html" />
+            </Component>-->
+            <Component Id="cmp4A176512C5C3B7B76A84E7D5081856D9" Directory="Dir__TestBenchPlugin" Guid="A314E80B-D31B-4285-90AC-373F96439D0C">
+                <File Id="filC5ABD43AC9A0897C7F390B760B357D15" KeyPath="yes" Source="..\!(wix.TestBench)\plugin.properties" />
+            </Component>
+            <Component Id="cmp96405FA3170B5E21DF2E302004DFD18B" Directory="Dir__TestBenchPlugin" Guid="03D7065C-3118-4D1F-830B-294B0CA44D05">
+                <File Id="fil54CA0F548ADA793AC087929AD2154438" KeyPath="yes" Source="..\!(wix.TestBench)\plugin.xml" />
+            </Component>
+            <Component Id="cmpD1A59486AD153E7005EF2137E87CEA45" Directory="Dir__TestBenchPlugin" Guid="4638F540-EB75-490D-B4A6-C0B5A3C37BAE">
+                <File Id="fil678370F2FAA51F381D8BD35ED0D633AA" KeyPath="yes" Source="..\!(wix.TestBench)\scapa.ico" />
+            </Component>
+            <Component Id="cmp39883FB9795C4C5BBE911C43FDD939BF" Directory="Dir__TestBenchPlugin" Guid="C96BC281-4E68-4ED7-978D-E63638B2BF7C">
+                <File Id="filF82ACB4D58F3AEBBDB6C0F7DD91401D5" KeyPath="yes" Source="..\!(wix.TestBench)\scapa_name_92.gif" />
+            </Component>
+            <Component Id="cmpC879115DFF99D43898F342765C724079" Directory="Dir__TestBenchPlugin" Guid="A9EFFF95-4003-46B2-BB6C-7D96013B54A0">
+                <File Id="filCCA5FBB32C8BAF34C92E3C8C38045F1B" KeyPath="yes" Source="..\!(wix.TestBench)\splash.bmp" />
+            </Component>
+            <Component Id="cmp2945DD9677E223E4E4C9A5C72D1A873A" Directory="Dir__TestBenchPlugin" Guid="CD726E5A-58CB-454A-AD27-BB3B1633F63F">
+                <File Id="filAA0E9359E86B3E035403EACFF100DBDB" KeyPath="yes" Source="..\!(wix.TestBench)\testbench.jar" />
+            </Component>
+            <Component Id="cmp83FD3BF2B0FEB159D67ACA5348E53DBA" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="9B2EC3AF-483D-4C16-8528-7578976D9185">
+                <File Id="fil6AC9B1E0CBEE4E421FB6393C15A6726A" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\licensing.gif" />
+            </Component>
+            <Component Id="cmpC86115A80D8D17EE07EBEE46D729097C" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="9A68D29A-B922-4C9E-8477-4C7391194354">
+                <File Id="fil74B46537DBE5D9D19B3A63597E21D468" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\run.gif" />
+            </Component>
+            <Component Id="cmp369CD4DC76F918BB255FEE398864F12B" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="08F3F3C7-D480-4D3B-A8DB-33946A44A5C2">
+                <File Id="filCE0DAD77FBB07997C8D5023262133FBD" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\scapa_16.gif" />
+            </Component>
+            <Component Id="cmp508A72087857829CCE15B9E0F12D838C" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="5860BA60-39C2-4FCB-B723-73A1D95BCB28">
+                <File Id="filC7E219C0C9CC5EE1289BB288A2210F15" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\test.gif" />
+            </Component>
+            <Component Id="cmpC1F5E5BAF2D0D85EBC2C6862377C8C8A" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="81E6786F-B4EA-470A-956F-5E6F372C1FAA">
+                <File Id="fil1674AE9F324CFFD20E614D1A0D314F69" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\testbench_16.GIF" />
+            </Component>
+            <Component Id="cmp11DA69990F1467E601883D063A7C6A89" Directory="dir3C2F7247E534FA19DE37D0F49B91DAE0" Guid="A832EA20-3790-44DC-B67B-116C5691714E">
+                <File Id="fil0B9DF4F92C6D20AF0B2573376FF05527" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj16\testcomponent.gif" />
+            </Component>
+            <Component Id="cmpA3B0EE12ED67D2918C39D2B9D67DA684" Directory="dir82D95458F67C8A05542A8E0D2FE8D413" Guid="35FAD009-29B8-4A65-8F87-F1B025F4CA2C">
+                <File Id="fil614AC5BF0164A52151D3DBDF9A5946CE" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj32\scapa_32.gif" />
+            </Component>
+            <Component Id="cmpE83DD52D1DBC153081E96D61694618AE" Directory="dir82D95458F67C8A05542A8E0D2FE8D413" Guid="0AF14FA8-E72A-4F75-91AA-4DF04D2E0026">
+                <File Id="fil26EEFD48395433A496C10B0F5BBE32AE" KeyPath="yes" Source="..\!(wix.TestBench)\icons\obj32\testbench_32.GIF" />
+            </Component>
+            <Component Id="cmp55A1FDE82241A74761F4A40D1430DEC4" Directory="dir7B45455EC8B9B4D6822A84DEABB1F8F8" Guid="950431C1-14E1-47B8-9AD8-ECEA28826AE2">
+                <File Id="filF2542528008AE229F0142E358A991195" KeyPath="yes" Source="..\!(wix.TestBench)\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id='Cmp__RemoveTestBenchDir' Directory="Dir__TestBenchConfiguration" Guid='872E95E1-06B5-424A-9392-381D614DF26C'>
+              <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="TestBenchConfigPath" Type="string" Value="[Dir__TestBenchConfiguration]" KeyPath="yes"/>
+              <CreateFolder>
+                <util:PermissionEx User="Users" GenericAll="yes"/>
+              </CreateFolder>
+              <util:RemoveFolderEx Property="TESTBENCHDIR" On="uninstall"/>
+            </Component>
+            <Component Id="Comp__TestBench_About_Mappings" Directory="Dir__TestBenchPlugin" Guid="E75F1532-317C-4E43-9148-F3947339DCFA">
+                <File Id="File__TestBench_About_Mappings" KeyPath="yes" Source="..\!(wix.TestBench)\about.mappings" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir72DFD861396421C0D78726C27ABCE685">
+            <Directory Id="dir3C2F7247E534FA19DE37D0F49B91DAE0" Name="obj16" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__TestBenchPlugin">
+            <Directory Id="dir72DFD861396421C0D78726C27ABCE685" Name="icons" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__TestBenchPlugin">
+            <Directory Id="dir7B45455EC8B9B4D6822A84DEABB1F8F8" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir72DFD861396421C0D78726C27ABCE685">
+            <Directory Id="dir82D95458F67C8A05542A8E0D2FE8D413" Name="obj32" />
+        </DirectoryRef>
+    </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunSetTestBenchProductVersionCommand.SetParam" Property="RunSetTestBenchProductVersionCommand" Execute="immediate" Value='AmendFile &quot;[#File__TestBench_About_Mappings]&quot; 0=(.*?)$ 0=!(loc.Version)' />
+    <CustomAction Id="RunSetTestBenchProductVersionCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="RunSetTestBenchProductBuildCommand.SetParam" Property="RunSetTestBenchProductBuildCommand" Execute="immediate" Value='AmendFile &quot;[#File__TestBench_About_Mappings]&quot; 1=(.*?)$ 1=!(loc.Build)' />
+    <CustomAction Id="RunSetTestBenchProductBuildCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+  
+    <CustomAction Id="SetInitialiseTestBenchCommand" Property="RunInitialiseTestBenchCommand" Execute="immediate" Value="&quot;[Dir__Eclipse]eclipse.exe&quot; -initialize --launcher.ini &quot;[Dir__Eclipse]testbench.ini&quot;" />
+    <CustomAction Id="RunInitialiseTestBenchCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+  </Fragment>
+  
+</Wix>

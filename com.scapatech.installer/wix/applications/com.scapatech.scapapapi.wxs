@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_SCAPAPAPI' Name='!(wix.ScapaPapi)' />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Name="!(wix.ScapaPapi)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ScapaPapi_Client'>
+      <!--<Component Id='ScapaPapiWrapper' Directory='CORE_APPLICATIONS_SCAPAPAPI' Guid='A0CBCB5A-C820-4D3E-BC09-AE31184E32C1'>
+        <File Id='SCAPAPAPI_WRAPPER' Source='../!(wix.Core)/applications/!(wix.ScapaPapi)/scapapapi.dll' KeyPath='yes' />
+      </Component>-->
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ScapaPapi_Controller'>
+      <Component Id='ScapaPapiApplicationXML' Directory='CORE_APPLICATIONS_SCAPAPAPI' Guid='BF6F6C3D-CBD3-42B3-811D-114208203A84'>
+        <File Id='SCAPAPAPI_APPLICATION_XML' Source='../!(wix.Core)/applications/!(wix.ScapaPapi)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='ScapaPapiApplicationCRC' Directory='CORE_APPLICATIONS_SCAPAPAPI' Guid='07E4C1B9-95DE-4F4C-A101-C35B9017389C'>
+        <File Id='SCAPAPAPI_APPLICATION_CRC' Source='../!(wix.Core)/applications/!(wix.ScapaPapi)/application.crc' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ScapaPapi_Application'>
+      <Component Id="cmp1A0E2B6CD4C416EFDEF08DE5C0ED1617" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="FDD0C428-996F-45CB-9115-A620A5FF7F77">
+        <File Id="filE61E102CB29102C737D34E46C12442BB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\equivalence.gif" />
+      </Component>
+      <Component Id="cmp277D5E08EA4A5C5D688A3A0C7B868390" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="7D4CE494-2CE9-402B-BDFB-10041AEFD467">
+        <File Id="fil561DA1A6A1EB868CC0074DECDFAEBACD" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\preference.gif" />
+      </Component>
+      <Component Id="Comp__SCAPAPAPI_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="B5705DA3-1AB1-4979-838E-343C202A9B8D">
+        <File Id="File__SCAPAPAPI_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\application.png" />
+      </Component>
+      <Component Id="Comp__SCAPAPAPI_SCAPAPAPI_JAR" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="05B3B60E-280B-4334-B504-63DDBA9955FA">
+        <File Id="File__SCAPAPAPI_SCAPAPAPI_JAR" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\scapapapi.jar" />
+      </Component>
+      <Component Id="Comp__SCAPAPAPI_ADD_PLACEHOLDER_PNG" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="8F188D71-8543-4DFA-93A7-55A997E0DCC0">
+        <File Id="File__SCAPAPAPI_ADD_PLACEHOLDER_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\add_placeholder.png" />
+      </Component>
+      <Component Id="Comp__SCAPAPAPI_DELETE_PLACEHOLDER_PNG" Directory="TESTEDITOR_APPLICATIONS_SCAPAPAPI" Guid="97DC8B32-0039-4E9F-931C-8C562787A14C">
+        <File Id="File__SCAPAPAPI_DELETE_PLACEHOLDER_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ScapaPapi)\delete_placeholder.png" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunChangeScapaPapi2UseScapaApiCommand.SetParam" Property="RunChangeScapaPapi2UseScapaApiCommand" Execute="immediate" Value='AmendFile &quot;[#SCAPAPAPI_APPLICATION_XML]&quot; wrapper=\&quot;.*?\&quot; wrapper=\&quot;../../../../../../scapaapi/scapaapi\&quot;' />
+    <CustomAction Id="RunChangeScapaPapi2UseScapaApiCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="RunInstallScapaPapiCommand.SetParam" Property="RunInstallScapaPapiCommand" Execute="immediate" Value="InstallConnector !(wix.ScapaPapi) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallScapaPapiCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+</Wix>

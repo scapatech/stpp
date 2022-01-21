@@ -1,0 +1,232 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="dirF4932A8A8C17FB8AB97D08606E7651D1" Name="!(wix.ScapaUI)_!(loc.Version)" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__ScapaUI">
+            <Component Id="cmp95E0AF63580159CE3814B2A70A7B23D8" Directory="dirF4932A8A8C17FB8AB97D08606E7651D1" Guid="1A430D86-D085-44B8-88BD-3A062AABA0F8">
+                <File Id="filFE509BF275A1FB34080A046EFB6918C2" KeyPath="yes" Source="!(wix.ScapaUISource)\plugin.properties" />
+            </Component>
+            <Component Id="cmp6CBF30EB5B87BBE465E9F258E0EC41EE" Directory="dirF4932A8A8C17FB8AB97D08606E7651D1" Guid="96590DB3-6E21-42B2-ADCA-85FAEE5B7467">
+                <File Id="fil1E2FEF08376F05138E5145470F726106" KeyPath="yes" Source="!(wix.ScapaUISource)\plugin.xml" />
+            </Component>
+            <Component Id="cmp3A09FE119A64BCE2FA32E34A0B51C9DF" Directory="dirF4932A8A8C17FB8AB97D08606E7651D1" Guid="CE1D9321-0EAE-4EFF-907D-4D401198342A">
+                <File Id="fil7F78565910CF981AD5946F4EC9565DA6" KeyPath="yes" Source="!(wix.ScapaUISource)\scapaui.jar" />
+            </Component>
+            <Component Id="cmp811533E8A1B646D14E041232C3FAD3E8" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="1A4149AC-76CE-4792-A889-339DA9A734C4">
+                <File Id="fil69B617381DC773FB8EA4E2A8B659556A" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\actions.png" />
+            </Component>
+            <Component Id="cmp53A853DA5AB7DB86847A1755448F975C" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="7AC5F74D-D07B-4E07-82C8-7584FF68C386">
+                <File Id="filB60FBD28FC9B467D31BC0B1E9AAC5FF8" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\add.gif" />
+            </Component>
+            <Component Id="cmpF5537734F978F58603591939501726F9" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="C9799736-9BBE-49C0-954E-0B1A3038E328">
+                <File Id="filA02B9AD84E6B0FC8BB52DBCE6E23A6F2" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\add_folder.png" />
+            </Component>
+            <Component Id="cmp7BB5CD5F0A97B6B2608E11A197F1E574" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="55DBC08B-0DB8-498A-A594-42AED5EE07F1">
+                <File Id="filCA7737426708A50D5E587491EE75CC55" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\add_orchestration_file.png" />
+            </Component>
+            <Component Id="cmpA9CF06F067E95E28739932A5C3519CA3" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="C93FA76C-BBAD-48EE-B462-CDB1B06D7FC1">
+                <File Id="filCF280C976F0FF31C6B9CBD85297505DE" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\add_project.png" />
+            </Component>
+            <Component Id="cmpEB5447BD13EBDD585781288C8954F810" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="9770080E-AF3C-4301-8B24-ECF067346866">
+                <File Id="fil6CEAF215DBED64EE17BC0C0A0746224E" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\check_off.gif" />
+            </Component>
+            <Component Id="cmpB08AAA015434846C8AD8E7090DB3F1ED" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="923C0E37-B3C7-4C53-9307-EAAAD582CACF">
+                <File Id="fil85660842D1A2518FEE46DCDFA7D943DD" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\check_on.gif" />
+            </Component>
+            <Component Id="cmp39A2D36778CF8615DD6D06FA5FBDDD49" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="1EBEA5F6-808A-4343-8E7B-DB78E1A15233">
+                <File Id="fil2FEFBDFB3CB09B618CDCA43FAC6B10E7" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\colour.png" />
+            </Component>
+            <Component Id="cmp48AD508CD28422E3C85B2DAD6E8CF1F4" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="56781BD5-CB44-4D8C-92CB-5FDA9BB3ACC7">
+                <File Id="filD9D3DEA16B6320205FE9F9113F61A9BD" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\down.gif" />
+            </Component>
+            <Component Id="cmp85B67C3A3DA99D40CE53C5700318ABBF" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="12DB8F21-67BB-4F68-94FC-F84F38EBF8D7">
+                <File Id="fil9B4368D03AF28417C19ABBB6924AC312" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\down_arrow.png" />
+            </Component>
+            <Component Id="cmp643B0804AF4EB32CB857E4B1DF3EB132" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="3A310D99-AE52-48B5-985F-2ECD97D0CAF1">
+                <File Id="filE3C18B782CA6348B1FFA88589336105B" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\duplicate.png" />
+            </Component>
+            <Component Id="cmpDC1F1D1B9405CDDC92A029B870D47B53" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="42CD5CD5-F5A2-4AA3-9E4E-2AFAC9E67C91">
+                <File Id="filD1B8D8F32FF009F87CCB5E89C3C3CE10" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\edit.png" />
+            </Component>
+            <Component Id="cmp69AD1D00F0099C549DC569BA5D382283" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="283DB364-E525-48F4-B125-17AF236E283A">
+                <File Id="fil1EF1D277326A14BF5033B37EA2FF3982" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\error.png" />
+            </Component>
+            <Component Id="cmpD6938A22C6C95C7454FC2CD57BF51D51" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="5AC00EBD-4B48-4E80-9358-35C51361AF8C">
+                <File Id="fil0B5411E61638A25655BC853E7C05CF50" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\export.png" />
+            </Component>
+            <Component Id="cmp1DC99724386FC24513E174D17748370F" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="5E949395-83BB-4628-BE96-FBA92118C496">
+                <File Id="filBFDBD74A915AB2A2FF928C8E58754FCA" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\host.png" />
+            </Component>
+            <Component Id="cmpC8B012438FE4BCFF0CCEEDE51B4E650F" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="004A980C-DBA5-4EF6-B80D-80F358588E48">
+                <File Id="fil692352CCA084267BFBA7162E28F72B1A" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\import.png" />
+            </Component>
+            <Component Id="cmpD2587557C3B6F8DFC8F06F147DE34DEA" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="05145B96-0B14-461B-B164-A4399F908B41">
+                <File Id="fil4F8D4AEE6D2A2DC099A3CD87BCAEA8FB" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\inspect.gif" />
+            </Component>
+            <Component Id="cmpD6C70FD034E680B6B224B722EA37C165" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="0C23A06A-2CE7-4F56-97C6-652A353543CB">
+                <File Id="fil3F7B02C1349CC89A1E93A72DC2B5E83F" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\left.gif" />
+            </Component>
+            <Component Id="cmp700550A2839B6570BFEDC6C182FDF9F3" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="8792EAED-8F54-4422-A331-6116727AA1FD">
+                <File Id="filB4677665ACDDF0D3A835FD0B47583735" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\left_arrow.png" />
+            </Component>
+            <Component Id="cmpD7762D86D709936BFA3064B736DEBCE2" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="D532D5E5-15AA-42BB-93CC-87A62C65523E">
+                <File Id="filEC1D6499517568E8DFFD35EE1D49F77A" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\lock.png" />
+            </Component>
+            <Component Id="cmp19B0DE89CA598CB058D4ED7E0BF7A792" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="ACE00764-7E06-4899-B137-8E71BA8DCC26">
+                <File Id="fil45A18B603FFD11A29D19D561FCEF422F" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\logo_blue.gif" />
+            </Component>
+            <Component Id="cmpF7CE0CF18D38E568A865E7EC84792623" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="221B3BCB-7C25-4121-98F0-F8A148BED1BC">
+                <File Id="fil599CDEE676E918BE93A60720F4547DAC" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\logo_grey.gif" />
+            </Component>
+            <Component Id="cmp5CEB9FFBACA8125A50672FF581DAF5D9" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="2CAB2997-DD80-4FB5-8C00-D2A28FFCF0B3">
+                <File Id="fil6BF980483473A9A24B3A97FD94CA59FF" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\logo_purple.gif" />
+            </Component>
+            <Component Id="cmp678C8CC3B5328CEC7E7EF0EE7FD2EDA3" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="73C44F5F-4892-4EA8-958D-489D5E1E04E8">
+                <File Id="fil7E254F07C0F82C66C8AA5C1E1F1478E7" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\move.png" />
+            </Component>
+            <Component Id="cmp246FE0A684CA1A850A767610419F89A8" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="7CBA5D83-0546-426D-B8FD-DB1F09352623">
+                <File Id="filDB1B58C4D51986A94AC8C1E3B2C00C8A" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\percent.png" />
+            </Component>
+            <Component Id="cmp2964A122F0F229AC411EFD9C73B61D6C" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="904D8C22-FB42-4481-A023-EF7FAB7DF95F">
+                <File Id="fil5E8A9BDBEA4B70F64621982E6ADE472A" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\refresh.gif" />
+            </Component>
+            <Component Id="cmp12A83AC815B4FFB13B2D5702989DE13E" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="98B2A809-E4D2-4ECD-AB57-D195340F1B08">
+                <File Id="fil619E4293063D62AF5FB7DD0B472C6505" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\remove.png" />
+            </Component>
+            <Component Id="cmp58BE3A3A108B9BF1A70AA556876BBB71" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="6B554210-8D2E-4F32-801A-2026445A6B73">
+                <File Id="fil0DDA0AA014BFFDA017ADFFEB51746880" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\replace.png" />
+            </Component>
+            <Component Id="cmp7C7070322CEE75693FACD0D1927440F5" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="C22FF850-DF77-42C9-9870-3D270F91A4F6">
+                <File Id="fil4CF37E021EA51FE8FD1E92D382592C89" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\right.gif" />
+            </Component>
+            <Component Id="cmp9D26399C5E04105A1F4D93484CFC9E22" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="025F36EA-01D6-409F-B8F6-87C55C7816BC">
+                <File Id="filB92D836B2D495A04C27E15F06DAC2D3C" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\right_arrow.png" />
+            </Component>
+            <Component Id="cmp5DAF2B4FC11992BBD80B440A68821876" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="67FD5BC5-0BED-47C8-9897-69581BAB7B1D">
+                <File Id="filF7DEBB4CB9119BEB3A2D937834C1E11F" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\run.png" />
+            </Component>
+            <Component Id="cmpA62BCBF07AB5A2899A4C85BAA2952F88" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="BB48709D-323C-484B-8A80-59A6E1354618">
+                <File Id="fil09849DE7FB0AB11F8E13141840DC0C84" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\scapa_16.png" />
+            </Component>
+            <Component Id="cmpE0B1C9325091CE20502E5721AD5124B5" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="3FB32E2C-2362-4D67-87CD-26F8BFEF361F">
+                <File Id="filCBFBA7514C77CEFB9B98443EB932F503" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\up.gif" />
+            </Component>
+            <Component Id="cmp746084A070C909DC1CFAACA33EED1A85" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="10ED1DEC-09B3-4425-9BAD-2EE9BB168F1B">
+                <File Id="filCA479F3422BECF5EFC101427913041CC" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\up_arrow.png" />
+            </Component>
+            <Component Id="cmpD427C53CE8D4F0285F4FEEFFD5C18E6D" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="A216B2BB-A13D-4112-9174-4D3544D53A67">
+                <File Id="fil1C371DE4AA93F5E9610433DE57F20985" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_boolean.gif" />
+            </Component>
+            <Component Id="cmp8C9405193A24C6C615AA4EB7D94362F4" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="754BF3D9-341D-4125-BD74-B22FA03B9034">
+                <File Id="filDD9B46480491918C778BBF12AA5F5466" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_decimal.gif" />
+            </Component>
+            <Component Id="cmp2D2F3B4BEC355F1B154F478ADDDC6795" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="2E484258-8A8D-4257-AED3-C3EA8373EC5C">
+                <File Id="fil56505AF22F029A2AA6E5BDED21898441" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_document.gif" />
+            </Component>
+            <Component Id="cmp7F4C22D104395867B266CB618A733901" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="82CD51F8-95AA-4A27-88DC-E8142722287D">
+                <File Id="fil6F81524E1F51EA830B5A97CE6055509F" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_double.gif" />
+            </Component>
+            <Component Id="cmp9DEAC5D2A093B402C41A0E98207102CC" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="1DEC7B09-B319-45EC-A70E-66ACA9491765">
+                <File Id="filBB3A7E14BD2A5DA9D6EBC8D18E25927F" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_enum.gif" />
+            </Component>
+            <Component Id="cmp586E3C5CF815B3D8224057B930C10C14" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="BD83509C-AC5A-4088-9339-4B5D47B5BB5F">
+                <File Id="fil69FCC3676493AABD3E651D7559B75217" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_file.gif" />
+            </Component>
+            <Component Id="cmpCD85E56CC16274882B5256B793AA224E" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="6D3DF708-C4F4-4CD9-8F7D-6D2F71C75D4D">
+                <File Id="filDA578F6360E15296AD557CE921147A77" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_integer.gif" />
+            </Component>
+            <Component Id="cmpD9786AFF8EB59338B7080C7A0FB3B85C" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="A72E44B7-CA87-4A24-9271-9A01D1CA7D85">
+                <File Id="fil6F9CF7CF3A34917FD97EC862AA669C9D" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_list.gif" />
+            </Component>
+            <Component Id="cmp24F00184E685ED06E8E96B69ACA8117E" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="7F9092CA-67E5-4BF4-BAC7-6D1E1556DE03">
+                <File Id="fil8AB511746E46736F86A29C19C2E4F063" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_list_item.gif" />
+            </Component>
+            <Component Id="cmp076D616962041ACE85750AE0809B758E" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="85C0BF0F-623C-4662-A790-95F890828E15">
+                <File Id="fil16257528407E4BDCFCBC644A01E67429" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_long.gif" />
+            </Component>
+            <Component Id="cmp5E44C4109437533E34F5F63A4D4A2498" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="6D0ED971-4831-4DF0-8D78-63AC39290116">
+                <File Id="filD383E6018F8BECB529EBD1E736E81139" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_rgb.gif" />
+            </Component>
+            <Component Id="cmp9A45FF4E8362CD020D6D792EF9DF1295" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="FAADDAB4-D37A-4D65-A792-45EE235AE7BD">
+                <File Id="fil1210402F87E3820F3AF469DB04E32B57" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_string.gif" />
+            </Component>
+            <Component Id="cmp36AADD1CC124CC21DDEF67155371F9CD" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="1B7CE464-7EAA-4143-8F64-0648A0439B0B">
+                <File Id="fil787D757DB0E3ACBBC42C42705D7CEFBC" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\var_xsd.gif" />
+            </Component>
+            <Component Id="cmpD8875236B55F7B28E9CB28F6C26A04AA" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="22F01F56-9905-4E1D-9301-BCD9E1995193">
+                <File Id="filE9C83866DD33FAD0002A2B507A028612" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\workspace.png" />
+            </Component>
+            <Component Id="cmp39636FD927D5A0395EFAF25FF2C1A5CE" Directory="dir1BD32515B3A162307445D9130DDC14E0" Guid="404D9A2D-8E5B-46F9-BB4F-40CC3A8FFE0C">
+                <File Id="filF9F5A7227B2925D1A5D3E74FD38E6B2B" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj24\scapa_24.png" />
+            </Component>
+            <Component Id="cmpBC9EC24AB1955996EE1962B69EFFC792" Directory="dirAB9D683AAE9F4C6C950AA2A9A8B37831" Guid="564010A3-828B-4706-8439-C07A218C69FF">
+                <File Id="fil6FBD63F16057C3D2F572F3E954A1C61B" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj32\scapa_32.png" />
+            </Component>
+            <Component Id="Comp__UI_INFO_32_PNG" Directory="dirAB9D683AAE9F4C6C950AA2A9A8B37831" Guid="FEDB8AF8-D6B4-4B23-B86A-A0161C0A598C">
+              <File Id="File__UI_INFO_32_PNG" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj32\info_32.png" />
+            </Component>
+            <Component Id="Comp__UI_WARNING_32_PNG" Directory="dirAB9D683AAE9F4C6C950AA2A9A8B37831" Guid="2DA97DF6-B709-4B67-85D5-539F0A5344E3">
+              <File Id="File__UI_WARNING_32_PNG" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj32\warning_32.png" />
+            </Component>
+            <Component Id="Comp__UI_ERROR_32_PNG" Directory="dirAB9D683AAE9F4C6C950AA2A9A8B37831" Guid="EA668C24-4511-4672-8471-161A8E15EB89">
+              <File Id="File__UI_ERROR_32_PNG" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj32\error_32.png" />
+            </Component>
+            <Component Id="cmp1FD4285AAF8210C75DD74B764AC09D0E" Directory="dirF3853E3816838E9DE287805CF41B0D37" Guid="AE18ADD9-7961-44DA-936D-D1B24BB8E2B8">
+                <File Id="filA4AFD0FF9322D0093D7088F7B2655828" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj48\scapa_48.png" />
+            </Component>
+            <Component Id="Comp__UI_BLANK_32_PNG" Directory="DIR__UI_ICONS_FULL_OBJ" Guid="466C8C1E-0E1C-454E-B72A-71EB38EB6A59">
+              <File Id="File__UI_BLANK_32_PNG" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj\blank_32x1.png" />
+            </Component>
+            <Component Id="Comp__UI_ATOM_16_GIF" Directory="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Guid="6E91670C-98E8-4195-A3EA-EAE533692FFF">
+              <File Id="File__UI_ATOM_16_GIF" KeyPath="yes" Source="!(wix.ScapaUISource)\icons\full\obj16\atom_16.png" />
+            </Component>
+            <Component Id="cmpBB0870483216F5835D683915287747BF" Directory="dirE644A76A03CBB83181850302C7CA185E" Guid="34890CF0-4B53-4588-BBDE-D835C4C20DAD">
+                <File Id="fil414B4A272BDBA4AFF5814C3352CD47BF" KeyPath="yes" Source="!(wix.ScapaUISource)\META-INF\MANIFEST.MF" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+      <DirectoryRef Id="dir37234396A4805DBF5ADB5F319ADCEAC9">
+        <Directory Id="DIR__UI_ICONS_FULL_OBJ" Name="obj" />
+      </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir37234396A4805DBF5ADB5F319ADCEAC9">
+            <Directory Id="dir0B6D2C952B87B32C34F8E6DFDEB64D34" Name="obj16" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir37234396A4805DBF5ADB5F319ADCEAC9">
+            <Directory Id="dir1BD32515B3A162307445D9130DDC14E0" Name="obj24" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA02858BCF52D86567296640796655135">
+            <Directory Id="dir37234396A4805DBF5ADB5F319ADCEAC9" Name="full" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirF4932A8A8C17FB8AB97D08606E7651D1">
+            <Directory Id="dirA02858BCF52D86567296640796655135" Name="icons" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir37234396A4805DBF5ADB5F319ADCEAC9">
+            <Directory Id="dirAB9D683AAE9F4C6C950AA2A9A8B37831" Name="obj32" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirF4932A8A8C17FB8AB97D08606E7651D1">
+            <Directory Id="dirE644A76A03CBB83181850302C7CA185E" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir37234396A4805DBF5ADB5F319ADCEAC9">
+            <Directory Id="dirF3853E3816838E9DE287805CF41B0D37" Name="obj48" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

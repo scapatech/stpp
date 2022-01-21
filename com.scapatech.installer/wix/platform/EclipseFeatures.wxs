@@ -1,0 +1,695 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="Dir__EclipseFeatures">
+            <Directory Id="dirE8C41082A57F3DF8F051928D04437594" Name="org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5" />
+            <Directory Id="dir7CD3B40B0CC9595A6CD345ABC008BE17" Name="org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5" />
+            <Directory Id="dir48E40B25DDE50E8EB9983A7AA93CB32F" Name="org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G" />
+            <Directory Id="dir5F65DACCBF233C26F1D162124B260FEB" Name="org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G" />
+            <Directory Id="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D" Name="org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU" />
+            <Directory Id="dir5928C886704AFCB327BF621C027BB945" Name="org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU" />
+            <Directory Id="dir92C4137FD4C8B70366958438370EC9E9" Name="org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo" />
+            <Directory Id="dir7A5397CECA24702756481429D1FA0BE8" Name="org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo" />
+            <Directory Id="dirBD23B01EBD4C01904143F715BF2B8629" Name="org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7" />
+            <Directory Id="dir7790C14F4F89AC248B694BBB083042B4" Name="org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7" />
+            <Directory Id="dir87DEBB803F7A5D596076F89692C30415" Name="org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0" />
+            <Directory Id="dir721384FBCB06D97A69FDAFE6799429D6" Name="org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0" />
+            <Directory Id="dir1DA8D40AB457487E939976FD9E0F8D57" Name="org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK" />
+            <Directory Id="dir752F7CC7A21DA6B59302AE54AB187AA7" Name="org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK" />
+            <Directory Id="dir0B7FE43064D344629C9515B05B38ECA6" Name="org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM" />
+            <Directory Id="dir072FC34F575F999D00629AC2CED283B5" Name="org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM" />
+            <Directory Id="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Name="org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK" />
+            <Directory Id="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Name="org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK" />
+            <Directory Id="dirF668B383CAF681680E38380B06A796D9" Name="org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A" />
+            <Directory Id="dir296C87363D5C25A20251287D7DCB27D3" Name="org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A" />
+            <Directory Id="dir6464AD9F196A4C2190787D745FB7C185" Name="org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__EclipseFeatures">
+            <Component Id="cmp92031C5C6D63B8A8A5E1289D5B9AEB82" Directory="dirE8C41082A57F3DF8F051928D04437594" Guid="40C3769B-A4EE-47B4-9CB0-70546428EED7">
+                <File Id="filF6C61F7BFA45ACADEACC10F9490C7B69" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpE3CBFAF2353D032D45F51AA7454182D5" Directory="dirE8C41082A57F3DF8F051928D04437594" Guid="8C15F8E9-96AB-4D64-9DF7-DA8ECD82B7D9">
+                <File Id="fil3052EA1739B138C132906FBFE5833326" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\epl-v10.html" />
+            </Component>
+            <Component Id="cmp2EC5157023BE0A7D1C6E4AE2EC32E1F8" Directory="dirE8C41082A57F3DF8F051928D04437594" Guid="1507631B-779C-481F-BA86-171CCE08C4DF">
+                <File Id="fil90B603F87D8B045FA2B086E586DF90C8" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\feature.properties" />
+            </Component>
+            <Component Id="cmpD24C612779DFEF0861BCBD84736681F7" Directory="dirE8C41082A57F3DF8F051928D04437594" Guid="30E9CCFF-27BA-4DE1-9E38-EED9BC54A065">
+                <File Id="filCCD8DE65479922927E66DD5D0D8E2942" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\feature.xml" />
+            </Component>
+            <Component Id="cmp35B7ACC5A384DAD5AC465324C62BBB49" Directory="dirE8C41082A57F3DF8F051928D04437594" Guid="28BAE810-C415-46C5-B059-A574BD59B2F2">
+                <File Id="filFF48B41C23C93CB43AD9E286A80188C7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\license.html" />
+            </Component>
+            <Component Id="cmp11533AA693F576905BDF74FCA6484492" Directory="dirF8225BF6DB52C0981FF471C24B1E659E" Guid="05128AC7-FC7B-493C-9F80-94DC88176FE6">
+                <File Id="filEB6BC94605CC8DCD5E3671671A000D7B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp3937917D5CC7992F75AC9AB2837B31E5" Directory="dirF8225BF6DB52C0981FF471C24B1E659E" Guid="5DD5ED35-2440-4385-AE08-464927B92B4C">
+                <File Id="fil0F0244A1044D2E0D7D5AA79B1E0802A0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp92E77F78A8B1534B871C77464A15FD49" Directory="dirF8225BF6DB52C0981FF471C24B1E659E" Guid="A001B45C-F629-414E-8D4A-D176FCF63A29">
+                <File Id="filD5E09D9D0E85FE29EA958B0A3652EFFE" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp576466909AB61D79DFA189CDAAF96EA8" Directory="dirF8225BF6DB52C0981FF471C24B1E659E" Guid="7DAF6086-CC25-479A-871F-BB7A445DD027">
+                <File Id="fil26E3737A62BBF9693D53D0BFF5434497" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs.source_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpAE031A14B8F4D48E51030DFFAA7087F0" Directory="dir7CD3B40B0CC9595A6CD345ABC008BE17" Guid="9D7D8C6F-EC7E-44E1-BC83-B4B57314C8FA">
+                <File Id="filB4F9D65B81F8D9FA87E9D3DC14BB99FA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpE310B8CC50A3C26F454BAFE8B74CDE9F" Directory="dir7CD3B40B0CC9595A6CD345ABC008BE17" Guid="EBCC63EC-C93A-411D-8CF0-8B0205962D24">
+                <File Id="fil72F617600A428AD200CFEFAEAC6EFDE1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\epl-v10.html" />
+            </Component>
+            <Component Id="cmp42026475792A38B965BCE35A63068AC5" Directory="dir7CD3B40B0CC9595A6CD345ABC008BE17" Guid="B22D7EA2-20D8-4331-B0CC-B16F00E9C859">
+                <File Id="fil5FAEBF78F4EE78146680994C5A030654" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\feature.properties" />
+            </Component>
+            <Component Id="cmp00E9B0A9C23D4D38AE5A38B63B54C957" Directory="dir7CD3B40B0CC9595A6CD345ABC008BE17" Guid="72664CF6-A9E9-477B-8F52-ADF5B5FB3AC1">
+                <File Id="filC47C9F7530289ADD8C3003B651310729" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\feature.xml" />
+            </Component>
+            <Component Id="cmpB4D20FAB37E813789B2EAA9279FB6087" Directory="dir7CD3B40B0CC9595A6CD345ABC008BE17" Guid="8C403792-3386-48C9-BA0F-E81175DA5ABA">
+                <File Id="fil53A1B472CA38EBC0210FD956A047C759" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\license.html" />
+            </Component>
+            <Component Id="cmp04639E1B413BA8DA71D5EBD43B1B266A" Directory="dirF06BE300A368E4BD77620253D07CEFBA" Guid="8FE7D454-C783-402D-9784-0CE2649A1E77">
+                <File Id="fil217842E3B2D30E950D1A13A2DFDA6FF9" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpE46DDA86875FDAD3EED030805E993919" Directory="dirF06BE300A368E4BD77620253D07CEFBA" Guid="399B48CE-E331-4A63-A3AB-F7D612B2B957">
+                <File Id="fil02659135F2B658945E52ECCA4F6B516A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp06C873F95F7F2B65E73B67E9F70F43C2" Directory="dirF06BE300A368E4BD77620253D07CEFBA" Guid="DFC3F682-3356-49CC-8270-833DFD1061B0">
+                <File Id="fil315A8903DAE6FE8FAB653D4D08B7A16A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpAE798A6E7150F6EE2757D910728B918C" Directory="dirF06BE300A368E4BD77620253D07CEFBA" Guid="44C5A22F-B96D-4A35-A4B8-9350EB7D4A0D">
+                <File Id="filE86D334A1D46D26DB9FB3CE0FBD523E8" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.cvs_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp6BB7306FC93A93364CADD44DFE17A5DA" Directory="dir48E40B25DDE50E8EB9983A7AA93CB32F" Guid="F406F26D-F7D6-4FBD-9E0D-6DB04DF69FFE">
+                <File Id="fil850EDBEF873863EB5698DBDFA65E9C01" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\epl-v10.html" />
+            </Component>
+            <Component Id="cmpCB9B9123D366D926CF9CAB5D348AAFBF" Directory="dir48E40B25DDE50E8EB9983A7AA93CB32F" Guid="705A5AA5-C2C8-4305-B3AD-4D2C5E0EF666">
+                <File Id="fil425D9AC4B06AF3F0DF78CDA475FA2BC2" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\feature.properties" />
+            </Component>
+            <Component Id="cmp8A4CF8E42689ACD87D0064D272B6C2AB" Directory="dir48E40B25DDE50E8EB9983A7AA93CB32F" Guid="269BE816-5CFF-4235-A276-FF0D63290570">
+                <File Id="fil3E452A48E59988CFBDD7FEB97DF41483" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\feature.xml" />
+            </Component>
+            <Component Id="cmpE4A8269CF719CA66F2EDC1D15EEFCF97" Directory="dir48E40B25DDE50E8EB9983A7AA93CB32F" Guid="F9126E64-866C-4053-A256-0A93402EAE80">
+                <File Id="fil33A9BA226612AE7363F17E6F5A66FF97" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\license.html" />
+            </Component>
+            <Component Id="cmpC46614D8C6BE5CE3FD33F11019DA83A8" Directory="dirA28C4C92EC333E07D047DA78A0EBE738" Guid="FA0B3BD1-41C2-463D-B01A-F9A481A2BD0B">
+                <File Id="filB02DDBE45572D9B65342D0122B45AD5B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp0ADDBB4B94E27236C7C7890C12AE2EF2" Directory="dirA28C4C92EC333E07D047DA78A0EBE738" Guid="FEC0AA33-0823-40AD-979A-B833ED62509C">
+                <File Id="fil3322E9FCDF16777EC8BB3AC1367820E7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp1A3F38634496DB12A909F11CB147BF18" Directory="dirA28C4C92EC333E07D047DA78A0EBE738" Guid="23306531-469D-45E9-8A75-7BDB8CE5EE01">
+                <File Id="fil2E2E2EA39BA4EEF05FAA49520D44386C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpEE7EC62D241BE1A7999D461DDFC13979" Directory="dirA28C4C92EC333E07D047DA78A0EBE738" Guid="00F0A928-83FA-4F59-A131-249E319219BC">
+                <File Id="fil069394289C9413CA338CEFD139DAC684" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature.source_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp7A750DAFFC37BD904971A90438800BD0" Directory="dir5F65DACCBF233C26F1D162124B260FEB" Guid="F17CCAF1-00DD-48B2-9F51-9074728E3690">
+                <File Id="filFAE0172D2E9F5A2DF8616082E9E7EFA7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpB0BEAC7C9F71E92BD462B7D51DCBD6BF" Directory="dir5F65DACCBF233C26F1D162124B260FEB" Guid="A9B3B626-5214-4904-9C5B-43B829373023">
+                <File Id="fil0D7AE5D359382E6A7593D9E6A2B7390C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\epl-v10.html" />
+            </Component>
+            <Component Id="cmpD3B6DD288541EAD00B1E555B2838B5CE" Directory="dir5F65DACCBF233C26F1D162124B260FEB" Guid="6C2C8B01-7FC1-4DD9-88A7-325DEE141BCA">
+                <File Id="filCDBDD64FDA1F461B540665BCE3BB4DDF" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\feature.properties" />
+            </Component>
+            <Component Id="cmp5BC62A495D441FBDE265FE8FF2D71E40" Directory="dir5F65DACCBF233C26F1D162124B260FEB" Guid="ED319328-D9F3-4E39-A28C-7FCD7E6B71B4">
+                <File Id="filCE8D157322876F0D3957EE14A149125C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\feature.xml" />
+            </Component>
+            <Component Id="cmpB95A8CE9AF3C35D119F37401A049E125" Directory="dir5F65DACCBF233C26F1D162124B260FEB" Guid="E9B8F7BD-5B40-4E6C-92B9-D806A96C53EA">
+                <File Id="filFB97C5906704A3781659CD6686A7A5F1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\license.html" />
+            </Component>
+            <Component Id="cmp94D491063604CDC19B936DC301C79055" Directory="dirBCB3AA454D6354012977FF452823286E" Guid="2EE8093A-93FE-4435-A6B3-701BC7F29C27">
+                <File Id="fil63879FF5C45C487F499535700D90FE7A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpB90FEB5A9F289680F140CC8EBDC10A23" Directory="dirBCB3AA454D6354012977FF452823286E" Guid="DFB179D6-FC5C-4BC5-95E3-06EEA0C8BA97">
+                <File Id="fil4A7E0407FF3741585C918497EBB69EF9" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpAAD168A4F6F78C77601AD23BD34D3CA0" Directory="dirBCB3AA454D6354012977FF452823286E" Guid="9C18A538-A314-4AC5-8EC9-7FA452008294">
+                <File Id="fil318DAFBA7421E45B8F0BBAB3209F3482" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp9169FDA1CD68B213C930AAF12457AC0A" Directory="dirBCB3AA454D6354012977FF452823286E" Guid="43671578-F328-43A7-B8F5-DA229D0EEA8E">
+                <File Id="filC22980161F4D4F6DB4224C8F019801F0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.core.feature_1.0.1.R37x_v20110906-8290FZ3FUqIcLqkVkEaTdn_14C7G\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp870B63EAA376A7956306216B552B777D" Directory="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D" Guid="EF54D841-BC3D-44E3-8995-DF33A4EA9688">
+                <File Id="filE29103D90BA8919592813B31F63418E1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\epl-v10.html" />
+            </Component>
+            <Component Id="cmpB73F5154344CF7FEF806517D20C97E22" Directory="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D" Guid="1189C0E9-BF0B-4569-AF40-C91FA91B98FD">
+                <File Id="fil3AF17BAA43189BA260CDC051E9C6435A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\feature.properties" />
+            </Component>
+            <Component Id="cmp55C239A200311DCA1897C5C3C2661FDE" Directory="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D" Guid="BC55690E-5729-49B7-A59F-8F617F814D0E">
+                <File Id="filD98CEFFD49D346EBD70D883CFE5EB3AE" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\feature.xml" />
+            </Component>
+            <Component Id="cmp8265BCF6722A6C8DE491353300F9E645" Directory="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D" Guid="67E30976-B9B0-42FF-BBF5-D9CD147A3BEB">
+                <File Id="fil24CBAF49C4A2ACAC5068E79471DB8E50" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\license.html" />
+            </Component>
+            <Component Id="cmp11D71EFF33ADA361B8CCD87E316753E2" Directory="dir30F823908568C1ACA633D1183CC92253" Guid="45F5BDFA-BD63-4FFB-92D4-348E040965F2">
+                <File Id="filE6185B7A61E59441C65344D35E757C8B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpF2FCACB660BD860C8F740E139ACB5A04" Directory="dir30F823908568C1ACA633D1183CC92253" Guid="35276DB8-D12D-429D-8802-BC671F8235CD">
+                <File Id="fil42A9BD263D36A23278ABC0EF9400EFF8" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp92EA623A5C75C3F1E3E9BBF3C713DC9F" Directory="dir30F823908568C1ACA633D1183CC92253" Guid="062D15F7-2DC3-4CD8-A11D-325CF1B90945">
+                <File Id="fil95859EEC47B2B93972DF4906B3F6569A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp1CF49854C4CDFD30251351F12F34D91E" Directory="dir30F823908568C1ACA633D1183CC92253" Guid="9DDBF049-8621-4E4A-9DBB-4BB28A68353F">
+                <File Id="fil0F2D36B74A51D449098A43BCBC554502" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature.source_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp128A57CFA14A2D625930BADC6EA1EB87" Directory="dir5928C886704AFCB327BF621C027BB945" Guid="35819545-27CA-4FC9-9FA8-8E8CC0A53887">
+                <File Id="filEDCED3DFB99F7542DE0C595D53413E6D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp2BDB9756AF6B53BA63EBFFD5546DA38B" Directory="dir5928C886704AFCB327BF621C027BB945" Guid="E730BC34-9216-4BD7-B00B-2CBC9A5A5DDA">
+                <File Id="filA9D508DCE8EF79CA0696A28FF13C5F8D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\epl-v10.html" />
+            </Component>
+            <Component Id="cmp90267DCF0E9FE4EE4B1B162AF89FA2FD" Directory="dir5928C886704AFCB327BF621C027BB945" Guid="90D73F8B-3F4C-4AB4-A9AD-EB0C5D95B21D">
+                <File Id="filE877DA91FEFE0E1DC9DA386BE7B1C45F" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\feature.properties" />
+            </Component>
+            <Component Id="cmp15DDDC5578B87F6FFEC9D964B51E2FEE" Directory="dir5928C886704AFCB327BF621C027BB945" Guid="7A4B4C84-416C-48D2-B938-B85A14B4E4F7">
+                <File Id="filA027ADFC722DA556A8DE98660287B217" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\feature.xml" />
+            </Component>
+            <Component Id="cmpF9C29A6A518B70E2CC36A9C6282E3A5E" Directory="dir5928C886704AFCB327BF621C027BB945" Guid="9C547C34-F444-4EC8-8AD1-A5FB2CEAF2B2">
+                <File Id="filA4A8D509AAD572BB6E98B6F2D0D034C3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\license.html" />
+            </Component>
+            <Component Id="cmp6A10C36E4BB8F012126F30F881EF5887" Directory="dirB5FBAFCAD55BA9CF89CF11C9E1260ACC" Guid="BA2F592D-BEC3-48A9-8DCA-62340893DD18">
+                <File Id="fil978426CF41BF1471DA051921BD240030" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp957EF93079CD645BEBAAA5320474A877" Directory="dirB5FBAFCAD55BA9CF89CF11C9E1260ACC" Guid="622E1B1F-5E8D-44A4-BE70-228BCC4104C1">
+                <File Id="filE98C52DB7F717F2901FECF4A2D2728E5" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp566E89B726AAB8F78353A78BA09C0BAE" Directory="dirB5FBAFCAD55BA9CF89CF11C9E1260ACC" Guid="7B43CECC-60D6-45BB-B961-596CC703210A">
+                <File Id="fil95B59376BD274D1DC92B270483F645ED" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp418D92B35D25DE2D0AA121EB871F283B" Directory="dirB5FBAFCAD55BA9CF89CF11C9E1260ACC" Guid="481123EE-086D-4CC6-9F2A-47DCB23F7805">
+                <File Id="filAA32E849D7E99563ACC306E5ADF9AB31" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.extras.feature_1.0.1.R37x_v20110906-7A4FD4DiVOManqZttPtXz0lWlFbU\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp43192ACBD85F22C8C7D1B31650200EAF" Directory="dir92C4137FD4C8B70366958438370EC9E9" Guid="BDCA4442-0B9D-45CB-B18B-B11882E9FDC1">
+                <File Id="filB909064EF3FC206CCA3A5F62C993D3FB" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\epl-v10.html" />
+            </Component>
+            <Component Id="cmp77D44036B4D7C75B07D0457190809957" Directory="dir92C4137FD4C8B70366958438370EC9E9" Guid="34ACD575-D310-4D81-BA9A-8758DDA0FD6F">
+                <File Id="fil53C5875A2892D0C2407D7FBBA9D4A84A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\feature.properties" />
+            </Component>
+            <Component Id="cmpD233D8BBFCD4976EC0414D092146B2DE" Directory="dir92C4137FD4C8B70366958438370EC9E9" Guid="41D0AB1C-13FD-49E1-8AC3-803B21120A68">
+                <File Id="filC31A269C0F5C4DD87991AE396EF0A665" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\feature.xml" />
+            </Component>
+            <Component Id="cmp363A211D360B0FF2C1AC133CE0920DC2" Directory="dir92C4137FD4C8B70366958438370EC9E9" Guid="828C36D8-075B-4520-8245-7A740C76E938">
+                <File Id="fil50D4920429CC4E654FF2332E28C0C53A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\license.html" />
+            </Component>
+            <Component Id="cmp8576D9FF1D7A20A3E7ADEAF0FA3ACF26" Directory="dirF610AB3AE15FBED5DE96C89E1173B7CD" Guid="74DC91F2-3412-4A6F-B6F2-12F3AB822F64">
+                <File Id="fil3C2CC6867A6029DFDC711646F2A96548" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpBA3D468827D7D63974DC3D1174D2834E" Directory="dirF610AB3AE15FBED5DE96C89E1173B7CD" Guid="3406496C-A6F4-4544-95B8-F5B5FAE8C9FD">
+                <File Id="fil0AA331E34CE8D1A1D24E9648B4B97D67" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpED693939B2C829D6D60C4BAC12A706AE" Directory="dirF610AB3AE15FBED5DE96C89E1173B7CD" Guid="F2297DEF-EA3E-435D-AF67-01AF139AA378">
+                <File Id="fil4CAAADA07C190886B91E64EDB094B989" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpAAC42386D3990654D4C7F1C36D3A6AD4" Directory="dirF610AB3AE15FBED5DE96C89E1173B7CD" Guid="F787E857-9BC6-454B-B2BC-BFE1CF43FC28">
+                <File Id="fil857127EA71CA8E965837AE8F4F393FCA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature.source_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpE518B1E516859F601D19D19025830A8A" Directory="dir7A5397CECA24702756481429D1FA0BE8" Guid="7B064AB0-0FFB-45FA-8BB0-95567D6D8BAE">
+                <File Id="filFAE70BB2C52560BA7AB2B3DE024736E3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp68EE97E0C54C04F7D5DD000AA23BA48F" Directory="dir7A5397CECA24702756481429D1FA0BE8" Guid="6F77AF52-03FA-44CE-AC74-AD447F9269BE">
+                <File Id="filF67263ACACE84534BA4595F570325328" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\epl-v10.html" />
+            </Component>
+            <Component Id="cmp911C782C288ADD3D8C46B44EC8EF0AAC" Directory="dir7A5397CECA24702756481429D1FA0BE8" Guid="1BCE1F0B-4B3A-4B9F-A2AE-129C871F6D1E">
+                <File Id="fil600CE4E263B27626F8537D5E40595FF3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\feature.properties" />
+            </Component>
+            <Component Id="cmpCFC07AE68C50BDCFF6A433A8E0EAD90E" Directory="dir7A5397CECA24702756481429D1FA0BE8" Guid="BC62D31A-F4F3-4265-834D-C7A7B0D419CC">
+                <File Id="fil8B29275D5722502AB7B1A6F99561E58A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\feature.xml" />
+            </Component>
+            <Component Id="cmp56A970D6F3F002B8A18ADCDE58943958" Directory="dir7A5397CECA24702756481429D1FA0BE8" Guid="4A467270-D89C-4F16-A36A-23ACA82A61C0">
+                <File Id="fil9AF836802D0EAFD6554EE99DFC75586C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\license.html" />
+            </Component>
+            <Component Id="cmpF98A3686AE52F80EC8F3DD835DA01C01" Directory="dirCD00A8CDC19EBBED093CBFC967436378" Guid="EB6C3687-D805-4A91-A3D5-5589FF32BECC">
+                <File Id="filE33FCAE3BBE1B79ED35CC138ED90FDEA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp7BBE0D5B3E512A3F4707C6869D3DF9CA" Directory="dirCD00A8CDC19EBBED093CBFC967436378" Guid="3BEE62E9-523A-47E1-AD7F-478656E72469">
+                <File Id="fil287AE1AF91C8DD80FA2FC531FE6D71C1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp607AE6B893873EDFD257DBEED6989F3E" Directory="dirCD00A8CDC19EBBED093CBFC967436378" Guid="29BF32CF-7F51-4AA5-88D3-F68B17A7993F">
+                <File Id="fil34A2DCCF444EF2824818EB694B7FB01D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpE186F56A4DC0266B8F873D2154AC18BD" Directory="dirCD00A8CDC19EBBED093CBFC967436378" Guid="1C04CE79-E4B3-4A89-9BA0-EEC744EA79B0">
+                <File Id="filB297CAD78D7AB97AA33A35F4068AE983" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.rcp.feature_1.0.1.R37x_v20110906-782EpBqNKGUkZQpuT8hAlWlFbUeo\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp5112600510F5947EFF931D400E1E5592" Directory="dirBD23B01EBD4C01904143F715BF2B8629" Guid="C5608D02-6893-4042-8424-7671408DD725">
+                <File Id="filB588E7288FF015F00A96ED3AADD59347" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpEEECA4ECFC325DF351C4C4D7E5851B06" Directory="dirBD23B01EBD4C01904143F715BF2B8629" Guid="AC05BF42-7189-4CE6-9300-777629EBA0F0">
+                <File Id="filE86103AE38EFC37F8128B1B748427C3A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\epl-v10.html" />
+            </Component>
+            <Component Id="cmp79609FA55FCA50741E786D6A92CF69D0" Directory="dirBD23B01EBD4C01904143F715BF2B8629" Guid="A2CE7A3D-054A-4153-AEFB-FFBD5B72A22E">
+                <File Id="fil6813E7779E9D3163156ED8CE5716C8EC" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\feature.properties" />
+            </Component>
+            <Component Id="cmp30E6DCF55A62DBC56C154E2CC629FC35" Directory="dirBD23B01EBD4C01904143F715BF2B8629" Guid="D43A2EFA-4E5E-4F69-BCE1-63CDD57D5EDC">
+                <File Id="fil2A819726B4B6F4B1E9BFE2997D302C7C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\feature.xml" />
+            </Component>
+            <Component Id="cmpFB1DF7A0CD8E024E63A8367A7F0087ED" Directory="dirBD23B01EBD4C01904143F715BF2B8629" Guid="B15A9BB1-50F7-4587-A4E4-5260F2266872">
+                <File Id="filCC71CF1B4C8E8C165DB20C5F21263137" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\license.html" />
+            </Component>
+            <Component Id="cmp8D19F4F1E76FEA269C8AE4D7D24A137E" Directory="dir7BA288716C8074BE08F2662E48A944B4" Guid="D2D06C85-80D4-4228-936A-C9A345E3E144">
+                <File Id="fil0C31E86968AF4166FBD8D39AB60FC0A7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpF0FE25A3FDE7F0AD79DBE2BC384C7135" Directory="dir7BA288716C8074BE08F2662E48A944B4" Guid="79F1F155-C53F-4BA3-94BE-39FE65CC7074">
+                <File Id="filC6A176830192945EED99689FC11E8E99" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpFDDC28A24BEE93DCB4D97F4EF5814966" Directory="dir7BA288716C8074BE08F2662E48A944B4" Guid="C8DC7729-152F-4EF7-8B0E-8A5CA0791842">
+                <File Id="fil4BA3FC2B8C56D66A28516B498F650A94" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpD521DD40A9608F26B07B192C855A4C50" Directory="dir7BA288716C8074BE08F2662E48A944B4" Guid="92381213-3E7F-4F9E-AF62-E24F225A990D">
+                <File Id="fil7754B7A7FBBB8B2C1F54DA2DF7E6E96C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui.source_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp2236B2C007DE63CD892F497B42B69891" Directory="dir7790C14F4F89AC248B694BBB083042B4" Guid="01519221-D267-46A7-9D19-6915DD51EC31">
+                <File Id="fil10CB9D9470671D1461ACD8729D30196D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp9B20F8E2EBFA353CB7014FF4C319D558" Directory="dir7790C14F4F89AC248B694BBB083042B4" Guid="B523ACBA-1247-47C4-9AE9-D22012AE361C">
+                <File Id="fil1B222EA62B39B3ED793A0F87AABD2760" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\epl-v10.html" />
+            </Component>
+            <Component Id="cmp841575DF6401A4F706C5DB43B43A184B" Directory="dir7790C14F4F89AC248B694BBB083042B4" Guid="13AECE02-120D-48E8-817E-CBDC2688F3C9">
+                <File Id="fil3DD27F082A706F63564BEFB4B43F69D7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\feature.properties" />
+            </Component>
+            <Component Id="cmp071C3A9F21E222434AAD1488C670CB1D" Directory="dir7790C14F4F89AC248B694BBB083042B4" Guid="76649D03-A30B-48C4-B1AC-4B0E0C07D1F6">
+                <File Id="filC6E030236997EC2E24A1215FD2938284" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\feature.xml" />
+            </Component>
+            <Component Id="cmp9D95EFFBE8131C21583AD2159614F2E8" Directory="dir7790C14F4F89AC248B694BBB083042B4" Guid="A292B2C1-F51A-4500-AC8B-68C2B3970FC1">
+                <File Id="filCE9D7BCB001F8462C4B3F5A40B3399D7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\license.html" />
+            </Component>
+            <Component Id="cmp2570E51FE5B5CB2F1480F5BA0E8AF94F" Directory="dir224BEA38A1223B2F7F0E1BE192CCE33E" Guid="883319A8-4A53-4E10-8864-2D85F38A023D">
+                <File Id="fil52DA2F89D9D3081A0C09014CB2F19F13" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpA40F4931F844FB8E321040B047839B2D" Directory="dir224BEA38A1223B2F7F0E1BE192CCE33E" Guid="72590FE7-B27B-4878-AB6C-2135919D592B">
+                <File Id="filF3EF299C65B97B9A608657AFED0D2E09" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpBCCA18DCCD4A51691756F652AAB93D4C" Directory="dir224BEA38A1223B2F7F0E1BE192CCE33E" Guid="889BC669-A572-438F-ACCE-9FF8DAEE4E6C">
+                <File Id="filCA795C412D571CDEA382BD5557A35050" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp6EF155917527FC53E8C3C35BEC5798CF" Directory="dir224BEA38A1223B2F7F0E1BE192CCE33E" Guid="976F1CD1-E33A-43A5-9AE4-8836D28E1D4F">
+                <File Id="fil7FBF1FFCB8C266FCC4CEFAF270A231AC" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.equinox.p2.user.ui_2.1.2.R37x_v20110815-1155-6-Bj9JXOeQxOURYC-l9BL7rDEQO7\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpA77A9AD7C86990DD0908091C785A3BA2" Directory="dir87DEBB803F7A5D596076F89692C30415" Guid="280DBEAA-52B0-4DBC-A313-22CA116D7D90">
+                <File Id="fil278CDC8AE6633C7ABFEAB56003F79F2E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpCCB7960B7BBC6CB2B4D9648A8479DE4E" Directory="dir87DEBB803F7A5D596076F89692C30415" Guid="A077A294-3D51-495F-85F9-882EEFA6740B">
+                <File Id="fil91BB98FF5FA965B3F52219FB786F6972" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\epl-v10.html" />
+            </Component>
+            <Component Id="cmp16CD5D1C8D68B940EE63C16B1706977B" Directory="dir87DEBB803F7A5D596076F89692C30415" Guid="A4BF6E8D-CA04-4B89-9A29-31337A236400">
+                <File Id="filBA51910F6E922D8E5D763BE6520A13E3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\feature.properties" />
+            </Component>
+            <Component Id="cmpD709E7D57ECD39BFA5E073B3F8B27825" Directory="dir87DEBB803F7A5D596076F89692C30415" Guid="3142DE3C-94D2-45A0-8F0F-E7D622D5566B">
+                <File Id="filE10895B412C61F292CE7C6C0DC505202" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\feature.xml" />
+            </Component>
+            <Component Id="cmpE7CF810EEE780CCAB62EA0CE8AE1DBC6" Directory="dir87DEBB803F7A5D596076F89692C30415" Guid="6C308149-CC36-4F30-A2EE-FCB03402A8B8">
+                <File Id="fil9E9F1544DDC71ACF52C49051D371CF70" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\license.html" />
+            </Component>
+            <Component Id="cmp794C3C14B9B37F03887F83DEC6535767" Directory="dir4AC90B89EF221246074B9C2A21ADA16A" Guid="600EA1D9-6A79-48F7-A1C2-0CCE9F530273">
+                <File Id="fil94307E04CE2D061E153035A32D00ABF3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp4C8954E6BAB9D83B8A3321827955D1CD" Directory="dir4AC90B89EF221246074B9C2A21ADA16A" Guid="1CCD4D62-758A-4D0C-A866-AECC6ED558D2">
+                <File Id="fil57382CA4C69850B470E3E90BA43057F5" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpBF5CDEA7F2E368BF37E04BAC4F6832FC" Directory="dir4AC90B89EF221246074B9C2A21ADA16A" Guid="1E6ACE3F-D89F-4DDF-99E2-364095E8261D">
+                <File Id="filCB81A4A2C35D0DB83B5A3F2EBB730D9E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp129FE80621A712EF737EFDDBBB3D80C6" Directory="dir4AC90B89EF221246074B9C2A21ADA16A" Guid="EBA5A634-6E5E-4A4E-9872-AF06C200E71D">
+                <File Id="fil2C988FE0D220A87211E66B2870E1CD27" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help.source_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpEDEAEE99166C6A1194CF8B6BA9DA898A" Directory="dir721384FBCB06D97A69FDAFE6799429D6" Guid="7708DA80-E21E-4156-A295-92F7E7EBE02F">
+                <File Id="fil7E041DA7A33622F185F902B234EB231A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp37D508D044FFC2351C80E6441F353C5A" Directory="dir721384FBCB06D97A69FDAFE6799429D6" Guid="8EC241E6-E320-403D-B76D-E22074186C31">
+                <File Id="fil468C8C44F5E421CAD4A94BA3D729313D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\epl-v10.html" />
+            </Component>
+            <Component Id="cmp3312367ADD50DB9689B658DC24202A8D" Directory="dir721384FBCB06D97A69FDAFE6799429D6" Guid="96747B68-4BF3-4661-9A60-7763A3DDBE11">
+                <File Id="fil12DCD38341924034503B516D344B51A4" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\feature.properties" />
+            </Component>
+            <Component Id="cmp154DC6065A4238B18E40C71CAF2714A9" Directory="dir721384FBCB06D97A69FDAFE6799429D6" Guid="315CD8CE-D8CA-42F7-B4E0-963B71CFABDB">
+                <File Id="filCBB5357545F29981BBA4FE4BE000657F" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\feature.xml" />
+            </Component>
+            <Component Id="cmpE100A1505D31F3982C3CEDDD0DB5A419" Directory="dir721384FBCB06D97A69FDAFE6799429D6" Guid="0D612B51-E463-4F79-A026-E1B381A10EB6">
+                <File Id="fil3C2926D50B24F627FA8C0F20620BC2A5" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\license.html" />
+            </Component>
+            <Component Id="cmpDC277CE43CD5CAD8D499D422139CC1E9" Directory="dirC9B96A4C2AD29FD8D386555A135AFC43" Guid="074A0C83-EE6A-4471-8BA1-D93A2E23C38F">
+                <File Id="fil7076F2FECDD3EDF5F9B0CE6EA3E10D2A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp329BB1CDCDEC11B1965B98BFDE29EA1F" Directory="dirC9B96A4C2AD29FD8D386555A135AFC43" Guid="BE7392BE-5E9F-42A6-B956-DC2D620CA753">
+                <File Id="filAE70B8775ADFADE205462A24C439B9C2" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp63CF4F1E19BE9FA56515C2A9AFF26E7A" Directory="dirC9B96A4C2AD29FD8D386555A135AFC43" Guid="1697EC49-EFD0-45B6-BFC6-BD2B9D438720">
+                <File Id="fil55FF46EBFF488F88BED08EB51CD9D0A8" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp2C45A41515E12DAFDD9FF14521C2579F" Directory="dirC9B96A4C2AD29FD8D386555A135AFC43" Guid="3803B3AD-A1DA-4C88-85D9-C1046E410A31">
+                <File Id="fil0BBB7AA1823AA038089FA83AF96A84DC" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.help_1.3.0.v20110327-7i7uFFkFFp7gNobOpNgKo0\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpF85A4C6B0FC6806BA6A255726C22C75A" Directory="dir1DA8D40AB457487E939976FD9E0F8D57" Guid="B72C1F9C-0FE8-441F-B578-3FF5D3B68B6D">
+                <File Id="fil86739899CC180A3104AB169D870BD420" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp46D054A231513F2C8821B76F8F63C624" Directory="dir1DA8D40AB457487E939976FD9E0F8D57" Guid="E18365A4-72D5-4B71-80B7-7DEF2FD34C63">
+                <File Id="filE24BD69B6C35B182CA235FA06A94EBCA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\epl-v10.html" />
+            </Component>
+            <Component Id="cmp399A8DDCF49A850BE3C7186B25F1ECD4" Directory="dir1DA8D40AB457487E939976FD9E0F8D57" Guid="01236620-4BB0-4634-A5DE-9E9DFB415A01">
+                <File Id="fil11C4CBB1A9ABD5FE3A5AC7296C6ACB95" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\feature.properties" />
+            </Component>
+            <Component Id="cmp9B527FF3BD08766DFF834F2973898B61" Directory="dir1DA8D40AB457487E939976FD9E0F8D57" Guid="A27CA664-8383-4552-AADA-4EB65285846F">
+                <File Id="fil1D94C6D2781D4AA5F36F18E2BC464C53" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\feature.xml" />
+            </Component>
+            <Component Id="cmpEC50556DAEA652BA96D25E81BF0DDB78" Directory="dir1DA8D40AB457487E939976FD9E0F8D57" Guid="BA95B3D7-C069-439B-BEA4-588826A8DEF1">
+                <File Id="filE778109466EF7E641158A91E84E8760C" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\license.html" />
+            </Component>
+            <Component Id="cmpA40177AB64C26852F5C444859BDF363A" Directory="dirDF88C1ED6737A4CE70153BCC4485C14C" Guid="CCD542BC-762F-4ABE-935E-4133BA588D59">
+                <File Id="fil068CBFA2AD858D35CE2D467FA06FC044" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp51D61DC7DF9CF9FCCB5A32D06F871E50" Directory="dirDF88C1ED6737A4CE70153BCC4485C14C" Guid="6F140EAD-5F85-47D4-93A3-A28FFFAB7C36">
+                <File Id="filEBDDC08B1B6F60C874DDDE91F9585FB0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpC53187BC1277A80A559FDCD4B90A577B" Directory="dirDF88C1ED6737A4CE70153BCC4485C14C" Guid="778B2661-D354-4E7A-9133-08279D1F6F52">
+                <File Id="filA3A376756C14923119DBAF5E944240A3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp89CA093F7C9A2CB8508A91CF552395CA" Directory="dirDF88C1ED6737A4CE70153BCC4485C14C" Guid="44BECA6F-5788-47E4-A40B-E2B7595BDA70">
+                <File Id="fil62B44212DD1FFFD5D6DB346B11116094" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt.source_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp135E9128915069670A0D631C041FD94C" Directory="dir752F7CC7A21DA6B59302AE54AB187AA7" Guid="953DD53A-740E-4C0C-9EC6-49EE28EF7F85">
+                <File Id="fil628718823A0E088D5C44D4F8760B86EB" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp22F81527FE4B313C15D48E0CB4CDFD9E" Directory="dir752F7CC7A21DA6B59302AE54AB187AA7" Guid="6F0FB8F8-9141-4B1A-91F7-C6D2CC140753">
+                <File Id="filB12271520F30430A1217159572D1E0A2" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\epl-v10.html" />
+            </Component>
+            <Component Id="cmp2934DAC51787893806884F989638A9A1" Directory="dir752F7CC7A21DA6B59302AE54AB187AA7" Guid="DE5DD2D5-33F8-4BD6-B7E2-0D5568ACA3C9">
+                <File Id="fil150580B0CC3ADAD825A388F32B066346" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\feature.properties" />
+            </Component>
+            <Component Id="cmp9BF300FB8CE0550FCD8FF0D36D711DEE" Directory="dir752F7CC7A21DA6B59302AE54AB187AA7" Guid="09D1B65D-4FD4-4B1E-8DCD-6F06C8ECBC2B">
+                <File Id="filFBD75EEE7FEC59816321A125503E4264" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\feature.xml" />
+            </Component>
+            <Component Id="cmp381D5B4DB2D7E56AC48074C3E9107919" Directory="dir752F7CC7A21DA6B59302AE54AB187AA7" Guid="897BF589-2EA7-4C65-8A91-6EAEE77074A1">
+                <File Id="fil179E86A672F105AAA5509C240EA98ABE" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\license.html" />
+            </Component>
+            <Component Id="cmp4CF7E319B1C2F002F76E6BAB6B2D92D1" Directory="dirED98A3DFEFBB2D26FB082B75B3EE7E5D" Guid="56CFD066-151D-4CC9-8E31-17C390F9EAD9">
+                <File Id="filA65F12CADF020D1377C70DF3C84AD506" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp859AAA46606B73E021F0E97D12E4EB53" Directory="dirED98A3DFEFBB2D26FB082B75B3EE7E5D" Guid="FF9692CB-D669-46EC-A6E5-5D6C7884BCD4">
+                <File Id="fil6A3D6FDC2C211A221A273EC18C279F81" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp1D69539696BA7212E55627EE6E15D73F" Directory="dirED98A3DFEFBB2D26FB082B75B3EE7E5D" Guid="098CA1A3-0A2B-4328-B102-F94B8A6F76D9">
+                <File Id="filE4B0489914CCD937B8C8FEDF10563BE4" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpC3474F91050FFD210BBFB5DA969890E7" Directory="dirED98A3DFEFBB2D26FB082B75B3EE7E5D" Guid="9EC69B69-D233-4027-894E-57A89C06A61C">
+                <File Id="fil7EEBDC10824272E227FEB3144CF56A96" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.jdt_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp01B066BBAEA869989D741C18244CF5FD" Directory="dir0B7FE43064D344629C9515B05B38ECA6" Guid="94BE5F00-7417-43D7-9E59-8D891869FC84">
+                <File Id="filEF9C96443567DAD5A7B3983DD84EDD2A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpCD9BF5AEB2B7F75F7034BFCE0543AB6B" Directory="dir0B7FE43064D344629C9515B05B38ECA6" Guid="83446319-73AC-4C5C-9C9A-33FE046B9980">
+                <File Id="fil289863F9951DDFA71D2947E6BA61533D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\epl-v10.html" />
+            </Component>
+            <Component Id="cmp3EB192EDBB649E3816117279C6F3072A" Directory="dir0B7FE43064D344629C9515B05B38ECA6" Guid="1816A3AF-64CD-4C43-B19B-BB369A2B370A">
+                <File Id="filDCBD806DAE18BCEE34CBA14E196A1517" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\feature.properties" />
+            </Component>
+            <Component Id="cmp8B43F4F10065E534EB1812602285968D" Directory="dir0B7FE43064D344629C9515B05B38ECA6" Guid="E39D1CF2-7ECA-4BB8-814A-4E9D2F4DCC95">
+                <File Id="filD7D294938C73DBB490B9CDD76C9224A0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\feature.xml" />
+            </Component>
+            <Component Id="cmpCCB229F63C4C71EF22A79D5507B24F33" Directory="dir0B7FE43064D344629C9515B05B38ECA6" Guid="92EF513E-4BFA-4264-83A3-1930FB0530F8">
+                <File Id="filB768A9F99F462BFBB46DDBFDFD01F2FB" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\license.html" />
+            </Component>
+            <Component Id="cmp4FE8728810531B81CDE2758DF689A2FC" Directory="dirAF7229050C47D09E2D6CC99EAAA58031" Guid="463C8C40-4A61-4592-8EE3-9387FF33F2A6">
+                <File Id="fil6E21B35DEB4EC2E045494F4A4E33F024" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpAA4C59425DFE4FEDD5E9F08DC6EAEB73" Directory="dirAF7229050C47D09E2D6CC99EAAA58031" Guid="4253DE8A-8CB1-4FF2-B0ED-203A6F3DC9B1">
+                <File Id="fil630E44496EB17E9CF96F05777FBF2AAA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpE46143CAAC2C68D399FC989E22801B44" Directory="dirAF7229050C47D09E2D6CC99EAAA58031" Guid="DDB041D1-A32F-436B-823A-C347879EE3A9">
+                <File Id="filD026C249D20199049BC2A87BCF7CA846" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpEF46AAAD48CA53E866275458E71A6D20" Directory="dirAF7229050C47D09E2D6CC99EAAA58031" Guid="F61373C1-9755-461D-B738-D83251AD0EE0">
+                <File Id="fil75247EBAFA0F20D423C3E3C8C54653BF" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde.source_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp0E7B99410A2B52B1AA10A7FD0073B1F2" Directory="dir072FC34F575F999D00629AC2CED283B5" Guid="1F37C745-7F49-45B8-BF4D-EC3303404158">
+                <File Id="fil3EA96AB245565971ADF8D32F1D016795" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpEB77601D2EA433239B1B1B33F979723A" Directory="dir072FC34F575F999D00629AC2CED283B5" Guid="F5F8A6C5-58EB-47F5-9831-33DA36AC158A">
+                <File Id="fil155E5E75ACDDD0D71992A73C3C896165" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\epl-v10.html" />
+            </Component>
+            <Component Id="cmp27CE30B303CDF924C19A46C5B05285DF" Directory="dir072FC34F575F999D00629AC2CED283B5" Guid="1AC66CE2-AC8E-4142-9970-47985A068D48">
+                <File Id="fil93D67CBEFEF3D059BEFEFF1305D5D9FA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\feature.properties" />
+            </Component>
+            <Component Id="cmp09F98A0A32F264850DDF77050443F718" Directory="dir072FC34F575F999D00629AC2CED283B5" Guid="E37D39AB-AF21-403B-AFE4-86CDB6426DE7">
+                <File Id="fil7304C812771868C4D30E68FC4A845DEE" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\feature.xml" />
+            </Component>
+            <Component Id="cmp9F4B54C5B511C014DC75B6C5FC50616E" Directory="dir072FC34F575F999D00629AC2CED283B5" Guid="71EDDD41-B259-46A1-A479-F28705F89978">
+                <File Id="fil5B1D348FAD71AA93C67BDCAAFFA9AB67" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\license.html" />
+            </Component>
+            <Component Id="cmp4D990E809944AB2E4DB129A3DEC0CD9E" Directory="dirCB6CC604124096F18EC33F48C11485A2" Guid="E21FFA9C-4823-44CD-95CD-7CAACA1D3682">
+                <File Id="filC81268518B3ED104A50F844970D959A3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpBBDAA5348F55C6655134960071AFBED4" Directory="dirCB6CC604124096F18EC33F48C11485A2" Guid="066268C1-3AA7-455B-9F49-9C41BAD164E4">
+                <File Id="fil0A5096C41A571FC4AF6178234844C79B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp9A5CCE7FC5318791EE30675D54745C84" Directory="dirCB6CC604124096F18EC33F48C11485A2" Guid="D199A05F-4230-43B7-B430-6CAB4A93202D">
+                <File Id="fil900D548E5BA1BDCDB9F7B63DB4EB09CA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpF8EA46FA5BC8FBCD1672DC1D82C42F76" Directory="dirCB6CC604124096F18EC33F48C11485A2" Guid="C22347CF-AA02-4A91-92A7-6B7F210AEB8F">
+                <File Id="filAB0F0C2CC05F3E39D819E1A120667A85" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.pde_3.7.1.r37x_v20110810-0800-7b7qFVtFEx2XnmZ4jlM5mjM\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp6440EC3293FA54D7A26119D919A204A1" Directory="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Guid="8C953A05-C5FE-443E-BBA0-B6377EB38A9C">
+                <File Id="fil06C46B3881E03094C7D873724765CA79" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp71808CA2910098B0BEA27CA089E41BCB" Directory="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Guid="E8924FE7-C632-4D47-8A1A-A00E48464CCD">
+                <File Id="fil0A5D2716E6DDA793E408B2FD98E39F91" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\epl-v10.html" />
+            </Component>
+            <Component Id="cmpDC8D6C9CDCECECA89B4DDCC82BE5FCA3" Directory="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Guid="D6DA17E5-03E5-4B91-9963-642C5C82F135">
+                <File Id="fil27E30A27A3B869F33DBE8EFB14FAE558" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\feature.properties" />
+            </Component>
+            <Component Id="cmp551E1406737B46842D8050EB93C4F068" Directory="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Guid="BAF120B4-4B33-4AEA-8515-93864DC40587">
+                <File Id="fil33668DF8EB27582529917D9163830357" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\feature.xml" />
+            </Component>
+            <Component Id="cmp3C1EFDF5BAD5606C36AD8FA870A41CAC" Directory="dirEA88A3E54C2AFDE5A88A385F0B29FE65" Guid="09E60D04-0BD3-4F9E-8832-3F712ECCB1A8">
+                <File Id="fil9E541301EFE6664B18F45AA16349C668" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\license.html" />
+            </Component>
+            <Component Id="cmp604D4710BC636E10508274525CA054B0" Directory="dir8CAF930484F1F9837B45FF4BC11DF93F" Guid="FA08AC4A-5C17-4F36-8972-BF167EE0C000">
+                <File Id="filE551CEE307EBBE26820C0AABA2AEE9F1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp517579CB3397C6857AA6F583F12BA551" Directory="dir8CAF930484F1F9837B45FF4BC11DF93F" Guid="07498F2E-96A4-4C31-8C83-B6EA8DBC4BE1">
+                <File Id="fil75B59F6B84DE71562D59B62F8D847C46" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpBA7687A12D10CD095CEA0C6A129E6060" Directory="dir8CAF930484F1F9837B45FF4BC11DF93F" Guid="0C4F0844-29DF-47DA-82D6-9445CFC1C6F4">
+                <File Id="fil356F8E7E7DD3FB7067B1587A27DFBAF8" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp1C37F15E14DD99465AD6648B2E410F4B" Directory="dir8CAF930484F1F9837B45FF4BC11DF93F" Guid="D9ACC9EB-376A-4E0C-8024-617686D27597">
+                <File Id="filCE640F03BF08D2E6EE0F133BFC724D98" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform.source_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpAB6ED1DA5D3FF71D6BA1DFC5F05D7C78" Directory="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Guid="873F3975-6BDF-43AB-99EB-8F951A0C43AC">
+                <File Id="fil7C62243AADE17E8026A2D406E093E0ED" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmpBBDF1F4D80229C36429C5B42D3F9CA33" Directory="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Guid="98453FB2-C77F-4F0C-976E-FBA6BEAB72E0">
+                <File Id="filC52545B39E180BB11CCA25AC050E29A9" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\epl-v10.html" />
+            </Component>
+            <Component Id="cmp46E3409F3BD3CE1B6FE9747CAB82E8AE" Directory="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Guid="292B8275-098B-49EF-A1FC-649199B47808">
+                <File Id="fil0D742104C96973CA00ACA5EA24BB14AD" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\feature.properties" />
+            </Component>
+            <Component Id="cmp9534BE2B377E1C435DB76341933D345E" Directory="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Guid="DFFAC565-636F-413E-AE19-5A63A9E0EFD3">
+                <File Id="fil98455C8A3C4EEC95809D87A222CDE2BC" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\feature.xml" />
+            </Component>
+            <Component Id="cmpDD6BFE40EC184AF7F78F1459D58F3FC7" Directory="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD" Guid="46B261D6-0550-40B3-A04F-F543F2A345F1">
+                <File Id="filB1B368C21D2B0E9BDE6D5F00C0851AAF" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\license.html" />
+            </Component>
+            <Component Id="cmp299A18F08CA7D74520DC794DAA6D1CC2" Directory="dir47E8DD70576D63F1B18B6B7658549ADA" Guid="78F86B3A-705C-4A5D-BB19-37FA0BB49E8E">
+                <File Id="fil7ED5FD5AC44D4E5813B9D9D79414B5FD" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp9DF05B6D53B238D287F32704608D447B" Directory="dir47E8DD70576D63F1B18B6B7658549ADA" Guid="D96176BF-CFA9-4F99-8F83-D9A48A87224F">
+                <File Id="fil8822205FD923AC1E2B4C3622FEDEE1E3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp188F43F46031CE6A881146564ECD5606" Directory="dir47E8DD70576D63F1B18B6B7658549ADA" Guid="29398CB9-9D6A-4E6C-A7F6-83371DC3F177">
+                <File Id="fil2457B5D9282774B381E0CE6AAD4062A0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp5187A2C7742F77392D470BE261260330" Directory="dir47E8DD70576D63F1B18B6B7658549ADA" Guid="14675CE9-BF11-4711-A4AE-CEAA23EA6A85">
+                <File Id="fil45AA92D813B1B980BDE7E95EC4ADB4A5" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.platform_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp3238C7444FBC9660E46BE590B6B045C1" Directory="dirF668B383CAF681680E38380B06A796D9" Guid="15557E9C-EC02-4AA8-9DBD-2C6B2BAACCE1">
+                <File Id="fil9A1C90867481FDB81F0D1FDD3B330038" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp6F9C2687D3AABEA3458E41FFEFED69AB" Directory="dirF668B383CAF681680E38380B06A796D9" Guid="49383CD8-28FE-48C5-B1D9-19F82C70CC55">
+                <File Id="fil3113277B77F5B9EE66CDA1BAFE47A427" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\epl-v10.html" />
+            </Component>
+            <Component Id="cmp5B0639A90440F6FC280CC14316A3354E" Directory="dirF668B383CAF681680E38380B06A796D9" Guid="225F61DF-54C3-4C19-897F-B88400E5C5FF">
+                <File Id="fil48BC107B7B5BC223D8BF676BDF721C3B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\feature.properties" />
+            </Component>
+            <Component Id="cmp5E1B7AA535C43A3BB16B4F0876CEB465" Directory="dirF668B383CAF681680E38380B06A796D9" Guid="F9987388-FDFA-4B7B-9184-8FECAA794BA6">
+                <File Id="fil8E28017604BDB9215E4B8A34C11BBAC3" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\feature.xml" />
+            </Component>
+            <Component Id="cmp3399A6C59BDB75E312BE8B39B9B8EDAD" Directory="dirF668B383CAF681680E38380B06A796D9" Guid="2FF45B37-74F1-46F2-8D8F-1F7F41A862B6">
+                <File Id="fil4C800633E07A0EF2C4EF7F2FDA9899AA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\license.html" />
+            </Component>
+            <Component Id="cmp34B6C67840E27BCA69C60A2A03867AA4" Directory="dirC176E41A185B2929939A08D50C283907" Guid="87262C40-7458-46E1-B665-B635745310E0">
+                <File Id="filF0FB4E25B8D0CB26C383F8FB4DBEAB12" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmpF9A48AFDA1846CFB7B8CA809A2D84B77" Directory="dirC176E41A185B2929939A08D50C283907" Guid="2D93A893-98E3-4BB6-9258-4F60F5874FCE">
+                <File Id="filA530EB6CD95887AF1460EFADC6996BC7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpD15FCE6F4B7733DB63750FC2DCE95300" Directory="dirC176E41A185B2929939A08D50C283907" Guid="8F666483-21CB-427B-8A0A-747C32045EE2">
+                <File Id="filFAF19A73062FA11C02B08E26A5B2AC4D" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpCCF5585BE63D2C42C137AA37CB8875CA" Directory="dirC176E41A185B2929939A08D50C283907" Guid="5A3A564D-D347-4B96-9EED-651C4AE7BB2B">
+                <File Id="fil68349870ED19C5764DD7F2A133620D03" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp.source_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp9EA6905C194217BC57380BEE8F270598" Directory="dir296C87363D5C25A20251287D7DCB27D3" Guid="E650626F-2224-4909-8D04-FF6E86F42C01">
+                <File Id="fil6D8AD1BF2BB956E8DD69C29D5DA1838E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp9F76EE14E700FD55125507C1290C4965" Directory="dir296C87363D5C25A20251287D7DCB27D3" Guid="8B1DAC5F-C566-460C-A5E0-37997A970E7A">
+                <File Id="filBF5DBEFCE1ED1C7A3094A21E99E75DF2" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\epl-v10.html" />
+            </Component>
+            <Component Id="cmp829BF66E1D94224FA1C802B7CBC3A4BF" Directory="dir296C87363D5C25A20251287D7DCB27D3" Guid="AAB0201C-4C88-4B8A-A5B4-564077292658">
+                <File Id="fil8CF416491D929E1F56BBE0E6CDBED6C1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\feature.properties" />
+            </Component>
+            <Component Id="cmp3F55A54B2BE07B269E33266CCD777CA6" Directory="dir296C87363D5C25A20251287D7DCB27D3" Guid="C01DDA7D-7C9F-4304-8299-B522D79E1258">
+                <File Id="fil6F31ECF7C0EF6059E64E3B78027150E7" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\feature.xml" />
+            </Component>
+            <Component Id="cmp318ACB66B9126E029466B0B60D134933" Directory="dir296C87363D5C25A20251287D7DCB27D3" Guid="14F3F7C9-8726-42CD-8C1F-AA1C223F63E2">
+                <File Id="filA4FEFF7F951EB771518F04411618804B" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\license.html" />
+            </Component>
+            <Component Id="cmp41177DA5224B5D9ED353708E9982E424" Directory="dir05BA231F9325F5599A4209953021AAD7" Guid="E9D6CE0F-FD20-49EF-AEB3-DCC61C69A935">
+                <File Id="fil884C93DFBA9F51A2D6E4E94F61F1B87E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp08EA059053C4E1E74AC94868018C88FE" Directory="dir05BA231F9325F5599A4209953021AAD7" Guid="A241E3B8-1FF6-4D89-9EFB-929421190D4D">
+                <File Id="fil245DA0EE2D14118CB725AE25289F0E5E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmp20C8DDF185F2076162DFA84CF3FE2559" Directory="dir05BA231F9325F5599A4209953021AAD7" Guid="4923241B-C7A8-4B47-BD5D-C0ED1B5D52A0">
+                <File Id="fil97F5770FC783ECDD42828C05DCFF2EAA" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmp379AF4F92B90DF7630E9E7240DAA2616" Directory="dir05BA231F9325F5599A4209953021AAD7" Guid="20FD3858-E70A-4FCC-869B-272E5AB19221">
+                <File Id="filBD001D8D96619FC282D6C8DE7FA9716A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.rcp_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmp2DBF1302D74D4CAE316F9C0B0EB43C88" Directory="dir6464AD9F196A4C2190787D745FB7C185" Guid="D06FFBA9-05B4-41E7-8A46-F33E9A266D0A">
+                <File Id="filFEDA3CA128DC3F3387CC5E34EECEA536" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\eclipse_update_120.jpg" />
+            </Component>
+            <Component Id="cmp6B98B99E299F9D62C9C9D0836F544446" Directory="dir6464AD9F196A4C2190787D745FB7C185" Guid="5B2B594F-30C3-4CF7-A5DB-7E36B1D2BAED">
+                <File Id="fil28DA3A9874B4F22779C3AEC3B5037653" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\epl-v10.html" />
+            </Component>
+            <Component Id="cmp2B83FD39CC2C1B1C464E011C83640A97" Directory="dir6464AD9F196A4C2190787D745FB7C185" Guid="1BFB3FE6-9E21-4BD2-B8C4-0BD900691291">
+                <File Id="fil552ED4E71E0EF3766435B377CC3BE5F0" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\feature.properties" />
+            </Component>
+            <Component Id="cmp018580F0DCB94C3E7271FE347B150D15" Directory="dir6464AD9F196A4C2190787D745FB7C185" Guid="F77B7132-8340-4B29-AFF1-4EB08256530E">
+                <File Id="fil70BBCFE3E4D265FA9C1EC2AE0B76ABD1" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\feature.xml" />
+            </Component>
+            <Component Id="cmp62CBBDF807FDB00B57672F01AB70BC0E" Directory="dir6464AD9F196A4C2190787D745FB7C185" Guid="5590D6DC-5D37-4C5A-930E-D4081832FE12">
+                <File Id="fil344FBC7A9670252B37209457D4497C60" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\license.html" />
+            </Component>
+            <Component Id="cmp1EB9C5A70E7C3A2DD569E9B99A399BBF" Directory="dir65F616E9F2C9E236FF4AA6FF7532F079" Guid="C13FA4E5-7728-4CB5-B1BD-2FF0826BB732">
+                <File Id="fil4E125430BCFB399DCEED620D16CA527A" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\META-INF\eclipse.inf" />
+            </Component>
+            <Component Id="cmp87E285B05E970CA6196AA2C9E5824D77" Directory="dir65F616E9F2C9E236FF4AA6FF7532F079" Guid="70D6F2AE-4F85-4F15-8E7A-040DF05CF594">
+                <File Id="fil6DD456976068923C442BA49E7F9C00AF" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\META-INF\ECLIPSEF.RSA" />
+            </Component>
+            <Component Id="cmpA7A3F3867955FE144ABC75E04EF4F9FB" Directory="dir65F616E9F2C9E236FF4AA6FF7532F079" Guid="F35250BB-3E5F-4680-80FF-2B9121E5DFFB">
+                <File Id="fil57079D2677D8EB4210B9E7E52B5A918E" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\META-INF\ECLIPSEF.SF" />
+            </Component>
+            <Component Id="cmpA8B7C7F3EC4576D8E6FD296200076BE1" Directory="dir65F616E9F2C9E236FF4AA6FF7532F079" Guid="1E383B0D-EA62-48A4-BF8E-DC996900018C">
+                <File Id="fil4A2E99FCBD226E8B3971EB4E0C89FD77" KeyPath="yes" Source="!(wix.EclipseFeaturesSource)\org.eclipse.sdk_3.7.1.r37x_v20110728-7Q7xAEDDePtVvBAYYD3z-il0ox7CoGe6mz-B8FDdVn0YR\META-INF\MANIFEST.MF" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir296C87363D5C25A20251287D7DCB27D3">
+            <Directory Id="dir05BA231F9325F5599A4209953021AAD7" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir7790C14F4F89AC248B694BBB083042B4">
+            <Directory Id="dir224BEA38A1223B2F7F0E1BE192CCE33E" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir0F02E62CB0BE683E6FDEABC3A1EFAE1D">
+            <Directory Id="dir30F823908568C1ACA633D1183CC92253" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir0A3B9C6AAA8FB4A59FB065EFF0F2E6CD">
+            <Directory Id="dir47E8DD70576D63F1B18B6B7658549ADA" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir87DEBB803F7A5D596076F89692C30415">
+            <Directory Id="dir4AC90B89EF221246074B9C2A21ADA16A" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir6464AD9F196A4C2190787D745FB7C185">
+            <Directory Id="dir65F616E9F2C9E236FF4AA6FF7532F079" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirBD23B01EBD4C01904143F715BF2B8629">
+            <Directory Id="dir7BA288716C8074BE08F2662E48A944B4" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirEA88A3E54C2AFDE5A88A385F0B29FE65">
+            <Directory Id="dir8CAF930484F1F9837B45FF4BC11DF93F" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir48E40B25DDE50E8EB9983A7AA93CB32F">
+            <Directory Id="dirA28C4C92EC333E07D047DA78A0EBE738" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir0B7FE43064D344629C9515B05B38ECA6">
+            <Directory Id="dirAF7229050C47D09E2D6CC99EAAA58031" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir5928C886704AFCB327BF621C027BB945">
+            <Directory Id="dirB5FBAFCAD55BA9CF89CF11C9E1260ACC" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir5F65DACCBF233C26F1D162124B260FEB">
+            <Directory Id="dirBCB3AA454D6354012977FF452823286E" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirF668B383CAF681680E38380B06A796D9">
+            <Directory Id="dirC176E41A185B2929939A08D50C283907" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir721384FBCB06D97A69FDAFE6799429D6">
+            <Directory Id="dirC9B96A4C2AD29FD8D386555A135AFC43" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir072FC34F575F999D00629AC2CED283B5">
+            <Directory Id="dirCB6CC604124096F18EC33F48C11485A2" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir7A5397CECA24702756481429D1FA0BE8">
+            <Directory Id="dirCD00A8CDC19EBBED093CBFC967436378" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir1DA8D40AB457487E939976FD9E0F8D57">
+            <Directory Id="dirDF88C1ED6737A4CE70153BCC4485C14C" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir752F7CC7A21DA6B59302AE54AB187AA7">
+            <Directory Id="dirED98A3DFEFBB2D26FB082B75B3EE7E5D" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir7CD3B40B0CC9595A6CD345ABC008BE17">
+            <Directory Id="dirF06BE300A368E4BD77620253D07CEFBA" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir92C4137FD4C8B70366958438370EC9E9">
+            <Directory Id="dirF610AB3AE15FBED5DE96C89E1173B7CD" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirE8C41082A57F3DF8F051928D04437594">
+            <Directory Id="dirF8225BF6DB52C0981FF471C24B1E659E" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

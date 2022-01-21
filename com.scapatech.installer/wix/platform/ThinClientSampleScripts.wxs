@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SAMPLES">
+            <Directory Id="dir93EA0204546E2E3FE42B82C14F3A17AE" Name="Abbot" />
+            <Directory Id="dir654562639091DD49B7C14E8AF17B2FCA" Name="Demo" />
+            <Directory Id="Dir__Samples_ScapaSelfTest" Name="ScapaSelfTest" />
+            <Directory Id="dirB2D251182BF16FC687B86D1F0C58CFC0" Name="VB" />
+            <Directory Id="dir97A81F521DCC35CB8AAF4D47C866B70B" Name="VT" />
+            <Directory Id="dirE73A026002EEF8485D9CC34B689F7B4E" Name="WB" />
+            <Directory Id="dirE5F4FD19876414D0E0792CD95FDF9BC0" Name="WT" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="ThinClientSampleScripts">
+            <Component Id="cmp29B3FA806785E51753EE14B8DD93DD65" Directory="SAMPLES" Guid="C0D29824-C46B-4675-984D-08321228C5C3">
+                <File Id="fil413202B7809A2ADFDB841EA53433EA48" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Initialize.bat" />
+            </Component>
+            <Component Id="cmpCB2338E40807C2B494443FA71AE797EA" Directory="SAMPLES" Guid="7A26642C-EEA2-464F-9354-1CB782C52776">
+                <File Id="fil354A3AFB901500A65B0D996C85800DF5" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Office00RegSettings.reg" />
+            </Component>
+            <Component Id="Comp_ScapaSelfTest_WeeLoopy_EXE" Directory="Dir__Samples_ScapaSelfTest" Guid="CFD53842-45E9-4371-801B-5BA925FECE04">
+              <File Id="File_ScapaSelfTest_WeeLoopy_EXE" KeyPath="yes" Source="!(wix.SampleScriptsSource)\ScapaSelfTest\WeeLoopy.exe" />
+            </Component>
+            <Component Id="Comp_ScapaSelfTest_WeeNoLoopy_EXE" Directory="Dir__Samples_ScapaSelfTest" Guid="841CDDDF-AA15-4E7F-88DA-B174E41970C4">
+              <File Id="File_ScapaSelfTest_WeeNoLoopy_EXE" KeyPath="yes" Source="!(wix.SampleScriptsSource)\ScapaSelfTest\WeeNoLoopy.exe" />
+            </Component>
+            <Component Id="Comp_ScapaSelfTest_BigLoopy_EXE" Directory="Dir__Samples_ScapaSelfTest" Guid="0F39EE8D-6671-4822-912E-9DDDBB95B125">
+              <File Id="File_ScapaSelfTest_BigLoopy_EXE" KeyPath="yes" Source="!(wix.SampleScriptsSource)\ScapaSelfTest\BigLoopy.exe" />
+            </Component>
+            <Component Id="Comp_ScapaSelfTest_BigNoLoopy_EXE" Directory="Dir__Samples_ScapaSelfTest" Guid="ED68125B-949C-4035-80EF-884220A57CE2">
+              <File Id="File_ScapaSelfTest_BigNoLoopy_EXE" KeyPath="yes" Source="!(wix.SampleScriptsSource)\ScapaSelfTest\BigNoLoopy.exe" />
+            </Component>
+            <Component Id="Comp_ScapaSelfTest_colours_TXT" Directory="Dir__Samples_ScapaSelfTest" Guid="F8D8C6BB-AA5C-48AC-BD10-45031F674FBC">
+              <File Id="File_ScapaSelfTest_colours_TXT" KeyPath="yes" Source="!(wix.SampleScriptsSource)\ScapaSelfTest\colours.txt" />
+            </Component>
+            <Component Id="cmpCB1B0B0D7EFE0BEC993B0D94E6FED657" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="D7C31182-167C-4BEB-9ADD-AFC5743BDFD9">
+                <File Id="filA127AA2E28AA0581123E75A60C5B9C7F" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\generalizeStylepad1.txt" />
+            </Component>
+            <Component Id="cmp376B98A244B92B7B4B1DF07287D48330" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="F56EC2C8-38CF-4940-B7AC-DE1DF25DA5A6">
+                <File Id="filEC62612A751AFEAAC1E83DAACCD6A7D4" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\generalizeSwingSet2.1.txt" />
+            </Component>
+            <Component Id="cmp94EC51B3B202B5E6A50AE2BFD6D54819" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="FD59B0CA-9ABF-410A-AFD5-5C57B7C24D0B">
+                <File Id="filD8A7B5D75E1F67BEF4204749EF028E6F" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\headlessabbot.bat" />
+            </Component>
+            <Component Id="cmp51B4CC42E81823C0311BBA333C038B88" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="9DCD63DD-9859-4FB0-962C-7267A7E48AE9">
+                <File Id="fil76A329BCCCD8373691D180020C5B3C44" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\Stylepad.jar" />
+            </Component>
+            <Component Id="cmp6B8BA5AC7CC56A2A48AD67FD7CD5AAF4" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="340D1487-4B7A-46CC-AF73-46372247227D">
+                <File Id="filCFEB8F8B6249A1B082191AD90405E285" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\StylepadTest1.xml" />
+            </Component>
+            <Component Id="cmp780BF329541FE286295B2E3E2CC50EE5" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="8C7876C0-715C-4BCD-80B1-40604A4DC79C">
+                <File Id="fil625020D7F7AA3CB7E7D5F42DB1613577" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\SwingSet2.jar" />
+            </Component>
+            <Component Id="cmpB71FF2F80B7D921DF49028C6790D6CED" Directory="dir93EA0204546E2E3FE42B82C14F3A17AE" Guid="7D8D084D-BDF0-4BA8-9F5F-6FDD98EE0522">
+                <File Id="filBEF29DA494B85CD60D128FBDC7124E9E" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Abbot\SwingSet2Test1.xml" />
+            </Component>
+            <Component Id="cmp5BDEEF42DD96F3502C59A296A2944290" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="767880AA-2658-4CF2-B3DE-4DFE30509544">
+                <File Id="fil55FA5A2D5C3C3A3AE1CFF90E40E10D7D" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\DemoExcel1.rob" />
+            </Component>
+            <Component Id="cmp051D61264FABF6F197F7E60389FF3D71" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="B437D449-5228-4171-BC91-D52E3A5371D0">
+                <File Id="fil3CD37EFB99DCAF306F73C28A2849294D" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\DemoExcel1.src" />
+            </Component>
+            <Component Id="cmp91D68BCD383C6143B277B731D3CCC81E" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="C1B56DE7-4574-401C-B281-E66AD81FEFC8">
+                <File Id="filEF5B201B71D46E51FDBF1A0E55F78D3C" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\DemoWord1.rob" />
+            </Component>
+            <Component Id="cmpBC0D70DA1D82E48C6B4F13DDCD2082C2" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="4E715459-0DF6-4690-9A5B-60CF47DDFC8F">
+                <File Id="filE52F9E543747A5C92AD131DFD126B1CC" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\DemoWord1.src" />
+            </Component>
+            <Component Id="cmp3E38155AD2794C249353BC322404EA54" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="D4F9DBEA-551C-42B5-A49E-39E9A7293F51">
+                <File Id="filA1C353D89F82F4A05AAB9A68E32742C9" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\gen1excel.txt" />
+            </Component>
+            <Component Id="cmpF9ABF3A46F1397B184C356F902BC5F8A" Directory="dir654562639091DD49B7C14E8AF17B2FCA" Guid="057969FC-66EB-4361-ABCB-E5598260C5BD">
+                <File Id="filD4AED66352FE905CF09BF4188F57478D" KeyPath="yes" Source="!(wix.SampleScriptsSource)\Demo\gen1word.txt" />
+            </Component>
+            <Component Id="cmp47E202E3EF6F9DA2EC887CA3809A2A5A" Directory="dirB2D251182BF16FC687B86D1F0C58CFC0" Guid="F8F4F7C6-B8ED-43E2-A9A2-EB147160CC7E">
+                <File Id="filB714C40BBF93AEDB7169E8209E02BD92" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VB\ExcelDemo1.txt" />
+            </Component>
+            <Component Id="cmpD86E8C1CF3B888CF14CF0D2AE44CCCAD" Directory="dirB2D251182BF16FC687B86D1F0C58CFC0" Guid="6B44830D-53C9-4443-B4DA-9457CFE81509">
+                <File Id="filDA04620EFCC27686E32CB621A540052E" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VB\gen1VBexcel.txt" />
+            </Component>
+            <Component Id="cmp2FBB7B3EF562E436458ACF794FFEF7D4" Directory="dirB2D251182BF16FC687B86D1F0C58CFC0" Guid="DFC73760-CA1E-41A4-8777-40DB4B7645A8">
+                <File Id="filEE6465BFE20B2DF2C08127521C8873A8" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VB\gen1VBword.txt" />
+            </Component>
+            <Component Id="cmp3215F0568E233513A8641CE7C5471288" Directory="dirB2D251182BF16FC687B86D1F0C58CFC0" Guid="05277390-8B8B-4E6A-8529-9385F3DC3990">
+                <File Id="fil0AF8175E9117C30E58E9BE80A91FFE04" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VB\WordDemo1.txt" />
+            </Component>
+            <Component Id="cmp32374B6BF292DCF3B544FAC22E1EF106" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="C6696E0E-ECE0-4D23-9623-1D6F244F1435">
+                <File Id="filAFB263C43DDA91FF2BEA0DEA34885830" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\ExcelDemo1.mst" />
+            </Component>
+            <Component Id="cmpEC11004503F942F806DB8800244612C5" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="5A06F11A-6077-46A3-9226-E6B4DBF533A4">
+                <File Id="fil94C5D777075948B308050E7F40069972" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\ExcelDemo1.pc6" />
+            </Component>
+            <Component Id="cmpB09B21D36F8C3ED538C3CAC5F42BA14A" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="C2DB4AA7-8F17-479F-9C07-4AA23F0A3AEF">
+                <File Id="fil0E052772E4989F18F03FE3C365E6B044" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\gen1VTexcel.txt" />
+            </Component>
+            <Component Id="cmp8DD0451B7D86A276EF8129D10C34C6AC" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="53C0FA29-B93E-4B08-B9A0-E5C806451354">
+                <File Id="filA9693A65CF8C3CF3B2058C4C07EC440A" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\gen1VTword.txt" />
+            </Component>
+            <Component Id="cmp6F1BD4ECF07FB851A72710A1A22203B5" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="225FF122-CD41-4312-A6C0-1E6547B22933">
+                <File Id="filEAB047B2E3D2BDB48274CD781409C233" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\WordDemo1.mst" />
+            </Component>
+            <Component Id="cmpBD176662433202881FC1706E725897D2" Directory="dir97A81F521DCC35CB8AAF4D47C866B70B" Guid="A7FDCEDA-3940-493F-8CD4-62233A084265">
+                <File Id="fil0BC580B5C0846368C90E4D8AD7803127" KeyPath="yes" Source="!(wix.SampleScriptsSource)\VT\WordDemo1.pc6" />
+            </Component>
+            <Component Id="cmp29FF62F324C62DE944BEDF663E196E9A" Directory="dirE73A026002EEF8485D9CC34B689F7B4E" Guid="E2CD4223-D587-43BE-A882-B9D024F0C4C9">
+                <File Id="filAC825922FE4A8CF5E9C876C882917594" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WB\ExcelDemo1.wbt" />
+            </Component>
+            <Component Id="cmp9A73972670BC1A518D9E54749DBE6BF0" Directory="dirE73A026002EEF8485D9CC34B689F7B4E" Guid="6080D106-F78F-454E-8F0A-C3224A294DF6">
+                <File Id="fil67FCAC72824CACE2E5159F85BA61023C" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WB\gen1WBexcel.txt" />
+            </Component>
+            <Component Id="cmpC33E7FA6FA20415802B09FF4835F0D7A" Directory="dirE73A026002EEF8485D9CC34B689F7B4E" Guid="D6AA0890-C038-4C2F-8C3C-958EFA8019F4">
+                <File Id="filC7CC9FEC821A6CF589BA2C429D7E304D" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WB\gen1WBword.txt" />
+            </Component>
+            <Component Id="cmpAFC84E56181B12E72E3C3188989C6448" Directory="dirE73A026002EEF8485D9CC34B689F7B4E" Guid="BF60F074-FA50-4FE0-A104-58C3F9EDBF94">
+                <File Id="fil28C687771956121F90C8DE43F8CD46A0" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WB\WordDemo1.wbt" />
+            </Component>
+            <Component Id="cmp53849A617CC3698A81594228BAAD5764" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="26F7A1DA-D230-4CC3-8425-52A5393D6D7D">
+                <File Id="filEA3CCD370370DC6A7EFF04771A6BAC5B" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\ExcelDemo1.rob" />
+            </Component>
+            <Component Id="cmp55FAEE28A3389C633F183DD763ACEB4D" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="BD4703C0-AFE8-4C27-8765-20FEDCCD5F3C">
+                <File Id="fil9A0858F5AF1A1DB728610DBF2CD06E14" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\ExcelDemo1.src" />
+            </Component>
+            <Component Id="cmpC32691420ABE36344712F1C5A63E9E04" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="0350446A-5E5A-4AC5-919E-2E8ABB1201EE">
+                <File Id="fil99F99CA0B3B2B0C5CA132B8B10D37B45" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\gen1WTexcel.txt" />
+            </Component>
+            <Component Id="cmpA62B4FDEF06D27F9C298E9E0FCFC7A4E" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="0758B0C9-CB9F-440A-9080-A6E3291ACB12">
+                <File Id="fil6FC517E4213BBE5D93233487459982AF" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\gen1WTword.txt" />
+            </Component>
+            <Component Id="cmp908B2B776BE44C8CE1EF0D941EA9A4F9" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="78C72A74-A8E3-4E3A-9D4E-99EE09B81B75">
+                <File Id="filDC0F724DE0A66E254BBF37435D4A5F4C" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\WordDemo1.rob" />
+            </Component>
+            <Component Id="cmp24B5B5888183AF6E6EADDCC65D9A45EB" Directory="dirE5F4FD19876414D0E0792CD95FDF9BC0" Guid="D5C0450B-381E-4410-9724-2805F6E82B6C">
+                <File Id="filA159B39F5E31EC89F65478CE4BBFF9DF" KeyPath="yes" Source="!(wix.SampleScriptsSource)\WT\WordDemo1.src" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirE73A026002EEF8485D9CC34B689F7B4E" />
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirB2D251182BF16FC687B86D1F0C58CFC0" />
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirE5F4FD19876414D0E0792CD95FDF9BC0" />
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir93EA0204546E2E3FE42B82C14F3A17AE" />
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir97A81F521DCC35CB8AAF4D47C866B70B" />
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir654562639091DD49B7C14E8AF17B2FCA" />
+    </Fragment>
+</Wix>

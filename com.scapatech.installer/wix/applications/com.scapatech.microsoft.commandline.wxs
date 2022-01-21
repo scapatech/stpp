@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_COMMANDLINE' Name='!(wix.CommandLine)' />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_COMMANDLINE" Name="!(wix.CommandLine)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__CommandLine_Client'>
+      <Component Id='CommandLineWrapper' Directory='CORE_APPLICATIONS_COMMANDLINE' Guid='A6B02875-EA6B-4E9C-BB24-34AD19CA4A92'>
+        <File Id='COMMANDLINE_WRAPPER' Source='../!(wix.Core)/applications/!(wix.CommandLine)/commandline.dll' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__CommandLine_Controller'>
+      <Component Id='CommandLineApplicationXML' Directory='CORE_APPLICATIONS_COMMANDLINE' Guid='B14DC027-A2D1-416C-B9CB-4D098B2D775F'>
+        <File Id='COMMANDLINE_APPLICATION_XML' Source='../!(wix.Core)/applications/!(wix.CommandLine)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='CommandLineApplicationCRC' Directory='CORE_APPLICATIONS_COMMANDLINE' Guid='48DE9772-47A1-4A49-A369-9E41D2C21501'>
+        <File Id='COMMANDLINE_APPLICATION_CRC' Source='../!(wix.Core)/applications/!(wix.CommandLine)/application.crc' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__CommandLine_Application'>
+      <Component Id="cmp2F62DA3703EA6ED7690775FC4D8B39CE" Directory="TESTEDITOR_APPLICATIONS_COMMANDLINE" Guid="6AAE691E-EC2D-4F35-9966-6292EDFEB7B6">
+        <File Id="fil23588BAAABC340B9B5880BC2FB0CC030" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.CommandLine)\equivalence.gif" />
+      </Component>
+      <Component Id="cmpB991A318356E7D09062B37D197C7878E" Directory="TESTEDITOR_APPLICATIONS_COMMANDLINE" Guid="22026C3D-E453-4544-99E0-DC3B9589CAA0">
+        <File Id="filCD789443B0B76ACF0238D467F7876F70" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.CommandLine)\preference.gif" />
+      </Component>
+      <Component Id="Comp__COMMANDLINE_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_COMMANDLINE" Guid="22FED438-8670-432E-B994-EFC40F9B95D0">
+        <File Id="File__COMMANDLINE_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.CommandLine)\application.png" />
+      </Component>
+	  <Component Id="Comp__COMMANDLINE_COMMANDLINE_JAR" Directory="TESTEDITOR_APPLICATIONS_COMMANDLINE" Guid="665765EB-53B6-458D-BAEB-9D4AD07932E0">
+        <File Id="File__COMMANDLINE_COMMANDLINE_JAR" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.CommandLine)\commandline.jar" />
+      </Component>
+      <Component Id="Comp__COMMANDLINE_IMPORT_FILE_GIF" Directory="TESTEDITOR_APPLICATIONS_COMMANDLINE" Guid="381C115F-38CA-417B-86A1-93C67EEAABB7">
+        <File Id="File__COMMANDLINE_IMPORT_FILE_GIF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.CommandLine)\import_file.gif" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunInstallCommandLineCommand.SetParam" Property="RunInstallCommandLineCommand" Execute="immediate" Value="InstallConnector !(wix.CommandLine) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallCommandLineCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

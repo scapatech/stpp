@@ -1,0 +1,1139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+      <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+          <Directory Id="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Name="!(wix.Product)_!(loc.Version)" />
+      </DirectoryRef>
+  </Fragment>
+  <Fragment>
+      <DirectoryRef Id="SCAPATOOLS_ECLIPSE_FEATURES">
+          <Directory Id="Dir__ProductFeatures" Name="!(wix.Product)_!(loc.Version)" />
+      </DirectoryRef>
+  </Fragment>
+  <!--
+  <Fragment>
+    <DirectoryRef Id="Dir__EclipseConfiguration">
+      <Directory Id="Dir__EquinoxSimpleConfigurator" Name="org.eclipse.equinox.simpleconfigurator" />
+    </DirectoryRef>
+  </Fragment>
+  -->
+  <Fragment>
+      <ComponentGroup Id="CompGrp__Product_Client">
+        <Component Id="cmpB08ECCBB172DF4D8F4F79666AE4C6EB5" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="5DBEB33E-C7AC-4009-80CF-D73BF4888D39">
+          <File Id="fil4D59FB1B823F6EF86D41E11303034A55" KeyPath="yes" Source="..\!(wix.Product)\scapa.ico" />
+        </Component>
+      </ComponentGroup>
+  </Fragment>
+  <Fragment>
+        <ComponentGroup Id="CompGrp__Product_Application">
+		  
+          <Component Id="Comp__ECLIPSEPRODUCT" Directory="Dir__Eclipse" Guid="D468D81B-3153-466F-9E54-C649FF70FDEF">
+            <File Id="File__ECLIPSEPRODUCT" KeyPath="yes" Source="..\!(wix.Product)\eclipse\.eclipseproduct" />
+          </Component>
+          <Component Id="Comp__ECLIPSEEXTENSION" Directory="Dir__Eclipse" Guid="904B9B80-E599-4A75-9EA7-E42017DCC089">
+            <File Id="File__ECLIPSEEXTENSION" KeyPath="yes" Source="..\!(wix.Product)\eclipse\.eclipseextension" />
+          </Component>
+          <Component Id="Comp__CONFIG_INI" Directory="Dir__EclipseConfiguration" Guid="CC0C5F4C-C042-4E11-B9FC-5A9F7C412CF1">
+            <File Id="File__CONFIG_INI" KeyPath="yes" Source="..\!(wix.Product)\eclipse\configuration\config.ini" />
+          </Component>
+          <Component Id="Comp__BUNDLES_INFO" Directory="Dir__EquinoxSimpleConfigurator" Guid="AA9F63BC-54B9-4CCD-A893-BF90C4901B6C">
+            <File Id="File__BUNDLES_INFO" KeyPath="yes" Source="..\!(wix.Product)\eclipse\configuration\org.eclipse.equinox.simpleconfigurator\bundles.info" />
+          </Component>
+          <Component Id="Comp__SCAPA_DROPIN_LINK" Directory="Dir__EclipseDropins" Guid="002DC2E8-DD7B-4C9C-B180-8FC9CF579988">
+            <File Id="File__SCAPA_DROPIN_LINK" KeyPath="yes" Source="..\!(wix.Product)\eclipse\dropins\com.scapatech.platform.link" />
+          </Component>
+          <Component Id="Comp__3PTOOLS_DROPIN_LINK" Directory="Dir__EclipseDropins" Guid="B6484696-CA31-41A9-A2F9-A602379CC423">
+            <File Id="File__3PTOOLS_DROPIN_LINK" KeyPath="yes" Source="..\!(wix.Product)\eclipse\dropins\com.scapatech.3ptools.link" />
+          </Component>
+          <Component Id="Comp__FEATURE_XML" Directory="Dir__ProductFeatures" Guid="1C367CA4-0ABC-4984-A72E-F4D619AD0C5D">
+            <File Id="File__FEATURE_XML" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\feature.xml" />
+          </Component>
+          <Component Id="Comp__FEATURE_PROPERTIES" Directory="Dir__ProductFeatures" Guid="A885D5E4-00AE-4EEB-8F88-9C855B0ACFD7">
+            <File Id="File__FEATURE_PROPERTIES" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\feature.properties" />
+          </Component>
+          <Component Id="Comp__LICENSE_HTML" Directory="Dir__ProductFeatures" Guid="58D75149-A276-410A-B0B1-17FBE1C66424">
+            <File Id="File__LICENSE_HTML" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\license.html" />
+          </Component>
+          <Component Id="Comp__LOGO_NAME_92_GIF" Directory="Dir__ProductFeatures" Guid="504AE9AA-1AF1-49C4-9D78-7BDF0D4DEC51">
+            <File Id="File__LOGO_NAME_92_GIF" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\logo_name_92.gif" />
+          </Component>
+          <Component Id="Comp__LOGO_NAME_92_JPG" Directory="Dir__ProductFeatures" Guid="52FC9EE0-4722-4799-A4E0-7DDF076D18DA">
+            <File Id="File__LOGO_NAME_92_JPG" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\logo_name_92.jpg" />
+          </Component>
+          <Component Id="cmpA3E9F2A4EC7AA293076CA9332FC80A43" Directory="Dir__ProductFeatures" Guid="24122836-2CEB-41A2-ACCC-83C9B1CC7CAE">
+                <File Id="filD80A967374FDE6ACBDEA10B3406621FE" KeyPath="yes" Source="..\!(wix.Product)\eclipse\feature\about.html" />
+            </Component>
+            <Component Id="cmp64A80C0B4B3B6339403D7AAA900AE614" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="9E9AA93D-D183-45D0-95A7-8FA147D3A7EA">
+                <File Id="filBBE25871FDE91ED64C66DDD99FAEB685" KeyPath="yes" Source="..\!(wix.Product)\about.ini" />
+            </Component>
+            <Component Id="Comp__Product_About_Mappings" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="D1F618FF-9E6C-42C7-9506-C818842CE73F">
+                <File Id="File__Product_About_Mappings" KeyPath="yes" Source="..\!(wix.Product)\about.mappings" />
+            </Component>
+            <Component Id="cmpBEA3C973CB48416CA45F5057BC7F7C5C" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="ED27D212-9D27-4E88-93A9-6846BC63E04E">
+                <File Id="fil176A7557763AE48A6045DB6CB521FCC6" KeyPath="yes" Source="..\!(wix.Product)\about.properties" />
+            </Component>
+            <Component Id="cmpEFCEEAFB49D721BA0B14C317D111C168" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="3213A45B-F269-4809-99F0-BA936E68B70A">
+                <File Id="fil5312C5A221CEBA51A63ADC9803D02568" KeyPath="yes" Source="..\!(wix.Product)\Eclipse Platform introContent.xml" />
+            </Component>
+            <Component Id="cmp4798E9787A617C5256FFAE86F38A7CE4" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="5CBDB849-D15B-4649-B609-7C7864DD0C23">
+                <File Id="fil7D4B6F3767B3FDC85874686269CF5F7A" KeyPath="yes" Source="..\!(wix.Product)\introContent.xml" />
+            </Component>
+            <Component Id="cmp2378DB6B8EF28FD3374D18BD5A87FE1F" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="CFA7EC11-B390-4FA6-9265-A0A857DF365A">
+                <File Id="filB9EFD6420DC4A80645A6961E2F686CE9" KeyPath="yes" Source="..\!(wix.Product)\plugin.properties" />
+            </Component>
+            <Component Id="cmpF71D65D97CB1B7629FA37BFFA51A97AA" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="013E9B3E-9397-4D6C-A32E-DC762D00E719">
+                <File Id="filA99F9459EA6907C28A31E597B31295C8" KeyPath="yes" Source="..\!(wix.Product)\plugin.xml" />
+            </Component>
+            <Component Id="cmp9C523550D7FCE4119A924D4A20DDD365" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="3083B78B-2FEC-42D6-9386-2FFC1D5AB81B">
+                <File Id="filDB9E375F73C715B23E9DF730650DD941" KeyPath="yes" Source="..\!(wix.Product)\plugin_customization.ini" />
+            </Component>
+            <Component Id="cmpE2CE7B87226379C7D2C4B8D62FE8A2DA" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="E672492C-0565-43C5-A47A-4A7D1596798E">
+                <File Id="filD623E08F1C013D98D60101FF11D708E6" KeyPath="yes" Source="..\!(wix.Product)\scapa_16.gif" />
+            </Component>
+            <Component Id="cmpA0401127F8D19A5C5FCED946776F780F" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="12FE4330-85A1-4DDB-83D1-AA881F440940">
+                <File Id="fil86EA95DD37B99812C81A11AC046C7D30" KeyPath="yes" Source="..\!(wix.Product)\scapa_32.gif" />
+            </Component>
+            <Component Id="cmpD6A7E5CDEAA0D1C39DDB4644A78832F7" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="4E66F2EC-E3C6-4A0D-9C6A-CA18AB36D167">
+                <File Id="fil83D0DC2C7EF1497B7DD0478D1B1465B1" KeyPath="yes" Source="..\!(wix.Product)\scapa_name_92.gif" />
+            </Component>
+            <Component Id="cmpBEABE1298EB38387CAA2E21BF3564E0F" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="301507B5-F885-44EE-94AF-529F7B8A09ED">
+                <File Id="filA9DA33A568C87F8C341DF5AA82269FD3" KeyPath="yes" Source="..\!(wix.Product)\structure.txt" />
+            </Component>
+            <Component Id="cmp1DD9CBF5DC51159162FEA9F3742250CE" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="27FE79BE-93FE-4554-B831-E2512F221039">
+                <File Id="filED035D81BFDF2681F00BDE7FD054ACF5" KeyPath="yes" Source="..\!(wix.Product)\Thumbs.db" />
+            </Component>
+            <Component Id="cmp20DCE4C0CFFD1A1782B183D7322D2B8C" Directory="dir0CC9A4DBEB0B5A6EF68337A26BF14440" Guid="9E19694D-795F-4669-8C22-AB6FE0050631">
+                <File Id="fil8EA1FA17F53360DF887153D97A2AF754" KeyPath="yes" Source="..\!(wix.Product)\welcome.xml" />
+            </Component>
+            <Component Id="cmpAA96B6DFEABF2C95579D7C7387A99DA5" Directory="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Guid="CB3E06DC-54C8-454D-95C5-A970D0FE7C0B">
+                <File Id="fil4C754A1FD60CD626C0C2B4D49FD5770B" KeyPath="yes" Source="..\!(wix.Product)\css\root.css" />
+            </Component>
+            <Component Id="cmp56E3A2141862DF506267BF68D13A2F5C" Directory="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Guid="F4D413AB-0B8D-4032-8C40-BD5F9148F4E6">
+                <File Id="fil0958C29CB00A9060C08DBC7F9AA92162" KeyPath="yes" Source="..\!(wix.Product)\css\root_swt.properties" />
+            </Component>
+            <Component Id="cmpC71E5C64E0123C472B5122534ECEBFA1" Directory="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Guid="61998661-9427-493D-9500-E453C5984977">
+                <File Id="fil123D8430A9989CCC89C0F9737F328A7A" KeyPath="yes" Source="..\!(wix.Product)\css\shared.css" />
+            </Component>
+            <Component Id="cmp9DF6CC4E27F4D7CAC1928D5B9C68BD8E" Directory="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Guid="57D4B7B1-3F06-4A1E-819A-43860D666E73">
+                <File Id="fil253632DC44926B962FDC7D9B3DDA2588" KeyPath="yes" Source="..\!(wix.Product)\css\standby_root.css" />
+            </Component>
+            <Component Id="cmp40B0F613FC61CE4935C43CF65A75D80C" Directory="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Guid="72AD9594-DDB2-4A9A-8249-2B08FD00B395">
+                <File Id="filE96CFC3B3E1ED656EC788250980258C6" KeyPath="yes" Source="..\!(wix.Product)\css\standby_swt.properties" />
+            </Component>
+            <Component Id="cmp043C13231607940B732B8B8EDF93ED60" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="53F06B05-CE9E-4A3D-8627-BB686DC92509">
+                <File Id="fil5CB7D9208CF8C01147B4B1BA89264A49" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation.css" />
+            </Component>
+            <Component Id="cmpB6E57FF1652F080F39DD83EEB07FC431" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="E1EBA516-7CF2-409C-A4E5-559C08F9D600">
+                <File Id="fil64622805E1B92C627D6C418EDF72264C" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_48.gif" />
+            </Component>
+            <Component Id="cmp43942DD6598D54392B135E7A0B48F904" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="FA35704A-54AA-4C20-8F65-F8D19CFF90AE">
+                <File Id="fil0E15B43CC318D04CAE5ADA6C0C892D6A" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_48_dis.gif" />
+            </Component>
+            <Component Id="cmp1FBC6D38E52D0CA1C3E436F1190E531E" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="6797A7CE-8927-4690-8B43-78F7B432DB6D">
+                <File Id="fil1C12DE38B0FCDA8F6CF7838C44E99291" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_48_sel.gif" />
+            </Component>
+            <Component Id="cmpF8C4FF91CAC421DAA38111C362D28388" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="81F9C455-2ED4-488D-97BE-2E2019B0C89C">
+                <File Id="fil4B5C0686E3BAF24486C6386E8D356EAF" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_72.gif" />
+            </Component>
+            <Component Id="cmpE8DD9772597142DFA7DDDD03B92AEE40" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="D7757492-C986-47EF-9D38-6236EC675725">
+                <File Id="fil9D97B63AAD75D5BFEC08FC509A1AD8F0" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_72_dis.gif" />
+            </Component>
+            <Component Id="cmpD35D3712278726640254741089A80A9A" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="88E07E8C-F3D2-488D-8C0E-BA867534C2FC">
+                <File Id="fil964FC64BBF4D61846CA3942D62B6B56C" KeyPath="yes" Source="..\!(wix.Product)\css\automation\automation_bg.jpg" />
+            </Component>
+            <Component Id="cmp8D6774D0A18D15EAC9387D5B08528116" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="9FE27BBF-5040-40B9-9D00-C3E586B4CE0C">
+                <File Id="fil2E405F214F80DC9A718C581D439149DF" KeyPath="yes" Source="..\!(wix.Product)\css\automation\swt.properties" />
+            </Component>
+            <Component Id="cmpFCCE609B54497073B80474B8343074D7" Directory="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Guid="73C8FC1E-DE4E-4429-9BB9-49E72B83DFA2">
+                <File Id="fil5CFFD5C29A7E672E76C4ACD437B209CE" KeyPath="yes" Source="..\!(wix.Product)\css\automation\Thumbs.db" />
+            </Component>
+            <Component Id="cmp9A9308A8B5F3A70E7D5B631C52E4B617" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="D2F58777-74B1-48D9-9FDD-3694567F8841">
+                <File Id="filDC8AE29BBF229259C403C87327B57DAC" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics.css" />
+            </Component>
+            <Component Id="cmpB4390ED0AEE851EAD5DAEBC2A0AC9565" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="7C3FC390-21B7-4C18-A623-AC56B38B2CAD">
+                <File Id="filAF687B3D16E5B054192E10AA467D15E5" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics.png" />
+            </Component>
+            <Component Id="cmp9252AF51840D2BA085F7FF49A2408F49" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="C9168831-6408-4957-9728-A0B384739930">
+                <File Id="fil02E734D491BEFE02A1C642E799CCC697" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_48.gif" />
+            </Component>
+            <Component Id="cmpA3D70819511F47C3F929F1D0D5E09EED" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="16424264-6A8F-4CA6-91B7-954F9054A232">
+                <File Id="fil88BA88E7170D1C8BF7430F7641F42AC8" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_48_dis.gif" />
+            </Component>
+            <Component Id="cmp331122048850FC9B1A58D512D1D4D785" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="EC5F492B-2F5D-4FC4-9004-4614D1C3AF98">
+                <File Id="fil312DFE46E4FD4C4C0CC9EDB02266FDF9" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_48_sel.gif" />
+            </Component>
+            <Component Id="cmp11F9EF6456480BF879AE3991CE4E1E6E" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="FB77031C-C3F2-492F-870F-167D07804E15">
+                <File Id="filC936C2DE7A73B69D3BFE8B058F834E1E" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_72.gif" />
+            </Component>
+            <Component Id="cmpACA494F4778A3D16A44B3F5A61FD4831" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="19FA3D9A-14E3-43C4-BF1C-0AB5E4178B61">
+                <File Id="fil45A4CAD2AD85FDA86CB37402F342A0FC" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_72_dis.gif" />
+            </Component>
+            <Component Id="cmp486BFCCA0DE60325D0B2934D23A96686" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="41EDA098-A2C2-41EA-8344-9C6D57A6485F">
+                <File Id="filFE035B02014001A650D6FCB7180E6547" KeyPath="yes" Source="..\!(wix.Product)\css\basics\basics_bg.gif" />
+            </Component>
+            <Component Id="cmp799FAEEC43FFFE1DAA11E3BF54A94836" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="F1F30445-B048-4814-96A3-EB0D1175A5DC">
+                <File Id="fil1F751D1C12F54FC02A81C7D46CA88D0C" KeyPath="yes" Source="..\!(wix.Product)\css\basics\Copy of basics.css" />
+            </Component>
+            <Component Id="cmp284648CE654F3A04E69A5BDAEDC5F84E" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="373755F7-C102-404D-AB50-ACFECA5DE428">
+                <File Id="fil78B7650C35EAE88C5F781E15D806F157" KeyPath="yes" Source="..\!(wix.Product)\css\basics\swt.properties" />
+            </Component>
+            <Component Id="cmp1591094928297462511B45A9DA869AFC" Directory="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Guid="E18A6A7C-BE84-4078-9150-5593C307C23D">
+                <File Id="fil056C1B81A5E7079EE7D834E3B7EF6EA9" KeyPath="yes" Source="..\!(wix.Product)\css\basics\Thumbs.db" />
+            </Component>
+            <Component Id="cmp72ABB97EBBED874B99364D66FB8C1343" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="00834CFC-1FF7-4772-97A8-6430C5051B38">
+                <File Id="filFF1607A1BF85B9580D326509239518C2" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\basics.css" />
+            </Component>
+            <Component Id="cmp274758F031B34D1492A76957EE1A5569" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="07583E7A-7DCC-4C01-879A-7DC452C5598F">
+                <File Id="filD953B3A9B615C6069E0643D1D61CFF9A" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_48.gif" />
+            </Component>
+            <Component Id="cmp5440122DD5E89D441BB3FE0D7791CEB9" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="49867EC1-2CF9-4DDA-8431-1F02A68C8501">
+                <File Id="fil3300A262948CF745D44F0F74B6828F4C" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_48_dis.gif" />
+            </Component>
+            <Component Id="cmp4D0324D8712E64E886D0084EED70A97C" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="A49F565F-AC1B-492D-9174-9B49DB2483E8">
+                <File Id="filE58A03A6AA458141EF6E6C2E4B71DBEF" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_48_sel.gif" />
+            </Component>
+            <Component Id="cmp4989BB4B156958C780D13308D63288F0" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="02F3D585-0B99-47F5-8A4F-9C5A76E241DB">
+                <File Id="filF9EA5863936F511713C368B67F360E7B" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_72.gif" />
+            </Component>
+            <Component Id="cmp4444DF86775AE388907F8702D2FFAE69" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="86ADE099-5190-41BC-A787-9A6A4947CD8A">
+                <File Id="fil9CBF53F2A51F686A049227966FB3D551" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_72_dis.gif" />
+            </Component>
+            <Component Id="cmp8480CEAE55850A2A5AD31902EFCC7975" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="3440A4A8-0A33-410A-8370-1668BCAAC2FC">
+                <File Id="fil2D2ED38F000730E399585A230DC30BBC" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\samples_bg.jpg" />
+            </Component>
+            <Component Id="cmp9DB95A2DD7346F20F7200C7FD9501B3D" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="8B5E519F-319B-4FFC-8160-58071D29E688">
+                <File Id="fil09308039010942DDE887B18982E0FEAF" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\swt.properties" />
+            </Component>
+            <Component Id="cmp3EEDE10ACCBD23EB77E48C167EF5D517" Directory="dir2F41996D67FFAA194FB5D7B858894AC0" Guid="D439276F-0493-4BAF-8B65-FFA932F0A313">
+                <File Id="fil323CB1B2AFC9F2857A4375C3C8D9765C" KeyPath="yes" Source="..\!(wix.Product)\css\basics.new\Thumbs.db" />
+            </Component>
+            <Component Id="cmp5FFEFF1DEBD7DF324192C77EF3EC8A79" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="A0C22FD1-8784-4C94-BC0D-624134FB082D">
+                <File Id="fil722C74D599E9F6AC17A3A23424EFB19B" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix.css" />
+            </Component>
+            <Component Id="cmp7B04047ACC4B62DFC067E42F275FA689" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="50E36E42-A340-45DA-AC95-3C0653786A71">
+                <File Id="fil7971812A4B3D2565EDEE99280B6DE6AC" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix.gif" />
+            </Component>
+            <Component Id="cmp07AA49ACD52FA6D7589E6433BF490C59" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="34B7EB30-2599-4852-95C4-6FA402189E50">
+                <File Id="filD5C55674311A25D9F0232BD79BB53BF9" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_48.gif" />
+            </Component>
+            <Component Id="cmp40E5A7FD8A82193F10E421CF9071A4AA" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="92B1D7F5-E76A-4A07-9E2D-FBBB8E8DB12C">
+                <File Id="fil36314C6AE87A21AA6266A4F12503371F" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_48_dis.gif" />
+            </Component>
+            <Component Id="cmp600D9EA14A22786616050DD5A5EACB51" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="D23F360D-4FCF-41B7-8307-88068D4471C2">
+                <File Id="filC8CDA3CDA51FC67E5D32BD222629D5CB" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_48_sel.gif" />
+            </Component>
+            <Component Id="cmpFA8A8F736E82D75931CB0DB60D56260C" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="EB309ADE-980C-444E-80D0-4E5C002720C9">
+                <File Id="filAE4A199D2E2A22E8890B9BB7C6CD9EA6" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_72.gif" />
+            </Component>
+            <Component Id="cmpAF3F99864F3E22CC5509549BE8AB1BDC" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="E0555B2C-882A-4B5D-9520-D8F936BBDF33">
+                <File Id="fil6066854849F6E275D1E780A343F8F8B1" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_72_dis.gif" />
+            </Component>
+            <Component Id="cmpB52C5BB269F531535AE39453105F8CF7" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="1C3CC86C-B847-43ED-BFD3-F34157928576">
+                <File Id="fil373517A09D876C0E9C5AA73AF35CF6C5" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\citrix_bg.gif" />
+            </Component>
+            <Component Id="cmpA91A6C6FFB6A3C29262BF0C44C8658B2" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="1B897BE9-FA00-4E23-BBC6-86636FDEC989">
+                <File Id="filECA6869405ED4950117EBF2897473BFC" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\swt.properties" />
+            </Component>
+            <Component Id="cmpC0DE3E05F05793A905EC3330894E2F2B" Directory="dirE40E1B338A58BE924C67F37DD851FB05" Guid="E650EDDF-0589-4268-999E-B591220A5BE6">
+                <File Id="fil4DC2104753A886E639F451A2BCF4AD9E" KeyPath="yes" Source="..\!(wix.Product)\css\citrix\Thumbs.db" />
+            </Component>
+            <Component Id="cmpC15BDD2C7F257EC73F10301AB0141D58" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="B36BED3E-8F9F-4D7E-BFBE-94E5C6D019AE">
+                <File Id="fil5B18D9FAEFF6E3A48837EA03426581D4" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\diagnostics.css" />
+            </Component>
+            <Component Id="cmpA707CF4E4BF5AB2626F4067D38F7DCDF" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="844E9900-E934-4F05-BD98-7E98BB6ABAA1">
+                <File Id="fil2CC8037FB826A9FFE9F1C25A64F1761B" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\diagnostics_48.gif" />
+            </Component>
+            <Component Id="cmpF000AC07579AF5A9E638F00AC716763E" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="74C79CB9-B942-4401-9AAE-846F072A9718">
+                <File Id="fil9CB099028B0304EBDE0C71D1472AD647" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\diagnostics_48.png" />
+            </Component>
+            <Component Id="cmp10151FE3299DB1CF281228F78E517EB5" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="E322BD05-8EFE-475C-90C1-213F30A3562D">
+                <File Id="fil06B8A691CA38CC0AF6B054F3F621A086" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\diagnostics_bg.gif" />
+            </Component>
+            <Component Id="cmpF6208EEF090EC778A709244DFA426690" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="FA37A5AF-7536-47CB-A5F9-CB0E8C1036E3">
+                <File Id="filBE22C5B05915EDE4533C1C63EB23717F" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\diagnostics_dis_48.gif" />
+            </Component>
+            <Component Id="cmp27BFCEBD510A4852CF3565A158020FE0" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="B14B0605-C3C3-41C1-AFA8-B5CDCFDFC624">
+                <File Id="fil3C558060F68D2714F89A1DF3A8F9300D" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\monitoring_48.gif" />
+            </Component>
+            <Component Id="cmp5C4B9102955C7A90E7CBA259A34937F0" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="1FE19978-49B4-46FE-AE28-38A1EA4D10A2">
+                <File Id="fil50B2318AADAE23FC5138C3601F2BFD57" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\swt.properties" />
+            </Component>
+            <Component Id="cmpFCDE648C5A5012031594F349664CCEFD" Directory="dir790A8DFF090B1EB3CA9EC118728EBE93" Guid="0F824AA5-873C-4FEA-8E9A-FBBAC45ED7FF">
+                <File Id="filA8FD38C053A609DE21C16CB646CA66C3" KeyPath="yes" Source="..\!(wix.Product)\css\diagnostics\Thumbs.db" />
+            </Component>
+            <Component Id="cmp45FFBE0EB4F2B7658E9E334043274EBF" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="699E2F51-DBAC-4F13-B33C-6800075E0E92">
+                <File Id="fil362E219746774CAAE9855B21322F7CE6" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\diddy.css" />
+            </Component>
+            <Component Id="cmp9D08A30B0D00D0851214B13D4CDB88A7" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="C6DF91CD-34D6-4B3B-9108-8ADE667AC57E">
+                <File Id="filF81237FC125A40E728432693108E3674" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_48.gif" />
+            </Component>
+            <Component Id="cmpDA1A0B55FB45F9FA67ACA2108B616A8D" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="7B59D96E-77A8-4F78-81DE-C73F200267FD">
+                <File Id="filA2049A58BCFCD68C9C4946FBE1B3C13E" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_48_dis.gif" />
+            </Component>
+            <Component Id="cmpF5BAB065E31AA595FBAB5F5E2C8B190D" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="89E0F27A-7303-4936-AA6B-C80839BD7903">
+                <File Id="fil47888EDFCEFF14B2E544ECBD104FB54A" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_48_sel.gif" />
+            </Component>
+            <Component Id="cmpBDB8E52A9B994704AD8B1A2EFFD2BC83" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="5C049D0A-2240-43B4-9124-E0BC9DD1B208">
+                <File Id="fil285951FFDD865D49075B08D86343BD0F" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_72.gif" />
+            </Component>
+            <Component Id="cmp90464A84CFA76302BE5D54DB0B5F04A0" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="0D0360FE-672D-42F7-B7C0-433FBB603B2D">
+                <File Id="filEA064924E0106C571F0328CB55796267" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_72_dis.gif" />
+            </Component>
+            <Component Id="cmpB91BDBEDF2BE2D72518510B25D2583D6" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="D920EB1D-53EA-405B-AD75-6D5932D9DCC6">
+                <File Id="fil48B026FE1713DFB024BCEA94E9B8DE7D" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\samples_bg.jpg" />
+            </Component>
+            <Component Id="cmp7772843B85659E416F9EE88646FA3F54" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="D5370FEC-365C-4335-B91C-66B357F45970">
+                <File Id="fil90C39329A3E4772C1E5EA252737BB91A" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\swt.properties" />
+            </Component>
+            <Component Id="cmpADD4217A6D734F703FA4CAB576518D4E" Directory="dir6BE2259A379C9F2700BC134F118FED8D" Guid="57153B08-9176-4050-A4F4-AE12B4FF9BE1">
+                <File Id="filA5F72AE92EA54334AE05D65002F97F5F" KeyPath="yes" Source="..\!(wix.Product)\css\diddy\Thumbs.db" />
+            </Component>
+            <Component Id="cmp61CAC5069BD4A4C8BA5E51DF2B546C50" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="87438FBE-0489-4096-B5E6-9EEBE7A3614F">
+                <File Id="fil7FA612708DC7B066E7359FA324FA9022" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started.css" />
+            </Component>
+            <Component Id="cmp0506F2F2AEB7C9783926847FCE63C6B4" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="A91B358A-AF1D-4ED6-8E3D-CF9AA1FEA505">
+                <File Id="filE61C98FE8F67322A2C373F46FDD03B09" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_48.gif" />
+            </Component>
+            <Component Id="cmpB867702E883D5A6283D8B3C8CD1ACE83" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="250F5B02-B0FD-4F7B-8670-A88446A76B0A">
+                <File Id="filE3160D1E62C79B6843F7A07BE8CC23A5" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_48_dis.gif" />
+            </Component>
+            <Component Id="cmp47E62106CF74E176406050E1AA746655" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="C4E66D04-04BB-4BC1-9B24-BE3CD2A44D99">
+                <File Id="filCFA42C41A29DF02A887481B5E664AF62" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_48_sel.gif" />
+            </Component>
+            <Component Id="cmp4311EF645C8608E831D6BF81A182764C" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="2844D19D-5C1B-4DC2-B5D3-86C35964FB6C">
+                <File Id="fil395776C5D02B32B332D0DDD01120A07F" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_72.gif" />
+            </Component>
+            <Component Id="cmpDE78B44E884A3AD6E0E7BC0D3B445273" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="3EA42AE0-EA04-4212-B600-ACCE57B317CD">
+                <File Id="fil4ACC247441AB0CA3309B9BE864BE9B1F" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_72_dis.gif" />
+            </Component>
+            <Component Id="cmpBE3C5827E50537CBD6D34E8FC0DA3DE7" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="60380399-D558-4759-B2AE-7A1726E8C326">
+                <File Id="filD19775E8759E9DFEB7BF84BE63688567" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\getting_started_bg.gif" />
+            </Component>
+            <Component Id="cmpFD128464227FE636B7ABA031D4C56736" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="B6F40A23-524A-4242-BDCB-AFD5B83EF5C3">
+                <File Id="filD1AF9A663F8840DD75736D6783C15533" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\swt.properties" />
+            </Component>
+            <Component Id="cmp219872838EE3924CBD9E8681C89D7CDE" Directory="dir9DEB720F64A087CEB1551AC163A3755A" Guid="A4C8C46B-CB04-43BD-AB9D-52739BB4DA77">
+                <File Id="fil917BEB82BEDF84708FEAEBBA4ECAB76C" KeyPath="yes" Source="..\!(wix.Product)\css\getting_started\Thumbs.db" />
+            </Component>
+            <Component Id="cmp9CD78E4A5029F102D20F54713754D37E" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="6FDC8D56-5F0A-479E-82D8-0208F710129C">
+                <File Id="fil188ACF34F9309CC7DC02ED136AAAF926" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\background.jpg" />
+            </Component>
+            <Component Id="cmp560F9A85B26C176F7AE2CC71CF200412" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="83E81F93-C9F6-4A37-B296-6976A652422A">
+                <File Id="filE172011F7B54194D0A0FF4FF0D6BF95F" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\backgroundcurve.gif" />
+            </Component>
+            <Component Id="cmpECBC4BBCF2A1B9F120507003676E7B89" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="55D95659-072E-46A6-8627-18C015A21622">
+                <File Id="filD1A40A0611995497EA5ED11B25C00DD9" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\backgroundcurve_redstone.gif" />
+            </Component>
+            <Component Id="cmpBCCE2ED50F8E721A2B4D5AC8B0190541" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="5CAFC336-61ED-44D0-8B8E-272B957A6E01">
+                <File Id="fil1445D052FFB62263733779670E7CE17A" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\background_redstone.jpg" />
+            </Component>
+            <Component Id="cmp1BE4144AE2A488DC307ED4D8A3179A75" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="75C46759-1BEB-487F-9461-822719792F72">
+                <File Id="filA93FF92F847DFDE57B366D74F93F534E" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\body-bg.png" />
+            </Component>
+            <Component Id="cmpCB156A1C069040C757FFCA87B26F91D2" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="7DAFE272-D094-4EA0-B16D-C1C408322F2A">
+                <File Id="filE872ECEF31FC506E25D9939CEB0C1BEA" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\content_background.jpg" />
+            </Component>
+            <Component Id="cmpB1C462B122D03A3CF58606F0435C3A32" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="4E43FD97-3DB9-4AA9-BACE-0BD61D587461">
+                <File Id="filDE7F7095DB4CC839C578495F427AFF50" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\Copy of wordmark.gif" />
+            </Component>
+            <Component Id="cmp5454C5FEC7728191FE98F39DBCA16C70" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="4BBA9356-7835-4FFF-9970-5284502C35B8">
+                <File Id="fil062199863DA572B8EB97780D62554107" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\section1.gif" />
+            </Component>
+            <Component Id="cmpFE7312B734429610E6AECFF487EADCF4" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="9950510D-35C0-4AFB-A154-F07E0327AD50">
+                <File Id="fil4F6B8CFB99D319F1419B3460BE30E5FE" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\section2.gif" />
+            </Component>
+            <Component Id="cmpBE61C218BCB210BD1CBBAB929CA5AA22" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="D0E0A46B-ED82-4FCE-BDD6-F5238B33630C">
+                <File Id="filF5691C83AD33FD8B084B91649C716D2C" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\section3.gif" />
+            </Component>
+            <Component Id="cmp43E2025A0E86F03BED3DFC059F7FF3E5" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="9C3E49F0-D017-4116-8CD5-FB7E1EE51ACF">
+                <File Id="fil342DDDAD681E9A4C667A36F427B272AA" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\section4.gif" />
+            </Component>
+            <Component Id="cmpF88336BCE86B48A857DE7AB276B4E743" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="47785976-36BD-45E4-9D03-DFAF6AA86BDA">
+                <File Id="filAB025D0E40E5372FC8C76ECFF194B264" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\Thumbs.db" />
+            </Component>
+            <Component Id="cmp5FCECEF9CB95155FC32CFFCE940B58E2" Directory="dir4E10BD2352425B16D7426869B325DE2B" Guid="B9726EE5-571A-4859-91ED-BDEFEFB86564">
+                <File Id="fil855E8AC6C0DF9AA59EC659174A8DF5E2" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\contentpage\wordmark.gif" />
+            </Component>
+            <Component Id="cmpF7A7A4ABA748D1993DDD0FDE6F4AEFE0" Directory="dir12127EF91913FD6BB1685B7BD4F148ED" Guid="A86D9BF0-18C2-4A56-AF66-9C046A21AAEE">
+                <File Id="fil0E137CFBCF44B0D08A4C3BA36628A365" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\ctool\Thumbs.db" />
+            </Component>
+            <Component Id="cmp7C4396494A727AEA75D52EFB94988471" Directory="dir12127EF91913FD6BB1685B7BD4F148ED" Guid="14713C87-3437-4D17-872D-D8D125C29F3B">
+                <File Id="fil42E795F9BD2EE85FAC80D3DB5A39D72B" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\ctool\wb48.gif" />
+            </Component>
+            <Component Id="cmp90E3ABF8D167A1DC77202BFEF599D0A0" Directory="dir64367978E435D92E76E0854B3C8C943F" Guid="041E82D3-B636-4F30-A62B-3D0E754CFDC3">
+                <File Id="filC575141188A4D4F7FAF5408B839F39CD" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\dtool\back.gif" />
+            </Component>
+            <Component Id="cmp9FF4CE4042580B1FBAA24A12E98F949E" Directory="dir64367978E435D92E76E0854B3C8C943F" Guid="DF471466-D0AA-417E-9065-D844C2CD829C">
+                <File Id="fil26DA27EA73B9DE5CF0F99285E95960E6" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\dtool\forward.gif" />
+            </Component>
+            <Component Id="cmp63C4B726E606637EBB0A0124B15E04B7" Directory="dir64367978E435D92E76E0854B3C8C943F" Guid="8470A3F0-C8F1-4670-867A-B83D4FE75A34">
+                <File Id="fil25A0D59F16519E79FE339F23C99C12B9" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\dtool\Thumbs.db" />
+            </Component>
+            <Component Id="cmpC5D1EC3459D544ADF588044E8C8F3EEC" Directory="dir456BE304FC3E88C4FB4F3D6A8BE4E689" Guid="037CA11E-F156-4D64-ABBC-A7D49D02AB35">
+                <File Id="filB9D764E8CFEC313975C9D51A0E19FFCD" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\etool\back.gif" />
+            </Component>
+            <Component Id="cmpE90BF39F468B9E8A75FB7D562B546828" Directory="dir456BE304FC3E88C4FB4F3D6A8BE4E689" Guid="9EF5CC81-C2C3-463A-83EB-02698D2129C3">
+                <File Id="fil2D1C7D75360BD49CFF00CCC6D87E409F" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\etool\forward.gif" />
+            </Component>
+            <Component Id="cmp8E721255388B3B10A6593805A984F8E4" Directory="dir456BE304FC3E88C4FB4F3D6A8BE4E689" Guid="00CB6311-2360-4511-8856-B9CA623093B5">
+                <File Id="fil68A51033020A2B00B4D9941ABE33D045" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\etool\Thumbs.db" />
+            </Component>
+            <Component Id="cmpC1E43C54542729301C9C2D192B0715DC" Directory="dir456BE304FC3E88C4FB4F3D6A8BE4E689" Guid="EA16E857-02F1-4E24-85E6-66C70F6AB85E">
+                <File Id="filECB5B984417D20326D0956480D0D55F4" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\etool\wb48.gif" />
+            </Component>
+            <Component Id="cmp53D65D4E28009771EF05B708EA938C89" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="D635888A-7E9C-418F-A5E7-F47671E0F83D">
+                <File Id="fil4A9BFD215214CBFCEEA70042FD25B282" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\communityhov_obj.gif" />
+            </Component>
+            <Component Id="cmp9013ED2CF3572541830F6D217E4A5E61" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="AD5F85BB-5945-4C9B-8FC4-24419DD705C0">
+                <File Id="fil2895F3C224781ABE8B4A41C70251FA75" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\community_obj.gif" />
+            </Component>
+            <Component Id="cmpB3147D6DF653759FD2E2D3268EFDDC7E" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="BDCFD8B0-DBD2-41EB-902F-6BE9943037FB">
+                <File Id="fil556CA6CD07EE821B405F58238456AD66" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\featureshov_obj.gif" />
+            </Component>
+            <Component Id="cmpC71745D23A8D37BAC471478828204167" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="105E23B8-7A49-4AE8-A42B-F005B980A1F6">
+                <File Id="filF992F19314851EB93109C7CA41932C84" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\features_obj.gif" />
+            </Component>
+            <Component Id="cmp532631E12F88F81FFB735ABAF59E7D62" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="388C801F-5909-4C2F-A99C-0B6CAD1C6A9B">
+                <File Id="fil76E44BFDE7568C85E63CD189136BB143" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\help_48.gif" />
+            </Component>
+            <Component Id="cmp364DB78914FDF89DBF8033802C743293" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="86957A54-01D0-4F19-9522-6A21468CD6A6">
+                <File Id="fil15D22A54AE3912F6DCB20F8326BDAC7A" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\help_dis_48.gif" />
+            </Component>
+            <Component Id="cmpBE4DE4C9B4F362BAAE059EDD82450006" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="2DFD4B9C-D825-4E5F-A566-9BC9B4050683">
+                <File Id="filADD3086E3EFB50998641F9894FC7B5E4" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javaapphov_obj.gif" />
+            </Component>
+            <Component Id="cmpFD7E1BE39850757748CE38E7E0A7CA17" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="C35A2EFA-95E4-4A30-8C28-F83967D0F18C">
+                <File Id="filDD3F55B67B30F3D00E91A9E416781074" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javaapplethov_obj.gif" />
+            </Component>
+            <Component Id="cmp41C9407D0BC37A318A901CAE5A228DEF" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="CD5046F2-3F44-48F9-AA48-0E067D29DA3C">
+                <File Id="fil8BF3A83AE5464CFA4F9862258C6C9C87" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javaapplet_obj.gif" />
+            </Component>
+            <Component Id="cmp3DE0A8A1FE4C5868D5E6CDE3CD6E9045" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="4DE00F52-B7ED-433D-936B-CDE63D85665C">
+                <File Id="filA51453FC7713965B003D40632C7851FB" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javaapp_obj.gif" />
+            </Component>
+            <Component Id="cmp34058BD24C20D8C51C1BEBB651BC9755" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="903922FD-F446-49C1-B86C-8AF45C477E92">
+                <File Id="fil0053022D32F5AFEAB35BAF6BF63DBEA7" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javadevhov_obj.gif" />
+            </Component>
+            <Component Id="cmp44ED201A9A05EBC60A1A39E70C524657" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="7CDFF822-C069-478E-B0B4-7C0E011044ED">
+                <File Id="filF623996FBBB8371F503F9B2B5458865E" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\javadev_obj.gif" />
+            </Component>
+            <Component Id="cmp880FE5390713951CA762FFCB030E9334" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="3804840F-64A6-460F-B9CB-DC661D6E5F76">
+                <File Id="fil409EE1AEA0B451B3527E522C9309957C" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\migratehov_obj.gif" />
+            </Component>
+            <Component Id="cmpC4D1C099C03A8ABD08160E00D063BCE1" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="2E8FD591-34CB-48A3-A2A8-FA57CD4B2FB1">
+                <File Id="filE7BD82452FFF5CADAE8E4B9947760961" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\migrate_obj.gif" />
+            </Component>
+            <Component Id="cmp77024E9E17C2D6E43DA5313780EEDEB0" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="3FA27681-7E83-4FA3-BCF3-78A4779E00BC">
+                <File Id="fil3F723A2C102DA3A5F5C1E5D28BA1BFD9" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\newhov_obj.gif" />
+            </Component>
+            <Component Id="cmp45B965994AD2FE4017B11AEB3502B98D" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="41893C61-32E6-4FE9-9B88-46109B3DF4E2">
+                <File Id="filDEBE0712B3A7A16EA49FEA188FEF0091" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\new_obj.gif" />
+            </Component>
+            <Component Id="cmp6B66951C0F948A8C78C150D23B057579" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="6AE9C51B-A9A6-4F1A-B5E6-6B38B15D85F3">
+                <File Id="fil422567B698E06E00CA3CA28479230307" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\pluginhov_obj.gif" />
+            </Component>
+            <Component Id="cmpAA39C9957DBE38FA87E14BB61814F0CA" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="51AF671D-5642-4DD4-9A2F-90B623617BC1">
+                <File Id="filFE06C48EC92C2C6C29EFA496DC3186D4" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\plugin_obj.gif" />
+            </Component>
+            <Component Id="cmp9586A78E40FDE332CE2E13E1F4B96A6F" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="68B54C39-7A11-4645-8531-9E4D2418159F">
+                <File Id="filA05C854CA391AD3098E683D73AB94A13" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\rcpapphov_obj.gif" />
+            </Component>
+            <Component Id="cmp00327CDC67DB51AB11EC2B91A9C88EE6" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="C265F31A-53B9-4319-A047-A881F9404280">
+                <File Id="fil57C83DA6264407EB3DAF2EF1D1599B1C" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\rcpapp_obj.gif" />
+            </Component>
+            <Component Id="cmp267AD3EE515B032A713B50C87C250417" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="795D72E0-E453-405E-875C-FC3DD5FB5DFA">
+                <File Id="filD870B31D26553AB9BD43D3AC07B9BAF8" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\samplepurphov_obj.gif" />
+            </Component>
+            <Component Id="cmpB525DB70000031F4AAEEE0EE5F262A9F" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="0BFB653C-6480-405A-A7D1-2F18E9AD8786">
+                <File Id="fil52158155B09A85DD16E3E74F61BC381A" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\samplepurp_obj.gif" />
+            </Component>
+            <Component Id="cmpB93080E7592D92CB0A67D2F3731E3F2F" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="6F6BCE55-D5E5-48C2-8E36-2C389FC669B8">
+                <File Id="fil1E45F510076320FDE4AFF6E021F077CC" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sampleredhov_obj.gif" />
+            </Component>
+            <Component Id="cmp56EA7CDE148F8BAF6C1AA76D2D7252BD" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="AB90199C-C994-455D-BF3E-D5C3EE435EFD">
+                <File Id="fil3AC21CC4ED34D4D488D7D0784FD2EB6E" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\samplered_obj.gif" />
+            </Component>
+            <Component Id="cmp8B0E61FAB9C93E6A5D23F3A62E08FCF2" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="FCADFE07-89BD-4983-A421-74300A8E9FD4">
+                <File Id="fil7E744F2E4DF275BD27608D3A57464A15" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\scripthov_obj.gif" />
+            </Component>
+            <Component Id="cmp2B11796764EDBC4E71A91F79D9A822E1" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="6897A579-A8C3-40E4-BF9C-5052E6218621">
+                <File Id="filF7EF498CBFEC515FD394B4BD1A61AA97" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\script_obj.gif" />
+            </Component>
+            <Component Id="cmpC59CA6B13EB256951560A3C8FFF75D6E" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="6D4A763B-1B72-4F0B-AE3C-7F6536F91034">
+                <File Id="fil4A124891BB662BAEDD7B303C100231E7" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sphere_48.png" />
+            </Component>
+            <Component Id="cmp36E89C3928A5620C16ABC82B1763187F" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="0F2C2342-51CC-4F4A-B537-ADB8B3D7E94D">
+                <File Id="filF26F1D3A04513EE76AFA68C988695F9F" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sphere_dis_48.png" />
+            </Component>
+            <Component Id="cmp0D6F56D6E8AE903EED8E0103A660C10D" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="0FA25E15-1CFA-49E4-9F01-177C2D995FF5">
+                <File Id="fil663BF930304534409B357D74D09529CF" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sphere_help_48.png" />
+            </Component>
+            <Component Id="cmp8D84C85CA4EA8E87A614DC68DB56C94E" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="F164E431-910B-4A36-AAF1-49922446E7E4">
+                <File Id="filAD595FEA511974F5EF066F846B430F4E" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sphere_help_dis_48.png" />
+            </Component>
+            <Component Id="cmpC5C761E78CC0271D4119FD8005FD6CAB" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="3F639E46-A819-4408-B5D8-F5837CCA574D">
+                <File Id="filF46248DB7B6317E31F641130DBC06E2C" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\sphere_star_48.png" />
+            </Component>
+            <Component Id="cmp0E6ADBBCEE10D5B76A97087EB06D6F5C" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="AA11F8E3-1BCC-47C0-BDF9-05DBE5CB9A90">
+                <File Id="fil14B12763AD35DEDA29F51E4BA8FB2D35" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\swtapphov_obj.gif" />
+            </Component>
+            <Component Id="cmpA644A478867E7994A66570DA16557E6C" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="91D19DBE-6DD2-48E0-A52E-A1B8866D5362">
+                <File Id="filD2AE542BAE3DA96604B772149F15EB5F" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\swtapp_obj.gif" />
+            </Component>
+            <Component Id="cmp9276D070BA4B89BD4CF315B1CDE97635" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="61A08F40-51EB-4B66-9083-C7DD45AF71AD">
+                <File Id="fil28941AFC8E54FCA1A3BB0B457E9C5FDE" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\teamsuphov_obj.gif" />
+            </Component>
+            <Component Id="cmpD68F2D26ADB15C41BFF0A40CA03981D7" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="F9885EED-55E3-4E70-B1D5-E1FFB159F993">
+                <File Id="fil6A1A031D8A0875E78879FA9435A62ED6" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\teamsup_obj.gif" />
+            </Component>
+            <Component Id="cmpB89DAB80C3F4DE81AA681C4EBB58B4AA" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="7DFF2011-2BDA-467F-96A3-2E01D1ACF6FB">
+                <File Id="filD9E0CF26024677D7C19866CE31E326DB" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\updateshov_obj.gif" />
+            </Component>
+            <Component Id="cmpEDCE09E26A7753E310CE2AD117B53A33" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="0D9FA440-1E93-487D-A650-BC4F97132CDA">
+                <File Id="fil6886265A00E5E5716AACF267F6FA51AC" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\updates_obj.gif" />
+            </Component>
+            <Component Id="cmp727A77F04B8CD0BD7B8FD8D7D0A4E24F" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="8576A946-CC0A-4B5D-9080-DFADB6BEBAEE">
+                <File Id="fil2704D8961DC08FFE9DC093AD0AD9442F" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\wbbasicshov_obj.gif" />
+            </Component>
+            <Component Id="cmpDA29F06D913832D3D7EF6C47D0D10BF1" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="45CC5BD0-28C9-403E-BEEB-DF8FB282D848">
+                <File Id="filE54A71F5F3DD966D894B7AFF67017AD0" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\wbbasics_obj.gif" />
+            </Component>
+            <Component Id="cmpBC1138C7BCD5B9A0254ED5E5B85CDA49" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="F36DC120-E38A-42F0-A5C8-18FB303CDA89">
+                <File Id="fil12CEA09516AE77B3AC42EEEEF28B1F52" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\world_48.png" />
+            </Component>
+            <Component Id="cmp5200A82BE9713F6821156249CF3EA4BD" Directory="dir14DC0EE333E84EB0A113E65310781819" Guid="4D12530D-3524-46BD-A33C-FC77A2C8AE65">
+                <File Id="fil07E57E83EE6BE96E465BC3CFBFCDDAB6" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\icons\obj48\world_dis_48.png" />
+            </Component>
+            <Component Id="cmp07D40C33E1FABBDD5585D09E36FD5251" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="A1AB9584-142A-4695-B23B-EE76112C5430">
+                <File Id="fil2F1953C432BF6ECC7630AD0CCAA3BA76" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\background.jpg" />
+            </Component>
+            <Component Id="cmp88B1882D4A9DF9EC55F0FE6919FC4EE8" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="59B56569-4AAD-4FEF-A1B1-E37DB9764891">
+                <File Id="filE1899D19E15538A44639690FE3D55F37" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\background_redstone.jpg" />
+            </Component>
+            <Component Id="cmp6159284A65473F32E95668E0619DBFF4" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="D0CDB195-FAF7-431B-B0BC-6986022EA4AE">
+                <File Id="filE3271F79DA63BCDEB973A60A038D6F43" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\brandmark.gif" />
+            </Component>
+            <Component Id="cmpABCF27DEB00B666045F4572F475F5E24" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="1D160438-A541-4C22-A433-234B90E3C861">
+                <File Id="filA1C7BE8311E0BC3327AE21C6E4BDC523" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\dam.bmp" />
+            </Component>
+            <Component Id="cmpCCB2CEB407E2C868B2FAA2A087F9893B" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="085102F2-B23F-46A8-8DBC-9602228A2FBD">
+                <File Id="filFB17ACAF0E7035C2AE8D30F981581526" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\dots.gif" />
+            </Component>
+            <Component Id="cmpE2FA32C8F4C7DC089C521FBB5AAC5B8C" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="00D1AF3D-B61A-4764-963F-B5DD1DF04D8A">
+                <File Id="fil9124F9519E61EEAA9B6AFC8CC43377D0" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\dots_redstone.gif" />
+            </Component>
+            <Component Id="cmp1B9E45F079F6042BE3E61E65BF8FBB30" Directory="dir54F97164D6114D28BEC944368B5ED43A" Guid="B38257DC-A9FF-419B-8CED-D2390F6E3793">
+                <File Id="fil64BBF727EE6F9EE090517618502C6F26" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\rootpage\Thumbs.db" />
+            </Component>
+            <Component Id="cmpBA8CE3ED646E80954D2F993FD6CDD75A" Directory="dirDB6D5A738EEF1C4F5C50E15201B6099C" Guid="EB7F6A19-C99F-4BB9-8EDA-AE759E351BFF">
+                <File Id="filBD46641BFFEB89B758AC5EAE644B4F9E" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\swt\form_banner.gif" />
+            </Component>
+            <Component Id="cmp354D19AF588DA33F7E687C5467893314" Directory="dirDB6D5A738EEF1C4F5C50E15201B6099C" Guid="934700C5-882B-4F92-ABBB-110C5EDE2AD9">
+                <File Id="filC52A2C611E6B5E5AD3853060F28D7644" KeyPath="yes" Source="..\!(wix.Product)\css\graphics\swt\Thumbs.db" />
+            </Component>
+            <Component Id="cmp89E82F9F37DE43EE1F5416B0F3153EA4" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="14C4DD6F-7D28-4D68-AD62-0955095A588A">
+                <File Id="fil51F22E752B6E2A29AAB98AE64B5D4D0C" KeyPath="yes" Source="..\!(wix.Product)\css\http\http.css" />
+            </Component>
+            <Component Id="cmp3B735ED81D14FE7671EA00F236FDDB0F" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="2AB6B396-80F6-45BB-8B93-61B7242CE166">
+                <File Id="fil156F65B481146CE85440B11A2E9C6493" KeyPath="yes" Source="..\!(wix.Product)\css\http\http.gif" />
+            </Component>
+            <Component Id="cmp6BA682CB08F043E56D36D85F1CB4C72A" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="2F3457C2-251D-4088-A9D2-2F731BA35DC2">
+                <File Id="fil14E7721EC83584D072F7F432BEFB5366" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_48.gif" />
+            </Component>
+            <Component Id="cmp981C38846C9F7D3228C7CDADA25CA2CC" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="D2708997-8FB4-4EFC-85EE-2FC82887705F">
+                <File Id="fil5C2B45864F914C6380280FA9C81228CB" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_48_dis.gif" />
+            </Component>
+            <Component Id="cmp7267D386B7FC0DDF578B6B34D47E2DBF" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="EA5C1E3D-D648-410D-8BD6-C3AD5594542D">
+                <File Id="fil7727241CA579FE870C6B2FEF148DF73D" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_48_sel.gif" />
+            </Component>
+            <Component Id="cmp34CA58F97966EDA263F66333053E5604" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="EA94EAE6-ACB0-404B-8DA2-D86DF136A752">
+                <File Id="fil89763D5930686C5C112BBB7EF88129C2" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_72.gif" />
+            </Component>
+            <Component Id="cmp861438157C3DEC1F1AD506FD04A9AA97" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="41F60A0B-7FD4-441B-BB47-49683209AF22">
+                <File Id="filE2C3F0EE53632BB339CCE8E28B74735B" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_72_dis.gif" />
+            </Component>
+            <Component Id="cmp5592A9AF173793BCFDDA0A00D69826B9" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="08C57EDC-CE22-4636-8677-6BC06978812C">
+                <File Id="fil2A3ED811FC4E473EBF44A4794241D6AD" KeyPath="yes" Source="..\!(wix.Product)\css\http\http_bg.gif" />
+            </Component>
+            <Component Id="cmp90893EF7A8EB34F2023CA80C57ED5582" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="59C05EF4-9110-43BA-9A04-E0D394B83074">
+                <File Id="filE37A46CE04676D63975E70E4949D5794" KeyPath="yes" Source="..\!(wix.Product)\css\http\swt.properties" />
+            </Component>
+            <Component Id="cmp57993E3ADA456486ED3314655CDBC2FC" Directory="dirEE97765260DF43F72FECF68A1418E63C" Guid="A6B88950-3108-4F2A-9438-3AF519A407D1">
+                <File Id="fil19F39D0F6FB14314823881FF55536FCA" KeyPath="yes" Source="..\!(wix.Product)\css\http\Thumbs.db" />
+            </Component>
+            <Component Id="cmp8E0E27FAA4A57376A13DDB2179113898" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="0771658A-B274-471C-86F3-1E085570BAAA">
+                <File Id="filC30FE4DB4C23D80D1132956F28547B03" KeyPath="yes" Source="..\!(wix.Product)\css\install\background.jpg" />
+            </Component>
+            <Component Id="cmpCB91FB27F6D605007F77BAD82C21B852" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="BAC610ED-D55D-440A-B2C1-48F62232BAF0">
+                <File Id="filC76D1D4CFED5DF594B6E2EC8F494B700" KeyPath="yes" Source="..\!(wix.Product)\css\install\install.css" />
+            </Component>
+            <Component Id="cmp648C0C91B82BED3D1C8836DD65BD2DB1" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="FEE20B5D-431E-4199-A3A3-C055AEF70526">
+                <File Id="filD4FAA8597F59DE55612DD7C2C7B638DC" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_48.gif" />
+            </Component>
+            <Component Id="cmp737ABE9F347F1543D2AEFD2823A85FBD" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="0AB7AA5E-E138-4A55-BCBB-B49FFC06B3F6">
+                <File Id="fil3013CE02D00D7E40F3C37C342CEB5A32" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_48_dis.gif" />
+            </Component>
+            <Component Id="cmp9EE9ECBC99C7A96739A4D5FCFE55222B" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="86B8BC17-7461-4354-9629-C9DA0CF35B38">
+                <File Id="fil5C08D85B8D00D490E3B653953A5A4EBD" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_48_sel.gif" />
+            </Component>
+            <Component Id="cmpD4E62FAE1A5C37C5275D8D9CD1126A3B" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="34FC0C41-B762-49E9-8358-3CDA9CBF7CDB">
+                <File Id="filE7609BFAD6A6959F88078BE48729C1C7" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_72.gif" />
+            </Component>
+            <Component Id="cmp0963DD06A06554D307DD9D832B6BEECD" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="1825A6B5-25EC-48E6-A492-77972D4AE9BF">
+                <File Id="fil838294C1354D8661930B3237459DE4C8" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_72_dis.gif" />
+            </Component>
+            <Component Id="cmpFB95EF86490FE2C86E29FA4816F3D823" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="AD2EC204-569F-446A-AB0C-B8C26C24613D">
+                <File Id="fil2B8F44F8A1C835E29C33CB7DA6EFC41A" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_purp_hov_obj.gif" />
+            </Component>
+            <Component Id="cmp7F96C58E4DC5640FF70C86045F0C3B32" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="4F391FBF-4712-44CC-86BF-3E822E9C05FD">
+                <File Id="filB830FE8465E31D4318E49485AAA6EADB" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_purp_obj.gif" />
+            </Component>
+            <Component Id="cmp835BF9E363EE2F6F61FCE97D5468839A" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="A779B2F5-CE2E-45FD-B6BF-6EA6AFC75C4A">
+                <File Id="filD649EFC24F057468B5128D384BD5AD76" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_red_hov_obj.gif" />
+            </Component>
+            <Component Id="cmpAD80ACA9E4EA652B6258BAA283776A37" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="9525AA75-EF27-4FD4-A4E1-F327AC811982">
+                <File Id="filE32B378530AA626710BA324CB87B7808" KeyPath="yes" Source="..\!(wix.Product)\css\install\install_red_obj.gif" />
+            </Component>
+            <Component Id="cmpF7C6C5FC7F9566240CFBB4E1DC03C52A" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="709B7C3A-6439-4747-88A0-90428E9F0ADB">
+                <File Id="filB15AAA99E6DAA621439AF8C1322699D3" KeyPath="yes" Source="..\!(wix.Product)\css\install\swt.properties" />
+            </Component>
+            <Component Id="cmp8776FEC3692873B340B7F7989118B383" Directory="dir2875FC06F3077588DCB1E5BDE2C274BE" Guid="1ED54CB6-130E-4FD9-849C-3213760152FD">
+                <File Id="fil69464FAFC6D8E36F2F4E5951A715A52C" KeyPath="yes" Source="..\!(wix.Product)\css\install\Thumbs.db" />
+            </Component>
+            <Component Id="cmpF2EC82B7281AE97D595FC927B4822A01" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="00D2CED6-F8DF-4D9B-ADE6-DD7E4E4388D2">
+                <File Id="fil4AE117E90E31BDAC948766755B545886" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics.css" />
+            </Component>
+            <Component Id="cmp314EC00D97E43ABFBD4632AF22086FF3" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="3F95C056-0CB5-4826-83D3-E6E0E3DCE971">
+                <File Id="fil458C56E0E31DA90595B1CB47D3E905CF" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_48.gif" />
+            </Component>
+            <Component Id="cmp29EA9165DD4331C180C39B21FAEB966A" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="B0265F21-1BC1-496D-963D-D8B16BA81E84">
+                <File Id="filE95D15963EF6BE230CE4A0E88A032782" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_48_dis.gif" />
+            </Component>
+            <Component Id="cmp14B7813686C4F4A7265C3F23C0F96347" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="306FADCA-A692-48F2-A56B-F84C40F6F7DE">
+                <File Id="fil9493F42A8B8FEA3459EFC0F85D152062" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_48_sel.gif" />
+            </Component>
+            <Component Id="cmp63320D7D4B9B84DB8E72E1C1284A7245" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="FB6CDEB9-1091-4839-99C9-5191AAB360D8">
+                <File Id="fil905E7D101F1481BFCC7D6DBB34258286" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_72.gif" />
+            </Component>
+            <Component Id="cmpCEDBC3A0AA232721CAE37B00F1CCC3C0" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="92D804C4-3156-41AE-810B-A81E510830A9">
+                <File Id="fil437D66C4DF4E019098351C334C4CC30F" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_72_dis.gif" />
+            </Component>
+            <Component Id="cmp863775275E1CC8A7CC37BFB2B406E39F" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="07E075A0-E341-4CC4-AC9F-5482147E5A19">
+                <File Id="fil24DAFF26BCE18C80335AF39E99E5F483" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\metrics_bg.jpg" />
+            </Component>
+            <Component Id="cmpB2FC41A26324353B4ADFC7C69D6A1689" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="58BFB1BF-0167-4D22-A005-A66D575592F6">
+                <File Id="fil4CBC4E7A7232A3E085B62BAA7153975F" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\swt.properties" />
+            </Component>
+            <Component Id="cmp4CEA0DE7BECCFEE00A9506B38AFFED9D" Directory="dir8A8E8C779FD23F351ABE40AB44172A68" Guid="608545F8-7035-413A-B0D6-E43ACE7E85E7">
+                <File Id="fil5217357235BA83E23AE0CD86B7843183" KeyPath="yes" Source="..\!(wix.Product)\css\metrics\Thumbs.db" />
+            </Component>
+            <Component Id="cmpE25F0EB4FA80F7F444051A9566124820" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="99D7A42D-AFD1-4C4D-9F87-03BBE1647D02">
+                <File Id="fil31FDFCBC9928FD2025EB53C42F6D4B45" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\clock_48.png" />
+            </Component>
+            <Component Id="cmp8FB48770AA3E8C0FB8C6E23D33AA4712" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="5EB68D8D-B889-4EDA-B022-AF8A23F983CD">
+                <File Id="fil52BEB7ADB1A84C2FF19CD977F75256F8" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring.css" />
+            </Component>
+            <Component Id="cmpF63470EAF98C121A31E9AE4C88BCDB93" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="096A0070-D218-4144-A86B-3B8E81391E6B">
+                <File Id="filB5BBC9F0C74E0A0109888769A8AB831A" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_48.gif" />
+            </Component>
+            <Component Id="cmp18F1F70FD25D109B8F2638F2A96DEC3A" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="75A9C492-C96B-4F56-BA51-DA9CCB253EE4">
+                <File Id="filBC2B27C71CF0B13D0A45102D648381B2" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_48_dis.gif" />
+            </Component>
+            <Component Id="cmp1E488CACC59979273CF009F8678DE3AA" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="D008935F-FB7E-42FC-9D97-B34B2DF4F89D">
+                <File Id="fil742D1387D52C042BE4146BA27ACADE54" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_48_sel.gif" />
+            </Component>
+            <Component Id="cmp303D0BA1FBBBC5ED8B2DBBB142DC28B4" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="A9C488B7-C366-4A41-B330-4C374C5B24EB">
+                <File Id="filEEC2F0593662EDD3695D0BEBAE5C152B" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_72.gif" />
+            </Component>
+            <Component Id="cmpFF56BDE9E19FADE90C067D37448F6270" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="EDD67CE1-5D4F-4818-9625-7CDE5DFA676D">
+                <File Id="fil55E44E1F7E65D94F9B1769D577E77A08" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_72_dis.gif" />
+            </Component>
+            <Component Id="cmp5F9078B7D29A01DD4D32E98B42DE101C" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="E6F9BB53-921C-4E97-AB47-D2730F700240">
+                <File Id="filB46A9E9963F8EDCAE44D5C089B3D7FE0" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\monitoring_bg.jpg" />
+            </Component>
+            <Component Id="cmpD2055838ACF5A7BE5215DA94D6C0755A" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="DE4AF5F9-9D57-4341-9573-87AD81133A54">
+                <File Id="filB8B349EC96B5786337366FE09FB6A4EC" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\swt.properties" />
+            </Component>
+            <Component Id="cmpA2339B8546A173BF17959C884D401C2E" Directory="dirA305C13A591DB3FCEDE6E582F0D424C0" Guid="4218B678-4535-4A7A-959B-98CFC9EEB3B8">
+                <File Id="fil6DBBC58E2ECE12BD907D45BF9D134E1E" KeyPath="yes" Source="..\!(wix.Product)\css\monitoring\Thumbs.db" />
+            </Component>
+            <Component Id="cmp1C39D2E0D4421CC9B7D537247ACA85A3" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="2D49EE3D-32E7-4587-B905-F5ABE6C2F28E">
+                <File Id="fil5A4D1E3109B051C9B73E0FC54A924C34" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview.css" />
+            </Component>
+            <Component Id="cmpDB9B87BAF98AAFBCE042C95BE59520A4" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="082AA79A-1278-41DF-BB28-1C636E21335D">
+                <File Id="fil3452F4CD2AB96FC55C1518EA314CF2BD" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview.gif" />
+            </Component>
+            <Component Id="cmpB02676DA71E1F799FD4EEA6225834C18" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="C31F0480-B614-4A94-AD99-34B84A6CE786">
+                <File Id="fil2F9A96C61AAB2592AB1E002A13B2A474" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_48.gif" />
+            </Component>
+            <Component Id="cmp36B2D1DE991A77C710F365C0859DAB4E" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="8E8C8302-8663-4A8B-B803-656AEDD039CE">
+                <File Id="fil77F97AC1D7B45F005DF4913A790369CB" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_48_dis.gif" />
+            </Component>
+            <Component Id="cmp7C691FD032B639F9A62CB1DA115A2FFB" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="B9BBE5D6-FA69-4D96-9BFE-692A3C1C1A44">
+                <File Id="fil75AB07CE4A13A2F0DC5DF9E1CA39ADB6" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_48_sel.gif" />
+            </Component>
+            <Component Id="cmp295724D85DEF7824959BC8E2E26A1E53" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="26F71428-EE70-4AA1-A6BA-6E9597EAAFC3">
+                <File Id="fil6D83D868A35E79BE68B04D5EDA5E6E12" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_72.gif" />
+            </Component>
+            <Component Id="cmpD8688FBEB01C2AB4394DEDC9EA8A49E3" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="3E9A2E4A-4A02-4660-99BA-68296D2997AE">
+                <File Id="fil10CBF7FC6A1A03E0F81880CA0CAD8358" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_72_dis.gif" />
+            </Component>
+            <Component Id="cmp3311D8B4FDB71551F4AE8F91C687B81F" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="02D46A93-4A7D-4F97-8C01-DA0A736B9B04">
+                <File Id="fil59E5B5A606CF2655521E1F7DEB067CCE" KeyPath="yes" Source="..\!(wix.Product)\css\overview\overview_bg.gif" />
+            </Component>
+            <Component Id="cmpCE97C407E621CDAF34EF102B53DE27B2" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="767A4C25-DF79-44A1-8848-62A403482CA5">
+                <File Id="fil621DC8D0373C8098A79CAA60DBF27F5C" KeyPath="yes" Source="..\!(wix.Product)\css\overview\swt.properties" />
+            </Component>
+            <Component Id="cmp64F7D3826C4B33550EC2CF85438F45F6" Directory="dir182F3C16BBFF4352BC6E8D211450819E" Guid="E58740EC-4C27-4982-A5B6-29D11C800CD8">
+                <File Id="fil00E4C33B1423089C6C424D488DE7F58B" KeyPath="yes" Source="..\!(wix.Product)\css\overview\Thumbs.db" />
+            </Component>
+            <Component Id="cmp3FAD90F616F3AA34193B5A66167A9B24" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="7EAF6224-8421-4B96-B402-CECCE7749564">
+                <File Id="filF2527707D5737835A7A75A04C725F5B7" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp.css" />
+            </Component>
+            <Component Id="cmp638CB884D9F60C8FFD997CEB9216F5D2" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="54E6B37F-572C-43EC-8895-77ABB3EBD9DC">
+                <File Id="fil8F9D7DFA657C9FADB8A778E65415EC90" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp.gif" />
+            </Component>
+            <Component Id="cmpC82B9C0754B8D8F1E33C637CEA063F26" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="B7EED2AC-5BED-45CB-B84D-2ECF412007AC">
+                <File Id="fil032816C6392208D9D3F743519138984A" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_48.gif" />
+            </Component>
+            <Component Id="cmpBBE9537A40978B0B24F838CD85F69664" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="0A325492-9591-40AE-8C73-898292787ABE">
+                <File Id="filB0A3C1819B2F1DE238619E099FCA7528" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_48_dis.gif" />
+            </Component>
+            <Component Id="cmp4D69AA19DBFDD63E03C1A19B652C3B6B" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="9DF88E17-8AE0-4D8D-88A1-9F2207279DB2">
+                <File Id="fil40708A57A35B6D9A2C9B004BF5E2AB63" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_48_sel.gif" />
+            </Component>
+            <Component Id="cmp253D5A59FAB4B72A0C0C4CD4292250BB" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="054A8F52-4B6B-43FF-BA2F-F5A445F266F5">
+                <File Id="filE003EFD687049B122C8BCA7FF58AB4FB" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_72.gif" />
+            </Component>
+            <Component Id="cmp91550915918D4850093AB47F7D8BAC99" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="BA1BAB66-04B2-46C1-85C2-7D706717BB5A">
+                <File Id="fil12EB26CD70BBB463626B9889231CF270" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_72_dis.gif" />
+            </Component>
+            <Component Id="cmpEC7CA445A4105C1FEDC6C666C1B59B1A" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="BE773C47-B7ED-4E32-85E0-E530FB365B0F">
+                <File Id="fil1B56F5B76FAFFA8E4967416E98057CE9" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\rdp_bg.gif" />
+            </Component>
+            <Component Id="cmp08D2358E2ED36A7D079AA75810151ABE" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="34ACA454-9365-43B6-BCDB-CF2F9F011245">
+                <File Id="fil5563890DC78ECF94634A17C3D233272A" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\swt.properties" />
+            </Component>
+            <Component Id="cmpF7CB7D722638249619880D3F364B8FD1" Directory="dir74DAF2963365051E21D1FDA76ACB6860" Guid="351C2236-1D8A-4ABC-98DF-401C13F15AF0">
+                <File Id="fil3E5968CE85EA32EDBF2CA92354F7ED80" KeyPath="yes" Source="..\!(wix.Product)\css\rdp\Thumbs.db" />
+            </Component>
+            <Component Id="cmp3877FAE88065EA7EEC88A195C231CD4A" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="C6432976-B5BF-4AB0-84AD-3837A710B18C">
+                <File Id="filC90F95D0534D1F33B7C0437DA126DDBE" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy.css" />
+            </Component>
+            <Component Id="cmp0FBF372DEA5784CF9DE2936F92258348" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="C07E3D4A-764C-48D8-B6C7-DA77A89CB8D3">
+                <File Id="fil397324A79E1DD8BA4F780E548C244AB4" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy.gif" />
+            </Component>
+            <Component Id="cmpF9B6CBB601D914F3D3FF0A7C03CE9717" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="0D9950BA-03C9-4B22-81AC-ED04A8BFA1ED">
+                <File Id="filD13A7405CA0390A27D97B42C46AC6421" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_48.gif" />
+            </Component>
+            <Component Id="cmpFB97F7F0C314BC36FBB65731FBDCF527" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="130DC0D6-CE62-4B06-B81F-F0794A9031E0">
+                <File Id="fil19BAB91478798C39ECEB7FB5F84C73E7" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_48_dis.gif" />
+            </Component>
+            <Component Id="cmpB3FF2DEA88E58F06EF7CADBD1B510844" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="27EEB29F-9C7C-4306-BF66-B77B7829AD38">
+                <File Id="fil263D315D10DA00BB0EE082DA6800B49C" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_48_sel.gif" />
+            </Component>
+            <Component Id="cmp4D20EEF98769A595098CA0AC2FA69137" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="AEFE055D-8688-4B97-9B83-6950F3E149CC">
+                <File Id="fil35AF29B33A0E4DFB8258E123AE7ADAD3" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_72.gif" />
+            </Component>
+            <Component Id="cmp01962EBF99417D7F53707E73692BAB23" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="04D25060-14E1-4870-B876-2708BA19B30D">
+                <File Id="fil686811D63FDB899E17CADC899BF5519F" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_72_dis.gif" />
+            </Component>
+            <Component Id="cmpA88F79873C2EFE1E381E149F0D5B4C46" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="92F7C3F3-36FB-4FE1-9B00-8921D17125C7">
+                <File Id="filA5F77FC646341808D8CAC47535FF02D8" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\remedy_bg.gif" />
+            </Component>
+            <Component Id="cmp17B4C6D7A0F6A4A8EF3E308E09158117" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="573A3F59-394A-42BA-9C44-A804D0A9A595">
+                <File Id="fil2F9BB8D91AC47814FCD71CC643100197" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\swt.properties" />
+            </Component>
+            <Component Id="cmp964AF084F1B8F40C85B6FF4236D8BBD2" Directory="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Guid="F4E2172B-3EEC-4474-964F-B4BF4B26A45C">
+                <File Id="filE5F5D47F6F3B41408ECEA817762D299E" KeyPath="yes" Source="..\!(wix.Product)\css\remedy\Thumbs.db" />
+            </Component>
+            <Component Id="cmp884F69347DF90820186F8AEA1467D0A2" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="0AB0625E-D158-4236-B7EC-5F8F7690EFEE">
+                <File Id="fil0240C948C32B9E3FD8A2B9C59C959972" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting.css" />
+            </Component>
+            <Component Id="cmpFD6AC6051E319A64A14B43A5B5ACE936" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="CBAA73A7-12F5-4F3E-9C2A-C8F8B2859648">
+                <File Id="filC061115286CA07CB16C2B2720BBF76EC" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_48.gif" />
+            </Component>
+            <Component Id="cmpDBB19AB5216CAA67083FC9AE9C089AF6" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="062B806D-6C89-4586-AA6E-575CD5095861">
+                <File Id="filFA785BF67DD427207C01AE39E2E4A60B" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_48_dis.gif" />
+            </Component>
+            <Component Id="cmp8C4C73071B66E73C13F5B7C6CDA60277" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="5A36963A-4DBC-429B-BE2D-7FD9F0700475">
+                <File Id="filB9C69E8E82A847ED4FAF8B50A77C7AC9" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_48_sel.gif" />
+            </Component>
+            <Component Id="cmp5C67B28F4C484F8410539F6C5B8D9F3C" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="A95C5F21-636E-4500-9314-1EDEB844DF47">
+                <File Id="filB1875B40338367CB29CAC90EE92B2FFC" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_72.gif" />
+            </Component>
+            <Component Id="cmp1FB855BCC2293B101B933168BF1F38B8" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="7B162AC4-FB79-4866-A9AB-A30C655F33CD">
+                <File Id="fil75C89482B25E99619050109BE4AAA4D6" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_72_dis.gif" />
+            </Component>
+            <Component Id="cmpABE08154C898772658F39126C687C985" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="C3F74EBA-3B4F-404D-BA03-7BE93757DDAF">
+                <File Id="fil5B0065746117D54FC10AF83A63C93099" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\reporting_bg.jpg" />
+            </Component>
+            <Component Id="cmp94FBA1CD1D0890DDBAD9E8A66947D008" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="D2E29C87-232D-474C-82AC-43AE0188ADCB">
+                <File Id="filBBFB6CE7A2C4510BEAFF8154F89C0EE1" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\swt.properties" />
+            </Component>
+            <Component Id="cmp191FF8ED6FD8CA01DF363B85AAED7B38" Directory="dirC734FC889C928C7C6CA4BF79DEA53AEF" Guid="C1FFD857-D4A6-4A2F-A582-A3A118231058">
+                <File Id="fil4BD7B9D761D28851F29D94A10446261E" KeyPath="yes" Source="..\!(wix.Product)\css\reporting\Thumbs.db" />
+            </Component>
+            <Component Id="cmp55F2ED21780C2997FF2D14377E0CFC09" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="2313F012-8DC5-4DF5-9D43-5EB394F60D4E">
+                <File Id="fil8712BB5EBC6EFBC7F24913F90E599868" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples.css" />
+            </Component>
+            <Component Id="cmp32982366DDC29BE678EC0BA45345B96C" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="5E68257C-0ACD-4F2B-99F4-21479EBD09BC">
+                <File Id="fil33457D16704379421AC9B18FC6AA1241" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_48.gif" />
+            </Component>
+            <Component Id="cmp418E0F9086FCDE0EAE636E44DFF12613" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="859B0339-6A8B-4006-BC31-639111E14D7D">
+                <File Id="fil0C8ADE00570D254000AB26A4DA3876F4" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_48_dis.gif" />
+            </Component>
+            <Component Id="cmp20DA75777E2024376937116C42AF2B6B" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="0A676AB4-34C1-4AB6-94FC-3AF588255DA4">
+                <File Id="fil457793787A4E68E55AF8CFFDC3550681" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_48_sel.gif" />
+            </Component>
+            <Component Id="cmpD41B359BD1FEEC3D5B5257B891161F22" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="24A78211-7C06-447D-A3C9-8E09EFC115FC">
+                <File Id="filC0AC257857ABD7054EAC6F6DA14D1E92" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_72.gif" />
+            </Component>
+            <Component Id="cmpC427A55C735FFA09E1B1AA870CD07DEA" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="E8526BA1-3F65-4EC4-93B4-3B70F9099D29">
+                <File Id="filBC37CB362BE1491A4202FDD06AEA00D5" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_72_dis.gif" />
+            </Component>
+            <Component Id="cmp2CA5D3C89E554C45CC22C603E3AEE3E2" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="878C2A5E-5708-4ECC-97B4-C047BDBF9FFC">
+                <File Id="filD2A99F5D0CD0884FE86D1096D9B1BBC3" KeyPath="yes" Source="..\!(wix.Product)\css\samples\samples_bg.jpg" />
+            </Component>
+            <Component Id="cmp1EBA2F4297C9B0FFC1912BA195B14E87" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="4331D24F-2ED1-4282-8D87-40ACEC0378F8">
+                <File Id="fil555C4F868BC8E07AE0B2BA07D80335BA" KeyPath="yes" Source="..\!(wix.Product)\css\samples\swt.properties" />
+            </Component>
+            <Component Id="cmp17B3BA9DA93FF058C84B6A314B977F07" Directory="dir9DB96C057202C62B078655656A2B7A62" Guid="000EE6ED-AF6C-479E-9B0D-5DF0E51813F6">
+                <File Id="filCEAE61503B99F4F6CA3B67A8E7FC5912" KeyPath="yes" Source="..\!(wix.Product)\css\samples\Thumbs.db" />
+            </Component>
+            <Component Id="cmpF234EE0CC697D0E9E17930A766DDF375" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="A286C475-DBD5-4C11-B399-A932A43DB20A">
+                <File Id="filEC9018D47D575D11A7F0E7B55E74031C" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting.css" />
+            </Component>
+            <Component Id="cmpE57D3937E5B625A54E0E7E55BC5652B2" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="02ACCBAB-F5A1-44DE-878D-FEC302251C49">
+                <File Id="filE76F86DE905684F8E7145CF2F348C1D2" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_48.gif" />
+            </Component>
+            <Component Id="cmpA2BC67AA92A443B22412F190F5192B3B" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="68D6A811-7FA8-4EDF-A0C9-71B5CCBA50C5">
+                <File Id="fil2C1534B0D44063B122CDFF95A39B07FE" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_48_dis.gif" />
+            </Component>
+            <Component Id="cmpBFB0758D91E9AB999682E9164440DB40" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="E181393D-7C5D-4916-B92F-3F5CED9DD4C0">
+                <File Id="filE64E8434FA167DE74AF46B3CCA6B3542" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_48_sel.gif" />
+            </Component>
+            <Component Id="cmp79609A7B1E38352ADF2581BD14DEFD8D" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="CCB22B4C-432B-42E2-81F7-EE93AFF88969">
+                <File Id="fil5CFA9709A4494B80DF94D0D82444B66A" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_72.gif" />
+            </Component>
+            <Component Id="cmpB6C69E5F97779D89B251FBDE74F3102E" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="78901C9C-2908-4697-8476-B5B84DF370CB">
+                <File Id="fil84DECD8B3ED25473562B49E23E16D8F1" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_72_dis.gif" />
+            </Component>
+            <Component Id="cmp0938BD3D7159E323DAF27A578BA8DE25" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="1DD33D1F-DBFC-4AEA-AF12-625F12FC5345">
+                <File Id="filB467A5A17D23733CB289FEA90228E8AC" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\stresstesting_bg.jpg" />
+            </Component>
+            <Component Id="cmpD8D905462920744B157CB212FB4CAB08" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="2AECFCBE-C43C-4163-BF74-A5E170D8F5D3">
+                <File Id="fil99C2E657D6CBCA142B2844D8BB13A11D" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\swt.properties" />
+            </Component>
+            <Component Id="cmp0C03E8CE48B2AF3672FCD21FF9C01BCA" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="DA0AD587-D6E7-44FC-A0B0-3323CBE6FE58">
+                <File Id="fil9A375E43FE794371404960DA2E606F65" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\Thumbs.db" />
+            </Component>
+            <Component Id="cmp695A2950820CA0CAB20CC078D8097878" Directory="dirF78AE8DD6A026146145909F4B59B97AA" Guid="01879D0C-DF54-4CD8-8717-093051B5EA7E">
+                <File Id="fil9F954870AD1C631A78A1D6B0EB26F75D" KeyPath="yes" Source="..\!(wix.Product)\css\stresstesting\time_frame_48.png" />
+            </Component>
+            <Component Id="cmp5154D7FEA56F1021750AF9FF123FCD07" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="347C80B7-2D43-4E80-928B-D241B620AB4A">
+                <File Id="filF7733A3E5224E61A29E7DD2026EEDD23" KeyPath="yes" Source="..\!(wix.Product)\css\support\support.css" />
+            </Component>
+            <Component Id="cmp62F55A5AB444F7BF75702AB11097923A" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="B738E8A0-8EA3-4DB7-8986-C32B9A03E142">
+                <File Id="filF8805C6C507B60901E65EBC912221B7F" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_48.gif" />
+            </Component>
+            <Component Id="cmp7C3404B01A6AB4487A0F33095EC0B5E3" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="EAA41B6E-9553-481D-846F-E087444C0E4F">
+                <File Id="fil2025046FA2334FF42BBA0BFC801880E0" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_48_dis.gif" />
+            </Component>
+            <Component Id="cmp78A64ED435D2CD4899F69F6A3C5A2FA1" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="8A2190E0-B1C1-4998-BC6B-FD7F18188E8A">
+                <File Id="fil476AF62BF0066FF2181565F6163AB437" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_48_sel.gif" />
+            </Component>
+            <Component Id="cmpE5C527103CBC5F3C42E3EE5B27A43163" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="6C4E1148-92BC-4089-AA5A-F8B881B43F5F">
+                <File Id="filEBECC22D33E9EC9E89ACD01E75DF537A" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_72.gif" />
+            </Component>
+            <Component Id="cmp270D72E4AA419C38A981D847EB48D867" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="DEFF4A36-DFD5-4B0D-9971-0B9AF75E980C">
+                <File Id="fil0B3D099F7DABAF7D5BC6166226E8A8FB" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_72_dis.gif" />
+            </Component>
+            <Component Id="cmp2BB9168E20DE02B1CCFA4BFAC66CFB17" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="5BD0DC99-AD48-47D9-A79E-029EC2BC1EC7">
+                <File Id="filD9635C45F3771DB1C1769992732E41B1" KeyPath="yes" Source="..\!(wix.Product)\css\support\support_bg.jpg" />
+            </Component>
+            <Component Id="cmp3AC43BD183494B513086C33FDF0D312C" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="1B065BF0-FC54-4544-9FAD-C04E87147286">
+                <File Id="fil73E24BCBC0F1B474D6BE159A47467011" KeyPath="yes" Source="..\!(wix.Product)\css\support\swt.properties" />
+            </Component>
+            <Component Id="cmp585D8DF6986735B62895FE41411C4C5D" Directory="dir49F94EC62D28DEF438B8C03292B111A4" Guid="5782EB0E-372E-4E58-B1BC-025282EE15AF">
+                <File Id="fil69F0650B3F0826B1B2889211ED914A94" KeyPath="yes" Source="..\!(wix.Product)\css\support\Thumbs.db" />
+            </Component>
+            <Component Id="cmp167922F8926B42F3A3337C53EF0B9015" Directory="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Guid="C7E1171A-3BC0-441C-A471-314F45EC453E">
+                <File Id="fil0F01623AA315999EEA07061735772A7F" KeyPath="yes" Source="..\!(wix.Product)\css\testcomponent\swt.properties" />
+            </Component>
+            <Component Id="cmp4782C3BFE8AB1DA86C2B654F11FB397F" Directory="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Guid="45ABABD0-4126-4181-916F-7D86264DF75A">
+                <File Id="fil0FC277EF7CDE5CB684C800D6E0569788" KeyPath="yes" Source="..\!(wix.Product)\css\testcomponent\testcomponent.css" />
+            </Component>
+            <Component Id="cmp9CCE4AE3491693950B71452007137232" Directory="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Guid="4A903DB0-63FA-490E-A0F4-F0AB3120F0C0">
+                <File Id="filFFDBB51D1EDC24AAEDB2BD4D13A8449A" KeyPath="yes" Source="..\!(wix.Product)\css\testcomponent\testcomponent_48_sel.gif" />
+            </Component>
+            <Component Id="cmpCEB225F28BECC5568B082EEA96F0C7D6" Directory="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Guid="9197823C-D86D-4267-B64A-1B72B03C965C">
+                <File Id="fil8BE6DBD5A928DB1411044414E58EACA5" KeyPath="yes" Source="..\!(wix.Product)\css\testcomponent\testcomponent_bg.gif" />
+            </Component>
+            <Component Id="cmpFB6FA95518E427FB6751EAC43707ECD1" Directory="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Guid="7E23814D-57A6-4CF6-9DC7-E21F0F9954A9">
+                <File Id="filA25EDD7B73F4BB8ED9F5C326753D4810" KeyPath="yes" Source="..\!(wix.Product)\css\testcomponent\Thumbs.db" />
+            </Component>
+            <Component Id="cmp72985B0749D1704BC9576DE53A67EC39" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="BA21756F-247A-4057-B27F-E48B642DC7F4">
+                <File Id="fil847899C67E88212BA9AD26F19B1DF1DC" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\connector_48_src.png" />
+            </Component>
+            <Component Id="cmp80666BE7881043279EE511C434A12318" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="F14B9C27-D505-4631-BAEE-920CC24B4912">
+                <File Id="fil516BDFBD2C84BBDD2D0A27830A9EA5CF" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\swt.properties" />
+            </Component>
+            <Component Id="cmp024BF6CC915E6D799D92B35527DDF454" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="864EE371-818B-4BDD-8C29-B43329506429">
+                <File Id="filDE4FF66CF1072F750559AB13E39FB156" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\Thumbs.db" />
+            </Component>
+            <Component Id="cmp415038B93AD55DF85D68C7FC73B334DB" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="4E31925A-B0C4-4FA6-9FA9-B8C41D8E1148">
+                <File Id="fil595B01733B51F64EEA3054FB87D0ED9C" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials.css" />
+            </Component>
+            <Component Id="cmp237227AA6D77EFA206600C4C191F889A" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="D36D7381-987F-43E1-9C71-0E549DD6CF50">
+                <File Id="filE22DC4FA57E25B0E17E3FBDD0FC9175F" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_48.gif" />
+            </Component>
+            <Component Id="cmp2F6F8AE2F33B19BF4CC628852148D3BD" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="2ABAF577-246A-4664-87E0-5E20DB7E6424">
+                <File Id="fil63CC1EF31EE2C162AA40594BD6AE96EA" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_48_dis.gif" />
+            </Component>
+            <Component Id="cmpDA2C4D318AD57E102FF1C135848542CD" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="FFB56796-9F07-42D7-AB0E-4913D4738E6B">
+                <File Id="fil2188415FF0CB6126BFCE71A8CC79F948" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_48_sel.gif" />
+            </Component>
+            <Component Id="cmp86A450A1CBD07B7E0BAC11B2F7958EC3" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="A477D21B-4625-4231-A8D6-1F0754E1D6D1">
+                <File Id="fil6F0286A738836500CE47AA8CAB9C83FD" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_72.gif" />
+            </Component>
+            <Component Id="cmp694DD8494BDCE28964147703175FCB53" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="D3E4E450-EC80-4A91-9F3D-D529FDF2E3BC">
+                <File Id="filF97E38D4EECC7C1B6ACF79990CBBA5B2" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_72_dis.gif" />
+            </Component>
+            <Component Id="cmpA9D95358FD83D459D731064C5810A352" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="9F750BF0-6F2A-42D8-999A-B882B3F3051D">
+                <File Id="fil959892F39FB6D1D43458484210B4360D" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_bg.gif" />
+            </Component>
+            <Component Id="cmp12947381022A36292FBB3D7C4E4FA5FB" Directory="dir4B0398DA6AC473972ABFD39AC9946ABD" Guid="2C8A49D7-B907-4A2A-AE92-1616191485A0">
+                <File Id="filB3D5EA03A091FA36295C84FD2EED863B" KeyPath="yes" Source="..\!(wix.Product)\css\tutorials\tutorials_bg.jpg" />
+            </Component>
+            <Component Id="cmp7C17E88DD8F4ED79007C447C4597A2DF" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="689797C5-D59D-45A1-9736-08BAD3AA5BB9">
+                <File Id="fil73E3EFDA077B7DF3D0A35DE17D7A294F" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\swt.properties" />
+            </Component>
+            <Component Id="cmpCD359F8C0F5C4C1C8F6AE372D7E7F332" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="809AFA69-97D9-4A56-90CA-9235A2344CE5">
+                <File Id="fil5134DDC1170A307320D9F2E32925686C" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\Thumbs.db" />
+            </Component>
+            <Component Id="cmp46348BC839A6DC8740DAEBB73616AB04" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="6C28E6BC-C34E-4031-B66E-F4B97CD5D108">
+                <File Id="fil6F69373548033944B79F5DED293EADC4" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware.css" />
+            </Component>
+            <Component Id="cmpF177F73BFE950395BDF11214C6D34BD8" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="3158D469-56BF-4FF0-9B7B-C40F03B9F064">
+                <File Id="filC014F38877D52A31ABF3D2F11EFC14AF" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware.gif" />
+            </Component>
+            <Component Id="cmp51BDF5202C99E07307AB61049F9B4309" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="349F2345-9215-4CB7-8680-983D8B98B03A">
+                <File Id="filBF4675B498FCA093CB48C304327F4038" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware.jpeg" />
+            </Component>
+            <Component Id="cmpCC0A98B9BAFB5F75C026656257CB4F3E" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="5C446334-7EC8-42EC-87A6-673817D62E84">
+                <File Id="fil375746CAF571D0E9D16317D47B51A773" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_48.gif" />
+            </Component>
+            <Component Id="cmp1E2DD2387B3CC97F6AA8AD53764D51F2" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="30AF3097-84FE-404B-BA61-8676720F1E4B">
+                <File Id="fil476E88D8E1BBB76E77D508379514391F" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_48_dis.gif" />
+            </Component>
+            <Component Id="cmp9729EBC5C0DF97FD3B4CA130D9EDC3DA" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="94B1C258-95F2-4E99-AE81-0BE6F52A9AC5">
+                <File Id="fil72C8E8E9D4BA67492C964CC4BC83153A" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_48_sel.gif" />
+            </Component>
+            <Component Id="cmp8590081507A2EE871C252E47E2AB2FA2" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="F69B2A2E-6929-4AE7-B1FD-D22B08483865">
+                <File Id="fil1D94C5BC65109C5859215CC6A2862DE8" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_72.gif" />
+            </Component>
+            <Component Id="cmpBF7251AEA16B6664CC61E75395D95343" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="43B79B5A-ED3E-4B75-9D4F-E95A4BA856DC">
+                <File Id="filFBA128B42B6B3A6B8726F44E0E0EC8F1" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_72_dis.gif" />
+            </Component>
+            <Component Id="cmpA22228C1386C070FDC570BD9E9ADB477" Directory="dir66529460B37BC566311CB061BFC39CD0" Guid="16099660-DB4B-4648-BDCC-6B09F2CAF53B">
+                <File Id="fil8BB577EB1C73E887BF9864F7DABEEB14" KeyPath="yes" Source="..\!(wix.Product)\css\vmware\vmware_bg.gif" />
+            </Component>
+            <Component Id="cmpF1B0E256383DA0D73CC9CD46373C72F4" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="6E201595-4D1B-4F68-9404-30F894FF3D95">
+                <File Id="fil5B06457C8F324C3E77508ABB0B3861EC" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\swt.properties" />
+            </Component>
+            <Component Id="cmp7F9D905D0C9A35AB1D0754239049E5D8" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="CAEA5439-2265-4A29-8AD0-32E80FAF4845">
+                <File Id="filA2DA884BB26F88E6D55DFE579AB41C60" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\Thumbs.db" />
+            </Component>
+            <Component Id="cmpF82A60AEEFB6B6288FF4C7DEBAFBD31A" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="F39F46E6-6E7C-448F-9BED-FFF9EB236A0D">
+                <File Id="filF8C4CD329E9D0B597D5E307281D18531" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew.css" />
+            </Component>
+            <Component Id="cmpDF3958F5F5709E6DF13F9B42F191C3EB" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="A77C5B50-3906-4550-A846-3C4976000B0A">
+                <File Id="fil7B6DABF657034A4963B5B0FF4D656CA5" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_48.gif" />
+            </Component>
+            <Component Id="cmpC908F993144F409AB7F2346BF40864EE" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="5BC29CEA-35F6-4174-AB2F-6AAD068CD18D">
+                <File Id="filE44D062B30A9F8AE1C38ACC3D22959B2" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_48_dis.gif" />
+            </Component>
+            <Component Id="cmp288C3E0084FA4ACB31C72D5C1CDB2104" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="62C221D5-2EDE-4ED6-9128-DC67181EB375">
+                <File Id="fil4E54471D93B40ED4660134DCAEB8FF74" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_48_sel.gif" />
+            </Component>
+            <Component Id="cmpCD2192265512D146C744233B94C0BB65" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="25544D0F-2C08-4776-B20D-02219245EEB0">
+                <File Id="fil60D88185B0F1DE9BDB5442AE0B416B26" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_72.gif" />
+            </Component>
+            <Component Id="cmp658D2D7B44FC026169793987EC30470D" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="E34C0EEC-2B47-4312-9F0F-994A1C4EC6CF">
+                <File Id="filCC80032B19D06CCB9992FFD31E07841A" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_72_dis.gif" />
+            </Component>
+            <Component Id="cmp9C6E33339753DC7FF2EA585AC36B1D6B" Directory="dirC393045105512A4B8442E435DD0E08EF" Guid="9A03EFA9-0C34-477E-9199-ACDA0536A1AA">
+                <File Id="fil522E6F415CB855E292447C3FE8A072C9" KeyPath="yes" Source="..\!(wix.Product)\css\whatsnew\whatsnew_bg.jpg" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir74C7D7186B6990D0A4550B0EEFA7D9AE">
+            <Directory Id="dir12127EF91913FD6BB1685B7BD4F148ED" Name="ctool" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir74C7D7186B6990D0A4550B0EEFA7D9AE">
+            <Directory Id="dir14DC0EE333E84EB0A113E65310781819" Name="obj48" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir182F3C16BBFF4352BC6E8D211450819E" Name="overview" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir1D48F6FCC3556EEBC3247D2B6122CDC0" Name="testcomponent" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir2875FC06F3077588DCB1E5BDE2C274BE" Name="install" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir296A55B102B3B33EC3877EC0D8AD5EB7" Name="graphics" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir2CBA23BFA696FC3B9ED80CF5F40D7D92" Name="automation" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir2F41996D67FFAA194FB5D7B858894AC0" Name="basics.new" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir3D4CE20A9C6E77614CFD5CBEC6D330BF" Name="basics" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir74C7D7186B6990D0A4550B0EEFA7D9AE">
+            <Directory Id="dir456BE304FC3E88C4FB4F3D6A8BE4E689" Name="etool" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir49F94EC62D28DEF438B8C03292B111A4" Name="support" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir4B0398DA6AC473972ABFD39AC9946ABD" Name="tutorials" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir296A55B102B3B33EC3877EC0D8AD5EB7">
+            <Directory Id="dir4E10BD2352425B16D7426869B325DE2B" Name="contentpage" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir296A55B102B3B33EC3877EC0D8AD5EB7">
+            <Directory Id="dir54F97164D6114D28BEC944368B5ED43A" Name="rootpage" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir74C7D7186B6990D0A4550B0EEFA7D9AE">
+            <Directory Id="dir64367978E435D92E76E0854B3C8C943F" Name="dtool" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir66529460B37BC566311CB061BFC39CD0" Name="vmware" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir6BE2259A379C9F2700BC134F118FED8D" Name="diddy" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir296A55B102B3B33EC3877EC0D8AD5EB7">
+            <Directory Id="dir74C7D7186B6990D0A4550B0EEFA7D9AE" Name="icons" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir74DAF2963365051E21D1FDA76ACB6860" Name="rdp" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir790A8DFF090B1EB3CA9EC118728EBE93" Name="diagnostics" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir8A8E8C779FD23F351ABE40AB44172A68" Name="metrics" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir9DB96C057202C62B078655656A2B7A62" Name="samples" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dir9DEB720F64A087CEB1551AC163A3755A" Name="getting_started" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirA305C13A591DB3FCEDE6E582F0D424C0" Name="monitoring" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirC393045105512A4B8442E435DD0E08EF" Name="whatsnew" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirC734FC889C928C7C6CA4BF79DEA53AEF" Name="reporting" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir296A55B102B3B33EC3877EC0D8AD5EB7">
+            <Directory Id="dirDB6D5A738EEF1C4F5C50E15201B6099C" Name="swt" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir0CC9A4DBEB0B5A6EF68337A26BF14440">
+            <Directory Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C" Name="css" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirE40E1B338A58BE924C67F37DD851FB05" Name="citrix" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirEE97765260DF43F72FECF68A1418E63C" Name="http" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirF6DED1C980DCE2DC4EBE65BDC11429B8" Name="remedy" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirDD77FD3C2291E7AD6EA7D5F3B0E5E36C">
+            <Directory Id="dirF78AE8DD6A026146145909F4B59B97AA" Name="stresstesting" />
+        </DirectoryRef>
+    </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunSetEclipseProductVersionCommand.SetParam" Property="RunSetEclipseProductVersionCommand" Execute="immediate" Value='AmendFile &quot;[#File__Product_About_Mappings]&quot; 0=(.*?)$ 0=!(loc.Version)' />
+    <CustomAction Id="RunSetEclipseProductVersionCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="RunSetEclipseProductBuildCommand.SetParam" Property="RunSetEclipseProductBuildCommand" Execute="immediate" Value='AmendFile &quot;[#File__Product_About_Mappings]&quot; 1=(.*?)$ 1=!(loc.Build)' />
+    <CustomAction Id="RunSetEclipseProductBuildCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+  </Fragment>
+</Wix>

@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="Dir__EclipseP2">
+            <Directory Id="dir77664FCE07158C276F52C6CB4E6DC517" Name="org.eclipse.equinox.p2.core" />
+            <Directory Id="dirCBE2F576538B80DF48E493011C806E5A" Name="org.eclipse.equinox.p2.engine" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__EclipseP2">
+            <Component Id="cmp5FA094457A65FA97172851475F04FCAB" Directory="dir9AAC4F11DA45E7E3489418C0FC073F25" Guid="AFC7E7BB-C468-465A-BC78-22FDD825EBB0">
+                <File Id="fil8D3D7B3887F2564E62C24A60CB8A202F" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\artifacts.xml" />
+            </Component>
+            <Component Id="cmp74768DA3DFE7D5260DD271D464FA428D" Directory="dir24A53D1E6AC45A4BC882C2E7959E1743" Guid="8FD1D54F-A98A-42FE-91F6-192CCB798064">
+                <File Id="filAEC7150959E6DB826E80A0CA1BC74613" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\binary\org.eclipse.cvs_root_1.3.100.v20110520-0800-7B78FHk8sF7BB7VAH5AYC5" />
+            </Component>
+            <Component Id="cmpA9DB4E8EB16308E0D0890F0DE2F5FED8" Directory="dir24A53D1E6AC45A4BC882C2E7959E1743" Guid="C68BD7DB-9E8C-4D09-B5BB-08EBEBFE3C2B">
+                <File Id="filADDEBE2474E625DE2CAEA0C1340AC519" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\binary\org.eclipse.jdt_root_3.7.1.r371_v20110810-0800-7z8gFcoFMLfTabvKsR5Qm9rBGEBK" />
+            </Component>
+            <Component Id="cmpD09C2D3952E0939708DA1F0702ED69AE" Directory="dir24A53D1E6AC45A4BC882C2E7959E1743" Guid="95FDCEEC-43E0-4EA3-8F8B-002EFC213FD6">
+                <File Id="fil4E5D238A6E5752465128BE3A9501B47E" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\binary\org.eclipse.platform_root_3.7.1.r37x_v20110729-9gF7UHOxFtniV7mI3T556iZN9AU8bEZ1lHMcVK" />
+            </Component>
+            <Component Id="cmp0A2199BC68FA8FB24AF91A914046E577" Directory="dir24A53D1E6AC45A4BC882C2E7959E1743" Guid="D903D46D-08C7-4570-84C8-B9C552DCF48C">
+                <File Id="filD869ED0CF661ACFCBDC984E480B62B0A" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\binary\org.eclipse.rcp.configuration_root.win32.win32.x86_1.0.0.M20110909-1335" />
+            </Component>
+            <Component Id="cmpF7134EAC54F1E193F45189C7A3CBC67C" Directory="dir24A53D1E6AC45A4BC882C2E7959E1743" Guid="4A40237D-634A-4905-93D2-08E2CF8E12F6">
+                <File Id="fil43B0F79CBB2697B3918E8D6380CE2DC0" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.core\cache\binary\org.eclipse.rcp_root_3.7.1.r37x_v20110729-9DB5FmNFnFLSFCtLxnRfMqt15A4A" />
+            </Component>
+            <Component Id="cmp1C8CEB71F4683C27C7C2480A6B4770D9" Directory="dirB3567B1914BB4144E477CCD54568E613" Guid="F3B78751-B58A-4194-9953-338943A5F9E0">
+                <File Id="fil580CD86CAB7FBDB23F780497D0CE83CB" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\.settings\org.eclipse.equinox.p2.artifact.repository.prefs" />
+            </Component>
+            <Component Id="cmp178AA8633D18EAF8B16959855221ABAB" Directory="dirB3567B1914BB4144E477CCD54568E613" Guid="63C912EF-E475-4ECE-9633-75B188194FC0">
+                <File Id="fil9504BEA0EC8F629C1D8647333FC69B47" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\.settings\org.eclipse.equinox.p2.metadata.repository.prefs" />
+            </Component>
+            <Component Id="cmp1A7B46CCF33F64256C692D0A80312555" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="F71FD3FE-159F-4FAD-9628-8269E07E9354">
+                <File Id="fil01D81C5F156A397A1F623A45E3B43219" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.lock" />
+            </Component>
+            <Component Id="cmp5F4EB774F1F30DE213B9245682677557" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="F94D4BA3-876D-4E0E-A37F-49EAB9B39CB9">
+                <File Id="fil8A94ABC1BC5B785569D7AADCEDAF33E9" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1315600225495.profile.gz" />
+            </Component>
+            <Component Id="cmp9888C3DD7101E9EDBCEAB1B8C49EA689" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="35C27470-AA60-439F-9329-A443FFC69D73">
+                <File Id="fil85576F1F5BC8EF4F3343B21B66D68036" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1315600226099.profile.gz" />
+            </Component>
+            <Component Id="cmp76CA8C946F77066F0F5C8CA2787459B7" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="B4EA2507-3951-499B-838F-F5D0786BF311">
+                <File Id="fil83C6042666DFC2A1B27FEF4290E077B0" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1315600364970.profile.gz" />
+            </Component>
+            <Component Id="cmp3EAE1D644040890DC35B640EE2FB1417" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="5ACD27C3-D288-422F-A4B4-921929C7105D">
+                <File Id="fil4F9C6910E70777E19755175542219354" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1315600366384.profile.gz" />
+            </Component>
+            <Component Id="cmpD910737FCB27CAB37860ECF3297408B7" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="EB105DC8-06AA-4E93-A978-C0CE11C7031D">
+                <File Id="fil5E9B2982BAC601EFA07CF2BF9AE2B125" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1320406714728.profile.gz" />
+            </Component>
+            <Component Id="cmp46FA1DD0F7261D7FE9F495B25EA02818" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="BB72A627-B6F2-4452-AE9E-2D0D15A7CDBF">
+                <File Id="filB0D78597E91FD189AD16882585525866" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1320406716619.profile.gz" />
+            </Component>
+            <Component Id="cmpF08246AFA09A186B32D65603811170C2" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="7960CD5F-C632-4866-9363-FEBE03A6D0DE">
+                <File Id="filAD4407E38910245E4DFF59EA6EC3BC7F" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1328784678633.profile.gz" />
+            </Component>
+            <Component Id="cmp2C3A3C61B77FC0DD2BEF585F1485F31B" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="85AB5BD2-90FA-4E9D-BE5D-F5E6E2A7F2F6">
+                <File Id="filB0E7532812081CAACB9D1D90B027EDEB" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\1328784683758.profile.gz" />
+            </Component>
+            <Component Id="cmp3C5D06282220D4C4FADC52C0532B6B62" Directory="dirC45F23E9AF7DECE3F7605F4AA4989340" Guid="EF717D51-91C4-4672-A8A9-B5A980E13784">
+                <File Id="fil21B26B36F1B71C0D5BF99ED2AB22BCF4" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\state.properties" />
+            </Component>
+            <Component Id="cmpC7FFB1F5BB976750CE31E4326B2D7023" Directory="dirF90CDC346F576BBB428B59AE5E22C17A" Guid="D2017998-9AB0-4F93-A523-848C07AD275E">
+                <File Id="filC6A37E5F9BF9330B0D8D89662C362994" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.data\.settings\org.eclipse.equinox.p2.artifact.repository.prefs" />
+            </Component>
+            <Component Id="cmp555BFD8419C71122B3C3B6803663AD6E" Directory="dirF90CDC346F576BBB428B59AE5E22C17A" Guid="B3D35EC5-788E-45A0-8DE3-99CB5C659DF0">
+                <File Id="filAA7D1722248A2954BE0FE7DE5A1684EA" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.data\.settings\org.eclipse.equinox.p2.metadata.repository.prefs" />
+            </Component>
+            <Component Id="cmp8843C9F7CCF525A6A3522B069BF101C4" Directory="dirF90CDC346F576BBB428B59AE5E22C17A" Guid="7A6FBFED-AA68-45AD-A282-23B463D070D0">
+                <File Id="filF970C162061C5107457549E50CDA566C" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.data\.settings\org.eclipse.equinox.p2.ui.sdk.prefs" />
+            </Component>
+            <Component Id="cmpEBC85D52D0BBF43E4C3015023B1A846B" Directory="dirF90CDC346F576BBB428B59AE5E22C17A" Guid="EFCEE148-03BF-40E8-9CBE-9E258398B35C">
+                <File Id="fil67EAF4A5CFBF19778E8AF95091AFEE3D" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.data\.settings\org.eclipse.equinox.p2.ui.sdk.scheduler.prefs" />
+            </Component>
+            <Component Id="cmpEEFC2295B303F1D842D65BE0C69B7312" Directory="dir89B3A2AC7548E92AF7A84A4B0344C1F6" Guid="DA408231-8810-4207-AD17-051FB4C09E9E">
+                <File Id="fil2E7CCC5861ADC08D28F3283796497593" KeyPath="yes" Source="!(wix.EclipseP2Source)\org.eclipse.equinox.p2.engine\profileRegistry\SDKProfile.profile\.data\org.eclipse.equinox.internal.p2.touchpoint.eclipse.actions\jvmargs" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir9AAC4F11DA45E7E3489418C0FC073F25">
+            <Directory Id="dir24A53D1E6AC45A4BC882C2E7959E1743" Name="binary" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA5E04B69A57ABF41FC00FFEF7ECDE196">
+            <Directory Id="dir89B3A2AC7548E92AF7A84A4B0344C1F6" Name="org.eclipse.equinox.internal.p2.touchpoint.eclipse.actions" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir77664FCE07158C276F52C6CB4E6DC517">
+            <Directory Id="dir9AAC4F11DA45E7E3489418C0FC073F25" Name="cache" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirC45F23E9AF7DECE3F7605F4AA4989340">
+            <Directory Id="dirA5E04B69A57ABF41FC00FFEF7ECDE196" Name=".data" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirCBE2F576538B80DF48E493011C806E5A">
+            <Directory Id="dirB3567B1914BB4144E477CCD54568E613" Name=".settings" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirFEA6BD1FA21E44DA1FF499060F755E4D">
+            <Directory Id="dirC45F23E9AF7DECE3F7605F4AA4989340" Name="SDKProfile.profile" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA5E04B69A57ABF41FC00FFEF7ECDE196">
+            <Directory Id="dirF90CDC346F576BBB428B59AE5E22C17A" Name=".settings" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirCBE2F576538B80DF48E493011C806E5A">
+            <Directory Id="dirFEA6BD1FA21E44DA1FF499060F755E4D" Name="profileRegistry" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_REMEDYWEB' Name='!(wix.RemedyWeb)' />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_REMEDYWEB" Name="!(wix.RemedyWeb)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__RemedyWeb_Controller'>
+      <Component Id='Comp__RemedyWebApplicationXML' Directory='CORE_APPLICATIONS_REMEDYWEB' Guid='BA8CA0F6-66CE-447F-B29D-865DD0535D3F'>
+        <File Id='File__RemedyWebApplicationXML' Source='../!(wix.Core)/applications/!(wix.RemedyWeb)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__RemedyWebApplicationCRC' Directory='CORE_APPLICATIONS_REMEDYWEB' Guid='1DB4C2D0-1EF7-4C26-84D2-5BC80C2F69BF'>
+        <File Id='File__RemedyWebApplicationCRC' Source='../!(wix.Core)/applications/!(wix.RemedyWeb)/application.crc' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__RemedyWebApplicationCFG' Directory='CORE_APPLICATIONS_REMEDYWEB' Guid='DD84AF0C-3D4F-4BD0-8599-4A2E9D777BA6'>
+        <File Id='File__RemedyWebApplicationCFG' Source='../!(wix.Core)/applications/!(wix.RemedyWeb)/application.cfg' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__RemedyWeb_Application'>
+      <Component Id="Comp__REMEDYWEB_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_REMEDYWEB" Guid="3E03658B-F5F8-48AF-9F3D-ABD50158D713">
+        <File Id="File__REMEDYWEB_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.RemedyWeb)\application.png" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunInstallRemedyWebCommand.SetParam" Property="RunInstallRemedyWebCommand" Execute="immediate" Value="InstallConnector !(wix.RemedyWeb) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallRemedyWebCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

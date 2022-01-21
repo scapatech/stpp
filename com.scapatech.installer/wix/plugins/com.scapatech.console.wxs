@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_SCAPA5_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__ConsolePlugin" Name="!(wix.Console)_!(loc.Version)" />
+        </DirectoryRef>
+        <DirectoryRef Id="SCAPATOOLS">
+          <Directory Id="Dir__ConsoleConfiguration" Name="console">
+            <Directory Id="Dir__ConsoleEquinoxSimpleConfigurator" Name="org.eclipse.equinox.simpleconfigurator" />
+          </Directory>
+        </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__Console">
+            <Component Id="Comp__Console_CONFIG_INI" Directory="Dir__ConsoleConfiguration" Guid="9BBD8711-08CF-4758-9999-9151A01CB985">
+              <File Id="File__Console_CONFIG_INI" KeyPath="yes" Source="..\!(wix.Console)\eclipse\configuration\config.ini" />
+            </Component>
+            <Component Id="Comp__Console_BUNDLES_INFO" Directory="Dir__ConsoleEquinoxSimpleConfigurator" Guid="93B0FCB0-4BFC-48EB-9D5E-66B6C4103EE3">
+              <File Id="File__Console_BUNDLES_INFO" KeyPath="yes" Source="..\!(wix.Console)\eclipse\configuration\org.eclipse.equinox.simpleconfigurator\bundles.info" />
+            </Component>
+            <Component Id="Comp__Console_PLUGIN_PROPERTIES" Directory="Dir__ConsolePlugin" Guid="6D828908-E182-4059-A709-33B7255C629D">
+                <File Id="File__Console_PLUGIN_PROPERTIES" KeyPath="yes" Source="..\!(wix.Console)\plugin.properties" />
+            </Component>
+            <Component Id="Comp__Console_PLUGIN_XML" Directory="Dir__ConsolePlugin" Guid="385A743D-ECD0-46F7-A3C3-B2F3D06474A0">
+                <File Id="File__Console_PLUGIN_XML" KeyPath="yes" Source="..\!(wix.Console)\plugin.xml" />
+            </Component>
+            <Component Id="Comp__Console_SCAPA_ICO" Directory="Dir__ConsolePlugin" Guid="370C326A-20FA-4D97-88A5-0AFBB679EE04">
+                <File Id="File__Console_SCAPA_ICO" KeyPath="yes" Source="..\!(wix.Console)\console.ico" />
+            </Component>
+            <Component Id="Comp__Console_SCAPA_NAME_92_GIF" Directory="Dir__ConsolePlugin" Guid="A84C014E-1214-49D1-BE73-60C347C79041">
+                <File Id="File__Console_SCAPA_NAME_92_GIF" KeyPath="yes" Source="..\!(wix.Console)\scapa_name_92.gif" />
+            </Component>
+            <Component Id="Comp__Console_SPLASH_BMP" Directory="Dir__ConsolePlugin" Guid="9402B0A3-CFE3-4812-85BC-2C4CA5DA5099">
+                <File Id="File__Console_SPLASH_BMP" KeyPath="yes" Source="..\!(wix.Console)\splash.bmp" />
+            </Component>
+            <Component Id="Comp__Console_CONSOLE_JAR" Directory="Dir__ConsolePlugin" Guid="1E537058-43D4-4C83-A41D-E794B9E1ED4D">
+                <File Id="File__Console_CONSOLE_JAR" KeyPath="yes" Source="..\!(wix.Console)\console.jar" />
+            </Component>
+            <Component Id="Comp__Console_MANIFEST_MF" Directory="Dir_ConsolePlugin_META_INF" Guid="4C262AC5-42A3-4BB4-BF87-D6B29D895316">
+              <File Id="File__Console_MANIFEST_MF" KeyPath="yes" Source="..\!(wix.Console)\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="Comp__Console_SCAPA_16_GIF" Directory="Dir__ConsolePlugin_ICONS_OBJ16" Guid="ECBFDEF1-4FA8-4DFC-92DC-96BA38008FC5">
+                <File Id="File__Console_SCAPA_16_GIF" KeyPath="yes" Source="..\!(wix.Console)\icons\obj16\scapa_16.gif" />
+            </Component>
+            <Component Id="Comp__Console_TESTBENCH_16_GIF" Directory="Dir__ConsolePlugin_ICONS_OBJ16" Guid="6BA61990-D862-4F0E-8A91-EA6DCDB535B1">
+                <File Id="File__Console_TESTBENCH_16_GIF" KeyPath="yes" Source="..\!(wix.Console)\icons\obj16\testbench_16.GIF" />
+            </Component>
+            <Component Id="Comp__Console_SCAPA_32_GIF" Directory="Dir__ConsolePlugin_ICONS_OBJ32" Guid="CE6B5A95-A500-4E86-977A-EF2808F6B5C1">
+                <File Id="File__Console_SCAPA_32_GIF" KeyPath="yes" Source="..\!(wix.Console)\icons\obj32\scapa_32.gif" />
+            </Component>
+            <Component Id="Comp__Console_TESTBENCH_32_GIF" Directory="Dir__ConsolePlugin_ICONS_OBJ32" Guid="8CF30927-084E-497D-BD9E-FE48C4454D99">
+                <File Id="File__Console_TESTBENCH_32_GIF" KeyPath="yes" Source="..\!(wix.Console)\icons\obj32\testbench_32.GIF" />
+            </Component>
+            <Component Id='Cmp__RemoveConsoleDir' Directory="Dir__ConsoleConfiguration" Guid='8A1A1903-3221-4A33-A07C-655E5257A412'>
+              <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="ConsoleConfigPath" Type="string" Value="[Dir__ConsoleConfiguration]" KeyPath="yes"/>
+              <CreateFolder>
+                <util:PermissionEx User="Users" GenericAll="yes"/>
+              </CreateFolder>
+              <util:RemoveFolderEx Property="CONSOLEDIR" On="uninstall"/>
+            </Component>
+            <Component Id="Comp__Console_About_Mappings" Directory="Dir__ConsolePlugin" Guid="CFC8BB4B-F5AB-4B1B-B2CC-69617D7860E0">
+                <File Id="File__Console_About_Mappings" KeyPath="yes" Source="..\!(wix.Console)\about.mappings" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__ConsolePlugin_ICONS">
+            <Directory Id="Dir__ConsolePlugin_ICONS_OBJ16" Name="obj16" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__ConsolePlugin">
+            <Directory Id="Dir__ConsolePlugin_ICONS" Name="icons" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__ConsolePlugin">
+            <Directory Id="Dir_ConsolePlugin_META_INF" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="Dir__ConsolePlugin_ICONS">
+            <Directory Id="Dir__ConsolePlugin_ICONS_OBJ32" Name="obj32" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+      <DirectoryRef Id="Dir__ConsolePlugin_ICONS">
+        <Directory Id="Dir__ConsolePlugin_ICONS_OBJ" Name="obj" />
+      </DirectoryRef>
+    </Fragment>
+
+  <Fragment>
+  
+    <CustomAction Id="RunSetConsoleProductVersionCommand.SetParam" Property="RunSetConsoleProductVersionCommand" Execute="immediate" Value='AmendFile &quot;[#File__Console_About_Mappings]&quot; 0=(.*?)$ 0=!(loc.Version)' />
+    <CustomAction Id="RunSetConsoleProductVersionCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="RunSetConsoleProductBuildCommand.SetParam" Property="RunSetConsoleProductBuildCommand" Execute="immediate" Value='AmendFile &quot;[#File__Console_About_Mappings]&quot; 1=(.*?)$ 1=!(loc.Build)' />
+    <CustomAction Id="RunSetConsoleProductBuildCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+	<CustomAction Id="RunInstallConsoleCommand.SetParam" Property="RunInstallConsoleCommand" Execute="immediate" Value="InstallConsole &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+	<CustomAction Id="RunInstallConsoleCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <!--<CustomAction Id="SetInitialiseConsoleCommand" Property="RunInitialiseConsoleCommand" Execute="immediate" Value="&quot;[Dir__Eclipse]eclipse.exe&quot; -initialize -configuration &quot;[Dir__ConsoleConfiguration]\&quot;" />-->
+    <CustomAction Id="SetInitialiseConsoleCommand" Property="RunInitialiseConsoleCommand" Execute="immediate" Value="&quot;[Dir__Eclipse]eclipse.exe&quot; -clean --launcher.ini &quot;[Dir__Eclipse]console.ini&quot; -application com.scapatech.console.helpgen -noSplash" />
+    <CustomAction Id="RunInitialiseConsoleCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+    <CustomAction Id="SetCleanupConsoleCommand" Property="RunCleanupConsoleCommand" Execute="immediate" Value="&quot;cmd&quot; /C rmdir /S /Q &quot;[Dir__ConsolePlugin]help&quot;" />
+    <CustomAction Id="RunCleanupConsoleCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+  </Fragment>
+  
+</Wix>

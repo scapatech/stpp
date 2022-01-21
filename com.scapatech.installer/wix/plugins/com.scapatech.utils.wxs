@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__PLUGIN_UTILS" Name="!(wix.Utils)_!(loc.Version)">
+				<Directory Id="Dir__PLUGIN_UTILS_META_INF" Name="META-INF" />
+				<Directory Id="Dir__PLUGIN_UTILS_RUNTIME" Name="runtime" />
+			</Directory>
+        </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__UTILS_Client">
+            <Component Id="Comp__UTILS_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="0A682F9F-EB36-4166-8D80-7524F98D8396">
+                <File Id="File__UTILS_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/utils.jar" />
+            </Component>
+		</ComponentGroup>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__UTILS_Controller">
+            <Component Id="Comp__B2J_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="38E209CA-DBCA-413f-85AA-4ED95252299E">
+                <File Id="File__B2J_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/b2j.jar" />
+            </Component>
+            <Component Id="Comp__SCAPA_DS_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="05FA2417-3369-42ea-B7ED-EE0AC740BA33">
+                <File Id="File__SCAPA_DS_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/scapa_dataservice.jar" />
+            </Component>
+            <Component Id="Comp__SQLITE_JDBC_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="77A9DF37-9DF0-44f4-A89C-44E82CF34629">
+                <File Id="File__SQLITE_JDBC_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sqlite-jdbc-3.23.1.jar" />
+            </Component>
+            <Component Id='Comp__UTILS_SCAPAAPI_JAR' Directory='Dir__PLUGIN_UTILS_RUNTIME' Guid='B12FEBF3-9B44-4E70-81C5-4FB7204924E2'>
+              <File Id='File__UTILS_SCAPAAPI_JAR' Source='../!(wix.Utils)/runtime/scapajapi.jar' KeyPath='yes' />
+            </Component>
+            <Component Id="Comp__SQLITE_EXTENSIONS_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F89C8A4D-DE87-46C9-ACAE-8FA86EB5E198">
+              <File Id="File__SQLITE_EXTENSIONS_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/extensions.dll" />
+            </Component>
+            <Component Id="Comp__SQLITE_PERCENTILE_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="26242C00-E957-4B4D-8F65-F2A391E799F3">
+              <File Id="File__SQLITE_PERCENTILE_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/percentile.dll" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+
+	<Fragment>
+		<ComponentGroup Id="CompGrp__UTILS_Application">
+			<Component Id="Comp__UTILS_PLUGIN_XML" Directory="Dir__PLUGIN_UTILS" Guid="B9B9E9C6-7996-4046-8AD4-FC03B81641AA">
+				<File Id="File__UTILS_PLUGIN_XML" KeyPath="yes" Source="../!(wix.Utils)/plugin.xml" />
+			</Component>
+			<Component Id="Comp__UTILS_PLUGIN_PROPERTIES" Directory="Dir__PLUGIN_UTILS" Guid="B8CA3131-9F32-4F4D-836E-6D6AFB5405FF">
+				<File Id="File__UTILS_PLUGIN_PROPERTIES" KeyPath="yes" Source="../!(wix.Utils)/plugin.properties" />
+			</Component>
+			<Component Id="Comp__UTILS_PLUGIN_MANIFEST" Directory="Dir__PLUGIN_UTILS_META_INF" Guid="655F859D-70D5-419C-B95C-9FFE066B1F50">
+				<File Id="File__UTILS_PLUGIN_MANIFEST" KeyPath="yes" Source="../!(wix.Utils)/META-INF/MANIFEST.MF" />
+			</Component>
+      <Component Id="Comp__SYM_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="8A7A8F7C-8BED-44D7-8B9D-AF586C563201">
+        <File Id="File__SYM_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sym.jar" />
+      </Component>
+    </ComponentGroup>
+	</Fragment>
+
+</Wix>

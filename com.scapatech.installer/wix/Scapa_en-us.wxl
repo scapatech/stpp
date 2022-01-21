@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="en-us" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+	<String Id="Company">Scapa</String>
+	<String Id="CompanyLong">Scapa Technologies Limited</String>
+	<String Id="Product">Scapa Platform</String>
+	<String Id="ProductLong">Scapa Test and Performance Platform</String>
+	<String Id="Copyright">Copyright (c) Scapa Technologies Limited 1998-2022. All rights reserved.</String>
+	<String Id="Version">3.3.2</String>
+	<String Id="Build">3.3.2.136</String>
+	<String Id="Installer">Scapa Installer</String>
+	<String Id="Trademark">Scapa Test and Performance Platform is a registered trademark of Scapa Technologies Limited</String>
+	<String Id="Programs">Programs</String>
+	<String Id="Utilities">Utilities</String>
+	<String Id="IniModShortcutName">Register Scapa ICA virtual channel driver with installed Citrix client</String>
+  <String Id="RegRDPShortcutName">Register Scapa RDP virtual channel driver for use by current user</String>
+  <String Id="TrustScapaWebCertShortcutName">Install Scapa Web Capture Certificate in Trusted Root Certification Authorities store</String>
+  <String Id="EngineShortcutName">Engine</String>
+	<String Id="SampleScriptsName">Sample Scripts</String>
+	<String Id="SampleScriptsDesc">Sample Scripts - instrumented for integration with Scapa TPP via the Scapa Scripting API</String>
+	<String Id="ServerLayerName">Scapa Server</String>
+	<String Id="ServerLayerDesc">The Scapa Server Agent (ThinClient only) implements the Scapa virtual channel server and harnesses test-user script execution</String>
+	<String Id="ClientLayerName">Scapa Client</String>
+	<String Id="ClientLayerDesc">The Scapa Test Engine (load injector) manifests and schedules runtime test-users</String>
+	<String Id="ControllerLayerName">Scapa Controller</String>
+	<String Id="ControllerLayerDesc">The Scapa Controller Service supports the execution of Scapa test runs, harnesses them and stores their results</String>
+  <String Id="ScapaAPIName">Scapa API</String>
+  <String Id="ScapaAPIDesc">The Scapa API provides interaction with the Scapa Controller from 3rd party scripting/programming languages</String>
+  <String Id="ScapaAPISamplesName">Scapa API Samples</String>
+  <String Id="ScapaAPISamplesDesc">Source code examples of Scapa API useage.</String>
+  <String Id="ApplicationLayerName">Scapa Application</String>
+	<String Id="ApplicationLayerDesc">The Scapa Application (UI) provides graphical tools to develop and store Scapa tests, and to run and control them via the Scapa Controller</String>
+</WixLocalization>

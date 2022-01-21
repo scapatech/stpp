@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__PLUGIN_SDOM" Name="!(wix.SDOM)_!(loc.Version)">
+				<Directory Id="Dir__PLUGIN_SDOM_RUNTIME" Name="runtime" />
+			</Directory>
+        </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__SDOM_Client">
+            <Component Id="Comp__SDOM_JAR" Directory="Dir__PLUGIN_SDOM_RUNTIME" Guid="8A194AD1-DDC3-48A5-BB35-655980DDB2D7">
+                <File Id="File__SDOM_JAR" KeyPath="yes" Source="../!(wix.SDOM)\runtime\sdom.jar" />
+            </Component>
+            <Component Id="Comp__COMSUNXML_JAR" Directory="Dir__PLUGIN_SDOM_RUNTIME" Guid="D10D53C1-E391-4B63-8E71-42C8A8D5F521">
+                <File Id="File__COMSUNXML_JAR" KeyPath="yes" Source="../!(wix.SDOM)\runtime\comsunxml.jar" />
+            </Component>
+		</ComponentGroup>
+    </Fragment>
+
+	<Fragment>
+        <ComponentGroup Id="CompGrp__SDOM_Application">
+            <Component Id="Comp__SDOM_PLUGIN_XML" Directory="Dir__PLUGIN_SDOM" Guid="1FAD206C-A5D3-4314-AF51-7EC11519666A">
+                <File Id="File__SDOM_PLUGIN_XML" KeyPath="yes" Source="../!(wix.SDOM)\plugin.xml" />
+            </Component>
+            <Component Id="Comp__SDOM_MANIFEST_MF" Directory="Dir__SDOM_META_INF" Guid="35AEF47B-AA3B-4DCA-8859-5F7AA24B6D76">
+                <File Id="File__SDOM_MANIFEST_MF" KeyPath="yes" Source="../!(wix.SDOM)\META-INF\MANIFEST.MF" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+	
+    <Fragment>
+        <DirectoryRef Id="Dir__PLUGIN_SDOM">
+            <Directory Id="Dir__SDOM_META_INF" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+
+</Wix>

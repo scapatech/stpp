@@ -1,0 +1,876 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+          <Directory Id="dir3256D7CE9683CF1AFAE7E91FA32B1E96" Name="!(wix.ScapaTestEditor)_!(loc.Version)">
+			<Directory Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS" Name="applications" />
+		  </Directory>
+        </DirectoryRef>
+    </Fragment>
+	
+    <Fragment>
+        <ComponentGroup Id="CompGrp__ScapaTestEditor">
+            <Component Id="cmp5F2C608CD8C46183D5783C94BBBB8020" Directory="dir3256D7CE9683CF1AFAE7E91FA32B1E96" Guid="82D5F35F-6938-440C-8045-7C27E7AB6EFB">
+                <File Id="fil40E7A31753A636A2D0E12D2C72DA3C24" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\plugin.properties" />
+            </Component>
+            <Component Id="cmp9117834A01BCB8F3C8B9BAAA797B702E" Directory="dir3256D7CE9683CF1AFAE7E91FA32B1E96" Guid="F44E3F0B-A45A-4B8D-9635-4F7B0FE089E6">
+                <File Id="filEA7B67FD6225B133208EBF946AE3F18A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\plugin.xml" />
+            </Component>
+            <Component Id="cmpAB13920B9E36DDE5B6BA21B8FB2633D2" Directory="dir55E6EA2DB8A557777ED66FB514A0BD5E" Guid="8ADAF1D0-550C-4B3F-8B95-96E733064256">
+                <File Id="fil0CBC96351E8C21DBED86731EDA76A8D6" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\Activator.ico" />
+            </Component>
+            <Component Id="cmpADA17C9C7462ACC49DB0C5B01B243FBD" Directory="dir55E6EA2DB8A557777ED66FB514A0BD5E" Guid="061D4F8A-BF12-44C7-BA39-802F75CE21CA">
+                <File Id="filFC5AD96A98CAA8CD30F2DCE96144AEB3" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\Engine.ico" />
+            </Component>
+            <Component Id="cmp964771A3F06C6833F6815193AEABD6DC" Directory="dir55E6EA2DB8A557777ED66FB514A0BD5E" Guid="05544B38-F249-4760-AE2B-730137BD602F">
+                <File Id="fil55B43570FB6B3CFEE93B3F6555861290" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\Task.ico" />
+            </Component>
+            <Component Id="cmp1BFD4FB2F3532A740A1DD659FC199F98" Directory="dir55E6EA2DB8A557777ED66FB514A0BD5E" Guid="C12552C7-A183-4C94-9749-97D0BCF6A3BC">
+                <File Id="filCF786E4A4F59DA5DDE16CD04DBCBCE10" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\Test.ico" />
+            </Component>
+            <Component Id="cmp2EFB88D8388F3FE0B36AA489A3D12A73" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="68C41ACC-9C90-49D4-B285-FF83EFAFF9E8">
+                <File Id="filC74AB0A18C9B757A76F0403D179CA6A5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\abort.gif" />
+            </Component>
+            <Component Id="cmp19F0280DB43AE414790CD312B82382F0" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FCE53797-7FFD-4F70-8CD9-675FD5AB7513">
+                <File Id="filA85A17623D8AF4813F2BF16847E77489" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\agent.gif" />
+            </Component>
+            <Component Id="cmp6BBDBA0B165C92B3BCB8DC56D168DEA1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8041B39E-A967-4856-B3EE-120299C81020">
+                <File Id="filD7435F9B7C47D4D56D34E6EC4A6F2D3E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\agent_iteration.png" />
+            </Component>
+            <Component Id="cmp433BECEC9974C5140D37E3054DDDF4F8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A82E9CEE-1BB5-4280-9508-1F1DFDF847C8">
+                <File Id="filCE9D21B6F50524E0E19CC04822879534" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api.png" />
+            </Component>
+            <Component Id="cmp9534FE37A47B948EE5E3DCFDA17C4E81" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="4A454DB2-FBD8-4887-AF82-BDCBE006A73F">
+                <File Id="fil99CC8D0070FF595BCFCA6C11BF862E3C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_32.png" />
+            </Component>
+            <Component Id="cmp33EA4F4240C27359CAC634096DAAEBA2" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="586AB963-6ED0-4F4E-AE08-2521314E97AE">
+                <File Id="fil7B37DB780F54FD13BDEDCF5D85517CC2" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_add.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_API_ERROR_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9D6E84F5-B961-43B2-B7B7-4BA1A90D3428">
+                <File Id="FILE_TESTEDITOR_API_ERROR_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_error.png" />
+            </Component>
+            <Component Id="cmpB6B8C958FC0527095D6CD57942061E11" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="EC527F65-36B7-4612-9530-1FE3139CCA44">
+                <File Id="fil19DB79DFCAA782FBEFA6F8770240BA47" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_fail.png" />
+            </Component>
+            <Component Id="cmp934342F9A4576DAF5BBB9261C92BD05B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3EB90040-A388-40BE-B511-B96B4134630A">
+                <File Id="fil063B0037310678A7C17B788C3CAF5C04" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_finalise.png" />
+            </Component>
+            <Component Id="cmp9D6E4F464F53294B5723A3E0E15D2FE3" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="37B3E275-B377-406C-81DF-43EAA2972824">
+                <File Id="fil5422D51D3C6A83E769D5134585207FC8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_initialise.png" />
+            </Component>
+            <Component Id="cmp38B4D4C358694ED53F9613C4BA4F572D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B61BA541-39AB-470D-897C-9148779B6230">
+                <File Id="filA39C935C3E722842293AE9D5E854D8D9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_insert.png" />
+            </Component>
+            <Component Id="cmp60D7ED7D787578A023FC61BCA217439C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="39655A9D-8F8D-40D8-9531-4832797A87D1">
+                <File Id="fil3E30DF78A14C191FF06DE5085719A4E7" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_mainloop.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_API_WARNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BEB24F66-5E7D-4EAF-9E4F-FE0875C718BD">
+                <File Id="FILE_TESTEDITOR_API_WARNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\api_warning.png" />
+            </Component>
+            <Component Id="cmpB7246918D661E54F1486CAF2B18C9563" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="6011D466-582F-4A43-A9CC-E1AF2DDF9252">
+                <File Id="fil008A2D1E614B6AEF48E429A680D47936" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\arrow_down.gif" />
+            </Component>
+            <Component Id="cmp75A1EA11969AA2E89BD89C34F32AD26B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9E4AB330-1675-4E3D-A7F5-5435B65106F0">
+                <File Id="filAE8E153D88236C57B22E6DB3D188C1CD" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\arrow_up.gif" />
+            </Component>
+            <Component Id="cmpFB6AED4A787273B27D40BA2843656702" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D58DD039-E064-49CA-8336-4799407EC2AA">
+                <File Id="fil7178F7CC07483F1F2376C427A5D94DEE" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\bmc_32.png" />
+            </Component>
+            <Component Id="cmp61D0CF6C1398C14196CBF8CDF7104802" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2FE22BE8-3BF7-497B-8397-880131C7BCBB">
+                <File Id="filABD79E4BE23BD2DD0F3D6F1E451E900E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\browse.gif" />
+            </Component>
+            <Component Id="cmpC868A4E1BC08DF2A0EDA238E011E880D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C2E02F88-DA63-4DA0-BAE5-AB5338A913D8">
+                <File Id="filADB27DA81C00895542A4DE189B9FB104" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\check_off.gif" />
+            </Component>
+            <Component Id="cmp13882F23E0B8F604A1974DD9619F35D8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="6280B492-EEFE-4E79-902B-DC44CC234CFC">
+                <File Id="fil70D8D271227E156D7CDE51A64DEA429B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\check_on.gif" />
+            </Component>
+            <Component Id="cmpD1451497C4778EFFE4210C84C45DE795" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="17537D70-57D8-48B0-80D7-B09CFBC25646">
+                <File Id="fil9DB0D431C80024EC618C8618ED8E1592" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\citrix_32.png" />
+            </Component>
+            <Component Id="cmp38AE7DF4FB424722135A216D38023905" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9A1BFC35-528B-416D-B71F-BD9E16DEB033">
+                <File Id="fil986EF61628B96AF8F2D3673AE0FB8374" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cluster.gif" />
+            </Component>
+            <Component Id="cmpDBEAA274F59CDF378B3585C906BF29CA" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E898FB46-8C55-4579-98FF-5DE6865AC5BB">
+                <File Id="filA77010DF31C821D54BF364B18872C501" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\clusters.gif" />
+            </Component>
+            <Component Id="cmp475C79C9B5F4B26107A79DEFBFC31514" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="701C9C10-C6E6-4CAF-B9BA-98509756D7BC">
+                <File Id="fil20894FF0579314254FA66132DAE81772" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cluster_allhosts.gif" />
+            </Component>
+            <Component Id="cmpBBCE6963EB79FAD203A98EF707DD5611" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="10428B4D-8945-48E2-B880-268AADEA9CBD">
+                <File Id="fil4ACF349C920C66AB457756FE1274EBD2" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cluster_alloc_mngr.gif" />
+            </Component>
+            <Component Id="cmp4FA40472142884895F792F981403494C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2E6EB7A8-E6DE-452B-B152-66CA66409D49">
+                <File Id="fil86ED81180BAFD63DE8CA6EA25DEFF810" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\component.png" />
+            </Component>
+            <Component Id="cmp35AE404C12FFBD6844072847E032412C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="85EEE4E8-39C2-4DB3-BABA-97257C6C51F9">
+                <File Id="filEC80301F8C86B8B09347169AA237BE63" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\component_add.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_COMPONENT_ERROR_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DAB92556-83D8-416E-AB08-AFFF27110B1D">
+                <File Id="FILE_TESTEDITOR_COMPONENT_ERROR_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\component_error.png" />
+            </Component>
+            <Component Id="cmp7103ED1D09101AC1AC616C758594D85E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="98F53FD6-3B58-49C0-90E3-D8AD9B798B74">
+                <File Id="fil87984AE257D421BFB8DB145675AE9DC2" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\component_placeholder.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_COMPONENT_WARNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F0522F44-6AE4-44D0-8B88-27B553491C9C">
+                <File Id="FILE_TESTEDITOR_COMPONENT_WARNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\component_warning.png" />
+            </Component>
+            <Component Id="cmpB91EE9AB72A7D1E23E886075635484F5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7ACFF736-1B34-44F6-9FD1-6D5CE89DB23D">
+                <File Id="fil238547228308A0B669F4C1E0B8FD1CCB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\concurrency.png" />
+            </Component>
+            <Component Id="cmp0209EBF96557ED578722B92A83B3BE31" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BC84F03E-3A90-49FA-897B-EF8BFE59FA42">
+                <File Id="fil91EAB3341F11715A7F6859A44E1D258F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\concurrency_finishing.png" />
+            </Component>
+            <Component Id="cmp75624DF69E75ABDA616AC31D246F27F9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="49100E66-6CFC-4506-A2F6-841848A3B36A">
+                <File Id="fil3568C1111E9C2FE89305FD41768225BF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\concurrency_starting.png" />
+            </Component>
+            <Component Id="cmpFBDEE9AACD9CB17D161C8A2F0FA61126" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E6EEF04D-C704-4650-A104-2F8DA903B4EA">
+                <File Id="filEC5E96E6492D750523FD4E51A5AB5D06" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\copy.gif" />
+            </Component>
+            <Component Id="cmpA21C84B6B146B8C9D203848C80E6A20C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F01C260A-5C0A-4C1F-B7F7-D4D7E324CC7B">
+                <File Id="filE4317BFA628C723596A1518C3D27A50A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cpp.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_CPP_ERROR_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D33EE51E-9F68-4213-AC01-7A4CBD2E8979">
+                <File Id="FILE_TESTEDITOR_CPP_ERROR_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cpp_error.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_CPP_WARNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D2C3BBFF-3556-49E5-AED5-DA606406AEA4">
+                <File Id="FILE_TESTEDITOR_CPP_WARNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cpp_warning.png" />
+            </Component>
+            <Component Id="cmp3387DAC55E0FA32516960F304B20FF88" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="74E62189-12EA-4DD5-83AE-8122C6856213">
+                <File Id="fil83EB4720C7690D45C53ABB0818A231D8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cross.gif" />
+            </Component>
+            <Component Id="cmp669E3FEB996D506CFE022F9E4395C1E1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F1FA4EA2-6892-459C-BEE7-5372035A4508">
+                <File Id="filDEBCF57234DF9A50B67C4C09D2441269" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\cut.gif" />
+            </Component>
+            <Component Id="cmpC4F6E767488166AF35839A23D1751B22" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3BD481BC-5F63-4A4A-98DD-6D372F15BAA7">
+                <File Id="fil51DA144F35AD239B3C584435319DE614" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\database.png" />
+            </Component>
+            <Component Id="cmp9687A1B839B7FD5A9D437D9ADB50148F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="733F97B5-DB85-464F-A332-FC909958E597">
+                <File Id="filB39158333EE47330922ADD12221D7061" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\debug.png" />
+            </Component>
+            <Component Id="cmpC3BA798749633D33587D2C4716DF482E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="878FCC4F-D57F-426B-A1C5-446F6E023B4F">
+                <File Id="filE5DC5F080687567CC5765DA75776992A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\declarations.png" />
+            </Component>
+            <Component Id="cmp2288E3F26258A307E6BAF9FF86CA772F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="91E22D6B-E2C2-496A-B1F1-6361671FD733">
+                <File Id="fil913AC03791F9D9C57E08E338BDD72B13" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\duplicate.gif" />
+            </Component>
+            <Component Id="cmp043FD3416BD16F3F70C02FB60EB8DDB4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="0A4822BA-F220-46F1-95F5-5D9F0F974F41">
+                <File Id="fil6B78FA2B3C12564D5DD24713E29A37F1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\edit.gif" />
+            </Component>
+            <Component Id="cmp307C6C0E3EFA47557AC3952EC7E9B72A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="65589345-EA35-4A4A-BE53-529E44986CC6">
+                <File Id="filF711FEDEF12FA69AEEFB6101F9602B22" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\equivalence.gif" />
+            </Component>
+            <Component Id="cmpE81418C04015E082458AF6C4D2E83635" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A1EDB4E9-1ABA-4139-958C-1B60B9E8A3A7">
+                <File Id="filECEAA8B739954D778943C15E3271328E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\export.gif" />
+            </Component>
+            <Component Id="cmp53BDD1120CC29C4B654AA30B5C207091" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="24AA93A6-CB1D-4DF6-813D-A6996E245B23">
+                <File Id="fil6761EC360B8C940A8B5833C4732FF34C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\file.gif" />
+            </Component>
+            <Component Id="cmpC83A0BC4EB09878DE84B9B4D9D621116" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="85213ACD-3746-48E8-8B43-BE030CC67A02">
+                <File Id="fil7DBA27F26E1F7834BBC57D96AD8195A5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\filter.png" />
+            </Component>
+            <Component Id="cmpB7437679CECC3792C39955D33EAAD3A9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E6D9FC9D-7183-4063-88C6-3F5273FD401E">
+                <File Id="fil396CA552C51A5D7B75A406DDBFBB8491" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\finalise.png" />
+            </Component>
+            <Component Id="cmpFD82E2FD77357BD40E9BC6E67FD732E5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CE442906-32F4-469B-B66E-8B17843A74BA">
+                <File Id="fil499DC4A52FF7AA130B77FFA73D48D97F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder.png" />
+            </Component>
+            <Component Id="cmp512A12EB2F2D6BE8FBF8C1D06E7A47A6" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E27A1DB0-1A53-40B4-9915-342F670BF040">
+                <File Id="filC24402A6F8BC06F0DC52AD6CFA89C78E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_add.png" />
+            </Component>
+            <Component Id="cmpE272895A6C49FAD144D2ECDC8ABA2981" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="0349B7E7-E1F3-473B-AB29-42B3EE688B8C">
+                <File Id="fil57D57D6035E8FA3313F939136915D3E2" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_blue.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_FOLDER_BLUE_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="08F2371C-FB56-408D-AA4F-15E3E09E4996">
+                <File Id="FILE_TESTEDITOR_FOLDER_BLUE_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_blue_running.png" />
+            </Component>
+			<Component Id="CMP_TESTEDITOR_FOLDER_ERROR_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C3138DD0-9CA5-44CA-808D-857989E24DE1">
+                <File Id="FILE_TESTEDITOR_FOLDER_ERROR_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_error.png" />
+            </Component>
+            <Component Id="cmp472FFEE869C3DACD784D60259BAD6648" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="69DFFE7A-5A25-4BCC-B865-DF53993F91D2">
+                <File Id="fil8EFD14F6F55E648B3239F2B60DC64F16" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_green.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_FOLDER_GREEN_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5FE3FBCC-D60E-4EA3-A9A6-036EC225DFD0">
+                <File Id="FILE_TESTEDITOR_FOLDER_GREEN_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_green_running.png" />
+            </Component>
+            <Component Id="cmp363B550876AD3CB554F0AF7C79018C84" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5EB69C08-9CCD-4EC2-AF0D-BBFC2DB1C7DC">
+                <File Id="fil7469F0D6B5D183BD43280088771E603E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_grey.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_FOLDER_GREY_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BD091ADE-3A9E-4CC9-909E-3A9355BF98AC">
+                <File Id="FILE_TESTEDITOR_FOLDER_GREY_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_grey_running.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_FOLDER_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F1271C56-F684-4449-BF0D-2FB39E20DA22">
+                <File Id="FILE_TESTEDITOR_FOLDER_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_running.png" />
+            </Component>
+			<Component Id="CMP_TESTEDITOR_FOLDER_WARNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="534FB559-505E-40BA-B3EE-8A4E11ACEDB3">
+                <File Id="FILE_TESTEDITOR_FOLDER_WARNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\folder_warning.png" />
+            </Component>
+            <Component Id="cmp2ADF0E0EBC718F0338ADCDCD1CA63E67" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="EF13133E-6137-474B-9FA6-7D4B54608E73">
+                <File Id="fil07507F3177D3CB08732B1C41DAF7C083" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\graph.gif" />
+            </Component>
+            <Component Id="cmp0F623EF6AD25B28E544F026622521A91" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="77DE7764-9C53-4602-89CE-4FF5E754B748">
+                <File Id="fil897ED3171B15F7C8FB66B1A78F2B91A6" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\group.png" />
+            </Component>
+            <Component Id="cmp5D7FDA8CC6FF026B81E8F3A48917BE76" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="43EB35DF-227B-4A9A-BAFC-F991E9714A6C">
+                <File Id="filD4AB115773244B6F69A6E1FE1C895865" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\group_add.png" />
+            </Component>
+            <Component Id="cmpE65AE7F8D2B0AE33183B05246741A13B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="6EFDF913-F780-4C62-ABB1-657227511A85">
+                <File Id="filAA7F768D52C2CD7E5F6D67061725EB1A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host.gif" />
+            </Component>
+            <Component Id="cmp3D7D727AA41BB703A49474D799915B51" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B71FDF31-3710-4DFB-AFC2-CFA3FFAEC355">
+                <File Id="filE62FDC2A1569D829067B80B461EE0F3D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\hosts.gif" />
+            </Component>
+            <Component Id="cmpA3F1F2CE6B65D0223A345490548DD18E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CA91CCF8-8979-4C71-A727-F58236CD9464">
+                <File Id="fil264D50B10A603E74F53333776B01CD22" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\hosts_distribution.gif" />
+            </Component>
+            <Component Id="cmpAC502A2F8CF3D8920C578E7627BB0E3A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C17409E7-1881-433B-918F-2B2F16E4653E">
+                <File Id="filA87987961D4275DE1DE5143839AC281D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host_add.png" />
+            </Component>
+            <Component Id="cmp099E571396F3CEC1ADD52395F957B737" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="73A87C41-B222-4CE7-9D37-583E87364619">
+                <File Id="fil962137DAC05E403778A11994A4A1B0EB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host_instance.gif" />
+            </Component>
+            <Component Id="cmpD6ADE411115BBBDC16EA79074E627E96" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="14D51135-6D87-4B3C-BE30-F659CF034376">
+                <File Id="filC5124C075047D6229489DA1A567C80F9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host_invalid.gif" />
+            </Component>
+            <Component Id="cmp6D518B6C4A8C16017B3A3F777C3FCF60" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="23261159-6E2F-4CA2-A476-6CE3ECCC5236">
+                <File Id="fil3A0AE603CDCF9E89B1BB290877D544A0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host_machine.gif" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_HOST_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3A53BA87-9620-44BC-82C2-FEEF31FBBE66">
+                <File Id="FILE_TESTEDITOR_HOST_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\host_running.png" />
+            </Component>
+            <Component Id="cmp691DC690C410F331A7C1C126BC942DDF" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DEE5D4B9-AD8F-4143-BCBC-EEFD35933BB2">
+                <File Id="filB359CEDA922A066BB4AF3CE55CFDFA54" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\import.gif" />
+            </Component>
+            <Component Id="cmp4CCB1FFCDFE5A3B10E314B2AFE726BB7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BB7F2EE8-6D7C-4280-B93D-6E87D5284B99">
+                <File Id="fil3F5AABC80E7A1657AF79A49E5D853B12" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in.gif" />
+            </Component>
+            <Component Id="cmp63CF8899EB7E30F13053A35B5DA883F7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A9DEB9F7-E299-4D0C-8D43-CA385D70A0BF">
+                <File Id="filAEFD5ECC6CF9CBDBBF8D58C42DD27367" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\indicators.png" />
+            </Component>
+            <Component Id="cmp4C1BEB069D2B45EED412792E6209B84E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="026C0B09-2059-4B45-B0BC-00677A5CCD6E">
+                <File Id="fil0DBDDA7B34DDDC7211779AF7B4971515" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\info.png" />
+            </Component>
+            <Component Id="cmp8C794C884BC52F5F9493EF993757D40A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="EF1B2BE4-4337-4E2B-B9E2-040FB4FAA828">
+                <File Id="fil68590FE1593667F1BD8F48BECF4F9784" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\initialise.png" />
+            </Component>
+            <Component Id="cmpFF65A459ADE3077ACE1C26328D3EBF85" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="56B2A5B4-C192-4866-8EFA-4504E5B9EF76">
+                <File Id="fil226E4514938DB143C59F0DF7D00858F5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout.gif" />
+            </Component>
+            <Component Id="cmp6F4C9529BF1C0B3BFF2012EEB87C99D4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5CEF6324-6AE9-4F48-AC22-AEC2C49EA20E">
+                <File Id="filD28A52DC70891248852BCD76C98C854A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_extra.gif" />
+            </Component>
+            <Component Id="cmpABA17F5BC2F6345F0D9F99CF0E9BB717" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B063A360-833F-4A23-B3A8-87015B29975D">
+                <File Id="fil2FC0AE8DD76E905F6A684EB912508CF8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_inparameterised.gif" />
+            </Component>
+            <Component Id="cmp2960FC63FD2DDDD02F23A1235D1ACE24" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="679C772B-9F34-4FC3-9E6A-DC108C658CFF">
+                <File Id="fil7D89D8651597731B3C4E0F643D0BDC60" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_inparameterised_extra.gif" />
+            </Component>
+            <Component Id="cmpA5CF8D91D531A1355E325B017408C70B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="152941EA-5FB1-4148-837D-E9D5DA913363">
+                <File Id="fil2A34C1F676D6F86AA4CE6EA420900680" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_insampled.gif" />
+            </Component>
+            <Component Id="cmpEF61A586A7C676FBDF6CC5503FA66CAC" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C971639C-BF85-4039-BB68-4B29638FB29F">
+                <File Id="fil1404BE5B56220CE4B76AE11FE0EB0D66" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_insampled_extra.gif" />
+            </Component>
+            <Component Id="cmpABA7DDE9933AFD5B269FDD4A830347C2" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="26E9C980-3A72-4446-B3E9-0A26564673E7">
+                <File Id="fil9A7BDB68DBD17E61779E2160DC8965A6" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_outparameterised.gif" />
+            </Component>
+            <Component Id="cmp881C30BEE210B9F24A1CD062F9A9BBEB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="990B56D5-74C3-4043-A9C1-C023DF5D1113">
+                <File Id="fil64F29947C4451F5036CBE6CA2A1F65B6" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_outparameterised_extra.gif" />
+            </Component>
+            <Component Id="cmp1FACDDC57365EDEE59B532DE60295077" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="641FB567-6F38-4A45-A85F-BEDE9386C837">
+                <File Id="fil66980C6A2862D7C48B19F733558198EA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_outsampled.gif" />
+            </Component>
+            <Component Id="cmpFD69097382F21B2809A1B0535C8BFABB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9AF1DB5E-E9FE-4854-B488-FC7BB5EB46C6">
+                <File Id="filF0110D84AD718B543E0B8BCC38380C36" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_outsampled_extra.gif" />
+            </Component>
+            <Component Id="cmp55C5F7561D2BA37E785E3C57DC088D90" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FF2215D5-6A6B-4031-8661-C637B4AD9E66">
+                <File Id="filF6B07F2EDD71562885124FF651EC30CF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_parameterised.gif" />
+            </Component>
+            <Component Id="cmpE9BC81E37FA2F80551DA9132AEAA26EE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D6507633-1579-42B5-A816-4CF05F3322F6">
+                <File Id="filA5681E7F09BA7F1C50361910BACCCFBF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_parameterised_extra.gif" />
+            </Component>
+            <Component Id="cmp83BF5CF9512F607339C365472F5E2661" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3EF12CB1-7433-4ECD-AE28-EE29D69B15F2">
+                <File Id="fil37C2E2DF43414695F955BCDAA1ECF4A4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_sampled.gif" />
+            </Component>
+            <Component Id="cmp02E5340B46287D4CBACCC3DA4D1DE1FC" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7D924B43-7A1B-407C-A939-C4155ADA8C4C">
+                <File Id="fil8E974252AA3C89EA3F6CAB7A95457981" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\inout_sampled_extra.gif" />
+            </Component>
+            <Component Id="cmp0351104F39D2C34AE909A5EA931164C3" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="04BE1681-760D-46FF-9D4D-DAC6FC9A26E8">
+                <File Id="fil3F903CA60EB56E126586A73DF1FA22D8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\insert.gif" />
+            </Component>
+            <Component Id="cmp9767C5B317BDF8CC0F7C6DABFD0C2692" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7CA97F26-A7CD-4ADB-BBD8-AE969165EDF8">
+                <File Id="fil596B6AA250890E1EB659F9A533279412" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring.gif" />
+            </Component>
+            <Component Id="cmpBAABA9DFAF7751ED96AD0EED50FADF0D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CA4708B8-03A8-4F4A-912C-CB15F708C7B7">
+                <File Id="fil7948DB317E8BA4AC8735D5439783FD39" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_complex.gif" />
+            </Component>
+            <Component Id="cmpBB82C4C5589D5C4271C0B9EBCB61AEC1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="424C23D4-63A3-4101-A9B2-08D61ABF3ECF">
+                <File Id="fil99210604C14E0A4F408202C18EE3D0D9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_complex_extra.gif" />
+            </Component>
+            <Component Id="cmp6CB73F200FBEEC9ED61F2796B0D8A0C7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DB3E7E7B-F71B-4AE9-A9CF-412DF56729EE">
+                <File Id="filE87026B09CAD988676483F9CEA8CC5D7" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_extra.gif" />
+            </Component>
+            <Component Id="cmp15A506493917EAB4C814B8FE15A7A926" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D82CB2F9-C2DD-412E-981F-0A346E050782">
+                <File Id="filDD4308C3B5E22F4DF8FFF58BE8D99657" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_parameterised.gif" />
+            </Component>
+            <Component Id="cmpD115CD31B78BE8A50CB0BD0F454F5B06" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="60BE4C49-8194-49F5-AA36-819A2C096D3E">
+                <File Id="fil5D4806F466C8349D3AF50BEDDA9D625A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_parameterised_extra.gif" />
+            </Component>
+            <Component Id="cmpB8BF0B9758983871133BED465BECF682" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E481DD77-C3B9-409C-BB04-882CF8DF9436">
+                <File Id="fil60F480422244BE9ED55FED2D3A76A95D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_sampled.gif" />
+            </Component>
+            <Component Id="cmpAF90F6CDE71EEF6AE8A85E57E837A041" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="1D6254BB-5D84-4563-8C47-D2F23DA9B475">
+                <File Id="fil6558C4CE1FE20061F231C54681AB5F83" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\instring_sampled_extra.gif" />
+            </Component>
+            <Component Id="cmpC3EFA68CB84BACF236B822CA14D89964" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3B785C40-FDE1-4158-886B-93F267688BAD">
+                <File Id="filAB2441E8124956C46590984EB64B2920" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\invalid.gif" />
+            </Component>
+            <Component Id="cmpC619098D89EA6FDE7FDB9A187A1C45E4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2692FB70-96A9-477F-99FB-6A5B67997FDC">
+                <File Id="fil64F38C20F99381E698962DC101E3BE8A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\invoker_config.gif" />
+            </Component>
+            <Component Id="cmp8D101673A4145579745B4636D64C9933" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A0805E57-E961-4F55-A1BF-340FFFE64BB0">
+                <File Id="fil25A62BA1E510D24F97A8F7661783DFFD" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_extra.gif" />
+            </Component>
+            <Component Id="cmpF741567E0F24CB3173DC3B7ED40DC004" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BD9A1F3E-39A7-4D13-95E4-EEB6B2FA398A">
+                <File Id="fil0BBA70642848020509186C40A4466BD1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_extra_add.png" />
+            </Component>
+            <Component Id="cmp36DCA19DA66759E2A3C038E970524915" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2F4BD85C-A783-4906-A5F1-D864A1848D99">
+                <File Id="filF4F78BBD8CB77F42E91C82552BF1BE5B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_parameterised.gif" />
+            </Component>
+            <Component Id="cmpF41E3917CD207A5A3B1E62DC9FEF0E85" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="4FC3FE7A-38BF-422F-92E6-9EAEC7BF3E3D">
+                <File Id="filC2DE3DE949903D4C9AAF53835DDF7298" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_parameterised_extra.gif" />
+            </Component>
+            <Component Id="cmp4169D4E319767EC0715A81089B436055" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="395731AF-31E1-43A2-A101-E592F950934D">
+                <File Id="filCD000859DCC7F83C5F4BCC38C2E7EF4A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_sampled.gif" />
+            </Component>
+            <Component Id="cmp3FB2A1249587B94C4D99758960AAF350" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B12A8E0A-625A-42A3-B617-08D81FEF6BB1">
+                <File Id="fil5594463E4390922EE1065B1F421C6A9B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\in_sampled_extra.gif" />
+            </Component>
+            <Component Id="cmp5168FEBB92F2339DE96743C2DBFFD639" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D139FF0C-ECB7-4153-8331-39A5D5776EF9">
+                <File Id="filB3D24A5B613922845EF6B2495CDBD46D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\iteration.png" />
+            </Component>
+            <Component Id="cmpB99537477B084273B3369FABBE5EC154" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="13DE0340-1A35-4415-9FFF-C6CF0367B483">
+                <File Id="fil748A6AAFF2ED7A4D98265A86EDD78E66" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\iteration_failed.png" />
+            </Component>
+            <Component Id="cmp4EB8869EB4C9A4E3E39DE3AA2CA431D4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FDA99A03-3D2C-4CE1-A483-8762E1CCCF4F">
+                <File Id="fil85EB59703BB241C770658A6653CD8AF5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\java_32.png" />
+            </Component>
+            <Component Id="cmp865AC4A8398FD9B6C4C97677AF1CABD7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="ADC9CC5C-2A9F-4CD6-9CCB-3C3FC9514EA0">
+                <File Id="filEBE1F514A16C8289003687B648D733B5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\jp.gif" />
+            </Component>
+            <Component Id="cmp3172274CF102C3997FB69017D1D930B5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="06447056-5165-4A20-AE77-894162BFEFEA">
+                <File Id="filF7A9E2B046F475BC45C7BFE240208E7A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lassie.GIF" />
+            </Component>
+            <Component Id="cmp255CBCFC8D353D0CA82D0A10E26FB7D7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D5119450-FD46-4BE5-939A-88616035517F">
+                <File Id="filAD385CE7A18371FE6DA8DEB651FD7A21" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\licensing.gif" />
+            </Component>
+            <Component Id="cmp4E2686DB424B28911837CF0E35C0D05F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="04A931E2-A40B-4031-B516-84B59A13BC42">
+                <File Id="fil234BDFFABE97760D8C5BD0D337C0AC8D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\link.gif" />
+            </Component>
+            <Component Id="cmpE18E06D89A756D424BA28CC5926E2F39" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="EF6E3402-9525-4EBC-B322-B6DA9C2AD22D">
+                <File Id="filE21D2928FE1A32DCBB91A823634D9016" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock.gif" />
+            </Component>
+            <Component Id="cmpDED35A82CF13999E9A3E56EB291A5000" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="49BBD98C-530D-4088-BD4D-387C63113087">
+                <File Id="fil1FF69D6AA36603FF6BECD0F78C470629" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_blue.gif" />
+            </Component>
+            <Component Id="cmpE152E610DB8823DC33D1E9192FE33336" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B9151934-0EDB-46B5-B02C-F63BBB5A1036">
+                <File Id="fil26CF2555679B77C9E96BCDA7129B7E83" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_grey.gif" />
+            </Component>
+            <Component Id="cmp9FBB98AE10177737EB51FCD0FDEF6AE7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E2E4E2A6-61E0-4A44-9887-111DA0CE85B0">
+                <File Id="fil93F5BBBAF7152AF733317C798361B4D0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_red.gif" />
+            </Component>
+            <Component Id="cmp55B30D9F2F08E76B418868D891C4ED92" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5B6A24BC-3867-4F84-A004-63C4D728044F">
+                <File Id="fil184B9343FE84AF7EA6CE59F478D45A98" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_red_32.png" />
+            </Component>
+            <Component Id="cmp8980AAA6FE9AD78F958BDEE55FB343D6" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="6AC3F6F2-0B93-4993-AA22-3ED7956899F8">
+                <File Id="fil1255423DE6EBA27314FEF270F2AD3D07" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\macro.gif" />
+            </Component>
+            <Component Id="cmp73FD5E7EF7B53245B700544C7F7C9D36" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A0F5602B-F506-490C-B5C6-89A69F8F9CC8">
+                <File Id="filE9F2529509644161B3A1A82BE799F188" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\magnify.png" />
+            </Component>
+            <Component Id="cmpB45262C7E7598CDD9E99C22FA96EA00D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A48088F6-9D9B-498F-BD52-647874A6DA3A">
+                <File Id="filE7267935361EB082B34538236CC7BBB8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\main_loop.png" />
+            </Component>
+            <Component Id="cmpF3B9CF85DB67AB621AAB9D7DE41740BB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="4D62C959-B3C6-4B87-9CA1-C2B8C6CDF34E">
+                <File Id="filCDBBAD3F72600821697A67C706FC6432" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\mark.gif" />
+            </Component>
+            <Component Id="cmpA91DB695988811A4E4D50A1F49E54F7B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="33D05790-ECE3-45E2-A17A-4D2290E833C9">
+                <File Id="fil33A6F5D9D7C9F9FEAAFA2034AC0A7B23" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\markFinish.gif" />
+            </Component>
+            <Component Id="cmp0E8B6D4E8F8DE0B29C787BE8B5D50D82" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5A85F83A-F472-42E7-977A-D0F501921449">
+                <File Id="filDAC1241B4182F31C8F0B288E16A94C22" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\markStart.gif" />
+            </Component>
+            <Component Id="cmpDCC5DDD41D5AC23B7FBFE46ECA4905E1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B733B465-667B-407C-AD4C-594D08DF72B1">
+                <File Id="fil2F701E7AF2A4C2DC6D15E9F107193936" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\msrdp_32.png" />
+            </Component>
+            <Component Id="cmp6B5E2B98490310D3523F3385592FDF85" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D9376D65-F13C-4F1C-B681-BC41693574AC">
+                <File Id="filF738528581D020EB5DDCB0CB94808956" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out.gif" />
+            </Component>
+            <Component Id="cmp2CDB3EE7C4C62DF273F78B853FB5016E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="27EECAA0-FDF5-4923-85BC-ECB5E74960E7">
+                <File Id="filCA83BF020A159A7B5F2BACFB4D5EF828" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out_extra.gif" />
+            </Component>
+            <Component Id="cmpA11BFF822DAE3C7FE49ECA19AF266B92" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="036ED224-6705-4D8E-844B-59E2996BA164">
+                <File Id="filCBB0C74720DAE8A95CF8D42BA33B7DB4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out_parameterised.gif" />
+            </Component>
+            <Component Id="cmp4D62256CA85980D39EDCC104E7C3BFB1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="03061435-920D-4F3A-BF59-C9634ACFD8C6">
+                <File Id="filFC4917B573578ADB267F4C94837E25DE" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out_parameterised_extra.gif" />
+            </Component>
+            <Component Id="cmp2C079A24806C5A3BD08F1A99FE051DC0" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="ADF39BFC-45CF-4735-8FB1-FC98EC8C79E2">
+                <File Id="filA3DE284940A3A51D409E5321A7259E9D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out_sampled.gif" />
+            </Component>
+            <Component Id="cmpE41CBB2676CEE106BA023E54384FCDF8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D61602F0-3AA0-4C67-9853-A028EA50FFEC">
+                <File Id="fil4B68AFE32DB7E7061E66AC42545D1EBA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\out_sampled_extra.gif" />
+            </Component>
+            <Component Id="cmp8981948DF3402B8DB1827A77687D0D88" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7E69D7BF-1E53-4556-843C-3A2D8B00CBD0">
+                <File Id="fil39987A3F047C74650E34F5991E71A3EF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter.png" />
+            </Component>
+            <Component Id="cmp3290AB88823DC1BC961F0748C9A99240" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="00E03CCB-0104-4B33-8A0A-230DD6F79CBF">
+                <File Id="filBF62512B5965732ADD7251CAB028AD5C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_add.png" />
+            </Component>
+            <Component Id="cmpA4A14A4C1A88428324C0706A3723CC93" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="41A3BB8F-20FE-4A2F-8AA6-38098A18659E">
+                <File Id="filA223148A43D88434A41233FBBFBA5CC1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_sampled.png" />
+            </Component>
+            <Component Id="cmp0CA10BF8958F1645F79EAEF44D4D14F5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8BD851B9-A5E8-4B1D-B1C4-8B061A4752B9">
+                <File Id="filD39E35C2AC8B4B3D5F9C2B953098C77D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant.png" />
+            </Component>
+            <Component Id="cmpE7EC243D5934D5FFB4EA15F9A3D7F74A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2C487055-CD54-4876-8706-6DE5C1DAFCEE">
+                <File Id="fil0581BF4C896BB4E6E34AEA3B9936F8BB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_add.png" />
+            </Component>
+            <Component Id="cmp6C39512AE0B6394E66FE5287FFC8BCF8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="607D24A1-E17C-4FB2-BF63-F639EAEAB094">
+                <File Id="fil5A7D56B0F87CAF8A594709F1EC70A3BF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_import.png" />
+            </Component>
+            <Component Id="cmpA4457BAE080A9263DD82770DBC547F6F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B97B4639-44DB-494E-AC82-3C4EE68A1FE7">
+                <File Id="fil4616F295D18F41A618D4CC70647B836A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_ungrouped.png" />
+            </Component>
+            <Component Id="cmp33EEDF53E6E1778BE43BCE09CD431DD1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D49C84E0-8251-4C6C-A6EA-9EF3FE54E1BB">
+                <File Id="filD29CF81006AD72C19000E023B3C3183A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\paste.gif" />
+            </Component>
+            <Component Id="cmp9ED187C2DAAF3EF0259AF52EEC546B4B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="57B14463-D335-4F10-B379-B49932487250">
+                <File Id="fil3DBF3DDCAC21FC4F6C915E4317A6B82C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\pause.gif" />
+            </Component>
+            <Component Id="cmp3E8B8F55ADFF28AAF2ED3195ACE6FD16" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="AD573F25-E869-4E87-A668-27AE26B7250F">
+                <File Id="filB8218828C737F966F540C4C58700980B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\peoplesoft_32.png" />
+            </Component>
+            <Component Id="cmpE9F79D26CE05238014E41350A2D7AC28" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B40DA5DE-2A7E-4D4C-9DEB-7F6E870C7B52">
+                <File Id="fil82360629185102C081A020731DB66A5F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\plus.gif" />
+            </Component>
+            <Component Id="cmp499F3A2B376AD88206CECC1EF619E28B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8B85A610-0EE0-4AF1-B6FE-49F329E66030">
+                <File Id="fil11D3C64E616784A18353E5C5935E322F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\priority.png" />
+            </Component>
+            <Component Id="cmpB890E580F0F022D2A47E78A8610A2A23" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="68698ED6-60F3-4F9B-91AD-E5438E270A7D">
+                <File Id="filD481ECF8B422A08652E8B257BE8725F4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\procedures.png" />
+            </Component>
+            <Component Id="cmp6D0599569683231F549DC9F7CDBDB414" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="74A8AA8F-947C-458C-A5EA-3155D0BA9263">
+                <File Id="filA4AE211A15A22177229AF5F4E2845315" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\project.png" />
+            </Component>
+            <Component Id="cmpA97A747F6AE381725C0FB1FEB539B015" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B91C6136-912B-459F-AB73-0E3EC5BA7CD6">
+                <File Id="fil7D2C9472B5F0B25AADFC46853F0BF540" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\project_add.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_PROJECT_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5376757B-26CF-4517-930B-5FF04B8FF090">
+                <File Id="FILE_TESTEDITOR_PROJECT_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\project_running.png" />
+            </Component>
+            <Component Id="cmp6B42578BB35B17D4C596A5BEBFFFC7D9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C883EBB0-05B9-479E-81AC-969F7B2E7FC0">
+                <File Id="fil2A7EA83C2A0D10DBE2A5E7F414EB7464" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\radio_off.gif" />
+            </Component>
+            <Component Id="cmp54E6E701FD919F5EAE741763B6B0729B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C8644A66-7CCE-420E-891B-E91CC4F99E7B">
+                <File Id="filD93B0B6363886A159CBA11EB0CE57692" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\radio_on.gif" />
+            </Component>
+            <Component Id="cmp24B2D52DE07580DC2263D686DE4F562A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="11FF1F31-B79C-4FA7-A7F3-B7C59AC602ED">
+                <File Id="fil64AE3E85D1C4A5969638F0F9AE16621B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\refresh.png" />
+            </Component>
+            <Component Id="cmp4D6FB7E1243B5B64E6F10DF8D3AD6E6E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7440639C-B9A8-4B4D-BBD5-819D0E4DB032">
+                <File Id="fil6DBA66C9253992023C8D527CA40CA29B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\reload.gif" />
+            </Component>
+            <Component Id="cmpDFE22490638DDF363EDAF507F90A4589" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="76888736-24F6-4303-97C4-DFA5A41A1C1E">
+                <File Id="fil128B25D9D49E93EC2A106A7E6C7056B4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\remote_browse.gif" />
+            </Component>
+            <Component Id="cmpCAE00F20A7A53B0C4BE4AFCF100A1C91" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D9421E3E-76B9-43AC-AE70-5822492D244D">
+                <File Id="fil5B862A920F46534E70A48D10A9B9BE68" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\remove.gif" />
+            </Component>
+            <Component Id="cmpC98F08D754AB9071CAA76609ADA1A632" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="4D750757-5E48-4238-8AAB-A10AFD359149">
+                <File Id="fil9EB7288DFAC6EF14CE4F28F53967E53F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\remove_outline.gif" />
+            </Component>
+            <Component Id="cmpC826B00514FAFA2BB29F464362267F38" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E17D17B7-EF0D-43D0-94E7-8EF71C39B6BE">
+                <File Id="filBAA064B2A61566417642C4946043E22C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\restore.gif" />
+            </Component>
+            <Component Id="cmpF9EC78DF99E7363E572D88F697AA2198" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9A10C878-A9F3-40C3-A90C-19C6AF9E5697">
+                <File Id="fil8E082B5CA78A57FE30602AEF06EF7F35" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\resultsdb.png" />
+            </Component>
+            <Component Id="cmpF150506F8E10F61C41DDCEF01F625BB9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5575367F-9C0D-49CA-8BD9-A63875ABEDE3">
+                <File Id="fil4B34D76F484B6A2C829D0A54E2155EA1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\resultsdb_add.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RESULTSDB_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2466FEB8-4F33-437C-AA94-61BD8F007D46">
+                <File Id="FILE_TESTEDITOR_RESULTSDB_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\resultsdb_running.png" />
+            </Component>
+            <Component Id="cmpA73BE5F214DF68EAB8EE98173FC3E2CC" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E5807AE2-9533-40F0-AE2D-7CDA6E52B51D">
+                <File Id="fil312E6E7817BC12A1F8628CC1D2CFA09A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run.png" />
+            </Component>
+            <Component Id="cmp941299CABAE1FA45D4968B0AF21A4678" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="44937205-0965-4880-B94B-197C832852BF">
+                <File Id="filB8836AE8C25C6CE9D2B3721B86B42EED" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\runs_folder.png" />
+            </Component>
+            <Component Id="cmp05EA11BB62643EAC422C5473D58F1375" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BAA85283-A039-4008-B8E9-4C1E4E7232E0">
+                <File Id="filFDF96A159145DFD9001A8468836060E9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_aborted.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_ABORTED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DC71E2C8-0C96-4760-9C4B-BA2A9BAE219F">
+                <File Id="FILE_TESTEDITOR_RUN_ABORTED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_aborted_running.png" />
+            </Component>
+            <Component Id="cmp67102B52155A2786A8E7B95ECB1D9737" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="0772D4A6-CD7C-4944-B1D1-E06DCC6F9728">
+                <File Id="filE6F4F3BF612A923334BFDDCB2899E6A5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_assembling.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_ASSEMBLING_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="07CF9A6B-B6D3-4670-A76B-11BCF0EE2FD0">
+                <File Id="FILE_TESTEDITOR_RUN_ASSEMBLING_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_assembling_running.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_COMPLETED_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="67826F72-4D84-479B-AD06-17CAD470E58A">
+                <File Id="FILE_TESTEDITOR_RUN_COMPLETED_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_completed.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_COMPLETED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="210C0D71-D57D-44F0-A173-0016EB11FC05">
+                <File Id="FILE_TESTEDITOR_RUN_COMPLETED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_completed_running.png" />
+            </Component>
+            <Component Id="cmp6E4BBCB08614816DF1DCF6B57D14A9AA" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B04DDFBB-A50C-4E52-B24B-C409C4F646C4">
+                <File Id="filE54D9FD7AF26C2E694804F09E77C5F02" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_created.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_CREATED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="93CA867F-AFC9-469E-8F1A-436330B96B0E">
+                <File Id="FILE_TESTEDITOR_RUN_CREATED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_created_running.png" />
+            </Component>
+            <Component Id="cmp5774F28AA4445F604E62ED65D7C4367F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C9E03EDD-0216-466C-968A-A545320221B8">
+                <File Id="fil7C3E1B2C8EBDD51C4EC6DA38C1A9CE82" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_death.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_DEATH_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5FAC77F3-9E01-4246-BDD3-9DD05982D4FE">
+                <File Id="FILE_TESTEDITOR_RUN_DEATH_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_death_running.png" />
+            </Component>
+            <Component Id="cmpF87EDA568B0F1C9F1F5AF00DF50BEE90" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="216CFF2C-F86B-4985-9791-1777592098E2">
+                <File Id="fil71EE55B18F2FC7508A146F55E818701C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_disconnected.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_DISCONNECTED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="66B4EEF2-5345-4031-ADFA-E322157CD683">
+                <File Id="FILE_TESTEDITOR_RUN_DISCONNECTED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_disconnected_running.png" />
+            </Component>
+            <Component Id="cmpFCF62213A7A04B0CBD574356880462DC" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BF38FAEA-3E05-4AC6-AD7F-1BAFAAC5368C">
+                <File Id="filF36DB9CB191BB59FC80EEEEF959A9DF3" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_failed.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_FAILED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="500CA051-A5F3-4962-ADE3-0F9811F415D4">
+                <File Id="FILE_TESTEDITOR_RUN_FAILED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_failed_running.png" />
+            </Component>
+            <Component Id="cmp1364A82D1D9288798132217046B2FF34" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="98D5C761-3D34-4AFB-80CB-7F4422C2DC4A">
+                <File Id="fil50526BCB839A8DD33281D9FA1757EE3E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_finalising.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_FINALISING_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A9EBB960-4EA8-4FEB-8690-1459304CF866">
+                <File Id="FILE_TESTEDITOR_RUN_FINALISING_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_finalising_running.png" />
+            </Component>
+            <Component Id="cmp41FCF5C1989A7CF20924E649F168F2C9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="55CD16A7-EF52-408F-B1AB-6DE1B9DFAD9B">
+                <File Id="fil88BF2508A5E52DB3BB7BA9E5A2ADE62E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_initialising.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_INITIALISING_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="6D61D2D0-1E45-4B2F-AA64-5FD0273B04E7">
+                <File Id="FILE_TESTEDITOR_RUN_INITIALISING_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_initialising_running.png" />
+            </Component>
+            <Component Id="cmp807BF7B39368151BD54CF7976EA25F11" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="381A1EDE-202E-47B5-AC36-2C8AC92721E6">
+                <File Id="filC9CB5C6C2C9949F81596F563D148756E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_running.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_RUNNING_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3CDA6259-41EF-4030-97A2-56924378F819">
+                <File Id="FILE_TESTEDITOR_RUN_RUNNING_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_running_running.png" />
+            </Component>
+            <Component Id="cmp7E18641906A58FB59D16AF76280BCD4F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B9EEED39-55FC-453A-8C54-24A3E3C24D59">
+                <File Id="filA6869528741C4A23B581129F0F636B32" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_stopped.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_RUN_STOPPED_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DDB71F64-1E7C-469D-99EB-1A6B73F8BA9B">
+                <File Id="FILE_TESTEDITOR_RUN_STOPPED_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\run_stopped_running.png" />
+            </Component>
+            <Component Id="cmp804390D2A247B5C05C9FB5E26AA27883" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D5C87098-0AD1-4FAC-AC82-FA08237598EE">
+                <File Id="fil3235F42472297122EA3138254787A901" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\scapa3_test.png" />
+            </Component>
+            <Component Id="cmp3D58001977B41F3E5010652B814EE381" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="70195B55-3CDB-41E9-B7D6-A16CE51AFFAC">
+                <File Id="filB3CF9114FC030C40E047539559BE9CE5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\scapa_technologies_logo.gif" />
+            </Component>
+            <Component Id="cmpB0951A5E6FE0D218A14C93087AC67E7A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B266AD87-F21A-4ABA-8F39-D5A4C98A1495">
+                <File Id="fil41DE9914CE305B255AC19F7CD3A209E5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\scenario.png" />
+            </Component>
+            <Component Id="cmp239E2CB9F506D8544018BD2F13A98AF8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="99F9866F-526F-41B0-B6A8-38EAF9EC2F1B">
+                <File Id="fil626E32BB39FCA99AF69F9792543A52A4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\scenarios_folder.png" />
+            </Component>
+            <Component Id="cmp77C5D43036BD5A09B743E74A421C417C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="43386680-EBF0-442F-99D4-4C3E35A4A078">
+                <File Id="fil4EA121EEC1366414EBD381EBDD608FED" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\scenario_add.png" />
+            </Component>
+            <Component Id="cmp2D0D794647031BC6C1775C5BC0965BFE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DC196033-B1B2-4E8C-BA3E-493B644CDE0E">
+                <File Id="fil89F6C775C0CB9A6CC2D88D66FC9BCECB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\script.png" />
+            </Component>
+            <Component Id="cmpB1D84D2AF985D0875D47E362C6E9E758" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="71EE55D6-CC56-407D-AEFD-DD2E31990C3B">
+                <File Id="filAA4907412E7D0C464FB676CE49823C45" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\script_32.png" />
+            </Component>
+            <Component Id="cmp92556918B54AA1AE41F0742DED46F88B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FBAC0F2B-5357-4B92-A707-D1376B8E87B5">
+                <File Id="filDAD8F4D38358512364B2CCF462107B09" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\search.gif" />
+            </Component>
+            <Component Id="cmp14CA89CF7D1D8550B27ABE996C96D512" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BD73060B-16EB-4E33-85C9-885D158DA263">
+                <File Id="fil0B54CF33C821772C4EA4E26E74BFDE05" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_add.png" />
+            </Component>
+            <Component Id="cmp7B0760C96CE5C7682B221AC6B6149019" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="376089F1-7D40-4135-93A7-9D06B10B69BF">
+                <File Id="fil23C85291970D3E3FACA455169629EAB0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_component_closed.png" />
+            </Component>
+            <Component Id="cmpE5A375B0543AB1D4DD6A263CBF07C0CB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="96D6C6E3-CB68-449F-A872-CB1D926C8E50">
+                <File Id="fil9486F0A21DF793BF39A37F12C2EBC539" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_component_custom_closed.png" />
+            </Component>
+            <Component Id="cmpBB3AD964A077179140BD5BAA69B6E332" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A7B960E7-C187-458D-9258-2F0A6A1D8FBC">
+                <File Id="filA9555F52669E84C1D67716AE7865FB77" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_component_custom_open.png" />
+            </Component>
+            <Component Id="cmp7E53E500915D74758374BC3C85310109" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="03165941-26C0-415B-B001-655F495DB1FD">
+                <File Id="fil4F7DD862A8BDEE74ACF308B8E56E69A1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_component_open.png" />
+            </Component>
+            <Component Id="cmp0B50176C98C123FDA7AF3A14CF3D45C4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="95D348B1-02B9-4A43-BF0B-E6B116596355">
+                <File Id="fil33FBF80E4D4B28D1391F151158305ABE" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_start.png" />
+            </Component>
+            <Component Id="cmp1B3EABAA4A6D433D7C5AFA44B0BA33F8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A35A4888-6770-4D32-A009-EB82910F1D0C">
+                <File Id="fil07D0F46F630F1A1FE5EE7A949F93B8C4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_test_closed.png" />
+            </Component>
+            <Component Id="cmp389A0AACC39D3C7C5740184F72D7104F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3F799BF9-7A67-4F8F-8A91-32ABC6D50866">
+                <File Id="fil7A5F9A954183C9BE451CD1971DC1EA3D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_test_custom_closed.png" />
+            </Component>
+            <Component Id="cmp68A22BEEC8A3147F556C0288F9E80F18" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2C098514-4DD0-4794-9993-1F9E33BDCE66">
+                <File Id="fil94519FB0B05020E4615B499EF4F8B609" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_test_custom_open.png" />
+            </Component>
+            <Component Id="cmp964A53F619706C8B010732E4F9AC31C9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B54ACD0B-0CB9-47AB-88CF-9A2D1999A30B">
+                <File Id="filB2BDCF8D476981E1674D0D69A9CB2247" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\segment_test_open.png" />
+            </Component>
+            <Component Id="cmp6F43E6552C0F3E101EDC1EAA284ABDAD" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="34E26ADA-9F42-4366-AE9F-96552E086793">
+                <File Id="filC9485C486F5760AB90C8EE01B2B9A3AA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep.png" />
+            </Component>
+            <Component Id="cmp5C49108B69A792930B5D25D12631B689" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="76A73276-CD89-46A7-A459-8584E64BEF3D">
+                <File Id="filFDB61542CB1E704C111489AC08B35B2D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleeps_recreate.png" />
+            </Component>
+            <Component Id="cmpD28A59A3197C76A46A96F36B345BC5C7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="853A3070-253C-42B7-9A82-C2D3E6234BB4">
+                <File Id="fil8C67B8549BA4B8005A1FF03E2D4B7D8C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_add.png" />
+            </Component>
+            <Component Id="cmp7FF68A06B733F2C26E7F84256880AA93" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F7E2D61E-BBEB-4246-9A22-D1688CD7440A">
+                <File Id="filBDA48ACC5C167CD55F481D87EED865E9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_delete.png" />
+            </Component>
+            <Component Id="cmpD7D1CEFEF715CB27DFE0FD98D2CAE8F4" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E3B27C31-EF26-490E-9A17-6E84A7C61076">
+                <File Id="fil078CB08562848F331C72A5CC263734B9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_insert.png" />
+            </Component>
+            <Component Id="cmpD36C1F18C08E6F700675C2DD1C8E45F1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="183C1EB5-AF19-4C7B-ACF9-241A3992F17A">
+                <File Id="fil3CF4A7DA51070A9C9B1C75A119FA1E87" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_merge.png" />
+            </Component>
+            <Component Id="cmp998A1BA2539F1AD04ED85FEEF6E1AFC6" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8815827D-0CD5-47CD-B809-126D90C388EA">
+                <File Id="filC8CDCBCA23BB4E6A7B58379607010FF1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_parameterised.png" />
+            </Component>
+            <Component Id="cmpA0C47FD2BFEDD996494A7EF98ABC6338" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="11353942-BF5A-4257-8C14-2500E8E0B882">
+                <File Id="fil768FA2212AF916B3F5176773AEA8A504" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\sleep_variants_generate.png" />
+            </Component>
+            <Component Id="cmp0D0960BFDA7FB0BFB160DA0425500567" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DDF7C8BE-83B1-4011-B2D9-65029335D24D">
+                <File Id="fil7BA7C26F531FB029463CBA48151A5856" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\snapshot.png" />
+            </Component>
+            <Component Id="cmp47C4F33012BF9A99B108986084276D5D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C47C4B46-5CE1-4A30-A53D-D60B26BE2F3E">
+                <File Id="fil0BC3650138FC536D053C9CCEF5296F4A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\snapshot_legacy.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_SNAPSHOT_RUNNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8521F72A-2F9E-4D36-8CC5-D423151AACBB">
+                <File Id="FILE_TESTEDITOR_SNAPSHOT_RUNNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\snapshot_running.png" />
+            </Component>
+            <Component Id="cmp9269C01AAC1DEC9D907847C263ACB3DA" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="38084627-D170-4CB3-B396-88CC8AF620C6">
+                <File Id="fil6782F4D15F6EFEBF360F92DD4C3ACF5B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\square.GIF" />
+            </Component>
+            <Component Id="cmp98C09C111FFCC025FC0095D1A2BCBF64" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FE0ABF89-8DD9-4C0E-8806-74BB9C11102A">
+                <File Id="fil8F31B4E30151A4EB40B5012084B24E8E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\stop.gif" />
+            </Component>
+            <Component Id="cmp7899145497DC7DB7837623923EEA58FB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CFFE42EB-01D1-463E-A767-92419933D223">
+                <File Id="filDED353079584DB03290CC132976CE2C9" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\stppdb.gif" />
+            </Component>
+            <Component Id="cmpF3F9819F4DB33FA4BF373AA8AE0F6E4A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B11EAEC5-6D22-4028-8378-4502CDD69529">
+                <File Id="filC4329431E457612247EFE1ACA278005B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\stppdb_live.gif" />
+            </Component>
+            <Component Id="cmpD4E17ECC6B3CBB7B4916813D60BD0A34" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BFC085FE-1DEE-4197-A121-5022544CE9BD">
+                <File Id="filE928F486FAC353D555F2544991F0B84C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\subsequence.png" />
+            </Component>
+            <Component Id="cmp8124C0E841490370EBBFCA4FCBDC5DEE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="78888B4A-F342-45CF-BE21-3E0E3EA3A305">
+                <File Id="fil55B7777B45F071C617788E7EFDF6DFDF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\subsequence_add.png" />
+            </Component>
+            <Component Id="cmpF06352127145B10F60612BA6A40813DE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A2E2C31A-531C-4884-A469-36BFD4B396D1">
+                <File Id="filEFC4A22E7637B49BD7BEE18320C34674" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\subsequence_start.png" />
+            </Component>
+            <Component Id="cmp21FCD844649D3A4E0230A9F4A86BE71C" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F1E8A4CA-7724-4325-B16A-50889D342478">
+                <File Id="fil690F5B3647BF1429F33E80152BDFB474" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\subsequence_stop.png" />
+            </Component>
+            <Component Id="cmp19F0FA4E7E6B0208F7564B008E1C055D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7B7F88AB-2AA1-485E-B530-FD31A6D4E7A3">
+                <File Id="filA04EB266CB7ACE6FC66F05DB15F65E23" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\system.png" />
+            </Component>
+            <Component Id="cmp3E463C5F91347C6BC3B286EA3867EC2E" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CD2E952F-B867-4ACD-B6D7-7B3D837FA33A">
+                <File Id="fil8D1CB754CA026470A72F5B870B722F1B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\table.gif" />
+            </Component>
+            <Component Id="cmpB911BC2E458BAA1DCE038C1DD80F7352" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5FB97DE2-141A-4038-9C37-2696F9C68517">
+                <File Id="fil5F62A2F8A1B6879B6FF9005D632E4BC5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\tasksplit.gif" />
+            </Component>
+            <Component Id="cmp9DBFEF723AAB0AF4E913866E7861FBB7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="87B86740-4313-4F28-9317-3833DD540E20">
+                <File Id="fil8032D9DDD58D042DB254708C3AD6038A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\test.png" />
+            </Component>
+            <Component Id="cmp73000168724B79C5F800A83016E7ED0F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="20709442-3E22-4A5A-8D12-F011F3D37FF8">
+                <File Id="fil6FDD7958CCDB386F1E75EE8B3E9215F8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\tests_folder.png" />
+            </Component>
+            <Component Id="cmpC47D718DA0B904A4F91E75DCDCB51D2F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3E21FE53-7797-470C-9B05-DC47C82ACA24">
+                <File Id="fil9BFDD0EC3F9C7AE98A5F90CF16C6E26C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\test_add.png" />
+            </Component>
+            <Component Id="cmp77835B969070FF7AEE5D65AB636708C9" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DA383E42-4EFE-4539-BD22-F903A35D5384">
+                <File Id="filD64AD27BF271097122A7AB8103FBD867" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\text.gif" />
+            </Component>
+            <Component Id="cmp19EE5C58803EB601BCA81EEDD21ECB3D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="24F1BD35-3395-430C-80CD-2D62D610256D">
+                <File Id="filC5385882D5D510E962F26036A6601E76" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\throughput.png" />
+            </Component>
+            <Component Id="cmpE9CAB4DC13340EA57F8EE5D483097719" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="73259AC9-B562-46B6-BF94-CFF90169815C">
+                <File Id="fil2B32555880228D5E7DE3BBD3F4466057" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\throughput_finishing.png" />
+            </Component>
+            <Component Id="cmpFE3B1F5B67302B19DFF34CD66A114D41" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A7A9B3EF-32F7-4083-AB18-3AEB664C25C1">
+                <File Id="fil573B2E4ACF75BEC97A50AB88E34E54B7" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\throughput_starting.png" />
+            </Component>
+            <Component Id="cmpBEEF168B081F906CB9E31C8FA8D93AAB" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="67CFE748-6DE2-4DB1-98D3-9D74A1E237C1">
+                <File Id="filE096797A1375ED59F661108DCA6166E4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\tick.gif" />
+            </Component>
+            <Component Id="cmpED20F1EC96E38770C7D2A16EBB9695A5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E8FC9CD5-1865-4698-A93F-DF9AB3AC4F1D">
+                <File Id="filF5202F1C46E9E0CD8C750E107D1A7B4E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer.png" />
+            </Component>
+            <Component Id="cmpB72F3264D493B18F3EEF06433ADBE310" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7586CE23-D0D3-45F2-A850-CAC2E3560823">
+                <File Id="filC452D96EE159B0EC2AAD389509446597" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timers_generate.png" />
+            </Component>
+            <Component Id="cmp48B78DA03D6605D93A374B5BD229A4E7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="911977BD-451C-4C7E-89D9-A3E5200E3A5D">
+                <File Id="fil29FEE3E6D5A274FDAD41214C9498633F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_add.png" />
+            </Component>
+            <Component Id="cmpC3F6BBEDCCAB9FC8D4742D61CEB0EBBE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C45D04B8-2143-4B0B-A165-4F55CD884D8F">
+                <File Id="fil61D80CCC105117C46E2E61E90EEE1340" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_delete.png" />
+            </Component>
+            <Component Id="cmpD3A11EF6AB02EAE427C93CA028489B5D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3132A8FC-5ECE-411D-9E4A-B3AD191D9770">
+                <File Id="fil4356A2C9311F00501FAE6961E85A7B5C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_start.png" />
+            </Component>
+            <Component Id="cmp31E1E04AED12346F2463A7247AA2D126" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="7244B1E1-262D-453E-9526-8438B6F79F22">
+                <File Id="fil9D888CB313B2B13F1E703711F485533F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_stop.png" />
+            </Component>
+            <Component Id="cmp352BAE42574F46BFF25B14F70BFBE27D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="746F4C01-055E-4B25-A279-E7CBD48EBF93">
+                <File Id="fil3910BCE94ABC54B8C029F3CAE6604B31" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\tree.png" />
+            </Component>
+            <Component Id="cmpF9886ED09851D543E7E0BD2464EC3794" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="093091A7-5928-433D-BFDC-0412BA19348D">
+                <File Id="fil5A4F8CBA3CD369252933B597B155CFE6" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\unknown.gif" />
+            </Component>
+            <Component Id="cmp62397A4C506D46C9057986B06D923A00" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8897266F-4631-4F89-97C0-1D0E64D18F1A">
+                <File Id="fil1F55268F4CB755D4C71B2D573E607AE3" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\valid.gif" />
+            </Component>
+            <Component Id="cmpFD292BBEDF76A3EE1D2AF8C16F269F65" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="AC51D178-8346-486C-A024-47E424DA91DB">
+                <File Id="fil7904A7A091BFD942034A1B7D748C2791" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\vdi_32.png" />
+            </Component>
+            <Component Id="cmp53D54A3CCE9C974933082A5305E936BA" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="19A06DA8-B3D8-48DA-BC22-5CA30389661C">
+                <File Id="filD60663E861C132F3967B87A6EB33D482" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\vmware_32.png" />
+            </Component>
+            <Component Id="cmp829EFD2346F48E32CBAEE97DC64BF7E3" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B3553568-E2EA-4B78-82AC-ACD42F7F4133">
+                <File Id="fil1808DEDE4ED26BA40D8AB1EE0EF08C52" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\web_32.png" />
+            </Component>
+            <Component Id="cmpDA5F342132DC9FE677F58BAD98FE68A5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="63A72756-D7DA-4F3A-A8A1-BAF662278FED">
+                <File Id="fil054E9DD6A5315F09855DB1C2EEB75E93" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\windows_host.png" />
+            </Component>
+            <Component Id="cmpE25C84D0FFE3AAAC31AC7C389945C420" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="AC15727A-0968-46EA-8B8A-A5372CA7EE43">
+                <File Id="fil8E20AC1EF35D7A721C67BF57AB6D9D3E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\windows_instance.png" />
+            </Component>
+            <Component Id="cmpEEF817A0C76E33155B5D86A2F71B6360" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="21BDD58C-D74E-4E4A-A31E-E71399B58AA1">
+                <File Id="fil53381C243822ABC5A2266C3005949C4A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\windows_object.png" />
+            </Component>
+            <Component Id="cmp1BFC93DD069E8350ECF4926A04C36316" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="15B0A24A-0AD0-43CA-9522-C714DE2B82CE">
+                <File Id="fil005C5874A723AA9B85C62B2A02BEC19E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\workflow.png" />
+            </Component>
+            <Component Id="cmp09862020637DEBA1C0CA7E8EA846D2F5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FE539CE2-1585-404D-B2FC-70B3BC570AFA">
+                <File Id="fil9A87062B8B3F168B942998086E864E82" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\workflows_folder.png" />
+            </Component>
+            <Component Id="cmp487D44F3EF95AFD92530EE306A6598CE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="8BA4A2C4-21CB-4C06-AB42-B2CDBD5798C7">
+                <File Id="fil76A17FB8ABB497F0F72760281363EFEA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\workflow_add.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_WORKFLOW_ERROR_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="A6D1BAFF-7EB2-469B-A8C9-8B60B87B10BD">
+                <File Id="FILE_TESTEDITOR_WORKFLOW_ERROR_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\workflow_error.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_WORKFLOW_WARNING_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BBBEC8D6-A330-4545-91F8-B9705BFB59AE">
+                <File Id="FILE_TESTEDITOR_WORKFLOW_WARNING_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\workflow_warning.png" />
+            </Component>
+            <Component Id="cmp5939A6D854836B0829185D98EF59E988" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="BCCB035E-4FB0-4FFC-A4E8-7FB8C2B5E546">
+                <File Id="filD39BEC632D1BE75C75EABF9E24F77A6C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\xml.gif" />
+            </Component>
+            <Component Id="cmp72D9B260C8BC0F66477E4EF8F9FE9F9E" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="28EEDCB0-4416-46C1-BCFE-19F0B91501C4">
+                <File Id="fil6D2BC261C2970F1004275688BD7DC4FA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\Controller.png" />
+            </Component>
+            <Component Id="cmpE65554DB9AE795E6B4161D59718AD4E2" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="27C8135B-85D0-4505-A28F-F8E237A9D1F1">
+                <File Id="fil86079F04C2E5201268F76616792EB3BA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ControllerSnapshotQuery.png" />
+            </Component>
+            <Component Id="cmp6C273DCE545FB64FEAC55183A4C44A77" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="C330C73A-D054-48CD-ADF3-F6D19C5D1ADE">
+                <File Id="filE717ACE52D43C48FE01EBBA592BF7029" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\EngineRuntime.png" />
+            </Component>
+            <Component Id="cmpDE079B7DE4257978996B114D0F4EB5A2" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="1A4B3594-BB52-4A62-92F2-F90A4356F349">
+                <File Id="fil15C82DDBC34C8114C529333079171664" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScapaAPI.png" />
+            </Component>
+            <Component Id="cmp733466561F5704D4D57725AF4FA06496" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="794DF1B1-11E8-49B7-8EEE-2E3D1E4469AE">
+                <File Id="filCCC7BADFD476C950CAAB4AB828A305F8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScapaConsoleArchitectureDiagram.png" />
+            </Component>
+            <Component Id="cmp97FFDF4F7A746E304731CEC1E93A56A0" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="CB7971B2-CDD6-4352-8B31-BFAEC7285792">
+                <File Id="filBE71AE060B3CF52B60FBC4E3E9B2C7B8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScreenShotConsole.png" />
+            </Component>
+            <Component Id="cmpC894E0C407D16B2619DA1588AABAAB06" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="350FED32-37E7-4E91-9255-87C95599D48B">
+                <File Id="fil11562B5A5CAFFDFAC940E590F37AB75C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScreenShotTaskEditor.png" />
+            </Component>
+            <Component Id="cmp5EC9F45466A82D7685B917751EE2D74F" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="4F33BC3A-13E2-44B8-896C-9CD15C81EF13">
+                <File Id="fil67FAADBF1FDF2F90E3F7E388776DE299" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScreenShotThinClientTaskEditor.png" />
+            </Component>
+            <Component Id="cmp761E346759532BA3CC73E11969A00F32" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="0C8D23B2-CBB9-4E80-A7F7-79704B7FC291">
+                <File Id="fil62F775F8F970A645903D3612E0D5109F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ResultsDatabaseSchema.png" />
+            </Component>
+            <Component Id="cmp3CD50B3B5DCDDF7FEAA7EE279EB6BF4D" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="840C7974-B12E-4A78-9919-47CAD80D7E63">
+                <File Id="filA9EA9BB952E0A9D0E6675CF0D7889F98" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\TestComponent.png" />
+            </Component>
+            <Component Id="cmp7E5BB2F0D9AD12F2B5D7DCF1849A8FB1" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="B674DB73-214B-4F54-AED4-A604CDB84D97">
+                <File Id="fil3FB8492CE59BFE0E20DAE94AB0920B88" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\TestController.png" />
+            </Component>
+            <Component Id="cmp466CE21238C03D4DDE5EE6557FF06A5B" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="32BFC896-1D34-45D9-A6A9-F55E1A552EAC">
+                <File Id="fil5764E2F672299C581C269E997EC6563C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\TestControllerQuery.png" />
+            </Component>
+            <Component Id="cmp4E442751C7D363527A38D135E92BFD35" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="33826296-D052-4905-9528-B81851B64418">
+                <File Id="fil4637A58A735C25C37C6A03F8504921A4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\The4Layers.png" />
+            </Component>
+            <Component Id="cmp67F1CD7A4FE0B67F70A57B0DC2A04598" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="17730419-01B8-4C3C-913F-E6D5B8CE75A9">
+                <File Id="filBB253CA0CE226AEDAB9B9E0001E0A9A1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientCitrix.png" />
+            </Component>
+            <Component Id="cmp11EDD5CB8CDD4C933C3F764BE0AF6C7C" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="1B5DFCDB-5536-4558-AEF5-A8C3319328DA">
+                <File Id="fil46A4CCAF509E798F12481DDC6921EA97" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientMSRemoteDesktop.png" />
+            </Component>
+            <Component Id="cmp84EDEF4CF504E7820F139B1F11C9967B" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="E95DB79A-0796-4464-B763-BF68D102B209">
+                <File Id="fil64E80701779E3FDCEFCDCA215EAA9530" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientScapaSocket.png" />
+            </Component>
+            <Component Id="cmpB9FF1E1AF403354CDC6D4C9EF9516D02" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="949923B9-4155-4111-A19F-C96D6298332F">
+                <File Id="filA17BCBF449BB8903603E05B02B34FB91" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientVDI.png" />
+            </Component>
+            <Component Id="cmp5045F48AFD3D09D53575627B446BF2D6" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="7A78A0A3-D178-4804-92F7-CD4CFC9E1963">
+                <File Id="filFE47A23A9324A1F13D930350E7C2CEB8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientVMWare.png" />
+            </Component>
+            <Component Id="cmp62FFC3C1A10E9542756D0A117C95B551" Directory="dir81BDDE930799863932E3ADCEE99E43E0" Guid="51E408E9-B5D6-493A-9CC4-4DFCFE96A8E8">
+                <File Id="fil67A393A21BD13867C879D5D7ADC5540D" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\META-INF\MANIFEST.MF" />
+            </Component>
+            <Component Id="cmpF345698256A0B4B75D00BDDFDC65D592" Directory="dir2F0E8066C1B3A42A636633342FDAC37F" Guid="266C11DF-786B-4E8B-95C4-B5F76AA2EC61">
+                <File Id="fil4B552228623699E4D3E7988B341DED4B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\runtime\testeditor.jar" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir3256D7CE9683CF1AFAE7E91FA32B1E96">
+            <Directory Id="dir2F0E8066C1B3A42A636633342FDAC37F" Name="runtime" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir55E6EA2DB8A557777ED66FB514A0BD5E">
+            <Directory Id="dir44DA76DED1EE183AC19CF3D83B0A5953" Name="full" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir3256D7CE9683CF1AFAE7E91FA32B1E96">
+            <Directory Id="dir55E6EA2DB8A557777ED66FB514A0BD5E" Name="icons" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir44DA76DED1EE183AC19CF3D83B0A5953">
+            <Directory Id="dir58FE47BC266FC7256B816FFBD2CCD255" Name="core" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir44DA76DED1EE183AC19CF3D83B0A5953">
+            <Directory Id="dir650E61B7FFEB6BB60649656B4F74818D" Name="diagrams" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir3256D7CE9683CF1AFAE7E91FA32B1E96">
+            <Directory Id="dir81BDDE930799863932E3ADCEE99E43E0" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

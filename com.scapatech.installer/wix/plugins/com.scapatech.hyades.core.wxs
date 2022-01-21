@@ -1,0 +1,304 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+    
+    <Fragment>
+      <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+        <Directory Id="Dir__PLUGIN_CORE" Name="!(wix.Core)_!(loc.Version)">
+			<!--<Directory Id="Dir__PLUGIN_CORE_META_INF" Name="META-INF" />-->
+		    <Directory Id="Dir__PLUGIN_CORE_APPLICATIONS" Name="applications" />
+			<Directory Id="Dir__PLUGIN_CORE_FOOBAR_PROJECTS" Name="projects" />
+			<Directory Id="Dir__PLUGIN_CORE_ETC" Name="etc" >
+				<Directory Id="Dir__PLUGIN_CORE_SYSTEM" Name="system" />
+				<Directory Id="Dir__PLUGIN_CORE_LICENSES" Name="licenses" />
+			</Directory>
+		    <Directory Id="Dir__PLUGIN_CORE_RUNTIME" Name="runtime" />
+	      </Directory>
+      </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__CORE_Client">
+            <Component Id="Comp__ENGINE_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B3DC0B45-397C-4683-9733-05221A615BB8">
+              <File Id="File__ENGINE_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/engine.exe">
+                <Shortcut Id='Shortcut__ENGINE_EXE' Name='!(loc.EngineShortcutName)' Directory='ProgramMenuScapa' Icon='scapa.ico' Arguments="listener sock,pipe,null" WorkingDirectory="Dir__PLUGIN_CORE" />
+              </File>
+              <RemoveFolder Id='RmvFldr__EngineShortcut' On='uninstall'  Directory='ProgramMenuScapa'/>
+            </Component>
+            <Component Id="Comp__SYSTEM_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="39C01C4D-540B-4B97-9C32-AB5C40242ABC">
+                <File Id="File__SYSTEM_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/system.dll" />
+            </Component>
+            <Component Id="Comp__STANDARD_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0308D136-A233-48B8-9A6C-018E760393B3">
+                <File Id="File__STANDARD_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/standard.dll" />
+            </Component>
+            <Component Id="Comp__COMPONENT_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F0D70196-91D3-4B82-B5A2-DE906E38CF71">
+                <File Id="File__COMPONENT_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/component.dll" />
+            </Component>
+            <Component Id="Comp__ENGINEUTILS_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C9512D0B-CC45-4EFF-83DB-5AD8199C7892">
+                <File Id="File__ENGINEUTILS_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/engineutils.dll" />
+            </Component>
+			      <Component Id="Comp__SCAPAHELPER_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4E7E92E5-E08E-42C9-B41B-1F1011F6FB26">
+                <File Id="File__SCAPAHELPER_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/scapa_helper.dll" />
+            </Component>
+            <Component Id="Comp__SCAPAHELPER_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="75F7FD60-81FB-48C5-B543-FD70DEFF6768">
+                <File Id="File__SCAPAHELPER_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/scapa_helper.jar" />
+            </Component>
+            <Component Id="Comp__XENTOOL_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B5458663-3635-459C-8BA4-F4C12F02E85D">
+              <File Id="File__XENTOOL_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/xentool.jar" />
+            </Component>
+            <Component Id="Comp__SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E82EDD39-19C8-4BDC-949A-D67B490CB92F">
+                <File Id="File__SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/scapaboost.dll" />
+            </Component>
+            <Component Id="Comp__SERVICEINSTALLER_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F093124A-7F3E-4a96-8F12-EF8E36EECE85">
+                <File Id="File__SERVICEINSTALLER_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/ServiceInstaller.exe" />
+				
+				<ServiceInstall
+						Id="ScapaControllerServiceInstaller"
+						Type="ownProcess"
+						Vital="yes"
+						Name="ScapaControllerService"
+						DisplayName="Scapa Controller Service"
+						Description="Test-Management on Scapa Test and Performance Platform"
+						Start="auto"
+						Account="LocalSystem"
+						ErrorControl="ignore"
+						Interactive="no"
+						Arguments="-startservice &quot;[Dir__PLUGIN_CORE]runtime\ScapaController.service&quot;" />
+				<ServiceControl Id="StartControllerService" Start="install" Stop="both" Remove="uninstall" Name="ScapaControllerService" Wait="yes" />
+				
+				<!--
+		        <ServiceInstall
+						Id="ScapaSchedulerServiceInstaller"
+						Type="ownProcess"
+						Vital="no"
+						Name="ScapaSchedulerService"
+						DisplayName="Scapa Scheduler Service"
+						Description="Test-Scheduling used by deprecated GUI of Scapa Test and Performance Platform"
+						Start="auto"
+						Account="LocalSystem"
+						ErrorControl="ignore"
+						Interactive="yes"
+						Arguments="-startservice &quot;[Dir__PLUGIN_CORE]runtime\ScapaScheduler.service&quot;" />
+				<ServiceControl Id="StartShedulerService" Start="install" Stop="both" Remove="uninstall" Name="ScapaSchedulerService" Wait="yes" />
+
+		        <ServiceInstall
+						Id="ScapaEngineServiceInstaller"
+						Type="ownProcess"
+						Vital="no"
+						Name="ScapaEngineService"
+						DisplayName="Scapa Engine Service"
+						Description="Engine-Distribution on Scapa Test and Performance Platform"
+						Start="auto"
+						Account="LocalSystem"
+						ErrorControl="ignore"
+						Interactive="yes"
+						Arguments="-startservice &quot;[Dir__PLUGIN_CORE]runtime\ScapaEngine.service&quot;" />
+				<ServiceControl Id="StartEngineService" Start="install" Stop="both" Remove="uninstall" Name="ScapaEngineService" Wait="yes" />
+				-->
+				
+            </Component>
+            <Component Id="Comp__ENGINE_SERVICE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="CCD1008D-90B9-46a4-80C2-B161CB49064A">
+                <File Id="File__ENGINE_SERVICE" KeyPath="yes" Source="../!(wix.Core)/runtime/ScapaEngine.service" />
+            </Component>
+	        <ComponentGroupRef Id="CompGrp__Java_HTTP_Client"/>
+          <Component Id="FOOBAR_PROJECTS_Permission" Directory="Dir__PLUGIN_CORE_FOOBAR_PROJECTS" Guid="61A6B99A-BB12-4EA5-A9A9-9C34AD4836C7">
+            <CreateFolder>
+              <util:PermissionEx User="Users" GenericAll="yes"/>
+            </CreateFolder>
+          </Component>
+          <Component Id='Cmp__RemoveFooBarProjectsDir' Directory="Dir__PLUGIN_CORE_RUNTIME" Guid='532F9C30-F75A-45D2-9A62-D167880DA03C'>
+            <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="FooBarProjectsPath" Type="string" Value="[Dir__PLUGIN_CORE_FOOBAR_PROJECTS]" KeyPath="yes"/>
+            <util:RemoveFolderEx Property="FOOBAR_PROJECTS_DIR" On="uninstall"/>
+          </Component>
+        </ComponentGroup>
+    </Fragment>
+
+    <Fragment>
+      <ComponentGroup Id="CompGrp__Java_HTTP_Client">
+        <Component Id="Comp__COMMONS_CODEC_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="AACD2089-DAED-4727-B36F-D3DB0593AA23">
+          <File Id="File__COMMONS_CODEC_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-codec-1.4.jar" />
+        </Component>
+        <Component Id="Comp__COMMONS_LOGGING_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6E342775-E62B-4005-9FD0-255B6E1C12F4">
+          <File Id="File__COMMONS_LOGGING_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-logging-1.1.1.jar" />
+        </Component>
+        <Component Id="Comp__HTTPCLIENT_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="8433A7C2-AF6E-4AF1-8DE8-73A9E9F0D599">
+          <File Id="File__HTTPCLIENT_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-4.1.2.jar" />
+        </Component>
+        <Component Id="Comp__HTTPCLIENT_CACHE_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="05AA16D4-D5D6-4C73-BB7A-990B54A37F95">
+          <File Id="File__HTTPCLIENT_CACHE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-cache-4.1.2.jar" />
+        </Component>
+        <Component Id="Comp__HTTPCORE_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="205DB181-DC6D-4591-B423-2954E854DF19">
+          <File Id="File__HTTPCORE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpcore-4.1.2.jar" />
+        </Component>
+        <Component Id="Comp__HTTPMIME_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F4E42C66-A3A4-4248-B158-035CE2DF97BD">
+          <File Id="File__HTTPMIME_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpmime-4.1.2.jar" />
+        </Component>
+      </ComponentGroup>
+    </Fragment>
+
+	<Fragment>
+		<ComponentGroup Id="CompGrp__CORE_Controller">
+			<Component Id="Comp__ENGINE_ERR" Directory="Dir__PLUGIN_CORE_ETC" Guid="AA980925-137C-488d-A9BD-CD7A6C003BE0">
+				<File Id="File__ENGINE_ERR" KeyPath="yes" Source="../!(wix.Core)/etc/engine.err" />
+			</Component>
+			<Component Id="Comp__STANDARD_ERR" Directory="Dir__PLUGIN_CORE_ETC" Guid="80A6F1D7-81B0-4092-99B7-FBD45C05F78A">
+				<File Id="File__STANDARD_ERR" KeyPath="yes" Source="../!(wix.Core)/etc/standard.err" />
+			</Component>
+			<Component Id="Comp__STRESSER_SEA" Directory="Dir__PLUGIN_CORE_ETC" Guid="7241FF65-0B10-4083-9030-D75AED65223C">
+				<File Id="File__STRESSER_SEA" KeyPath="yes" Source="../!(wix.Core)/etc/stresser.sea" />
+			</Component>
+			<Component Id="Comp__APPLICATION_DTD" Directory="Dir__PLUGIN_CORE_SYSTEM" Guid="43720048-6484-4864-B6B7-2E4B6115E9B6">
+				<File Id="File__APPLICATION_DTD" KeyPath="yes" Source="../!(wix.Core)/etc/system/application.dtd" />
+			</Component>
+			<Component Id="Comp__PROFILEHEADER_DTD" Directory="Dir__PLUGIN_CORE_SYSTEM" Guid="424E00CA-27EE-4676-BEF0-733E25BB8E9B">
+				<File Id="File__PROFILEHEADER_DTD" KeyPath="yes" Source="../!(wix.Core)/etc/system/profileheader.dtd" />
+			</Component>
+			<Component Id="Comp__USECASE_DTD" Directory="Dir__PLUGIN_CORE_SYSTEM" Guid="C07DF67D-E3DC-41c7-8DAC-DF6E588AA17C">
+				<File Id="File__USECASE_DTD" KeyPath="yes" Source="../!(wix.Core)/etc/system/usecase.dtd" />
+			</Component>
+			<!--
+			<Component Id="Comp__PROJECT_DTD" Directory="Dir__PLUGIN_CORE_SYSTEM" Guid="973F5419-6436-4a23-9DF3-6D1C13F60650">
+				<File Id="File__PROJECT_DTD" KeyPath="yes" Source="../!(wix.Core)/etc/system/project.dtd" />
+			</Component>
+			<Component Id="Comp__CRIMSON_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6713D522-4FC1-48ed-A943-59B88F80E4CA">
+				<File Id="File__CRIMSON_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/crimson.jar" />
+			</Component>
+			<Component Id="Comp__JAXP_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="468A5249-77EA-45f3-B05C-C6E0246132E6">
+				<File Id="File__JAXP_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/jaxp.jar" />
+			</Component>
+			<Component Id="Comp__XML_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="81E11700-E1D8-4804-9851-BF01836A8718">
+				<File Id="File__XML_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/xml.jar" />
+			</Component>
+      		<Component Id="Comp__SQLITE3_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="7782CB11-E835-45fa-914D-2E87E19AA3B2">
+				<File Id="File__SQLITE3_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/sqlite3.exe" />
+			</Component>
+			-->
+			<Component Id="Comp__SCAPACONTROLLER_SERVICE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="815C5F84-AF47-45cb-9036-FBEDB1019C30">
+				<File Id="File__SCAPACONTROLLER_SERVICE" KeyPath="yes" Source="../!(wix.Core)/runtime/ScapaController.service" />
+			</Component>
+			<Component Id="Comp__SCAPACONTROLLER_STDTMPL_PRJ" Directory="Dir__PLUGIN_CORE_ETC" Guid="BA9A1958-D982-4022-9C52-7E35C6F4658D">
+				<File Id="File__SCAPACONTROLLER_STDTMPL_PRJ" KeyPath="yes" Source="../!(wix.Core)/etc/stdtmpl.prj" />
+			</Component>
+
+    </ComponentGroup>
+	</Fragment>
+  <Fragment>
+    <ComponentGroup Id="CompGrp__CORE_Application">
+	<!--
+      <Component Id="Comp__CORE_PLUGIN_XML" Directory="Dir__PLUGIN_CORE" Guid="D8784FCA-E798-46EF-8389-2CE7DA38848F">
+        <File Id="File__CORE_PLUGIN_XML" KeyPath="yes" Source="../!(wix.Core)/plugin.xml" />
+      </Component>
+	  <Component Id="Cmp__CORE_PLUGIN_MANIFEST_MF" Directory="Dir__PLUGIN_CORE_META_INF" Guid="8015D8AD-58DC-4241-91CF-B9DBF6ED7448">
+        <File Id="File__CORE_PLUGIN_MANIFEST_MF" KeyPath="yes" Source="../!(wix.Core)\META-INF\MANIFEST.MF" />
+      </Component>			
+      <Component Id="Comp__CORE_PLUGIN_PROPERTIES" Directory="Dir__PLUGIN_CORE" Guid="D06BB633-7D2E-4AF9-A1EC-187E7C7888AD">
+        <File Id="File__CORE_PLUGIN_PROPERTIES" KeyPath="yes" Source="../!(wix.Core)/plugin.properties" />
+      </Component>
+      <Component Id="Comp__CORE_OPTIONS" Directory="Dir__PLUGIN_CORE" Guid="BB0B2072-FF1F-4D40-9231-9FA89AA7B2E9">
+        <File Id="File__CORE_OPTIONS" KeyPath="yes" Source="../!(wix.Core)/.options" />
+      </Component>
+      <Component Id="Comp__SCAPA_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="DC41BB9F-E0AD-4EB6-9769-CD2934BF5DDA">
+        <File Id="File__SCAPA_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/scapa.jar" />
+      </Component>
+      <Component Id="Comp__CSVEXPORT" Directory="Dir__PLUGIN_CORE_ETC" Guid="C4C5ABE3-F745-4A1F-BC5F-10120FD651CC">
+        <File Id="File__CSVEXPORT" KeyPath="yes" Source="../!(wix.Core)/etc/csvexport" />
+      </Component>
+      <Component Id="Comp__DATAEXPORT" Directory="Dir__PLUGIN_CORE_ETC" Guid="67CE9B41-5B28-4F8F-89AB-4F135431FBD5">
+        <File Id="File__DATAEXPORT" KeyPath="yes" Source="../!(wix.Core)/etc/dataexport" />
+      </Component>
+      <Component Id="Comp__DATAEXPORT_MYSQL" Directory="Dir__PLUGIN_CORE_ETC" Guid="E79A1C84-2ACA-4F8C-8B5B-3DC2E92C15C8">
+        <File Id="File__DATAEXPORT_MYSQL" KeyPath="yes" Source="../!(wix.Core)/etc/dataexport_mysql" />
+      </Component>
+      <Component Id="Comp__DATAEXPORT_SQLSERVER" Directory="Dir__PLUGIN_CORE_ETC" Guid="44F06B4E-9868-4AE0-9FFB-4DCE0C2E492A">
+        <File Id="File__DATAEXPORT_SQLSERVER" KeyPath="yes" Source="../!(wix.Core)/etc/dataexport_sqlserver" />
+      </Component>
+	  -->
+      <!--<ComponentGroupRef Id="CompGrp__ScapaCoreIcons"/>
+      <ComponentGroupRef Id="CompGrp__ScapaCoreSounds"/>-->
+      <!--
+      <Component Id="Cmp__LibraryProxy_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="590DDB48-737C-4028-9038-9DE30DC663B3">
+        <File Id="File__LibraryProxy_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/LibraryProxy.exe" />
+      </Component>
+      <Component Id="Cmp__DCPerfmonProxy_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0B0E2828-5CF0-429C-A4FB-752B4A5EB8F0">
+        <File Id="File__DCPerfmonProxy_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/DCPerfmonProxy.dll" />
+      </Component>
+      -->
+      <!--
+      <Component Id='Comp__CSLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='517B02A2-3EBA-4884-B7C8-411E82DA43B9'>
+        <File Id='File__CSLAUNCHER_EXE' Source='../!(wix.Core)/runtime/CSLauncher.exe' KeyPath='yes' />
+      </Component>
+      -->
+      <Component Id="Cmp__SniffService_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E11F358B-F062-4670-910A-C0E2236E9177">
+        <File Id="File__SniffService_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/sniffservice.exe" />
+        <ServiceInstall
+              Id="ScapaCaptureServiceInstaller"
+              Type="ownProcess"
+              Vital="yes"
+              Name="ScapaCaptureService"
+              DisplayName="Scapa Capture Service"
+              Description="Task-Capture on Scapa Test and Performance Platform"
+              Start="auto"
+              Account="LocalSystem"
+              ErrorControl="ignore"
+              Interactive="no" />
+        <ServiceControl Id="StartCaptureService" Start="install" Stop="both" Remove="uninstall" Name="ScapaCaptureService" Wait="yes" />
+      </Component>
+      <Component Id="Cmp__SniffConfig_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="68AC9569-E605-4DD8-A36E-74D1A1D8F07A">
+        <File Id="File__SniffConfig_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/sniffconfig.dll" />
+      </Component>
+      <Component Id="Cmp__SniffReg_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="54DEC4F8-1A66-4F21-8825-32C24A7059FA">
+        <File Id="File__SniffReg_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/sniffreg.exe" />
+      </Component>
+      <Component Id="Cmp__SniffShare_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6E7A0836-639C-4A99-8F80-2147B854F4F1">
+        <File Id="File__SniffShare_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/sniffshare.dll" />
+      </Component>
+      <Component Id="Cmp__DllMove_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4602D945-20BC-4CCF-BBF9-BC6A0D9B5112">
+        <File Id="File__DllMove_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/dllmove.exe" />
+      </Component>
+      <Component Id="Cmp__RegAccess_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="2BE0DF4F-D5C4-4440-9233-A15DA5EDA6F2">
+        <File Id="File__RegAccess_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/regaccess.dll" />
+      </Component>
+      <!--
+      <Component Id="Comp__SCAPASCHEDULER_SERVICE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6A1EF66E-ABA5-4FC0-BCBC-C158FD2906CC">
+        <File Id="File__SCAPASCHEDULER_SERVICE" KeyPath="yes" Source="../!(wix.Core)/runtime/ScapaScheduler.service" />
+      </Component>
+      <Component Id="Comp__SCHEDULERINSTALLER" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5D772B31-FF1F-4153-A9F2-4921022FD939">
+        <File Id="File__SCHEDULERINSTALLER_EXE" Name="ScapaSchedulerService.exe" KeyPath="yes" Source="../!(wix.Core)/runtime/ServiceInstaller.exe" />
+        <ServiceInstall
+                Id="ScapaSchedulerServiceInstaller"
+                Type="ownProcess"
+                Vital="no"
+                Name="Scapa Scheduler"
+                DisplayName="Scapa Scheduler"
+                Description="Scapa Scheduler Service"
+                Start="disabled"
+                Account="LocalSystem"
+                ErrorControl="ignore"
+                Interactive="yes"
+                Arguments="-startservice &quot;Scapa Scheduler&quot; &quot;[Dir__PLUGIN_CORE]runtime&quot; &quot;\&quot;[INSTALLDIR]eclipse\jre\bin\java.exe\&quot; -cp scapa.jar;..\..\com.scapatech.utils_!(loc.Version)\runtime\utils.jar com.scapatech.hyades.core.scheduler.Scheduler&quot;" />
+        <ServiceControl Id="StartShedulerService" Start="install" Stop="both" Remove="uninstall" Name="Scapa Scheduler" Wait="yes" />
+      </Component>
+	  -->
+      <Component Id="Cmp__D3_MIN_JS" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D4640373-BCED-4A51-98CE-D77B74DEF61D">
+        <File Id="File__D3_MIN_JS" KeyPath="yes" Source="!(wix.D3Source)/d3.min.js" />
+      </Component>
+      <Component Id="Comp__PLUGIN_CORE_LICENSES_FOLDER" Directory="Dir__PLUGIN_CORE_LICENSES" Guid="2D25392B-C13D-42BB-A3DD-E7D65DF54E94">
+        <CreateFolder>
+          <util:PermissionEx User="Users" GenericAll="yes"/>
+        </CreateFolder>
+      </Component>      
+    </ComponentGroup>
+  </Fragment>
+
+  
+  <Fragment>
+
+    <!-- These custom action don't actually install the Windows services. They just modify the .service files -->
+    
+    <CustomAction Id="InstallScapaSchedulerCommand.SetParam" Property="InstallScapaSchedulerCommand" Execute="immediate" Value="InstallService ScapaScheduler &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="InstallScapaSchedulerCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="InstallScapaEngineServiceCommand.SetParam" Property="InstallScapaEngineServiceCommand" Execute="immediate" Value="InstallService ScapaEngine &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="InstallScapaEngineServiceCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

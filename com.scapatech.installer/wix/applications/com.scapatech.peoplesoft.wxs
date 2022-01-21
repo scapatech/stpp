@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_PEOPLESOFT' Name='!(wix.Peoplesoft)' />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_PEOPLESOFT" Name="!(wix.Peoplesoft)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__Peoplesoft_Controller'>
+      <Component Id='Comp__PeoplesoftApplicationXML' Directory='CORE_APPLICATIONS_PEOPLESOFT' Guid='216FB82C-E3EB-4AA3-A555-A8580A6AE414'>
+        <File Id='File__PeoplesoftApplicationXML' Source='../!(wix.Core)/applications/!(wix.Peoplesoft)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__PeoplesoftApplicationCRC' Directory='CORE_APPLICATIONS_PEOPLESOFT' Guid='C9988B43-C82D-466A-9CF9-2026F5EDBDCE'>
+        <File Id='File__PeoplesoftApplicationCRC' Source='../!(wix.Core)/applications/!(wix.Peoplesoft)/application.crc' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__PeoplesoftApplicationCFG' Directory='CORE_APPLICATIONS_PEOPLESOFT' Guid='A5CB94A7-706E-48F5-AA0C-2CE2AC8D9BB2'>
+        <File Id='File__PeoplesoftApplicationCFG' Source='../!(wix.Core)/applications/!(wix.Peoplesoft)/application.cfg' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__Peoplesoft_Application'>
+      <Component Id="Comp__PEOPLESOFT_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_PEOPLESOFT" Guid="65113011-353D-468F-B38E-BD2D383F7F6A">
+        <File Id="File__PEOPLESOFT_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Peoplesoft)\application.png" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunInstallPeoplesoftCommand.SetParam" Property="RunInstallPeoplesoftCommand" Execute="immediate" Value="InstallConnector !(wix.Peoplesoft) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallPeoplesoftCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

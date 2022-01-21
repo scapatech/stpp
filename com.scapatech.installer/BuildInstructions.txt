@@ -1,0 +1,109 @@
+Follow these steps to create a new Scapa Release...
+
+1. Set Version Number.
+======================
+
+The Scapa version number is hard-coded into quite a large number of Scapa source files.
+
+1.1 To change only the build number, i.e. the last (4th) part of the 4-part version number, only a small handfull of source files need to be modifed...
+
+4 occurrences in "/com.scapatch.product/C/scapaver.rc"
+1 occurrence  in "/com.scapatech.generic.thinclient/c/thinclient_common/Common/logger.h"
+1 occurrence  in "/com.scapatech.installer/wix/Scapa.wxs"
+1 occurrence  in "/com.scapatech.installer/wix/Scapa_en-us.wxl"
+3 occurrences in "/com.scapatech.installer/wix/ScapaBurn.wxs"
+4 occurrences in "/com.scapatech.installer/BuildInstaller.bat"
+
+1.2 To change any of the first 3 parts, all the following source files must also be modified...
+
+1 occurrence  in "/com.scapatech.BirtExporter/src/main.java"
+14 occurrences in "/com.scapatech.console/eclipse/configuration/org.eclipse.equinox.simpleconfigurator\bundles.info"
+8 occurrences in "/com.scapatech.hyades.core/runtime/ScapaController.service"
+1 occurrence in "/com.scapatech.hyades.core/runtime/ScapaScheduler.service"
+3 occurrences in "/com.scapatech.hyades.core/runtime/xentool.jar/META-INF/MANIFEST.MF"
+34 occurrences in "/com.scapatech.product/eclipse/configuration/org.eclipse.equinox.simpleconfigurator\bundles.info"
+1 occurrence in "/com.scapatech.product/eclipse/feature/feature.properties"
+17 occurrences in "/com.scapatech.product/eclipse/feature/feature.xml"
+1 occurrence in "/com.scapatech.product/eclipse/.eclipseextension"
+1 occurrence in "/com.scapatech.product/eclipse/.eclipseproduct"
+1 occurrence  in "/com.scapatech.utils/java/com.scapatech.utils/Utilities.java"
+1 occurrence in "/com.scapatech.console/META-INF/MANIFEST.MF"
+4 occurrences in "/com.scapatech.controller/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.datacollection/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.datacollection.ui/META-INF/MANIFEST.MF"
+2 occurrences in "/com.scapatech.emf.cbe/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.emf.filepager/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.engine/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.help/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.hyades.core/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.hyades.loader/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.logging.remedy/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.reporting/META-INF/MANIFEST.MF"
+1 occurrence in "/com.scapatech.sdom/META-INF/MANIFEST.MF"
+2 occurrences in "/com.scapatech.sgi/META-INF/MANIFEST.MF"
+4 occurrences in "/com.scapatech.testbench/META-INF/MANIFEST.MF"
+6 occurrences in "/com.scapatech.testeditor/META-INF/MANIFEST.MF"
+3 occurrences in "/com.scapatech.ui/META-INF/MANIFEST.MF"
+2 occurrences in "/com.scapatech.utils/META-INF/MANIFEST.MF"
+
+There is a java program (com.scapatech.installer.Versionizor.java) in the com.scapatech.installer project that will automatically modify all (well nearly all, see below) of the files listed in section 1.2 above.
+
+The main method in Versionizor.java accepts up to 3 command line arguments; -version, -build and -loglevel. Argument -version specifies the first 3 parts of the 4-part version number and argument -build specifies the last part (although this last part is not actually used by Versionizor.java yet).
+
+Sample Versionizor command line: "java.exe com.scapatech.installer.Versionizor -version 3.3.2 -build 108 -loglevel 2".
+
+NB: The Versionizor does not yet handle the files "/com.scapatech.hyades.core/runtime/xentool.jar/META-INF/MANIFEST.MF", as well as "/com.scapatech.product/plugin.xml", and "/com.scapatech.product/eclipse/feature/feature.xml". These files must be modified manually.
+
+NB: The version number must be of the form X.X.X.XXX (e.g. 3.3.2.108) - Anything other than single digits for the first three components will break some parts of Scapa (specifically CSLauncher.exe, possibly others?).
+
+
+2. Clean
+========
+
+Delete all existing build components from the workspace.
+
+2.1 To delete all native components (exe and dll files) run the batch file...
+
+	"/com.scapatech.hyades.core/CleanAllC.bat"
+
+2.2 To force a refresh of all java classes, first refresh the entire Workspace and then select Project/Clean... from the Eclipse menu.
+
+Note: Technically, cleaning is probably not strictly necessary.
+Note: After cleaning all projects, some java compile dependencies will be temporarily broken. Eclipse may fix it automatically eventually, but refreshing the workspace should fix it immediately.
+
+
+3. Build
+========
+
+Build all build components in the workspace.
+
+3.1 To build all native components, run the batch file...
+
+	"/com.scapatech.hyades.core/BuildAllC.bat"
+
+After running the batch file (which should take a few minutes) look at BuildAllC.log and scan through it to make sure all projects were built successfully.
+
+3.2 to build all java jar files, run the ant script...
+
+	"/com.scapatech.hyades.core/build.xml"
+	
+	
+4. Build Installer
+==================
+
+Create the Windows Installer Package (.msi file) by running the batch file...
+
+	"/com.scapatech.installer/BuildInstaller.bat"
+	
+Before running the batch file choose where the msi file will be created by editing its last line (specfically the file path specified in the light.exe command's '-out' parameter).
+
+Note: As well as a few warnings, light.exe generates a few non-fatal LGHT0204 errors, which can be ignored. 
+
+
+
+
+
+
+
+
+

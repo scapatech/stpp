@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="dir831E5B0F58526092135A5315C41228A1" Name="!(wix.Controller)_!(loc.Version)" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+      <ComponentGroup Id="CompGrp__Controller_Controller">
+        <Component Id="Cmp__Controller_JAR" Directory="dir0F74B2939D4DB4EE12B253C47428C218" Guid="36D8F31C-1464-48B0-8F45-2BD628B0AF08">
+          <File Id="File__Controller_JAR" KeyPath="yes" Source="!(wix.ScapaControllerSource)\runtime\controller.jar" />
+        </Component>
+      </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__Controller_Application">
+            <Component Id="cmp9019F07665D74DDF5B5D126FBA863CBD" Directory="dir831E5B0F58526092135A5315C41228A1" Guid="0B04DCF2-38B2-429B-BE80-69B394D9ED1F">
+                <File Id="fil93B3ECF6C7C36BEBAED614D9FEC2CD10" KeyPath="yes" Source="!(wix.ScapaControllerSource)\plugin.properties" />
+            </Component>
+            <Component Id="cmpFA3E65A7E486C6EA774F459F62CF8860" Directory="dir831E5B0F58526092135A5315C41228A1" Guid="1C8D7402-8CBD-436B-A690-63EBEB81ACC9">
+                <File Id="fil5E5EEEC6E21AFD65B42ADC4FB56B4F74" KeyPath="yes" Source="!(wix.ScapaControllerSource)\plugin.xml" />
+            </Component>
+            <Component Id="cmp59F7CEC4B6DD03ECD93529ECC7C77196" Directory="dir431C33B8A538CB7CE7907D06EEF2E089" Guid="06B2805D-2382-49CE-A4C9-31EA47A4777A">
+                <File Id="filE16A4A14899EDAEE3D80F648E7752FC3" KeyPath="yes" Source="!(wix.ScapaControllerSource)\META-INF\MANIFEST.MF" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir831E5B0F58526092135A5315C41228A1">
+            <Directory Id="dir0F74B2939D4DB4EE12B253C47428C218" Name="runtime" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir831E5B0F58526092135A5315C41228A1">
+            <Directory Id="dir431C33B8A538CB7CE7907D06EEF2E089" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+    
+    <!-- This custom action doesn't actually install the Windows service. It just modifies the ScapaController.service file -->
+    <Fragment>
+      <CustomAction Id="InstallScapaControllerCommand.SetParam" Property="InstallScapaControllerCommand" Execute="immediate" Value="InstallService ScapaController &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+      <CustomAction Id="InstallScapaControllerCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="ignore" Impersonate="no"/>
+    </Fragment>
+</Wix>

@@ -1,0 +1,207 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_CORE_APPLICATIONS">
+      <Directory Id="CORE_APPLICATIONS_Web" Name="!(wix.Web)" >
+        <Directory Id="Dir__WebCertificates" Name="certificates" />
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_Web" Name="!(wix.Web)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="SCAPA_ALLUSERS_FOLDER">
+      <Directory Id="WEB_ALLUSERS_FOLDER" Name="Web">
+        <Directory Id="WEB_ALLUSERS_CERTIFICATES_FOLDER" Name="Certificates" />
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+  
+  <Fragment>
+    <ComponentGroup Id="CompGrp__Web_Controller">
+      <Component Id="WebApplicationXML" Directory="CORE_APPLICATIONS_Web" Guid="71FCEB77-B79A-4B41-8744-0D3782D12C5F">
+        <File Id="filDD2555B769D6613350C80D62178146EF" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\application.xml" />
+      </Component>
+      <Component Id="cmp764796861EFD8B9739098CE754F1D9B9" Directory="CORE_APPLICATIONS_Web" Guid="5ACAD9B8-886B-4BB9-B328-583F7DA5DDF2">
+        <File Id="fil95A723E4B5A4A9078DB45E74AD7DA9AA" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\application.crc" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="CompGrp__Web_Client">
+      <Component Id="Cmp__Web_DLL" Directory="CORE_APPLICATIONS_Web" Guid="DA55A9A6-DBBE-423E-93D2-549F5E3F0881">
+        <File Id="filA79A5C72D0FCB284412506562D87E956" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\web.dll" />
+      </Component>
+      <Component Id="Cmp__Web_PROPERTIES" Directory="CORE_APPLICATIONS_Web" Guid="96071554-97EC-435D-8BD8-4F5555885496">
+        <File Id="fil420E674724752D8B25327000F7BE3C58" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\web.properties" />
+      </Component>
+      <Component Id="cmp50AD9E034BDA52843DE922B394E3582D" Directory="Dir__WebCertificates" Guid="47D4B5EC-9D32-4C39-8118-163D70A6C346">
+        <File Id="filC9AB0CCDBE2252779995ABCCACEE62EA" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/cert9.db" />
+      </Component>
+      <Component Id="cmp5F7AF1D13204DAF83D46AC444EBEFCC9" Directory="Dir__WebCertificates" Guid="63DD2DA1-50BF-4B48-A6FF-D485DC71BF97">
+        <File Id="fil4CA5A2AA6AEF23F6737FA4CCDEBEECB4" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/key4.db" />
+      </Component>
+      <Component Id="cmp8217C6DFAD403427DBD77AF8795E0430" Directory="Dir__WebCertificates" Guid="AFB3D761-6F73-4695-8FE4-3BC7FB163675">
+        <File Id="filE22C645DD97DCB1C21AB8009AF606EE5" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/pkcs11.txt" />
+      </Component>
+      <Component Id="Comp__Web_AllUsersProfile_cert9_DB" Directory="WEB_ALLUSERS_CERTIFICATES_FOLDER" Guid="AA8F062E-3516-4AF1-A6BB-46EDFD6194D7">
+        <File Id="File__Web_AllUsersProfile_cert9_DB" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/cert9.db" />
+      </Component>
+      <Component Id="Comp__Web_AllUsersProfile_key4_DB" Directory="WEB_ALLUSERS_CERTIFICATES_FOLDER" Guid="FB8B2B5C-7A2C-4997-8BB7-EC374B6E7D55">
+        <File Id="File__Web_AllUsersProfile_key4_DB" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/key4.db" />
+      </Component>
+      <Component Id="Comp__Web_AllUsersProfile_pkcs11_TXT" Directory="WEB_ALLUSERS_CERTIFICATES_FOLDER" Guid="D3A78667-C351-4873-93DA-254B44ED642C">
+        <File Id="File__Web_AllUsersProfile_pkcs11_TXT" KeyPath="yes" Source="!(wix.ScapaCertSource)/cert9/pkcs11.txt" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="CompGrp__Web_Application">
+      <Component Id="cmpAA160654A3CB140068A44229C07DB206" Directory="CORE_APPLICATIONS_Web" Guid="E1FFB38C-10B6-451B-A59B-1F112DAF3309">
+        <File Id="fil2AF69D3B8B9CC9D46E3C112ACE39E003" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\runCertificateBoss.bat" />
+      </Component>
+      <Component Id="Comp__WEB_SNIFFSERVICE_EXE" Directory="CORE_APPLICATIONS_Web" Guid="3226F654-4E35-4A13-B8CD-D65F9A27F66C">
+        <File Id="File__WEB_SNIFFSERVICE_EXE" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)/sniffservice.exe" />
+      </Component>
+      <Component Id="cmp09B238C8780870267BEA8D6EB33FA482" Directory="Dir__WebCertificates" Guid="39915BD4-E1E0-422B-8181-BFED227033C8">
+        <File Id="filD26AF16B7E60F3E309494AF11B7720B4" KeyPath="yes" Source="!(wix.ScapaCertSource)/scapa_key_store.jks" />
+      </Component>
+      <Component Id="Comp__Web_CERTBAK_SCAPA_CER" Directory="Dir__WebCertificates" Guid="148BC2CE-95CE-4330-A4EC-2E1F13B2F451">
+        <File Id="File__Web_CERTBAK_SCAPA_CER" KeyPath="yes" Source="!(wix.ScapaCertSource)/scapaCA.cer" />
+      </Component>
+      <Component Id="Comp__Web_AllUsersProfile_Scapa_Key_Store_JKS" Directory="WEB_ALLUSERS_CERTIFICATES_FOLDER" Guid="6EECE3A4-E2C5-4D7A-A455-7C2287934F25">
+        <File Id="File__Web_AllUsersProfile_Scapa_Key_Store_JKS" KeyPath="yes" Source="!(wix.ScapaCertSource)/scapa_key_store.jks" />
+      </Component>
+      <Component Id="Comp__Web_AllUsersProfile_scapa_CER" Directory="WEB_ALLUSERS_CERTIFICATES_FOLDER" Guid="D7300725-AB51-404D-9F1E-A2F4D63E1EA8">
+        <File Id="File__Web_AllUsersProfile_scapa_CER" KeyPath="yes" Source="!(wix.ScapaCertSource)/scapaCA.cer" />
+      </Component>
+      <Component Id="Comp__TrustScapaWebCertShortcut" Directory='ProgramMenuScapaUtilities' Guid="4ACC4BCF-D280-492E-9A35-4DCB9FAF90DC" >
+        <RegistryValue Root='HKMU' Key='Software\[Manufacturer]\[ProductName]\!(wix.Web)\TrustScapaWebCert' Type='string' Value='' KeyPath='yes' />
+        <Shortcut Id='Shortcut__TrustScapaWebCertShortcut' Name='!(loc.TrustScapaWebCertShortcutName)' Icon='InstallWebCert.ico' Target="[WindowsFolder]System32\certutil.exe" Arguments="-f -user -addstore &quot;Root&quot; &quot;[#File__Web_AllUsersProfile_scapa_CER]&quot;" />
+        <RemoveFolder Id='RmvFldr__TrustScapaWebCertShortcut' On='uninstall' />
+      </Component>
+      <Component Id="cmp83B442E34DB4017B7FD49BA32AD35064" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="7529C518-9300-4830-9D71-F3AE4C4ACBA6">
+        <File Id="fil55A58EB30AED4E7EE7A5EDD54A4987DE" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\add_header.gif" />
+      </Component>
+      <Component Id="cmpCBECEFEDD296CFA779F16CC094889A83" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="A564A0AD-B868-45BD-830F-7A07A360F7F3">
+        <File Id="fil0EB1F4527C029EF1293ECE4FDE86E730" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\browser.gif" />
+      </Component>
+      <Component Id="cmp52038BD9523DC7E4765193C16CCA4AF2" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="12CFA2EE-8616-4808-A0E2-1591D6B090DF">
+        <File Id="fil323F1C00722F19655948B9A182CC8259" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\certificate.gif" />
+      </Component>
+      <Component Id="cmpCB6EFAA738056E3EB0FE13950CE306E5" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="493EFAB2-C822-4419-80BA-94CF60B89146">
+        <File Id="filF76B1E1E789A6C4A6B9144F818A5AB44" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\change_header.gif" />
+      </Component>
+      <Component Id="cmp844AE3E9D9B5FB92595651B5000E6C8B" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="E76206F4-811D-4958-B9C2-96EC6AC2EE09">
+        <File Id="filD2238F58F5EE6C6FC41FCADA12CA6357" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\cookie.gif" />
+      </Component>
+      <Component Id="cmpAD497C7B1476AE0BC9628F9E5B6D3BCC" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="84995F73-66DA-4512-9A12-772C28E45560">
+        <File Id="fil7864E3DD7B34575F9B000F2D91A6DB2F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\equivalence.gif" />
+      </Component>
+      <Component Id="cmp2600CEF666D88B4C96CC38E621973067" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="512209C2-C1BC-49A6-B791-9FC60CC685B8">
+        <File Id="fil53D7856039A9B8AFF3F4F0044BB4D19E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\extra.gif" />
+      </Component>
+      <Component Id="cmp1A312EDB5769E48CC5E26F5550308EC7" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="3C6C7608-0B7B-46F4-8A53-730D72015492">
+        <File Id="filEFC0AE6C0A8B7723FD118864D2B78CE1" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\handle.gif" />
+      </Component>
+      <Component Id="cmp4B77BDD2F6B8C7D49402F08A5E5DF56E" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="9812A9DC-2339-4D4B-9A21-9A18C69F887F">
+        <File Id="filCEDCF183C34841952D16963CA57A8D79" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\http.gif" />
+      </Component>
+      <Component Id="cmpE84D4E9DEA3A871125B6D9AF86D287D9" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="7385A460-705D-4AD4-9F17-D0806CE7C937">
+        <File Id="fil5DC5680B228F438A957B048DAB93BB42" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\importRemedyGUIDVariants.gif" />
+      </Component>
+      <Component Id="cmp4AEB8B4A103EC99E5E5F4213C3016636" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="B5B1E5F7-B25A-4165-B3F8-A75F8987D99F">
+        <File Id="filCCDC1892EEDC860D33DEB23915BC07C3" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\importRemedyServerVariants.gif" />
+      </Component>
+      <Component Id="cmp435717F6947F661148F9E3DFCA00C656" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="82BE4B0D-F862-4341-BB9D-CBFDC3994361">
+        <File Id="fil5058ABDCF74A5ACF850677A3E15A138A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\invalid_certificate.gif" />
+      </Component>
+      <Component Id="cmpAAADBD5305F95A80B0F97B819EF11458" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="65E72246-2460-4ED4-BE74-A0F1D6F933F7">
+        <File Id="fil99E8A53D013C77FD74329970BD75BFED" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\invalid_key.gif" />
+      </Component>
+      <Component Id="cmpFDFC7B8494A2518ECCDDBFB64BBA75D6" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="9FC34814-919C-4C16-A916-999F5AECC32F">
+        <File Id="fil33503694A0A3CB568B150271651AD079" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\keep_host.gif" />
+      </Component>
+      <Component Id="cmpD5636E6BE75CEB9E27FFC2E67A042F59" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="25BB5695-FD38-485C-936A-06655B5013C1">
+        <File Id="filEA32230ED2281BF6645E08BF12989734" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\key.gif" />
+      </Component>
+      <Component Id="cmpC8E87255AA78D6633CE05E46CE128DC8" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="013FE31E-E284-4F27-9292-7A737D221319">
+        <File Id="filBEF6EC3C683061BE9E435A122055BAD7" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\nfuse.gif" />
+      </Component>
+      <Component Id="cmp50EBEDA536FBBD762C24DA6541DC38C8" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="FA95DF24-35AC-41C4-B145-40FFD942228C">
+        <File Id="fil7113F86BBE9C03B72103BA1A9FB38861" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\parameter.gif" />
+      </Component>
+      <Component Id="cmp738D847F73EA366F9C3412ABCCD0259D" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="B66B2779-7DA9-4910-BBAD-B40F87E56534">
+        <File Id="fil0E2E722B50DEDA9234ACDAFE149FC6BA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\preference.gif" />
+      </Component>
+      <Component Id="cmpC958C44566F2D7BB884ADD0EE0643819" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="33C5583B-D456-4CFB-9EE8-5984B0F8F49C">
+        <File Id="filBA4CC160883B7520CEBA2A232943DBCA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\process.gif" />
+      </Component>
+      <Component Id="cmpF416F1E0952C98D717EDC5EF6383521C" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="E9AAA9B5-5396-4022-83B7-C29860D1201C">
+        <File Id="fil039BF209A4828CAAFC598DF0525D671F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\record.gif" />
+      </Component>
+      <Component Id="cmpD07C6F41657A42E653920EA19056B9B4" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="90881C29-EBF5-4462-8611-57D91C0D34BB">
+        <File Id="fil742341270279D4EA1B58412E2BF6D549" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\record2.gif" />
+      </Component>
+      <Component Id="cmp61BE347CF68158E977D9293E9B7FE8C4" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="A44C767C-51AD-474D-A197-3EF2E9144601">
+        <File Id="fil2D95BB9069E24883EEDD281C11BF1583" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\remove_header.gif" />
+      </Component>
+      <Component Id="cmpCB94861921F1D20C6FDC5B790BC0EB84" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="6F5F780F-A085-4A4D-A653-E83FA374B206">
+        <File Id="fil9E9CF50A3506B23DA8F7EAFEB740C2DA" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\remove_host.gif" />
+      </Component>
+      <Component Id="cmpAC509A0E184929EE74C87CCA89FFD3FA" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="BAE854D9-5F8A-427A-9C92-F485E1E17673">
+        <File Id="fil8D1A879DE051FA4D40317A00E6DD91C0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\remove_resource.gif" />
+      </Component>
+      <Component Id="cmp5329EC977D43F2D0760C56503737B5B4" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="43508557-2E37-4C34-878E-C6396EC03336">
+        <File Id="filAB119E3B6586F13906FB8A56C6E44272" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\remove_substring_matches.gif" />
+      </Component>
+      <Component Id="cmp87AC041A60359C6240D5FEAF585BD81A" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="EA466C6A-2918-445E-A528-1FD77B119C50">
+        <File Id="filAEEB67F655534C851DB2A5D88CD2A117" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\resource.gif" />
+      </Component>
+      <Component Id="cmpC0380A3EB2519D7AC3E49115A7E4F9A4" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="34F29A57-8C74-406C-9DCB-7811C576E3D0">
+        <File Id="fil650062C2825B9C5CE547C3FCD8F566D0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\search.gif" />
+      </Component>
+      <Component Id="cmp23F9FB9290F2C2560BCEF40FD1197C33" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="AAF88E04-AB3C-4D6A-B996-BD7C15FB5FFB">
+        <File Id="filB656C872DD17691B2BDCD3E1E0D1280E" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\soap.gif" />
+      </Component>
+      <Component Id="cmp2858DAE5CFFD1B47072D6C0EE9245D1D" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="9A51F56B-0904-4E16-AB45-6B2CC5A6A5B8">
+        <File Id="fil1A725555D6951A9E676BA6D42579AC79" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\start_timer.gif" />
+      </Component>
+      <Component Id="cmp8D202A9FB65C5B184E5141CBDA711056" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="31448B23-600B-4FA6-9EFF-0AD30BE6431C">
+        <File Id="fil8795284FB73ECBADD24851EF92296127" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\stop.gif" />
+      </Component>
+      <Component Id="cmp87758D9A41A069CCBDD8E6362938D68A" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="9B9EC1F8-576C-43A4-9394-525328E8F407">
+        <File Id="fil71F131DF722E0831C2D72807FFB4E4C4" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\stop_timer.gif" />
+      </Component>
+      <Component Id="cmpE4906EA0EF0B224BC227206442936E5A" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="F6C72708-2D33-40F8-A180-40902DE31F79">
+        <File Id="fil5CA8C32E5BD6CF73BF68525784F0B249" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\wand.gif" />
+      </Component>
+      <Component Id="cmpF05E06032B8C7C7A978CFE5FD1E26826" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="87967A40-9290-4764-AB60-8C2B76301240">
+        <File Id="filA2F2ADBF4B3C72AA73D78B760D66B40C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\web.jar" />
+      </Component>
+      <Component Id="Comp__WEB_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="01BBCC71-6E90-48CA-993A-7D2512BE2058">
+        <File Id="File__WEB_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\application.png" />
+      </Component>
+	  <Component Id="Comp__REMOVE_PARAMETER_GIF" Directory="TESTEDITOR_APPLICATIONS_Web" Guid="67A34C23-643C-498A-A7B2-1A7FA100D0D0">
+        <File Id="File__REMOVE_PARAMETER_GIF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Web)\remove_parameter.gif" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunInstallWebCommand.SetParam" Property="RunInstallWebCommand" Execute="immediate" Value="InstallConnector !(wix.Web) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallWebCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="InstallWebClientCommand.SetParam" Property="InstallWebClientCommand" Execute="immediate" Value="InstallWebClient web &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="InstallWebClientCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

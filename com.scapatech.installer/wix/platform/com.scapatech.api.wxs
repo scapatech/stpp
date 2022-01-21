@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='INSTALLDIR'>
+      <Directory Id='SCAPAAPI' Name='scapaapi'>
+        <Directory Id='SCAPAAPI_SAMPLES' Name='samples'>
+          <Directory Id='SCAPAAPI_SAMPLES_AUTOIT' Name='AutoIt' />
+          <Directory Id='SCAPAAPI_SAMPLES_JAVA' Name='Java' />
+        </Directory>
+        <Directory Id='SCAPAAPI_SDK' Name='sdk'>
+          <Directory Id='SCAPAAPI_SDK_INCLUDE' Name='include' />
+          <Directory Id='SCAPAAPI_SDK_LIB' Name='lib' />
+        </Directory>
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ScapaApi'>
+      <Component Id='Comp__SCAPAAPI_DLL' Directory='SCAPAAPI' Guid='A2440C69-AE4C-4BF8-AAA7-EBCA98000BE4'>
+        <File Id='File__SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SCAPAAPI_LIB' Directory='SCAPAAPI_SDK_LIB' Guid='2CCB0D24-1631-4E5A-BAF5-B80DA6A836E4'>
+        <File Id='File__SCAPAAPI_LIB' Source='../!(wix.ScapaApi)/runtime/scapaapi.lib' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SCAPAAPI_H' Directory='SCAPAAPI_SDK_INCLUDE' Guid='A84170F6-C3B1-47AA-A9EE-1AC809BDDCD6'>
+        <File Id='File__SCAPAAPI_H' Source='../!(wix.ScapaApi)/c/scapaapi/scapaapi.h' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__System_SCAPAAPI_DLL' Directory='SystemFolder' Guid='33600BC3-CE77-4EC8-9126-3C9F0526E3CC'>
+        <File Id='File__System_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SCAPAAPI_JAR' Directory='SCAPAAPI' Guid='0216B279-24DD-42E5-A478-D038F6E5B721'>
+        <File Id='File__SCAPAAPI_JAR' Source='../!(wix.ScapaApi)/runtime/scapajapi.jar' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__TASKRUNNER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='4EE6F687-A67A-4E5F-9720-F27DE1980A04'>
+        <File Id='File__TASKRUNNER_EXE' Source='../!(wix.Core)/runtime/TaskRunner.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SNAPSHOTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='2CE7FF88-E820-49DB-B78C-AA0F43A0B25F'>
+        <File Id='File__SNAPSHOTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/SnapshotLauncher.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__TESTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='D440675B-CD91-41D7-A551-66676FDCE665'>
+        <File Id='File__TESTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/TestLauncher.exe' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ScapaApiSamples'>
+      <Component Id='Comp__SCAPAAPI4AUTOIT_EX1_AU3' Directory='SCAPAAPI_SAMPLES_AUTOIT' Guid='0A8BA1D6-7C8E-4A6A-8DD5-7D76E042A19A'>
+        <File Id='File__SCAPAAPI4AUTOIT_EX1_AU3' Source='../!(wix.ScapaApi)/samples/AutoIt/ScapaApi4AutoIt_Ex1.au3' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SCAPAJAPI_EX1_JAVA' Directory='SCAPAAPI_SAMPLES_JAVA' Guid='CC123EF1-DACC-4E68-AB3A-A67A4E944CA9'>
+        <File Id='File__SCAPAJAPI_EX1_JAVA' Source='../!(wix.ScapaApi)/samples/Java/ScapaJApi_Ex1.java' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

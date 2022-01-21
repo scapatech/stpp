@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_ODBC' Name='!(wix.ODBC)' />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_ODBC" Name="!(wix.ODBC)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ODBC_Client'>
+      <Component Id='Comp__ODBC_Wrapper' Directory='CORE_APPLICATIONS_ODBC' Guid='1ADAACED-588D-4201-B6A8-6AA56BD0D614'>
+        <File Id='File__ODBC_Wrapper' Source='../!(wix.Core)/applications/!(wix.ODBC)/odbc.dll' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ODBC_Controller'>
+      <Component Id='Comp__ODBCApplicationXML' Directory='CORE_APPLICATIONS_ODBC' Guid='4ABAF82E-D1BC-463A-BA3B-B728E3DE017D'>
+        <File Id='File__ODBCApplicationXML' Source='../!(wix.Core)/applications/!(wix.ODBC)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__ODBCApplicationCRC' Directory='CORE_APPLICATIONS_ODBC' Guid='A891C4B3-C440-41C4-9475-75732EAD37D5'>
+        <File Id='File__ODBCApplicationCRC' Source='../!(wix.Core)/applications/!(wix.ODBC)/application.crc' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__ODBCApplicationERR' Directory='CORE_APPLICATIONS_ODBC' Guid='76108E8F-B44C-49C8-AD81-957E34B38D11'>
+        <File Id='File__ODBCApplicationERR' Source='../!(wix.Core)/applications/!(wix.ODBC)/application.err' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ODBC_Application'>
+      <Component Id="cmp4B85662B6BBE9262BED1050CC8E1AA2B" Directory="TESTEDITOR_APPLICATIONS_ODBC" Guid="9ECE7CB8-62A3-4004-AD2A-8351FA0AF53D">
+        <File Id="fil4D8E5EF962656A8D099B97990A088835" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ODBC)\equivalence.gif" />
+      </Component>
+      <Component Id="cmp9A052A83AC37E1A34EBE0C1FA2880094" Directory="TESTEDITOR_APPLICATIONS_ODBC" Guid="4B45CA9F-1B14-4D29-A850-A3141C99B8E9">
+        <File Id="filB98C8BBC9CBAA0DBB42C0DC0FE2B8170" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ODBC)\preference.gif" />
+      </Component>
+      <Component Id="Comp__ODBC_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_ODBC" Guid="2B4A59F6-F867-4580-B35A-901DF570E399">
+        <File Id="File__ODBC_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ODBC)\application.png" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <CustomAction Id="RunInstallODBCCommand.SetParam" Property="RunInstallODBCCommand" Execute="immediate" Value="InstallConnector !(wix.ODBC) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallODBCCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+  </Fragment>
+
+</Wix>

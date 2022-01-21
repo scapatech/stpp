@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
+            <Directory Id="Dir__PLUGIN_ENGINE" Name="!(wix.Engine)_!(loc.Version)">
+				<Directory Id="Dir__PLUGIN_ENGINE_RUNTIME" Name="runtime" />
+			</Directory>
+        </DirectoryRef>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__ENGINE_Controller">
+            <Component Id="Comp__ENGINE_JAR" Directory="Dir__PLUGIN_ENGINE_RUNTIME" Guid="A910B542-41AA-4117-96B3-434BD3BB6EAF">
+                <File Id="File__ENGINE_JAR" KeyPath="yes" Source="../!(wix.Engine)\runtime\engine.jar" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+
+    <Fragment>
+        <ComponentGroup Id="CompGrp__ENGINE_Application">
+            <Component Id="Comp__ENGINE_PLUGIN_XML" Directory="Dir__PLUGIN_ENGINE" Guid="0CEDDEAC-DDB3-47af-BDED-A369BB312BD0">
+                <File Id="File__ENGINE_PLUGIN_XML" KeyPath="yes" Source="../!(wix.Engine)\plugin.xml" />
+            </Component>
+            <Component Id="Cmp__ENGINE_plugin_properties" Directory="Dir__PLUGIN_ENGINE" Guid="B1115FE9-DBDE-45B6-B246-EB57C3868825">
+                <File Id="File__ENGINE_plugin_properties" KeyPath="yes" Source="../!(wix.Engine)\plugin.properties" />
+            </Component>
+			<Component Id="Cmp__ENGINE_MANIFEST_MF" Directory="Dir__ENGINE_META_INF" Guid="2DF7DF3E-C7E4-4B88-B948-F1DE04A6FA48">
+                <File Id="File__ENGINE_MANIFEST_MF" KeyPath="yes" Source="../!(wix.Engine)\META-INF\MANIFEST.MF" />
+            </Component>			
+        </ComponentGroup>
+    </Fragment>
+	
+    <Fragment>
+        <DirectoryRef Id="Dir__PLUGIN_ENGINE">
+            <Directory Id="Dir__ENGINE_META_INF" Name="META-INF" />
+        </DirectoryRef>
+    </Fragment>
+
+
+</Wix>

@@ -1,0 +1,228 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <Fragment>
+    <ComponentGroup Id="CompGrp__SSL">
+      <Component Id="cmp2B23177B1884E5277EA31A956AFEB0B1" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4898E382-B7BB-436D-AE7A-F1A83D128E24">
+        <File Id="fil140FDAF03295E2198A4F07453E9F0335" KeyPath="yes" Source="!(wix.NSSSource)/lib/freebl3.dll" />
+      </Component>
+      <!--<Component Id="Comp__NSS_GTEST132_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="55FBAF8C-C5E8-4FB0-9BEA-966BF592841D">
+        <File Id="File__NSS_GTEST132_DLL" KeyPath="yes" Source="!(wix.NSSSource)/lib/gtest132.dll" />
+      </Component>-->
+      <Component Id="cmp22B911EBCC1C7A345D9E0E70CEE8D8B4" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="987F26AE-97B0-4B1E-8CEF-B6FFFDD83F50">
+        <File Id="fil8F5E7EA0C4933F6AB405C925D4136B3E" KeyPath="yes" Source="!(wix.NSSSource)/lib/nspr4.dll" />
+      </Component>
+      <Component Id="cmp38352CDABB365C79C3A754B92D094DAA" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5D118451-7698-4047-B34F-7399B5F81BF4">
+        <File Id="filF6195FFDC7B742D35440489D6F0B3CE3" KeyPath="yes" Source="!(wix.NSSSource)/lib/plc4.dll" />
+      </Component>
+      <Component Id="cmp7B50D4C979CCFAF7C308A7D5C664173B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="893DBEEC-993A-4607-A977-694AF6C00A21">
+        <File Id="fil2A2CADC7B69D7D5C10605E109001C5D4" KeyPath="yes" Source="!(wix.NSSSource)/lib/plds4.dll" />
+      </Component>
+      <Component Id="cmp79F083FEAF1A0EC25B089D569A1EEBEB" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="DA2C169F-46A8-4733-AC9F-3C6B945EC0E9">
+        <File Id="fil35467EEBB59927860E07A50635FA7BD4" KeyPath="yes" Source="!(wix.NSSSource)/lib/nss3.dll" />
+      </Component>
+      <Component Id="cmp729CA9089569D97B0FBFBAFDDC6088FF" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4ED064F4-0FE1-47C6-9D38-96C85082D007">
+        <File Id="fil22B15C402537C61FABDDEFBA2AB6E34D" KeyPath="yes" Source="!(wix.NSSSource)/lib/nssckbi.dll" />
+      </Component>
+      <Component Id="Comp__NSS_NSSDBM3_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5A4F6EB1-F08D-4770-BCFA-006E366FEFA8">
+        <File Id="File__NSS_NSSDBM3_DLL" KeyPath="yes" Source="!(wix.NSSSource)/lib/nssdbm3.dll" />
+      </Component>
+      <Component Id="Comp__NSS_NSSUTIL3_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="87BDF9C4-C962-4F7E-9A53-427931BEDF6A">
+        <File Id="File__NSS_NSSUTIL3_DLL" KeyPath="yes" Source="!(wix.NSSSource)/lib/nssutil3.dll" />
+      </Component>
+      <Component Id="cmp3462D9762EF81E73F6CF3D00228749A5" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F3DB32E6-4E8A-4E03-BC7F-34918B4E34A4">
+        <File Id="filE59F86EF8B5888029A87826C7148C015" KeyPath="yes" Source="!(wix.NSSSource)/lib/smime3.dll" />
+      </Component>
+      <Component Id="cmpEA487FACCC020E41C5EFAF0D5040254B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="A568E0DE-280D-4848-8B31-46106D1C861F">
+        <File Id="filE9D057A37882B22A3B83187551D5E0AB" KeyPath="yes" Source="!(wix.NSSSource)/lib/softokn3.dll" />
+      </Component>
+      <Component Id="cmpCB7C43C04F83C82BF9B8F5125A2F3299" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="3BF0948B-DCF3-4A04-91F4-02FAD2F1D3E8">
+        <File Id="fil0D27D0972C5D8CBC6C3A7860929F6C64" KeyPath="yes" Source="!(wix.NSSSource)/lib/sqlite3.dll" />
+      </Component>
+      <Component Id="cmp5574730F082E3165AA49DDFC97C1B63B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5C880633-22ED-4025-A284-56B928347B47">
+        <File Id="filC61BFA280B4858D66C69EB8BCCCE20A9" KeyPath="yes" Source="!(wix.NSSSource)/lib/ssl3.dll" />
+      </Component>
+      <!--<Component Id="CMP__VCRUNTIME140_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="97430948-849A-4AF2-A08D-1CD1A8B11A3C">
+        <File Id="FILE__VCRUNTIME140_DLL" KeyPath="yes" Source="!(wix.NSSSource)/vcruntime140.dll" />
+      </Component>-->
+
+
+      <!--
+      <Component Id="cmp4F5EDC9FD849ACF11DFB8DE226B6DA58" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B3C7EF7E-5AF7-41C4-87CD-F2FFFCE282D9">
+        <File Id="filD213013E475D84FF85B5B6AAC139FFC3" KeyPath="yes" Source="!(wix.NSSSource)/bin/addbuiltin.exe" />
+      </Component>
+      <Component Id="cmpB60B7E754BF8F2A732FD6AE727DF8AB4" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="A96CA51C-5C08-4153-886C-56C130B37E0B">
+        <File Id="filF821067524B1AEC4191D9DF1E7E1E8A3" KeyPath="yes" Source="!(wix.NSSSource)/bin/atob.exe" />
+      </Component>
+      <Component Id="Comp__NSS_BADDBDIR_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0FBF5CA2-1C80-4CD3-A6DB-E6B721D99A32">
+        <File Id="File__NSS_BADDBDIR_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/baddbdir.exe" />
+      </Component>
+      <Component Id="cmpB6DCE64A8867CA52D57BBC41FA0A5E54" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="CECDD625-9EB2-4F52-A640-2854BD5AAC4A">
+        <File Id="filDF0FD3D38FB985511BF2E320ECD79DBA" KeyPath="yes" Source="!(wix.NSSSource)/bin/bltest.exe" />
+      </Component>
+      <Component Id="cmpB656C8D28B8A6D2F1B9E81540B18DEE4" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="62098E94-1579-4A1E-B35B-61BDBF1F945E">
+        <File Id="filAC3BDCC01208D31DC916A4AEAFF9175E" KeyPath="yes" Source="!(wix.NSSSource)/bin/btoa.exe" />
+      </Component>
+      <Component Id="cmp2B9CF8DFD8F8713D28ACA1016B95A347" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="EE80F41F-8565-4E77-B37C-A9371D7388A8">
+        <File Id="fil0F1452400500190DF2CCC3012ADAE4EA" KeyPath="yes" Source="!(wix.NSSSource)/bin/certcgi.exe" />
+      </Component>
+      <Component Id="cmpC635B18FB4E72FAC67186CA3D1FB2CEE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="BDA86E16-BDA9-4C6F-9D79-B7D626079DB6">
+        <File Id="filC77F328DE3A35FB3A636D0CA32938EDB" KeyPath="yes" Source="!(wix.NSSSource)/bin/certutil.exe" />
+      </Component>
+      <Component Id="cmp6F538A83FBD76379B9D8E550651A5681" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="98767B0B-CDBD-4153-9A87-67D6E814BE51">
+        <File Id="fil02D0D084F93ED74EC7CF4817747E4688" KeyPath="yes" Source="!(wix.NSSSource)/bin/chktest.exe" />
+      </Component>
+      <Component Id="cmpB2CF2537D4D3062D57E0B73DB4338C90" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="9A927213-F250-4768-8D44-744D3959CEF0">
+        <File Id="fil3073D3932B7DC695A3BF4D1CC1E2C5C8" KeyPath="yes" Source="!(wix.NSSSource)/bin/cmsutil.exe" />
+      </Component>
+      <Component Id="cmp52C8587C90D6FCD91B2ED55C1254F96F" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F1F2F688-65FF-4E99-9ED9-9B2B302835B8">
+        <File Id="fil5B237BB9F656B7E00618B590DEC263CD" KeyPath="yes" Source="!(wix.NSSSource)/bin/conflict.exe" />
+      </Component>
+      <Component Id="cmp76803529810C4C01BC69C71A1DC727D3" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="166B1EC1-C616-470E-A565-D4334BDD4888">
+        <File Id="fil2D95F0F09A489A30402988EF026A4902" KeyPath="yes" Source="!(wix.NSSSource)/bin/crlutil.exe" />
+      </Component>
+      <Component Id="cmpAE402A877F68263AA7A252F0F9B5AEBE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="9547865D-B47F-466E-AED0-0998D79D845D">
+        <File Id="fil97D8CF60E3C57C214A23DD2BFBEB45B1" KeyPath="yes" Source="!(wix.NSSSource)/bin/crmftest.exe" />
+      </Component>
+      <Component Id="cmpC7EA1C8338C74F065B8EEA3E7F24EC58" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B6290AC0-EE82-48C6-97D6-A12DFBA06D77">
+        <File Id="fil0A441440FB4D5676836927A044C07E0C" KeyPath="yes" Source="!(wix.NSSSource)/bin/dbtest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_DER_GTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="1D117D58-E907-479C-A95F-790D6658834C">
+        <File Id="File__NSS_DER_GTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/der_gtest.exe" />
+      </Component>
+      <Component Id="cmpC54B9E52CA4837A26C5470ED1857D722" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="A9B467A4-F6A7-4AA3-88D9-C47D346882DC">
+        <File Id="fil2163A753D4FFEFAFB34D8EBFA3236971" KeyPath="yes" Source="!(wix.NSSSource)/bin/derdump.exe" />
+      </Component>
+      <Component Id="Comp__NSS_DERTIMETEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="36FD263C-FEDF-4C7E-ABFE-CA8F6C5DD684">
+        <File Id="File__NSS_DERTIMETEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/dertimetest.exe" />
+      </Component>
+      <Component Id="cmpB66A00DAC0F064EC98A6AE3763BE138C" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="2857B04E-2942-4330-9B32-0606930F426F">
+        <File Id="filE02387BEE1F5BA69070468F79D3AA459" KeyPath="yes" Source="!(wix.NSSSource)/bin/digest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_ENCODEINTTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="3F6BDC9F-8A5F-4F7F-8CDD-F1937748A53E">
+        <File Id="File__NSS_ENCODEINTTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/encodeinttest.exe" />
+      </Component>
+      <Component Id="cmp938CB7AB0B4F7FB26409D602C2163D79" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="EA1CFF09-B9BA-4910-B883-7741D93D7061">
+        <File Id="fil274F757950EE48E5EFA8D65DF8EB7494" KeyPath="yes" Source="!(wix.NSSSource)/bin/example.exe" />
+      </Component>
+      <Component Id="cmpBDD72D8F549191245B0E73154D81685B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0C8CFC71-6A29-4590-A1AB-81770B9CC76A">
+        <File Id="fil8EDA6CAE6E645D2264D244B0EA33B420" KeyPath="yes" Source="!(wix.NSSSource)/bin/fipstest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_HTTPSERV_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C8F7A3F1-1E83-4254-989B-74FFF4365210">
+        <File Id="File__NSS_HTTPSERV_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/httpserv.exe" />
+      </Component>
+      <Component Id="Comp__NSS_LISTSUITES_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D6FFE7BB-BB0E-4E29-814C-67393C9BC7DC">
+        <File Id="File__NSS_LISTSUITES_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/listsuites.exe" />
+      </Component>
+      <Component Id="cmp83B8AD878FF0B69ED788DB5C7339CAD0" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4065D73B-37F0-4F4A-B0AD-A81C1EA9E32C">
+        <File Id="fil7EE49CB69B3B2684ED53A37B80C44E81" KeyPath="yes" Source="!(wix.NSSSource)/bin/makepqg.exe" />
+      </Component>
+      <Component Id="cmp811BA01AE2DB4FFF1BA3F94EEFBEDA66" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="9D71F6BC-0888-443B-949A-705709B25C20">
+        <File Id="filDE79BA2E74518A93305368E076B90ACC" KeyPath="yes" Source="!(wix.NSSSource)/bin/mangle.exe" />
+      </Component>
+      <Component Id="cmp3C92CB99503792DAD38BB91A97E93BB0" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="7E82516F-9962-47DC-A0BE-B4E53E2A9314">
+        <File Id="fil8DE019DAE00EE73449D3AB639FB2EF3F" KeyPath="yes" Source="!(wix.NSSSource)/bin/minigzip.exe" />
+      </Component>
+      <Component Id="cmp3428E9F2C7326048D5CBF6445E94B640" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="FF4C73AD-7525-43DF-9AF1-829D98A97275">
+        <File Id="fil11F45D5744AB80EC60175ED20EE9ADE4" KeyPath="yes" Source="!(wix.NSSSource)/bin/modutil.exe" />
+      </Component>
+      <Component Id="Comp__NSS_MULTIINIT_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F40DFB09-4416-479E-B1E2-E1D4CC722537">
+        <File Id="File__NSS_MULTIINIT_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/multinit.exe" />
+      </Component>
+      <Component Id="Comp__NSS_NONSPR10_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5D995B0F-134A-446D-895B-1FFDBEA54C40">
+        <File Id="File__NSS_NONSPR10_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/nonspr10.exe" />
+      </Component>
+      <Component Id="cmp41B4DD23E3477A77008CF57AF332B78B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="69CCA8BF-24B4-451E-8903-AAF13C714D69">
+        <File Id="filAB813CDE1B24381AF7D7C79D15E7A750" KeyPath="yes" Source="!(wix.NSSSource)/bin/ocspclnt.exe" />
+      </Component>
+      <Component Id="Comp__NSS_OCSPRESP_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D1F98128-7190-4E72-8E3A-38F487D4F7D6">
+        <File Id="File__NSS_OCSPRESP_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/ocspresp.exe" />
+      </Component>
+      <Component Id="cmpD131089258F825ECE601F96B3473B957" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="A66720D9-196A-4627-BD8A-3D8273B6B84D">
+        <File Id="filAF9B3CB2F7C7F695D671F0EE31BCB451" KeyPath="yes" Source="!(wix.NSSSource)/bin/oidcalc.exe" />
+      </Component>
+      <Component Id="cmp479CC21D634BDD0E9B37DC800985627C" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="9A31D869-FE57-4F0C-8B14-5B91C163054C">
+        <File Id="fil95BBECB8BC60A0C1D24E72F4E5CD1A71" KeyPath="yes" Source="!(wix.NSSSource)/bin/p7content.exe" />
+      </Component>
+      <Component Id="cmpCD5D8C3131DCDCEFAF28578B89213126" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="A6B494CB-3B23-4AD5-A23F-30289160E06F">
+        <File Id="fil65A2F92B66A2BDE8806693075064F19A" KeyPath="yes" Source="!(wix.NSSSource)/bin/p7env.exe" />
+      </Component>
+      <Component Id="cmp56650D7D1EFAE759762238141B208F0D" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4F0B1921-CD67-4631-BB92-E6E85D762E74">
+        <File Id="fil795E3475CD854B1D4E7CA3D1425F6FEA" KeyPath="yes" Source="!(wix.NSSSource)/bin/p7sign.exe" />
+      </Component>
+      <Component Id="cmp026624F38A98DF265A47BD88808BB299" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F4533FD4-8BBB-4EA7-8405-5C77FC0EC605">
+        <File Id="filDE81E2BBFD8FA96A24CF78972C38806A" KeyPath="yes" Source="!(wix.NSSSource)/bin/p7verify.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PK1SIGN_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0988EAEC-B90E-4D3D-B0F4-02D2761516E6">
+        <File Id="File__NSS_PK1SIGN_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pk1sign.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PK11_GTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="69760D53-09AC-4DBE-B9F2-D524A8D89458">
+        <File Id="File__NSS_PK11_GTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pk11_gtest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PK11GCMTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="542A22BA-644D-4622-B4D5-A7AF105E0E4B">
+        <File Id="File__NSS_PK11GCMTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pk11gcmtest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PK11MODE_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="542A22BA-644D-4622-B4D5-A7AF105E0E4B">
+        <File Id="File__NSS_PK11MODE_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pk11mode.exe" />
+      </Component>
+      <Component Id="cmp0FD1D469F8CD66705E3D2BB9BD73C387" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="CBE05E92-EDDF-44D5-82CC-7A591EF69AE6">
+        <File Id="filD93574B0E00CBDCCFA8C95A33744BAEA" KeyPath="yes" Source="!(wix.NSSSource)/bin/pk12util.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PKIX_ERRCODES_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="82C368BE-841C-41E6-8494-45C2528C96BA">
+        <File Id="File__NSS_PKIX_ERRCODES_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pkix-errcodes.exe" />
+      </Component>
+      <Component Id="cmp07E87EE18EF3B3F29FF324111FA54EBD" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="29DEEA4F-B090-4D15-929F-B4F010B7D4F4">
+        <File Id="fil8EE1D63B4BCA534585DAF33280C60D46" KeyPath="yes" Source="!(wix.NSSSource)/bin/pp.exe" />
+      </Component>
+      <Component Id="Comp__NSS_PWDECRYPT_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E1D023EA-04CF-40DB-BAE8-9334F8F8E8DC">
+        <File Id="File__NSS_PWDECRYPT_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/pwdecrypt.exe" />
+      </Component>
+      <Component Id="Comp__NSS_REMTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="06486D0A-8909-41AB-B626-C4840AFEC353">
+        <File Id="File__NSS_REMTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/remtest.exe" />
+      </Component>
+      <Component Id="cmp6680745BA5C290876466494C3A33C720" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D4C5AE0F-2223-45B3-9C4C-CBAD2DEA4AD3">
+        <File Id="fil9FCF579B83A4882BAB789A6977080CD3" KeyPath="yes" Source="!(wix.NSSSource)/bin/rsaperf.exe" />
+      </Component>
+      <Component Id="cmp0A4A1856A36B15A010A0E01F2DBD8A04" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="8F03EF70-F8C9-48DB-89DA-D474D9E7279B">
+        <File Id="filBA9A71133C0338E06856EE2FAEB87401" KeyPath="yes" Source="!(wix.NSSSource)/bin/sdrtest.exe" />
+      </Component>
+      <Component Id="Comp__NSS_SECMODTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4018FD10-5AD7-4D35-8864-C37FA63DBF7F">
+        <File Id="File__NSS_SECMODTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/secmodtest.exe" />
+      </Component>
+      <Component Id="cmpB652C857DEE672A0CE0A5F4D14964664" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="0338CA24-25CF-44CD-BCD1-E60432E77000">
+        <File Id="fil12A73845D4AC4B17D943D4F1C7A220E0" KeyPath="yes" Source="!(wix.NSSSource)/bin/selfserv.exe" />
+      </Component>
+      <Component Id="cmp9720F01E550956258E36303600BFE429" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C1861232-FF75-4053-917E-D28B1674A321">
+        <File Id="filFB7131C6905BDA14DF18375D23C74793" KeyPath="yes" Source="!(wix.NSSSource)/bin/shlibsign.exe" />
+      </Component>
+      <Component Id="cmpC02BD27680B49F5E8567DB0A9044637B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C6F1DA16-08F2-4ED9-B570-290CA2CEC8AC">
+        <File Id="filBB69390BFB6A23697F9F3820CAC3E9E5" KeyPath="yes" Source="!(wix.NSSSource)/bin/signtool.exe" />
+      </Component>
+      <Component Id="cmp1D08A6DD5ABF1709B8F6ED366F3F13BD" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="CCC0F045-5D50-40C8-B665-0F4BB4D189C3">
+        <File Id="filA881D1077016388906AE3E78526CB46E" KeyPath="yes" Source="!(wix.NSSSource)/bin/signver.exe" />
+      </Component>
+      <Component Id="Comp__NSS_SSL_GTEST_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="AEB39244-A389-4946-A770-D2FAB4E258BF">
+        <File Id="File__NSS_SSL_GTEST_EXE" KeyPath="yes" Source="!(wix.NSSSource)/bin/ssl_gtest.exe" />
+      </Component>
+      <Component Id="cmp84A072E31172F45426DA895D69AE1D22" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B47E9E39-B35B-46C0-8D3A-3A8E92432978">
+        <File Id="fil92046AE1026D3C0A71A778010A3F372E" KeyPath="yes" Source="!(wix.NSSSource)/bin/ssltap.exe" />
+      </Component>
+      <Component Id="cmpA5AB04197F3666923593A2F55E57DA8A" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5D610BE6-B6BA-483E-B0D3-B0E5A6477951">
+        <File Id="fil6AF46C4C16AA22965638AE38BB6F2DDB" KeyPath="yes" Source="!(wix.NSSSource)/bin/strsclnt.exe" />
+      </Component>
+      <Component Id="cmp15AF1BF322DCB39A0AEB4E9BFC750278" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="623104C9-C025-4D51-9E30-58F2ED455F4E">
+        <File Id="fil51D2FD00FF52434586AA162DD1793B43" KeyPath="yes" Source="!(wix.NSSSource)/bin/symkeyutil.exe" />
+      </Component>
+      <Component Id="cmp5EF4901E293657E843B8DC185486ADAD" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5F5CE063-7377-40C4-8414-511B9D88D60D">
+        <File Id="filDD6D8A69B5C43414DEA1C84B81A3C712" KeyPath="yes" Source="!(wix.NSSSource)/bin/tstclnt.exe" />
+      </Component>
+      <Component Id="cmp090A9A11E7F55505E006A67A68BE112D" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C89F695D-BD0D-4908-B139-4A84E740B70D">
+        <File Id="filAE0DE1B874042E2EF70E55D7DCA8E268" KeyPath="yes" Source="!(wix.NSSSource)/bin/vfychain.exe" />
+      </Component>
+      <Component Id="cmp1FCA89B5BFF602A6B4F1FDCD1852DEDD" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="464D9868-0E19-46B9-AF66-92E22E14ED75">
+        <File Id="fil39FB1AFCE40C3DB8DC5E73B2ACF8D212" KeyPath="yes" Source="!(wix.NSSSource)/bin/vfyserv.exe" />
+      </Component>-->
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

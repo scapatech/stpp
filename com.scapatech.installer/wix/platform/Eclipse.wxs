@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+    <Fragment>
+        <DirectoryRef Id="Dir__Eclipse">
+            <!--<Directory Id="Dir__EclipseConfiguration" Name="configuration" />-->
+            <!--<Directory Id="Dir__EclipseDropins" Name="dropins" />
+            <Directory Id="Dir__EclipseFeatures" Name="features" />-->
+            <!--<Directory Id="Dir__EclipseP2" Name="p2" />-->
+            <Directory Id="Dir__EclipsePlugins" Name="plugins" />
+            <!--<Directory Id="Dir__EclipseReadme" Name="readme" />-->
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+      <ComponentGroup Id="CompGrp__Eclipse">
+        <Component Id="cmp4927B88D9721CC577AA91269E903271C" Directory="Dir__Eclipse" Guid="B0730134-3452-4839-8124-26DC78C15896">
+          <File Id="File__Eclipse_EXE" KeyPath="yes" Source="!(wix.EclipseSource)\eclipse.exe">
+            <!--<Shortcut Id='Shortcut__Eclipse_EXE' Name='!(loc.ProductLong)' Icon='scapa.ico' Directory='ProgramMenuScapa' Arguments="-product com.scapatech.product -application org.eclipse.ui.ide.workbench -vmargs -Xms1024m -Xmx1024m" WorkingDirectory="Dir_Eclipse" />-->
+			<Shortcut Id='Shortcut__Eclipse_EXE' Name='!(loc.ProductLong)' Icon='console.ico' Directory='ProgramMenuScapa' Arguments='--launcher.ini &quot;%SCAPA_INST%eclipse\console.ini&quot;' />
+          </File>
+          <RemoveFolder Id="RmvFldr__TPPShortcut" On="uninstall" Directory='ProgramMenuScapa'/>
+        </Component>
+        <!--
+		<Component Id="cmp1FA099E4071C6430CCCFDAEEBF95A0D6" Directory="Dir__Eclipse" Guid="FFB7D730-1CC2-4B1F-B672-831A9304686F">
+          <File Id="filF9AA15D0D96708E1BD56744A45531B84" KeyPath="yes" Source="!(wix.EclipseSource)\artifacts.xml" />
+        </Component>
+        <Component Id="cmp3AB267971F5D46E1FBD80A055569F17F" Directory="Dir__Eclipse" Guid="B2E8215B-9D5E-4050-8563-1165FF3D34F6">
+          <File Id="fil19D3B47800AD1AB4EF13C857EBC745C1" KeyPath="yes" Source="!(wix.EclipseSource)\eclipse.ini" />
+        </Component>
+		-->
+		<Component Id="Comp__Eclipse_CONSOLE_INI" Directory="Dir__Eclipse" Guid="A7F30AE7-A171-4DAD-AE1B-9722E0879AA2">
+			<File Id="File__Eclipse_CONSOLE_INI" KeyPath="yes" Source="..\!(wix.Console)\eclipse\console.ini" />
+		</Component>
+		<Component Id="cmpB1DBCF0194CBAD36406996E419BAD6BA" Directory="Dir__Eclipse" Guid="A36C4320-ABBC-4082-BE05-AF907D06AC6C">
+          <File Id="fil625CCF59009245B1EBB5C22610E9A4A8" KeyPath="yes" Source="!(wix.EclipseSource)\eclipsec.exe" />
+        </Component>
+		<!--
+        <Component Id="cmpB35398AD686BDB91AE7320015D8A2807" Directory="Dir__Eclipse" Guid="E156A651-EDCD-46ED-842D-BC032C618EF8">
+          <File Id="fil6CBBDC4751E241B8A2F3B2699500AB7F" KeyPath="yes" Source="!(wix.EclipseSource)\epl-v10.html" />
+        </Component>
+        <Component Id="cmp5997A7FBD867CDE8AFD43C268E0C9FE5" Directory="Dir__Eclipse" Guid="21387A84-3321-49BB-A723-CC1942621925">
+          <File Id="filEEE8ED2C422B1E33027D2FCD3462861D" KeyPath="yes" Source="!(wix.EclipseSource)\notice.html" />
+        </Component>
+		-->
+        <!--<ComponentGroupRef Id='CompGrp__EclipseFeatures' />-->
+        <!--<ComponentGroupRef Id='CompGrp__EclipseP2' />-->
+        <ComponentGroupRef Id='CompGrp__EclipsePlugins' />
+        <!--<ComponentGroupRef Id='CompGrp__EclipseReadme' />
+        <ComponentGroupRef Id='CompGrp__Hyades' />
+        <ComponentGroupRef Id='CompGrp__Help' />
+        <ComponentRef Id ='Comp__TPPShortcut'/>
+        <Component Id='Cmp__RemoveEclipseDir' Directory="Dir__EclipseConfiguration" Guid='2A60D2B1-309C-4E8A-8B68-3D1996651489'>
+          <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="EclipsePath" Type="string" Value="[Dir__Eclipse]" KeyPath="yes"/>
+          <util:RemoveFolderEx Property="ECLIPSEDIR" On="uninstall"/>
+          <CreateFolder>
+            <util:PermissionEx User="Users" GenericAll="yes"/>
+          </CreateFolder>
+        </Component>-->
+      </ComponentGroup>
+    </Fragment>
+
+    <!--
+    <Fragment>
+      <DirectoryRef Id="ProgramMenuScapa">
+        <Component Id="Comp__TPPShortcut" Guid="4AC0CC3F-A526-455B-96FF-E6E7FB42FC6F">
+          <RemoveFolder Id='RmvFldr__TPPShortcut' On='uninstall' />
+          <RegistryValue Root='HKMU' Key='Software\[Manufacturer]\[ProductName]\Eclipse' Type='string' Value='' KeyPath='yes' />
+          <Shortcut Id='Shortcut__Eclipse_EXE' Name='!(loc.ProductLong)' Icon='scapa.ico' Target="[#File__Eclipse_EXE]" Arguments="-product com.scapatech.product -application org.eclipse.ui.ide.workbench -vmargs -Xmx512m" WorkingDirectory="Dir_Eclipse" />
+        </Component>
+      </DirectoryRef>    
+    </Fragment>
+    -->
+
+  <Fragment>
+    <CustomAction Id="SetCustomiseScapaPlatformLinkCommand" Property="RunCustomiseScapaPlatformLinkCommand" Execute="immediate" Value="&quot;cmd&quot; /C echo path=[INSTALLDIR]scapatools > &quot;[Dir__EclipseDropins]com.scapatech.platform.link&quot;" />
+    <CustomAction Id="RunCustomiseScapaPlatformLinkCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+    <CustomAction Id="SetCustomiseScapa3PToolsLinkCommand" Property="RunCustomiseScapa3PToolsLinkCommand" Execute="immediate" Value="&quot;cmd&quot; /C echo path=[INSTALLDIR]3ptools > &quot;[Dir__EclipseDropins]com.scapatech.3ptools.link&quot;" />
+    <CustomAction Id="RunCustomiseScapa3PToolsLinkCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+    <CustomAction Id="RunChangeSlashesScapaPlatformCommand.SetParam" Property="RunChangeSlashesScapaPlatformCommand" Execute="immediate" Value='AmendFile &quot;[Dir__EclipseDropins]com.scapatech.platform.link&quot; \\ /' />
+    <CustomAction Id="RunChangeSlashesScapaPlatformCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="RunChangeSlashesScapa3PToolsCommand.SetParam" Property="RunChangeSlashesScapa3PToolsCommand" Execute="immediate" Value='AmendFile &quot;[Dir__EclipseDropins]com.scapatech.3ptools.link&quot; \\ /' />
+    <CustomAction Id="RunChangeSlashesScapa3PToolsCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Impersonate="no" />
+
+    <CustomAction Id="SetInitialiseEclipseCommand" Property="RunInitialiseEclipseCommand" Execute="immediate" Value="&quot;[Dir__Eclipse]eclipse.exe&quot; -initialize" />
+    <CustomAction Id="RunInitialiseEclipseCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+  
+  </Fragment>
+</Wix>          

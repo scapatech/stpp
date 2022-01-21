@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="Dir__EclipseReadme" />
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__EclipseReadme">
+            <Component Id="cmpB303CBFBB3CA307E8F3C09FE839C0B69" Directory="Dir__EclipseReadme" Guid="93264390-8CAD-4D5F-9E00-49844B2EF1B6">
+                <File Id="filD7773BAD4DF693352698426E2F372345" KeyPath="yes" Source="!(wix.EclipseReadmeSource)\readme_eclipse.html" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+</Wix>

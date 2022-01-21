@@ -1,0 +1,79 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension' xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+
+  <Bundle 
+  		Name="!(loc.ProductLong)"
+  		Version="3.3.2.136"
+  		Manufacturer="!(loc.CompanyLong)"
+  		UpgradeCode="AF08EF02-DF4D-47F4-B2C6-878493502B10"
+  		Copyright="!(loc.Copyright)"
+  		IconSourceFile="..\com.scapatech.product\scapa.ico"
+  		AboutUrl="www.scapatech.com" >
+  
+    <BootstrapperApplicationRef
+    		Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+        <bal:WixStandardBootstrapperApplication
+            LicenseUrl=""
+            LogoFile="..\com.scapatech.product\scapa_64.gif"
+            LogoSideFile="..\com.scapatech.product\scapa_name_92.gif" 
+            ShowVersion="yes"
+            SuppressOptionsUI="yes"/>
+		</BootstrapperApplicationRef>
+		
+	<util:RegistrySearch Id="GetScapaInstalled" Variable="ScapaInstalled" Root="HKLM" Key="SOFTWARE\!(loc.CompanyLong)\!(loc.ProductLong)" Result="exists" />
+	
+	<!-- Detect existing version of VC++ x64 libraries -->
+	<util:FileSearch Id="GetVC14X64Exists" Condition="VersionNT64" Variable="vc14x64Exists" Path="[SystemFolder]vcruntime140.dll" Result="exists"/>
+	<util:FileSearch Id="GetVC14X64Version" Condition="VersionNT64" Variable="vc14x64Version" Path="[SystemFolder]vcruntime140.dll" Result="version"/>
+	
+	<!-- Detect existing version of VC ++ x86 libraries -->
+	<util:FileSearch Id="GetVC14X86onX64Exists" Condition="VersionNT64" Variable="vc14x86Exists" Path="[System64Folder]vcruntime140.dll" Result="exists"/>
+	<util:FileSearch Id="GetVC14X86onX64Version" Condition="VersionNT64" Variable="vc14x86Version" Path="[System64Folder]vcruntime140.dll" Result="version"/>
+	<util:FileSearch Id="GetVC14X86onX86Exists" Condition="NOT VersionNT64" Variable="vc14x86Exists" Path="[SystemFolder]vcruntime140.dll" Result="exists"/>
+	<util:FileSearch Id="GetVC14X86onX86Version" Condition="NOT VersionNT64" Variable="vc14x86Version" Path="[SystemFolder]vcruntime140.dll" Result="version"/>		
+
+    <Chain>
+		<!--
+			We install the VS 2019 Redistributables if they're not already installed, or if their version is too low, but we NEVER uninstall them.
+			
+			NB - Actually, we've stopped checking the precise version number because any vcruntime140.dll should work. To check the version reinstate e.g...
+			
+				InstallCondition="NOT ScapaInstalled AND (NOT vc14x86Exists OR vc14x86Version &lt; v14.27.29112)"
+		-->
+		
+		<!-- Install Visual Studio 2019 14.27.29112 C++ Redistributables - 64bit -->
+		<ExePackage
+			Id="VCRedist_x64"
+			PerMachine="yes"
+			Vital="yes"
+			InstallCondition="NOT ScapaInstalled AND NOT vc14x64Exists"
+			Name="Redist\vcredist_x64.exe"
+			SourceFile="C:\scapa\3rdParty\ms_visual_studio\VC\Redist\MSVC\14.27.29112\VC_redist.x64.exe">
+
+			<ExitCode Value="3010" Behavior="scheduleReboot"/>
+			<ExitCode Value="1638" Behavior="success"/> <!-- Ignore "Newer version installed" error -->
+		</ExePackage>
+
+		<!-- Install Visual Studio 2019 14.27.29112 C++ Redistributables - 32bit -->
+		<ExePackage
+			Id="VCRedist_x86"
+			PerMachine="yes"
+			Vital="yes"
+			InstallCondition="NOT ScapaInstalled AND NOT vc14x86Exists"
+			Name="Redist\vcredist_x86.exe"
+			SourceFile="C:\scapa\3rdParty\ms_visual_studio\VC\Redist\MSVC\14.27.29112\VC_redist.x86.exe">
+
+			<ExitCode Value="3010" Behavior="forceReboot"/>
+			<ExitCode Value="1638" Behavior="success"/>	<!-- Ignore "Newer version installed" error -->
+		</ExePackage>
+
+		<!-- Install Scapa Test and Performance Platform -->
+    	<MsiPackage
+    		Id="MainPackage"
+    		DisplayInternalUI="yes"
+    		SourceFile="C:\scapa\builds\3.3.2.136\Scapa_TPP_3-3-2-136_20220121_1340.msi"
+    		Vital="yes" />
+
+    </Chain>
+  </Bundle>
+  
+</Wix>

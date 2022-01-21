@@ -1,0 +1,271 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+
+  <Fragment>
+    <DirectoryRef Id='APPLICATIONS'>
+      <Directory Id='APPLICATIONS_THINCLIENT' Name='!(wix.ThinClient)'>
+        <Directory Id='APPLICATIONS_THINCLIENT_SERVER' Name='server'>
+          <Directory Id='APPLICATIONS_THINCLIENT_SERVER_BIN' Name='bin'>
+            <!--<Directory Id='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Name='Microsoft.VC90.CRT' />-->
+          </Directory>
+        </Directory>
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id='Dir__PLUGIN_CORE_APPLICATIONS'>
+      <Directory Id='CORE_APPLICATIONS_THINCLIENT' Name='!(wix.ThinClient)'>
+        <Directory Id='CORE_APPLICATIONS_THINCLIENT_X64' Name='x64' />
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="Dir__PLUGIN_TESTEDITOR_APPLICATIONS">
+      <Directory Id="TESTEDITOR_APPLICATIONS_THINCLIENT" Name="!(wix.ThinClient)" />
+    </DirectoryRef>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ThinClient_Server'>
+      <Component Id='ThinClientMetagent' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='BB36D849-0B9B-4235-9E53-600135BD3B63'>
+        <File Id='THINCLIENT_METAGENT_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/metagent.exe' KeyPath='yes' />
+      </Component>
+      <!--<Component Id='ThinClientMetagentXP' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='E330A671-7254-42E7-8134-D1DE56EBC48F'>
+        <File Id='THINCLIENT_METAGENT_XP_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/metagent_xp.exe' KeyPath='yes' />
+      </Component>-->
+      <Component Id='ThinClientGeneralize' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='67EB5C65-FE04-41B3-8B56-A008B8F670A5'>
+        <File Id='THINCLIENT_GENERALIZE_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/generalize.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='ThinClientBBExternal' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='EDDEC887-28CA-478E-BBA2-724AD632C362'>
+        <File Id='THINCLIENT_BBEXTERNAL_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/bbexternal.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='ThinClientBBExternal64' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='1F0904BC-6679-4F01-8616-D84667D9C5E9'>      
+        <File Id='THINCLIENT_BBEXTERNAL64_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/bbexternal64.dll' KeyPath='yes' />
+        <Condition>VersionNT64</Condition>
+      </Component>
+      <Component Id='ThinClientBBExternalJava' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='7A38C86F-0E63-4B59-AA86-0953F2EF99C2'>
+        <File Id='THINCLIENT_BBEXTERNAL_JAR' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/bbexternal.jar' KeyPath='yes' />
+      </Component>
+	  <!--
+      <Component Id='Comp__VMWARE_RDPVCBRIDGE_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='3CE628F6-27C1-469A-B22B-8B6F06FEBD4A'>
+        <File Id='File__VMWARE_RDPVCBRIDGE_DLL' Source='../../3rdParty/VMware-rdpvcbridge-sdk-6570438/rdpvcbridge/bin/win32/x86/release/vdp_rdpvcbridge.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp_ThinClientServer_VC90CRT_MANIFEST' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='D033FA32-E95B-441F-971D-2249AF7491FF'>
+        <File Id='File_ThinClientServer_VC90CRT_MANIFEST' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/microsoft.vc90.crt.manifest' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCM90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='9DD71612-321B-4E40-8E20-220BA2C16EE2'>
+        <File Id='File_ThinClientServer_VC90CRT_MSVCM90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcm90.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCP90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='6ED3681A-D9CF-43A2-B23A-DC8307B4CC80'>
+        <File Id='File_ThinClientServer_VC90CRT_MSVCP90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcp90.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCR90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='DFF3A946-1ED9-42AD-8D8F-EB7AFAAF58CB'>
+        <File Id='File_ThinClientServer_VC90CRT_MSVCR90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcr90.dll' KeyPath='yes' />
+      </Component>
+	  -->
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ThinClient_Client'>
+      <Component Id='ThinClientWrapper' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='51A50858-4AB1-419C-AD4C-FB564A441CDD'>
+        <File Id='THINCLIENT_WRAPPER' Source='../!(wix.Core)/applications/!(wix.ThinClient)/ThinClient.dll' KeyPath='yes' />
+      </Component>
+	  <!--
+      <Component Id='Comp__ThinLaunch_DLL' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='5300A0CF-5CA5-46A2-A0A6-2020981F2370'>
+        <File Id='File__ThinLaunch_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/ThinLaunch.dll' KeyPath='yes'>
+          <Class Id="{D2EC2C20-94BB-446D-BBC4-61E7A7B04C64}" Context="InprocServer32" Description="PSFactoryBuffer" ThreadingModel="both" />
+        </File>
+        <Interface Id="{D2EC2C20-94BB-446D-BBC4-61E7A7B04C64}" Name="IThinLaunch" ProxyStubClassId32="{D2EC2C20-94BB-446D-BBC4-61E7A7B04C64}" NumMethods="5" />
+      </Component>
+	  -->
+      <Component Id='ThinClientRDPChannel' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='FCF1581B-05E9-4CA7-8D19-A77B73712565'>
+        <File Id='THINCLIENT_RDPCHANNEL_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/RDPChannel.dll' KeyPath='yes' />
+        <RegistryKey Root="HKCU" Key="Software\Microsoft\Terminal Server Client\Default\AddIns\STPP_VC_32">
+          <RegistryValue Type="string" Name="Name" Value="[#THINCLIENT_RDPCHANNEL_DLL]"/>
+          <RegistryValue Type="integer" Name="PCoIP Enabled" Value="1"/>
+        </RegistryKey>
+      </Component>
+      <!--<Component Id='SystemRDPChannel' Directory='SystemFolder' Guid='012D14EA-91DD-4B1E-B549-FC3312F32DBB'>
+        <File Id='SYSTEM_RDPCHANNEL_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/RDPChannel.dll' KeyPath='yes' />
+      </Component>-->
+      <Component Id='ThinClientRDPChannel64' Directory='CORE_APPLICATIONS_THINCLIENT_X64' Guid='7FA79FF9-093E-4EF4-B0E4-052AA834854D'>
+        <File Id='THINCLIENT_RDPCHANNEL64_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/x64/RDPChannel.dll' KeyPath='yes' />
+        <RegistryKey Root='HKCU' Key='Software\Microsoft\Terminal Server Client\Default\AddIns\STPP_VC_64'>
+          <RegistryValue Type="string" Name="Name" Value="[#THINCLIENT_RDPCHANNEL64_DLL]"/>
+          <RegistryValue Type="integer" Name="PCoIP Enabled" Value="1"/>
+        </RegistryKey>
+        <Condition>VersionNT64</Condition>
+      </Component>
+      <Component Id="Comp__RegRDPChannelShortcut" Directory='ProgramMenuScapaUtilities' Guid="0638558C-8315-481F-8B77-DA141D174309" >
+        <RegistryValue Root='HKMU' Key='Software\[Manufacturer]\[ProductName]\!(wix.ThinClient)\RegRDP' Type='string' Value='' KeyPath='yes' />
+        <!--<Shortcut Id='Shortcut__REGRDP' Name='!(loc.RegRDPShortcutName)' Icon='scapa.ico' Target="[WindowsFolder]System32\reg.exe" Arguments="add &quot;HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client\Default\AddIns\Scapa_VC&quot; /V &quot;name&quot; /T REG_SZ /F /D &quot;RDPChannel.dll&quot;" />-->
+        <Shortcut Id='Shortcut__REGRDP' Name='!(loc.RegRDPShortcutName)' Icon='RegisterRDPVC.ico' Target="[WindowsFolder]System32\RegSvr32.exe" Arguments="&quot;[#THINCLIENT_RDPCHANNEL_DLL]&quot;" />
+        <RemoveFolder Id='RmvFldr__RegRDPChannelShortcut' On='uninstall' />
+      </Component>
+      <Component Id='ThinClientICAChannel' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='FF5992A2-72A9-4E4F-8A35-CB244BF89DF1'>
+        <File Id='THINCLIENT_ICACHANNEL_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/ICAChannel.dll' KeyPath='yes' />
+        <RegistryKey Root="HKMU" Key="Software\[Manufacturer]\[ProductName]\!(wix.ThinClient)">
+          <RegistryValue Type="string" Name="ICAClientPath" Value=""/>
+        </RegistryKey>
+      </Component>
+	  <!--
+      <Component Id='ThinClientLauncher' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='10A283A5-2282-48B6-A16E-8B231B2D280C'>
+        <File Id='THINCLIENT_LAUNCHER_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/Launcher.exe' KeyPath='yes' />
+        <RegistryKey Root="HKCR" Key="CLSID\{3AD3C84C-5494-4AD5-8ADA-0AE6A2C53480}\LocalServer32">
+          <RegistryValue Type="string" Value="[#THINCLIENT_LAUNCHER_EXE]"/>
+        </RegistryKey>        
+      </Component>
+      <Component Id='ThinClientIniMod' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='A0E3B671-D5A9-4FFB-A6A0-1D3867E941BC'>
+        <File Id='THINCLIENT_INIMOD_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/IniMod.exe' KeyPath='yes'>
+          <Shortcut Id='Shortcut__INIMOD' Name='!(loc.IniModShortcutName)' Icon='RegisterCitrixVC.ico' Directory='ProgramMenuScapaUtilities' />
+        </File>
+        <RemoveFolder Id='RmvFldr__IniModShortcut' On='uninstall' Directory='ProgramMenuScapaUtilities' />
+      </Component>
+      <Component Id='Comp__MFC120_DLL' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='B65738AF-6541-47BA-8B9F-5FDD4F4DBD05'>
+        <File Id='File__MFC120_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/mfc120.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__RDPClient_EXE' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='FE12B227-52DB-4BFD-B594-5E83A08C157F'>
+        <File Id='File__RDPClient_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/RDPClient.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__RDPClient6_EXE' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='89BAE04A-C12C-472E-8059-FE229608F036'>
+        <File Id='File__RDPClient6_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/RDPClient6.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__MSRDP_OCX' Directory='SystemFolder' Guid='02AC3E9F-DED2-46A3-BECB-0527CA3ACB5D'>
+        <File Id='File__MSRDP_OCX' Source='../!(wix.Core)/applications/!(wix.ThinClient)/msrdp.ocx' KeyPath='yes'>
+          <TypeLib Id="{AF586AAE-B62A-420E-B796-294E7EE64C70}" Description="Microsoft Terminal Services Control (redist)" HelpDirectory="SystemFolder" Language="0" MajorVersion="1" MinorVersion="0">
+            <Class Id="{7584C670-2274-4EFB-B00B-D6AABA6D3850}" Context="InprocServer32" Description="Microsoft RDP Client Control (redist)" ThreadingModel="apartment" Version="1.0" Programmable="yes" Control="yes">
+              <ProgId Id="MsRDP.MsRDP.3" Description="MsRDP Class v4">
+                <ProgId Id="MsRDP.MsRDP" Description="MsRDP Class v4" />
+              </ProgId>
+            </Class>
+            <Interface Id="{19CD856B-C542-4C53-ACEE-F127E3BE1A59}" Name="IMsRdpClientAdvancedSettings3" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{209D0EB9-6254-47B1-9033-A98DAE55BB27}" Name="IMsTscDebug" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{327BB5CD-834E-4400-AEF2-B30E15E5D682}" Name="IMsTscAx" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{336D5562-EFA8-482E-8CB3-C5C0FC7A7DB6}" Name="IMsTscAxEvents" ProxyStubClassId32="{00020420-0000-0000-C000-000000000046}" />
+            <Interface Id="{3C65B4AB-12B3-465B-ACD4-B8DAD3BFF9E2}" Name="IMsRdpClientAdvancedSettings" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{605BEFCF-39C1-45CC-A811-068FB7BE346D}" Name="IMsRdpClientSecuredSettings" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{809945CC-4B3B-4A92-A6B0-DBF9B5F2EF2D}" Name="IMsTscAdvancedSettings" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{91B7CBC5-A72E-4FA0-9300-D647D7E897FF}" Name="IMsRdpClient3" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{92B4A539-7115-4B7C-A5A9-E5D9EFC2780A}" Name="IMsRdpClient" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{9AC42117-2B76-4320-AA44-0E616AB8437B}" Name="IMsRdpClientAdvancedSettings2" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{C9D65442-A0F9-45B2-8F73-D61D2DB8CBB6}" Name="IMsTscSecuredSettings" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+            <Interface Id="{E7E17DC4-3B71-4BA7-A8E6-281FFADCA28F}" Name="IMsRdpClient2" ProxyStubClassId32="{00020424-0000-0000-C000-000000000046}" />
+          </TypeLib>
+        </File>
+        <RegistryValue Root="HKCR" Key="CLSID\{7584c670-2274-4efb-b00b-d6aaba6d3850}\MiscStatus\1" Value="131473" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{7584c670-2274-4efb-b00b-d6aaba6d3850}\MiscStatus" Value="0" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{7584c670-2274-4efb-b00b-d6aaba6d3850}\ToolboxBitmap32" Value="[#File__MSRDP_OCX], 1" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\Control" Value="" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\InprocServer32" Value="[#File__MSRDP_OCX]" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\InprocServer32" Name="ThreadingModel" Value="Apartment" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\MiscStatus\1" Value="131473" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\MiscStatus" Value="0" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\ProgID" Value="MsRDP.MsRDP.2" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\Programmable" Value="" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\ToolboxBitmap32" Value="[#File__MSRDP_OCX], 1" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\TypeLib" Value="{af586aae-b62a-420e-b796-294e7ee64c70}" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\Version" Value="1.0" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}\VersionIndependentProgID" Value="MsRDP.MsRDP" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="CLSID\{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}" Value="Microsoft RDP Client Control (redist)" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="MsRDP.MsRDP.2\CLSID" Value="{9059f30f-4eb1-4bd2-9fdc-36f43a218f4a}" Type="string" Action="write" />
+        <RegistryValue Root="HKCR" Key="MsRDP.MsRDP.2" Value="MsRDP Class v3" Type="string" Action="write" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Cryptography\RNG" Value="" Type="string" Action="write" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\MSLicensing\HardwareID" Name="ClientHWID" Value="0200000005F3AB6D4B38554750688AE9BF503445" Type="binary" Action="write" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\MSLicensing\Store" Value="" Type="string" Action="write" />
+      </Component>
+      <Component Id='Comp__Interop_MSTSCLib.DLL' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='9167BE05-F14B-4622-94F7-44B1FB53A836'>
+        <File Id='File__Interop_MSTSCLib' Source='../!(wix.Core)/applications/!(wix.ThinClient)/Interop.MSTSCLib.dll' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__AxInterop_MSTSCLib.DLL' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='8F29DD79-9BB2-4DE8-A305-8A4EC34DCB21'>
+        <File Id='File__AxInterop_MSTSCLib' Source='../!(wix.Core)/applications/!(wix.ThinClient)/AxInterop.MSTSCLib.dll' KeyPath='yes' />
+      </Component>
+	  -->
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ThinClient_Controller'>
+      <Component Id='ThinClientApplicationXML' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='43A1B63D-A22F-4D44-BDAC-398B4008FDCB'>
+        <File Id='THINCLIENT_APPLICATION_XML' Source='../!(wix.Core)/applications/!(wix.ThinClient)/application.xml' KeyPath='yes' />
+      </Component>
+      <Component Id='ThinClientApplicationCRC' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='90D10FD8-DB6C-465B-B82C-01718EBA955C'>
+        <File Id='THINCLIENT_APPLICATION_CRC' Source='../!(wix.Core)/applications/!(wix.ThinClient)/application.crc' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ThinClient_Application'>
+      <Component Id="cmp35EAC5C931E2BAD32CD4DE4044189E79" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="3C3662ED-4CC8-4967-89FC-243227D4595B">
+        <File Id="filFBA38C967438760A5A2A6AB5CC8504FC" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\addusertogroup.gif" />
+      </Component>
+      <Component Id="cmpD7EB9D9D37438F959AF6ABAE4BF6DE5B" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="399F55D2-04CE-4FF6-8F55-563A8F1A8517">
+        <File Id="filFDB820CCADE7690773C6E39F6D6FC6F7" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\equivalence.gif" />
+      </Component>
+      <Component Id="cmp852090E40710E64FF9233CA5210ED37F" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="A53862C2-47B4-46FD-8F31-36034FDC0EC7">
+        <File Id="fil40FA105A30A437449AE4A3D1E95AC9B0" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\preference.gif" />
+      </Component>
+      <Component Id="cmpDDDE4B9C4AA60DD0B11971D2E77A4832" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="8C325750-D412-4C58-A036-D2181499604D">
+        <File Id="fil1132B96B381C097A8A801934DD797FB8" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\record.gif" />
+      </Component>
+      <Component Id="cmp0EEED115B87241190E9DD1F605964388" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="D748E667-E757-4D97-AEAC-7C46C0E63715">
+        <File Id="fil1CD6007CE08D1C657A160F29DD90AC24" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\script.gif" />
+      </Component>
+      <Component Id="cmp04828924DFD29B0023EFB727F5348E0F" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="570BC04C-D480-4ABE-9E04-5F811215AB08">
+        <File Id="fil971FA1E5564CA6E5CAAC4C5523D16DBF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\thinclient.jar" />
+      </Component>
+	  <!--
+      <Component Id="cmpE5669247FEB67A429AC99852AF597266" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="157DD016-6143-46E2-B04E-1157D25C5CEE">
+        <File Id="fil67B6AF980EBA96EC95CC9401C7C2ABF2" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\ThinRunner.exe" />
+      </Component>
+	  -->
+      <Component Id="Comp__THINCLIENT_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_THINCLIENT" Guid="60630429-1ED7-4907-BC91-D366D2173EBE">
+        <File Id="File__THINCLIENT_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.ThinClient)\application.png" />
+      </Component>
+      <!--<Component Id="Comp__THINCLIENT_VDI_PNG" Directory="Dir__TestEditor_DIAGRAMS" Guid="AC230A0F-47D2-4080-9E99-5BC33CD90574">
+        <File Id="File__THINCLIENT_VDI_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientVDI.png" />
+      </Component>-->
+      <ComponentGroupRef Id="CompGrp__ThinClient_Samples"/>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id='CompGrp__ThinClient_Samples'>
+      <Component Id='Comp__ThinClient_USERS_TXT' Directory='SAMPLES' Guid='35E7E503-B930-49B5-9C58-A35D8856B844'>
+        <File Id='File__ThinClient_USERS_TXT' Source='!(wix.SamplesSource)\users.txt' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__ThinClient_USERS100_TXT' Directory='SAMPLES' Guid='ABA454F4-B999-44E5-8FD3-2B749AD2EEC8'>
+        <File Id='File__ThinClient_USERS100_TXT' Source='!(wix.SamplesSource)\users100.txt' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__ThinClient_RECOVERY_CFG' Directory='SAMPLES' Guid='76599044-C983-4C08-B27E-784FBE43B6F7'>
+        <File Id='File__ThinClient_RECOVERY_CFG' Source='!(wix.SamplesSource)\recovery.cfg' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__ThinClient_OBJECT_INI' Directory='SAMPLES' Guid='6C6D3534-49AE-4270-9256-41AD4254F14D'>
+        <File Id='File__ThinClient_OBJECT_INI' Source='!(wix.SamplesSource)\object.ini' KeyPath='yes' />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+
+
+  <Fragment>
+    <CustomAction Id="RunInstallThinClientCommand.SetParam" Property="RunInstallThinClientCommand" Execute="immediate" Value="InstallConnector !(wix.ThinClient) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />
+    <CustomAction Id="RunInstallThinClientCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="RunInstallThinClientClientCommand.SetParam" Property="RunInstallThinClientClientCommand" Execute="immediate" Value="InstallThinClientClient install &quot;[#THINCLIENT_RDPCHANNEL64_DLL]&quot;" />
+    <CustomAction Id="RunInstallThinClientClientCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="RunUninstallThinClientClientCommand.SetParam" Property="RunUninstallThinClientClientCommand" Execute="immediate" Value="InstallThinClientClient uninstall &quot;&quot;" />
+    <CustomAction Id="RunUninstallThinClientClientCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="RunUninstallThinClientICAClientCommand.SetParam" Property="RunUninstallThinClientICAClientCommand" Execute="immediate" Value="InstallThinClientICAClient uninstall &quot;[ICACLIENT_DIR]\&quot;" />
+    <CustomAction Id="RunUninstallThinClientICAClientCommand" BinaryKey="CustomActions" DllEntry="ScapaCA" Execute="deferred" Return="check" Impersonate="no"/>
+
+    <CustomAction Id="SetIniModCommand" Property="RunIniModCommand" Execute="immediate" Value="&quot;[#THINCLIENT_INIMOD_EXE]&quot; empty install &quot;[Dir__PLUGIN_CORE]\&quot;" />
+    <CustomAction Id="RunIniModCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no" />
+  </Fragment>
+
+</Wix>

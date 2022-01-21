@@ -1,0 +1,469 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
+
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.3.2.136' Manufacturer='!(loc.CompanyLong)'>
+
+	<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine'/>
+
+	<Media	Id='1' Cabinet='Sample.cab' EmbedCab='yes'	DiskPrompt="CD-ROM #1" />
+
+	<WixVariable Id="WixUILicenseRtf" Value="../com.scapatech.product/eclipse/feature/license.rtf" />
+	<WixVariable Id="WixUIDialogBmp"  Value="img/installer_dialog.bmp" />
+	<WixVariable Id="WixUIBannerBmp"  Value="img/installer_banner.bmp" />
+
+	<WixVariable Id="SampleScriptsSource"     Value="../com.scapatech.generic.thinclient/samples/scripts" />
+  <WixVariable Id="SamplesSource"           Value="../com.scapatech.generic.thinclient/samples" />
+  <WixVariable Id="EclipseJRESource"        Value="../../3rdParty/jre5" />
+  <WixVariable Id="EclipseJRESecExtSource"  Value="../../3rdParty/jre5_security_extensions" />
+  <WixVariable Id="JRE7Source"              Value="../../3rdParty/jre7" />
+  <WixVariable Id="JRE7SecExtSource"        Value="../../3rdParty/jre7_security_extensions" />
+  <WixVariable Id="JRE8Source"              Value="../../3rdParty/jre8" />
+  <WixVariable Id="JRE8SecExtSource"        Value="../../3rdParty/jre8_security_extensions" />
+  <WixVariable Id="JavaClasspathSource"     Value="../../3rdParty/jvm_classpath" />
+  <WixVariable Id="JavaEndorsedSource"      Value="../../3rdParty/jvm_endorsed" />
+  <WixVariable Id="BouncyCastleSource"      Value="../../3rdParty/bouncycastle" />
+  <WixVariable Id="EclipseSource"           Value="../../3rdParty/eclipse" />
+  <WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty/eclipse/features" />
+  <WixVariable Id="EclipseP2Source"         Value="../../3rdParty/eclipse/p2" />
+  <WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty/eclipse/console_plugins" />
+  <WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty/eclipse/readme" />
+  <WixVariable Id="Eclipse3PToolsSource"    Value="../../3rdParty/eclipse_3ptools" />
+  <WixVariable Id="HyadesSource"            Value="../../3rdParty/hyades_3.2.1" />
+  <WixVariable Id="NSSSource"               Value="../../3rdParty/nss-3.45/dist/WIN954.0_OPT.OBJ" />
+  <WixVariable Id="D3Source"               	Value="../../3rdParty/d3" />
+  <WixVariable Id="ScapaCertSource"         Value="../com.scapatech.hyades.core/certificates" />
+  <WixVariable Id="ScapaCoreIconsSource"    Value="../com.scapatech.hyades.core/icons" />
+  <WixVariable Id="ScapaCoreSoundsSource"   Value="../com.scapatech.hyades.core/etc/sounds" />
+  <WixVariable Id="HelpSource"              Value="../com.scapatech.help" />
+  <WixVariable Id="DataCollectionSource"    Value="../com.scapatech.datacollection" />
+  <WixVariable Id="DataCollectionUISource"  Value="../com.scapatech.datacollection.ui" />
+  <WixVariable Id="EmfCbeSource"            Value="../com.scapatech.emf.cbe" />
+  <WixVariable Id="EmfFilePagerSource"      Value="../com.scapatech.emf.filepager" />
+  <WixVariable Id="HyadesLoaderSource"      Value="../com.scapatech.hyades.loader" />
+  <WixVariable Id="LoggingRemedySource"     Value="../com.scapatech.logging.remedy" />
+  <WixVariable Id="ReportingSource"         Value="../com.scapatech.reporting" />
+  <WixVariable Id="ScapaUISource"           Value="../com.scapatech.ui" />
+  <WixVariable Id="ScapaTestEditorSource"   Value="../com.scapatech.testeditor" />
+  <WixVariable Id="ScapaControllerSource"   Value="../com.scapatech.controller" />
+  <WixVariable Id="BirtExporterSource"      Value="../com.scapatech.BirtExporter" />
+
+  <WixVariable Id="ScapaBirtChartEngineExtensionSource"   Value="../org.eclipse.birt.chart.engine.extension" />
+  <WixVariable Id="ScapaBirtChartEngineSource"            Value="../org.eclipse.birt.chart.engine" />
+
+  <WixVariable Id="ScapaHyadesExecutionLocalSource"     Value="../org.eclipse.hyades.execution.local" />
+  <WixVariable Id="ScapaHyadesModelsHierarchySource"    Value="../org.eclipse.hyades.models.hierarchy" />
+  <WixVariable Id="ScapaHyadesModelsStatisticalSource"  Value="../org.eclipse.hyades.models.statistical" />
+  <WixVariable Id="ScapaHyadesStatisticalUISource"      Value="../org.eclipse.hyades.statistical.ui" />
+  <WixVariable Id="ScapaHyadesPerfmonSource"            Value="../org.eclipse.hyades.perfmon" />
+
+  <WixVariable Id="Core"              Value="com.scapatech.hyades.core" />
+	<WixVariable Id="Product"           Value="com.scapatech.product" />
+	<WixVariable Id="Engine"            Value="com.scapatech.engine" />
+	<WixVariable Id="SGI"               Value="com.scapatech.sgi" />
+	<WixVariable Id="SDOM"              Value="com.scapatech.sdom" />
+	<WixVariable Id="Utils"             Value="com.scapatech.utils" />
+	<WixVariable Id="Controller"        Value="com.scapatech.controller" />	
+	<WixVariable Id="ScapaApi"          Value="com.scapatech.api" />
+  <WixVariable Id="Help"              Value="com.scapatech.help" />
+  <WixVariable Id="DataCollection"    Value="com.scapatech.datacollection" />    
+  <WixVariable Id="DataCollectionUI"  Value="com.scapatech.datacollection.ui" />
+  <WixVariable Id="EmfCbe"            Value="com.scapatech.emf.cbe" />
+  <WixVariable Id="EmfFilePager"      Value="com.scapatech.emf.filepager" />
+  <WixVariable Id="HyadesLoader"      Value="com.scapatech.hyades.loader" />
+  <WixVariable Id="LoggingRemedy"     Value="com.scapatech.logging.remedy" />
+  <WixVariable Id="Reporting"         Value="com.scapatech.reporting" />
+  <WixVariable Id="ScapaUI"           Value="com.scapatech.ui" />
+  <WixVariable Id="ScapaTestEditor"   Value="com.scapatech.testeditor" />
+  <WixVariable Id="TestBench"         Value="com.scapatech.testbench" />
+  <WixVariable Id="Console"           Value="com.scapatech.console" />
+
+  <WixVariable Id="ThinClient"        Value="com.scapatech.generic.thinclient" />
+  <WixVariable Id="CommandLine"       Value="com.scapatech.microsoft.commandline" />
+  <WixVariable Id="HTTP_1_1"          Value="com.scapatech.generic.http_1_1" />
+  <WixVariable Id="Web"               Value="com.scapatech.generic.web" />
+  <WixVariable Id="RemedyAPI"         Value="com.eu.panacea.peregrine.arsystem" />
+  <WixVariable Id="ScapaPapi"         Value="com.scapatech.scapapapi" />
+  <WixVariable Id="ODBC"              Value="com.scapatech.generic.odbc" />
+  <WixVariable Id="Java"              Value="com.scapatech.java" />
+  <WixVariable Id="Peoplesoft"        Value="com.scapatech.peoplesoft" />
+  <WixVariable Id="RemedyWeb"         Value="com.scapatech.remedy.web" />
+
+  <Binary Id="CustomActions" SourceFile="..\com.scapatech.installer\C\CustomActions\Release\CustomActions.dll" />
+
+  <Property Id='LOGVERBOSE' Value='1' />
+  <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+
+  <Property Id="ECLIPSEDIR" Secure="yes">
+    <RegistrySearch Id="ECLIPSEDIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="EclipsePath" />
+  </Property>
+  <Property Id="TESTBENCHDIR" Secure="yes">
+    <RegistrySearch Id="TESTBENCHDIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="TestBenchConfigPath" />
+  </Property>
+  <Property Id="CONSOLEDIR" Secure="yes">
+    <RegistrySearch Id="CONSOLEDIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="ConsoleConfigPath" />
+  </Property>
+  <Property Id="FOOBAR_PROJECTS_DIR" Secure="yes">
+    <RegistrySearch Id="FOOBAR_PROJECTS_DIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="FooBarProjectsPath" />
+  </Property>
+  <Property Id="ICACLIENT_DIR" Secure="yes">
+    <RegistrySearch Id="ICACLIENT_DIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]\!(wix.ThinClient)" Type="raw" Name="ICAClientPath" />
+  </Property>
+
+  <Property	Id='DiskPrompt'	Value="!(loc.Installer) [1]" />
+
+  <Directory Id='TARGETDIR' Name='SourceDir'>
+    
+    <Directory Id='ProgramFilesFolder' Name='PFiles'>
+      <Directory Id='INSTALLDIR' Name='!(loc.Product)'>
+        <Directory Id='APPLICATIONS' Name='applications' />
+        <Directory Id='SAMPLES' Name='Samples' />
+        <Directory Id='Dir__Eclipse3PTools' Name='3ptools'>
+          <Directory Id='Dir__Eclipse3PToolsFeatures' Name='features' />
+          <Directory Id='Dir__Eclipse3PToolsPlugins' Name='plugins' />
+        </Directory>
+        <Directory Id='Dir__Eclipse' Name='eclipse'>
+          <Directory Id='ECLIPSE_JRE' Name='jre' />
+        </Directory>
+        <Directory Id='SCAPATOOLS' Name='scapatools'>
+          <Directory Id='SCAPATOOLS_ECLIPSE' Name='eclipse'>
+            <Directory Id='SCAPATOOLS_ECLIPSE_PLUGINS' Name='plugins' />
+            <Directory Id='SCAPATOOLS_ECLIPSE_FEATURES' Name='features' />
+          </Directory>
+          <Directory Id='SCAPATOOLS_SCAPA5' Name='Scapa5'>
+            <Directory Id='SCAPATOOLS_SCAPA5_ECLIPSE' Name='eclipse'>
+              <Directory Id='SCAPATOOLS_SCAPA5_ECLIPSE_PLUGINS' Name='plugins' />
+              <Directory Id='SCAPATOOLS_SCAPA5_ECLIPSE_FEATURES' Name='features' />
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Directory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuScapa" Name="!(loc.ProductLong)">
+        <Directory Id="ProgramMenuScapaUtilities" Name="Utilities" />
+      </Directory>
+    </Directory>
+  
+    <Directory Id="DesktopFolder" />
+
+    <Directory Id="SystemFolder" />
+
+    <Directory Id="CommonAppDataFolder">
+      <Directory Id="SCAPA_ALLUSERS_FOLDER" Name="!(loc.Company)" />
+    </Directory>
+
+    <!--For now, we're distributing the VS 2013 crt in the 'proper' way, using the Wix Merge module, and just popping a copy of msvcp140.dll (VS 2017 crt) into the core runtime directory, for use by NSS 3.34 -->
+    <!--<Merge Id="VCRedist" SourceFile="C:\Program Files (x86)\Common Files\Merge Modules\Microsoft_VC120_CRT_x86.msm" DiskId="1" Language="0"/>-->
+    
+    <!--<Merge Id="VCRedist" SourceFile="C:\Program Files (x86)\Microsoft Visual Studio\2017\Professional\VC\Redist\MSVC\14.16.27012\MergeModules\Microsoft_VC141_CRT_x86.msm" DiskId="1" Language="0"/>-->
+
+  </Directory>
+
+  <DirectoryRef Id="SCAPA_ALLUSERS_FOLDER">
+    <Component Id="SCAPA_ALLUSERS_FOLDER_Permission" Guid="BEB9F076-F7A8-4197-AF40-8720FBDFDFCD">
+      <CreateFolder>
+        <util:PermissionEx User="Users" GenericAll="yes"/>
+      </CreateFolder>
+    </Component>
+  </DirectoryRef>
+
+  <ComponentGroup Id='COMMON'>
+		<Component Id='Readme' Guid='CE910589-6788-42D1-8028-583C400E0481' Directory='INSTALLDIR'>
+			<File Id='README_HTML' Source='doc/readme.html' KeyPath='yes' />
+			<File Id='README_PDF' Source='doc/readme.pdf' KeyPath='no' />
+		</Component>
+		<Component Id='License' Guid='364DAC48-A6DC-418C-A070-A0AA524A56E2' Directory='INSTALLDIR'>
+			<File Id='LICENSE_HTML' Name='license.html' DiskId='1' Source='../!(wix.Product)/eclipse/feature/license.html' KeyPath='yes' />
+		</Component>
+		<Component Id='InstallationGuide' Guid='06EF3619-5011-4211-9BDC-3BAF6C1249B6' Directory='INSTALLDIR'>
+			<File Id='INSTALLATION_GUIDE' Name='Installation_Guide.pdf' DiskId='1' Source='doc/Installation_Guide.pdf' KeyPath='yes' />
+			<Environment Id="Envar__SCAPA_INST" Action="create" Name="SCAPA_INST" System="yes" Value="[INSTALLDIR]" />
+			<Environment Id="Envar__SCAPA_ROOT" Action="create" Name="SCAPA_ROOT" System="yes" Value="[Dir__PLUGIN_CORE]" />
+	        <RegistryValue Id="Reg__SCAPA_INSTALL_MARKER" Root="HKLM" Key="SOFTWARE\[Manufacturer]\[ProductName]" Type="integer" Name="Installed" Value="1" />
+		</Component>
+	</ComponentGroup>
+	
+	<ComponentGroup Id='SCAPA_SERVER'>
+		<ComponentGroupRef Id='CompGrp__ThinClient_Server' />
+	</ComponentGroup>
+	
+	<ComponentGroup Id='SCAPA_CLIENT'>
+    <ComponentRef Id="SCAPA_ALLUSERS_FOLDER_Permission"/>
+	<ComponentGroupRef Id='CompGrp__CORE_Client' />
+	<!--<ComponentGroupRef Id='CompGrp__Product_Client' />-->
+    <ComponentGroupRef Id='CompGrp__UTILS_Client' />
+	<ComponentGroupRef Id='CompGrp__SDOM_Client' />
+    <ComponentGroupRef Id='CompGrp__SSL'/>
+	<ComponentGroupRef Id='CompGrp__ThinClient_Client' />
+    <ComponentGroupRef Id='CompGrp__CommandLine_Client' />
+    <ComponentGroupRef Id='CompGrp__HTTP_1_1_Client' />
+    <ComponentGroupRef Id='CompGrp__Web_Client' />
+    <ComponentGroupRef Id='CompGrp__ScapaPapi_Client' />
+    <!--<ComponentGroupRef Id='CompGrp__RemedyAPI_Client' />-->
+    <ComponentGroupRef Id='CompGrp__ODBC_Client' />
+    <ComponentGroupRef Id='CompGrp__Java_Client' />
+  </ComponentGroup>
+
+	<ComponentGroup Id='SCAPA_CONTROLLER'>
+	<ComponentGroupRef Id='CompGrp__CORE_Controller' />
+	<ComponentGroupRef Id='CompGrp__ENGINE_Controller' />
+	<ComponentGroupRef Id='CompGrp__UTILS_Controller' />
+    <ComponentGroupRef Id='CompGrp__Controller_Controller' />
+	<ComponentGroupRef Id='CompGrp__CommandLine_Controller' />
+    <ComponentGroupRef Id='CompGrp__ThinClient_Controller' />
+    <ComponentGroupRef Id='CompGrp__HTTP_1_1_Controller' />
+    <ComponentGroupRef Id='CompGrp__Web_Controller' />
+    <ComponentGroupRef Id='CompGrp__ScapaPapi_Controller' />
+    <!--<ComponentGroupRef Id='CompGrp__RemedyAPI_Controller' />-->
+    <ComponentGroupRef Id='CompGrp__ODBC_Controller' />
+    <ComponentGroupRef Id='CompGrp__Java_Controller' />
+    <ComponentGroupRef Id='CompGrp__Peoplesoft_Controller' />
+    <ComponentGroupRef Id='CompGrp__RemedyWeb_Controller' />
+	<!--
+    <ComponentGroupRef Id='EclipseJRE' />
+    <ComponentGroupRef Id='CompGrp__BirtExporter' />-->
+    
+	</ComponentGroup>
+
+  <ComponentGroup Id='SCAPA_APPLICATION'>
+    <ComponentGroupRef Id='CompGrp__CORE_Application' />
+    <!--<ComponentGroupRef Id='CompGrp__Product_Application' />-->
+    <ComponentGroupRef Id='CompGrp__ENGINE_Application' />
+    <ComponentGroupRef Id='CompGrp__UTILS_Application' />
+    <ComponentGroupRef Id='CompGrp__SGI_Application' />
+    <ComponentGroupRef Id='CompGrp__SDOM_Application' />
+    <ComponentGroupRef Id='CompGrp__Controller_Application' />
+    <ComponentGroupRef Id='CompGrp__Eclipse' />
+    <ComponentGroupRef Id='CompGrp__Eclipse3PTools' />
+    <!--<ComponentGroupRef Id='CompGrp__DataCollection' />
+    <ComponentGroupRef Id='CompGrp__DataCollectionUI' />
+    <ComponentGroupRef Id='CompGrp__EmfCbe' />
+    <ComponentGroupRef Id='CompGrp__EmfFilePager' />
+    <ComponentGroupRef Id='CompGrp__HyadesLoader' />
+    <ComponentGroupRef Id='CompGrp__LoggingRemedy' />
+    <ComponentGroupRef Id='CompGrp__Reporting' />-->
+    <ComponentGroupRef Id='CompGrp__ScapaUI' />
+    <ComponentGroupRef Id='CompGrp__ScapaTestEditor' />
+    <!--<ComponentGroupRef Id='CompGrp__ScapaBirtChartEngineExtension' />
+    <ComponentGroupRef Id='CompGrp__ScapaBirtChartEngine' />
+    <ComponentGroupRef Id='CompGrp__ScapaHyadesExecutionLocal' />
+    <ComponentGroupRef Id='CompGrp__ScapaHyadesModelsHierarchy' />
+    <ComponentGroupRef Id='CompGrp__ScapaHyadesModelsStatistical' />
+    <ComponentGroupRef Id='CompGrp__ScapaHyadesStatisticalUI' />
+    <ComponentGroupRef Id='CompGrp__ScapaHyadesPerfmon' />-->
+    <ComponentGroupRef Id='CompGrp__Java_Application' />
+    <ComponentGroupRef Id='CompGrp__Web_Application' />
+    <ComponentGroupRef Id='CompGrp__ScapaPapi_Application' />
+    <ComponentGroupRef Id='CompGrp__CommandLine_Application' />
+    <!--<ComponentGroupRef Id='CompGrp__RemedyAPI_Application' />-->
+    <ComponentGroupRef Id='CompGrp__ThinClient_Application' />
+    <ComponentGroupRef Id='CompGrp__ODBC_Application' />
+    <ComponentGroupRef Id='CompGrp__HTTP_1_1_Application' />
+    <ComponentGroupRef Id='CompGrp__Peoplesoft_Application' />
+    <ComponentGroupRef Id='CompGrp__RemedyWeb_Application' />
+    <ComponentGroupRef Id='CompGrp__UserFiles' />
+    <ComponentGroupRef Id='CompGrp__TestBench' />
+    <ComponentGroupRef Id='CompGrp__Console' />
+  </ComponentGroup>
+
+  <Feature Id='Complete' Title='!(loc.Product)' Description='!(loc.ProductLong)' Display='expand' Level='1' ConfigurableDirectory='INSTALLDIR'>
+
+		<ComponentGroupRef Id='COMMON' />
+
+		<Feature Id='Samples' Title='!(loc.SampleScriptsName)' Description='!(loc.SampleScriptsDesc)' Level='1000'>
+			<ComponentGroupRef Id='ThinClientSampleScripts' />
+		</Feature>
+
+		<Feature Id='Server' Title='!(loc.ServerLayerName)' Description='!(loc.ServerLayerDesc)' Level='1000'>
+			<ComponentGroupRef Id='SCAPA_SERVER' />
+      <!--<MergeRef Id="VCRedist"/>-->
+    </Feature>
+		
+		<Feature Id='Client' Title='!(loc.ClientLayerName)' Description='!(loc.ClientLayerDesc)' Level='1000'>
+			<ComponentGroupRef Id='SCAPA_SERVER' />
+			<ComponentGroupRef Id='SCAPA_CLIENT' />
+      <!--<MergeRef Id="VCRedist"/>-->
+    </Feature>
+		
+		<Feature Id='Controller' Title='!(loc.ControllerLayerName)' Description='!(loc.ControllerLayerDesc)' Level='1000'>
+			<ComponentGroupRef Id='SCAPA_SERVER' />
+			<ComponentGroupRef Id='SCAPA_CLIENT' />
+			<ComponentGroupRef Id='SCAPA_CONTROLLER' />
+      <!--<MergeRef Id="VCRedist"/>-->
+    </Feature>
+
+    <Feature Id='ScapaAPI' Title='!(loc.ScapaAPIName)' Description='!(loc.ScapaAPIDesc)' Level='1000'>
+      <ComponentGroupRef Id='CompGrp__ScapaApi' />
+      <Feature Id='ScapaAPISamples' Title='!(loc.ScapaAPISamplesName)' Description='!(loc.ScapaAPISamplesDesc)' Level='1000'>
+        <ComponentGroupRef Id='CompGrp__ScapaApiSamples' />
+      </Feature>
+      <!--<MergeRef Id="VCRedist"/>-->
+    </Feature>
+
+    <Feature Id='Application' Title='!(loc.ApplicationLayerName)' Description='!(loc.ApplicationLayerDesc)' Level='1'>
+			<ComponentGroupRef Id='SCAPA_SERVER' />
+			<ComponentGroupRef Id='SCAPA_CLIENT' />
+			<ComponentGroupRef Id='SCAPA_CONTROLLER' />
+			<ComponentGroupRef Id='SCAPA_APPLICATION' />
+      <ComponentGroupRef Id='CompGrp__ScapaApi' />
+      <!--<MergeRef Id="VCRedist"/>-->
+    </Feature>
+		
+  </Feature>
+
+  <UIRef Id="WixUI_FeatureTree" />
+  <UIRef Id="WixUI_ErrorProgressText" />
+
+	<Icon Id="scapa.ico" SourceFile="../!(wix.Product)/scapa.ico" />
+	<Icon Id="RegisterCitrixVC.ico" SourceFile="../!(wix.Product)/RegisterCitrixVC.ico" />
+	<Icon Id="RegisterRDPVC.ico" SourceFile="../!(wix.Product)/RegisterRDPVC.ico" />
+	<Icon Id="InstallWebCert.ico" SourceFile="../!(wix.Product)/InstallWebCert.ico" />
+	<Icon Id="console.ico" SourceFile="../!(wix.Console)/console.ico" />
+	
+  <Property Id="ARPPRODUCTICON" Value="scapa.ico" />
+
+  <InstallExecuteSequence>
+    
+    <!-- Create ThinClient CRC -->
+    <Custom Action="RunInstallThinClientCommand.SetParam" Before="InstallFinalize">$ThinClientApplicationXML=3</Custom>
+    <Custom Action="RunInstallThinClientCommand" After="RunInstallThinClientCommand.SetParam">$ThinClientApplicationXML=3</Custom>
+
+    <!-- Copy 64bit RDPChannel.dll into system32 dir -->
+    <Custom Action="RunInstallThinClientClientCommand.SetParam" After="RunInstallThinClientCommand">$ThinClientRDPChannel64=3</Custom>
+    <Custom Action="RunInstallThinClientClientCommand" After="RunInstallThinClientClientCommand.SetParam">$ThinClientRDPChannel64=3</Custom>
+
+    <!-- Delete 64bit RDPChannel.dll from system32 dir (***UNINSTALL***) -->
+    <Custom Action="RunUninstallThinClientClientCommand.SetParam" After="RunInstallThinClientClientCommand">($ThinClientRDPChannel64=2) AND (?ThinClientRDPChannel64=3)</Custom>
+    <Custom Action="RunUninstallThinClientClientCommand" After="RunUninstallThinClientClientCommand.SetParam">($ThinClientRDPChannel64=2) AND (?ThinClientRDPChannel64=3)</Custom>
+
+    <!-- Configure ICAClient -->
+    <!--<Custom Action="SetIniModCommand" After="RunUninstallThinClientClientCommand">$ThinClientICAChannel=3</Custom>
+    <Custom Action="RunIniModCommand" After="SetIniModCommand">$ThinClientICAChannel=3</Custom>-->
+
+    <!-- Deconfigure ICAClient (***UNINSTALL***) -->
+    <!--<Custom Action="RunUninstallThinClientICAClientCommand.SetParam" After="RunIniModCommand">($ThinClientICAChannel=2) AND (?ThinClientICAChannel=3)</Custom>
+    <Custom Action="RunUninstallThinClientICAClientCommand" After="RunUninstallThinClientICAClientCommand.SetParam">($ThinClientICAChannel=2) AND (?ThinClientICAChannel=3)</Custom>-->
+
+    <!-- Create CommandLine CRC -->
+    <Custom Action="RunInstallCommandLineCommand.SetParam" After="RunUninstallThinClientClientCommand">$CommandLineApplicationXML=3</Custom>
+    <Custom Action="RunInstallCommandLineCommand" After="RunInstallCommandLineCommand.SetParam">$CommandLineApplicationXML=3</Custom>
+
+    <!-- Create HTTP_1_1 CRC -->
+    <Custom Action="RunInstallHTTP_1_1Command.SetParam" After="RunInstallCommandLineCommand">$HTTP_1_1ApplicationXML=3</Custom>
+    <Custom Action="RunInstallHTTP_1_1Command" After="RunInstallHTTP_1_1Command.SetParam">$HTTP_1_1ApplicationXML=3</Custom>
+
+    <!-- Create Web CRC -->
+    <Custom Action="RunInstallWebCommand.SetParam" After="RunInstallHTTP_1_1Command">$WebApplicationXML=3</Custom>
+    <Custom Action="RunInstallWebCommand" After="RunInstallWebCommand.SetParam">$WebApplicationXML=3</Custom>
+
+    <!-- Configure HTTP_1_1 -->
+    <Custom Action="InstallHTTP_1_1ClientCommand.SetParam" After="RunInstallWebCommand">$Cmp__HTTP_1_1_PROPERTIES=3</Custom>
+    <Custom Action="InstallHTTP_1_1ClientCommand" After="InstallHTTP_1_1ClientCommand.SetParam">$Cmp__HTTP_1_1_PROPERTIES=3</Custom>
+
+    <!-- Configure Web -->
+    <Custom Action="InstallWebClientCommand.SetParam" After="InstallHTTP_1_1ClientCommand">$Cmp__Web_PROPERTIES=3</Custom>
+    <Custom Action="InstallWebClientCommand" After="InstallWebClientCommand.SetParam">$Cmp__Web_PROPERTIES=3</Custom>
+
+    <!-- Create RemedyApi CRC -->
+    <!--<Custom Action="RunInstallRemedyAPICommand.SetParam" After="InstallWebClientCommand">$Comp__RemedyAPIApplicationXML=3</Custom>
+    <Custom Action="RunInstallRemedyAPICommand" After="RunInstallRemedyAPICommand.SetParam">$Comp__RemedyAPIApplicationXML=3</Custom>-->
+
+    <!-- Change wrapper path in ScapaPapi application.xml -->
+    <Custom Action="RunChangeScapaPapi2UseScapaApiCommand.SetParam" After="InstallWebClientCommand">$ScapaPapiApplicationXML=3</Custom>
+    <Custom Action="RunChangeScapaPapi2UseScapaApiCommand" After="RunChangeScapaPapi2UseScapaApiCommand.SetParam">$ScapaPapiApplicationXML=3</Custom>
+   
+    <!-- Create ScapaPapi CRC -->
+    <Custom Action="RunInstallScapaPapiCommand.SetParam" After="RunChangeScapaPapi2UseScapaApiCommand">$ScapaPapiApplicationXML=3</Custom>
+    <Custom Action="RunInstallScapaPapiCommand" After="RunInstallScapaPapiCommand.SetParam">$ScapaPapiApplicationXML=3</Custom>
+
+    <!-- Create ODBC CRC -->
+    <Custom Action="RunInstallODBCCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__ODBCApplicationXML=3</Custom>
+    <Custom Action="RunInstallODBCCommand" After="RunInstallODBCCommand.SetParam">$Comp__ODBCApplicationXML=3</Custom>
+
+    <!-- Create Java CRC -->
+    <Custom Action="RunInstallJavaCommand.SetParam" After="RunInstallODBCCommand">$Comp__JavaApplicationXML=3</Custom>
+    <Custom Action="RunInstallJavaCommand" After="RunInstallJavaCommand.SetParam">$Comp__JavaApplicationXML=3</Custom>
+
+    <!-- Configure Java -->
+    <Custom Action="InstallJavaClientCommand.SetParam" After="RunInstallJavaCommand">$Comp__Java_Client_Properties=3</Custom>
+    <Custom Action="InstallJavaClientCommand" After="InstallJavaClientCommand.SetParam">$Comp__Java_Client_Properties=3</Custom>
+    
+    <!-- Create Peoplesoft CRC -->
+    <Custom Action="RunInstallPeoplesoftCommand.SetParam" After="InstallJavaClientCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
+    <Custom Action="RunInstallPeoplesoftCommand" After="RunInstallPeoplesoftCommand.SetParam">$Comp__PeoplesoftApplicationXML=3</Custom>
+
+    <!-- Create RemedyWeb CRC -->
+    <Custom Action="RunInstallRemedyWebCommand.SetParam" After="RunInstallPeoplesoftCommand">$Comp__RemedyWebApplicationXML=3</Custom>
+    <Custom Action="RunInstallRemedyWebCommand" After="RunInstallRemedyWebCommand.SetParam">$Comp__RemedyWebApplicationXML=3</Custom>
+
+
+    <!-- Modify Eclipse dropin file com.scapatech.platform.link
+    <Custom Action="SetCustomiseScapaPlatformLinkCommand" After="RunInstallRemedyWebCommand">$Comp__SCAPA_DROPIN_LINK=3</Custom>
+    <Custom Action="RunCustomiseScapaPlatformLinkCommand" After="SetCustomiseScapaPlatformLinkCommand">$Comp__SCAPA_DROPIN_LINK=3</Custom>
+    <Custom Action="RunChangeSlashesScapaPlatformCommand.SetParam" After="RunCustomiseScapaPlatformLinkCommand">$Comp__SCAPA_DROPIN_LINK=3</Custom>
+    <Custom Action="RunChangeSlashesScapaPlatformCommand" After="RunChangeSlashesScapaPlatformCommand.SetParam">$Comp__SCAPA_DROPIN_LINK=3</Custom>
+
+    Modify Eclipse dropin file com.scapatech.3ptools.link
+    <Custom Action="SetCustomiseScapa3PToolsLinkCommand" After="RunChangeSlashesScapaPlatformCommand">$Comp__3PTOOLS_DROPIN_LINK=3</Custom>
+    <Custom Action="RunCustomiseScapa3PToolsLinkCommand" After="SetCustomiseScapa3PToolsLinkCommand">$Comp__3PTOOLS_DROPIN_LINK=3</Custom>
+    <Custom Action="RunChangeSlashesScapa3PToolsCommand.SetParam" After="RunCustomiseScapa3PToolsLinkCommand">$Comp__3PTOOLS_DROPIN_LINK=3</Custom>
+    <Custom Action="RunChangeSlashesScapa3PToolsCommand" After="RunChangeSlashesScapa3PToolsCommand.SetParam">$Comp__3PTOOLS_DROPIN_LINK=3</Custom>
+
+    Modify the about.mappings file in the com.scapatech.product plugin
+    <Custom Action="RunSetEclipseProductVersionCommand.SetParam" After="RunInstallRemedyWebCommand">$Comp__Product_About_Mappings=3</Custom>
+    <Custom Action="RunSetEclipseProductVersionCommand" After="RunSetEclipseProductVersionCommand.SetParam">$Comp__Product_About_Mappings=3</Custom>
+    <Custom Action="RunSetEclipseProductBuildCommand.SetParam" After="RunSetEclipseProductVersionCommand">$Comp__Product_About_Mappings=3</Custom>
+    <Custom Action="RunSetEclipseProductBuildCommand" After="RunSetEclipseProductBuildCommand.SetParam">$Comp__Product_About_Mappings=3</Custom>
+
+    Initialize Eclipse
+    <Custom Action="SetInitialiseEclipseCommand" After="RunSetEclipseProductBuildCommand">$Comp__ECLIPSEPRODUCT=3</Custom>
+    <Custom Action="RunInitialiseEclipseCommand" After="SetInitialiseEclipseCommand">$Comp__ECLIPSEPRODUCT=3</Custom>
+
+    Modify the about.mappings file in the com.scapatech.testbench plugin
+    <Custom Action="RunSetTestBenchProductVersionCommand.SetParam" After="RunInstallRemedyWebCommand">$Comp__TestBench_About_Mappings=3</Custom>
+    <Custom Action="RunSetTestBenchProductVersionCommand" After="RunSetTestBenchProductVersionCommand.SetParam">$Comp__TestBench_About_Mappings=3</Custom>
+    <Custom Action="RunSetTestBenchProductBuildCommand.SetParam" After="RunSetTestBenchProductVersionCommand">$Comp__TestBench_About_Mappings=3</Custom>
+    <Custom Action="RunSetTestBenchProductBuildCommand" After="RunSetTestBenchProductBuildCommand.SetParam">$Comp__TestBench_About_Mappings=3</Custom>
+
+    Initialize TestBench
+    <Custom Action="SetInitialiseTestBenchCommand" After="RunSetTestBenchProductBuildCommand">$Comp__TestBench_CONFIG_INI=3</Custom>
+    <Custom Action="RunInitialiseTestBenchCommand" After="SetInitialiseTestBenchCommand">$Comp__TestBench_CONFIG_INI=3</Custom>-->
+
+    <!-- Modify the about.mappings file in the com.scapatech.console plugin -->
+    <Custom Action="RunSetConsoleProductVersionCommand.SetParam" After="RunInstallRemedyWebCommand">$Comp__Console_About_Mappings=3</Custom>
+    <Custom Action="RunSetConsoleProductVersionCommand" After="RunSetConsoleProductVersionCommand.SetParam">$Comp__Console_About_Mappings=3</Custom>
+    <Custom Action="RunSetConsoleProductBuildCommand.SetParam" After="RunSetConsoleProductVersionCommand">$Comp__Console_About_Mappings=3</Custom>
+    <Custom Action="RunSetConsoleProductBuildCommand" After="RunSetConsoleProductBuildCommand.SetParam">$Comp__Console_About_Mappings=3</Custom>
+
+    <!-- Install Console -->
+    <Custom Action="RunInstallConsoleCommand.SetParam" After="RunSetConsoleProductBuildCommand">$Comp__Console_CONFIG_INI=3</Custom>
+    <Custom Action="RunInstallConsoleCommand" After="RunInstallConsoleCommand.SetParam">$Comp__Console_CONFIG_INI=3</Custom>
+    
+	<!-- Initialize Console -->
+	<Custom Action="SetInitialiseConsoleCommand" After="RunInstallConsoleCommand">$Comp__Console_CONFIG_INI=3</Custom>
+    <Custom Action="RunInitialiseConsoleCommand" After="SetInitialiseConsoleCommand">$Comp__Console_CONFIG_INI=3</Custom>
+
+    <!-- Modify ScapaController.service file -->
+    <Custom Action="InstallScapaControllerCommand.SetParam" Before="InstallServices">$Comp__SCAPACONTROLLER_SERVICE=3</Custom>
+    <Custom Action="InstallScapaControllerCommand" After="InstallScapaControllerCommand.SetParam">$Comp__SCAPACONTROLLER_SERVICE=3</Custom>
+
+    <!-- Modify ScapaScheduler.service file -->
+	<!--<Custom Action="InstallScapaSchedulerCommand.SetParam" After="InstallScapaControllerCommand">$Comp__SCAPASCHEDULER_SERVICE=3</Custom>
+    <Custom Action="InstallScapaSchedulerCommand" After="InstallScapaSchedulerCommand.SetParam">$Comp__SCAPASCHEDULER_SERVICE=3</Custom>-->
+
+    <!-- Modify ScapaEngine.service file -->
+    <Custom Action="InstallScapaEngineServiceCommand.SetParam" After="InstallScapaControllerCommand">$Comp__ENGINE_SERVICE=3</Custom>
+    <Custom Action="InstallScapaEngineServiceCommand" After="InstallScapaEngineServiceCommand.SetParam">$Comp__ENGINE_SERVICE=3</Custom>
+
+
+    <!-- Cleanup Console (on uninstall) -->
+    <Custom Action="SetCleanupConsoleCommand" Before="RemoveFiles">($Comp__Console_CONFIG_INI = 2) AND (?Comp__Console_CONFIG_INI = 3)</Custom>
+    <Custom Action="RunCleanupConsoleCommand" After="SetCleanupConsoleCommand">($Comp__Console_CONFIG_INI = 2) AND (?Comp__Console_CONFIG_INI = 3)</Custom>
+
+
+  </InstallExecuteSequence> 
+    
+  </Product>
+  
+  </Wix>
