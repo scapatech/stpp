@@ -311,27 +311,6 @@ public class Host extends java.lang.Object
         return null;
     }    
     
-
-    /**
-     * Display this Host as a row in a MultiList
-     * @param ml the MultiList (which must contain at least 5 columns)
-     */
-    public void displayInMultiList(symantec.itools.awt.MultiList ml)
-    {
-        int row = ml.getNumberOfRows();
-        
-        ml.addTextCell(row, 0, name);
-        ml.addTextCell(row, 1, protocol);
-        if (port.equals("null"))
-        {
-            ml.addTextCell(row, 2, "default");
-        }
-        else
-        {
-            ml.addTextCell(row, 2, port);
-        }    
-    }
-    
     /**
      * @return true if this Host is equivalent (has the same state) as <code>h</code>
      * @param h the Host submitted for comparison
