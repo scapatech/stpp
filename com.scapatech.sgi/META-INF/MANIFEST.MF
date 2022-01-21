@@ -1,0 +1,7 @@
+Bundle-Version: 3.3.2
+Bundle-Name: Scapa Sub-Graph-Isomorphism
+Bundle-Vendor: Scapa Technologies Limited
+Bundle-SymbolicName: com.scapatech.sgi;singleton=true
+Require-Bundle: com.scapatech.utils;bundle-version="3.3.2",
+ org.eclipse.jface;bundle-version="3.7.0"
+Bundle-ClassPath: runtime/sgi.jar

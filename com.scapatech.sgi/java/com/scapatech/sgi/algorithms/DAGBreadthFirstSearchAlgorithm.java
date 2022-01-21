@@ -1,0 +1,283 @@
+package com.scapatech.sgi.algorithms;
+
+
+//import org.w3c.dom.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.scapatech.sgi.SGIAlgorithm;
+import com.scapatech.sgi.SGIAlgorithmInterruptException;
+import com.scapatech.sgi.graph.MetaDataEdge;
+
+
+
+/**
+ * Equivalent to <code>BreadthFirstSearchAlgorithm</code>'s search procedure
+ * but able to handle SGI problems where both pattern and model graph are 
+ * DAGs.
+ *
+ * @see com.scapatech.sgi.algorithms.BreadthFirstSearchAlgorithm
+ */
+class DAGBreadthFirstSearchAlgorithm extends SGIAlgorithm {
+   
+   /**
+    * Tests all possible combinations of elements in pc and mc for a match.
+    * Continues to extend matched edges in a breadth-first fashion until all 
+    * edges in pattern graph have been matched. 
+    * The first element (a list) in pc represents the edges that are to be 
+    * matched next.
+    * For each call to match if pc[0] is not empty and mc[0] has at least as many
+    * elements as pc[0] the first element in pc[0] is picked and then compared to 
+    * each element in mc[0] reversed and unreversed. If a matching combination is 
+    * found this match is stored and match is called with the remaining elements
+    * in pc and mc.
+    * <br>
+    * If pc[0] is empty and there are still egdes in pattern graph that have to
+    * be matched, already matched edges have to be tested for adjacent edges that
+    * can be matched next. 
+    * The following figure illustrates the search process:
+    * <br>
+    * <image src="doc-files/bf.gif">
+    * <br>
+    * We will assume that the white node in pattern graph has been picked as a
+    * start node. In step 1 of the search
+    * its only adjacent edge is determined. At this point the model edge this
+    * pattern edge can be matched against includes all edges in model graph. pc[0]'s 
+    * only element is the edge connecting the white and green node and mc[0] contains
+    * all edges in model graph.
+    * There are in fact 3 matching edges. In this example we will follow up search for 
+    * the first matching edge. The algorithm however will explore each of these 
+    * possibilities.
+    * <br>
+    * In step 2 the first edge in pattern graph has been matched against the first
+    * possible match in model graph and search continues with the remaining edges. 
+    * At this point pc[0] is actually empty, but there are still three edges unmatched
+    * in pattern graph. The next list of edges to be matched is determined by searching
+    * all unmatched edges adjacent to all edges that have been matched in the layer of the 
+    * graph currently searched (here these are edges connecting the green node with all
+    * red nodes in pattern graph). Based on the mapping
+    * of nodes between the matched edges we can also determine which edges have to be
+    * considered for matching in model graph. There are also two. These pairs of edges 
+    * build the next list of edges to be matched. They are added to the beginning of
+    * pc and mc respectively and match is called again. There are four possible 
+    * ways of matching these two pairs of edges, however only one valid. Breadth-first
+    * will match all edges in pc[0] before proceeding to the edges in the next layer,
+    * which happens in step 4. In the last layer only one edge remains to be matched. If
+    * a match for this edge has been found a valid isomorphism for pattern graph in
+    * model graph has been determined amd will be stored.
+    * <br>
+    * At this point the algorithm backtracks to search for alternative solutions for
+    * matching particular edges in the pattern graph. There is (strictly speaking)
+    * no actual backtracking, but as one sequence of calls to match finishes either
+    * by storing a successful match or abandoning an unsuccessful search path, previous
+    * calls of match that have been queued will now be executed.
+    */
+   public void match(List pc, List mc, boolean newDepth, 
+                     int prevDepth, SearchMonitor monitor) 
+                           throws SGIAlgorithmInterruptException {
+      int depth;
+      MetaDataEdge current, modelElement;
+      
+      // stop if the search has been canceled
+      if (isCanceled()) {
+      	System.out.println("canceled");
+         throw new SGIAlgorithmInterruptException("canceled");      	
+      }
+      
+      // stop immadiately if the time bound has been reached
+      if ( isOutOfTime() ) {
+        throw new SGIAlgorithmInterruptException("time bound");
+      }
+      
+      // increase the depth count for the current depth of the search, but
+      // only if its has been indicated in this match call that we proceed
+      // to the next depth
+      if (newDepth) {
+        depth = (new Integer(prevDepth)).intValue() + 1; 
+      } else {
+        depth = (new Integer(prevDepth)).intValue(); 
+      }
+
+      
+      // pc and mc are lists of lists; matching always continues with the 
+      // first element in the list, thus we have to retrieve the first list 
+      // from pc and mc; if either is null we have an error condition and will 
+      // not continue
+      if ((pc.get(0) != null) && (mc.get(0) != null)) {
+        
+         // IF the list of pattern elements to be matched is larger than
+         // the list of model elements available for matching we have to
+         // abandon this search path
+         if (((List)pc.get(0)).size() > ((List)mc.get(0)).size()) {
+           // abandon this search path because there are not enough elements
+           // in mc to match all elements in pc; store the abandoned search path
+           //////// NOT stored for efficiency reasons
+           //storeIncompleteMatch(monitor.getMatch());
+           //System.out.println("pc > mc");
+           monitor = null;
+           
+         // IF the next list of pattern elements is empty and all pattern elements
+         // have been matched we have found a valid isomorphism and have to store 
+         // it; this search path ends here
+         } else if ((((List)pc.get(0)).size() == 0) && monitor.isCompleteMatch()) {
+           storeMatch(new PatternMatch(monitor.getMatch(), monitor.getNodeMatch()) );
+           
+           //System.out.println("pc = 0 &complete");
+           monitor = null;
+           
+           // if the last isomorphism identified brings the total of 
+           // found isomorphisms up to the result bound we stop search
+           if (hasFoundResults()) {
+             throw new SGIAlgorithmInterruptException("result bound");   
+           }
+           
+         // IF the next list of pattern elements is empty and there are still pattern
+         // elements to be matched we have to continue matching elements at the next level 
+         // of the pattern graph; all elements matched in the last layer have to be
+         // extended (adjacent edges have to be determined) for both pattern and
+         // model graph
+         } else if ((((List)pc.get(0)).size() == 0) && monitor.hasMoreOpenElements()) {
+           List nextPatternLayer = getNextPatternLayer(monitor.getMatch(), monitor);
+           List nextModelLayer = new ArrayList();
+           
+           // "this" (next pattern layer empty) should never happen, since we have
+           // just determined that there are more pattern elements to be matched;
+           // this can only happen if the pattern graph consists in fact of multiple
+           // unconnected graphs (we do however assume that out pattern graphs
+           // are trees)
+           if (nextPatternLayer.size() > 0) {
+             nextModelLayer = getNextModelLayer(monitor.getMatch(), monitor);
+        
+             // add the lists of elements to be matched next at the beginning
+             // of pc and mc respectively and continue to match; NOTE that we
+             // are now matching elements in a new layer of the graph
+             pc.add(0, nextPatternLayer);
+             mc.add(0, nextModelLayer);
+             match(pc, mc, true, depth, monitor);
+           }
+           
+         // IF none of the above is true we continue with matching the next pattern
+         // element in the first list retrieved from pc (since this is breadth first
+         // search this continues until the last element in this list has been matched
+         } else {
+           current = (MetaDataEdge)((List)pc.get(0)).get(0);
+           boolean validMatch;
+           PathMatch matchedPath;
+           SearchMonitor monitorCopy;
+        
+           // in order to explore all possible search path we have to try matching 
+           // all possible model elements against the current pattern element to be 
+           // matched; furthermore since we are matching edges we have to test both
+           // ways of matching these edges 
+           for (int i = 0; i < ((List)mc.get(0)).size(); i++) {
+             modelElement = (MetaDataEdge)((List)mc.get(0)).get(i);           
+          
+             //////////////////////////////// match edges NOT across
+             // we have a valid match if both edges match and the node mappings are
+             // consistent with the node mappings established during the previous 
+             // stages of this search path
+             validMatch = (   getMatcher().isEdgeMatch(current, modelElement, false, getPatternGraph(), getModelGraph()) 
+                           && monitor.isConsistentNodeMatch(current, modelElement, false) ); 
+             
+             // IF the match is valid we record it in the search monitor and 
+             // continue with the remaining elements in pc and mc
+             if (validMatch) {
+               matchedPath = new PathMatch(current, modelElement, false, true);               
+               monitorCopy = (SearchMonitor)monitor.clone();
+               monitorCopy.addPathMatch(depth, matchedPath);
+               //System.out.println("1:Monitor: "+monitorCopy.getMatch().toString());
+            
+            
+               List pc_all = new ArrayList();
+               //pc_all.add(nextPatternLayer);
+               List mc_all = new ArrayList();
+               //mc_all.add(nextModelLayer);
+            
+               List pc_rest = new ArrayList();
+               if (pc.size() > 0) {
+                 pc_rest.addAll( ((List)pc.get(0)).subList(1, ((List)pc.get(0)).size()) );
+               }
+               pc_all.add(pc_rest);
+               pc_all.addAll( pc.subList(1, pc.size()) );
+            
+             
+               List mc_rest = new ArrayList();
+               if (mc.size() > 0) {
+                 mc_rest.addAll(((List)mc.get(0)).subList(0, i));
+                 mc_rest.addAll(((List)mc.get(0)).subList(i+1, ((List)mc.get(0)).size()));
+               }
+               mc_all.add(mc_rest);
+               mc_all.addAll( mc.subList(1, mc.size()) );
+             
+               match(pc_all, mc_all, false, depth, monitorCopy);
+             } else {
+             	//System.out.println("NOT A VALID MATCH");	
+             }
+          
+
+             //////////////////////////////// match edges ACROSS
+             // we have a valid match if both edges match and the node mappings are
+             // consistent with the node mappings established during the previous 
+             // stages of this search path
+             validMatch = (   getMatcher().isEdgeMatch(current, modelElement, true, getPatternGraph(), getModelGraph()) 
+                           && monitor.isConsistentNodeMatch(current, modelElement, true) ); 
+               
+             // IF the match is valid we record it in the search monitor and 
+             // continue with the remaining elements in pc and mc
+             if (validMatch) {
+               matchedPath = new PathMatch(current, modelElement, true, true);
+               monitorCopy = (SearchMonitor)monitor.clone();
+               monitorCopy.addPathMatch(depth, matchedPath);
+               //System.out.println("2:Monitor: "+monitorCopy.getMatch().toString());
+      
+            
+               List pc_all = new ArrayList();
+               //pc_all.add(nextPatternLayer);
+               List mc_all = new ArrayList();
+               //mc_all.add(nextModelLayer);
+            
+               List pc_rest = new ArrayList();
+               if (pc.size() > 0) {
+                 pc_rest.addAll( ((List)pc.get(0)).subList(1, ((List)pc.get(0)).size()) );
+               }
+               pc_all.add(pc_rest);
+               pc_all.addAll( pc.subList(1, pc.size()) );
+            
+             
+               List mc_rest = new ArrayList();
+               if (mc.size() > 0) {
+                 mc_rest.addAll(((List)mc.get(0)).subList(0, i));
+                 mc_rest.addAll(((List)mc.get(0)).subList(i+1, ((List)mc.get(0)).size()));
+               }
+               mc_all.add(mc_rest);
+               mc_all.addAll( mc.subList(1, mc.size()) );
+ 
+               match(pc_all, mc_all, false, depth, monitorCopy);
+             } else {
+             	//System.out.println("NOT A VALID MATCH");	
+             }
+          
+           }
+         }
+      }
+      
+      //System.out.println("pc.get(0) "+pc.get(0)+" and mc.get(0) "+mc.get(0));
+      //System.out.println("end");
+      monitor = null;
+   }
+   
+   
+   /**
+    * Sends a message to the applications message window.
+    *
+    * @param aMessage an Object that can be cast to a String representing the 
+    *        message to be printed
+    */
+   protected void sendMessage(Object aMessage) {
+      //if ((aMessage != null) && (aMessage instanceof String)) {
+      //  AppAdmin adm = AppAdmin.getHandle();
+      //  adm.getCurrentSessionPane().getMessageWindow().processObject(aMessage);
+      //}
+   }
+   
+}
