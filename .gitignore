@@ -96,7 +96,15 @@ com.scapatech.hyades.core/applications/com.scapatech.microsoft.commandline/comma
 #Scapa Help
 com.scapatech.console/help/
 
-#3rdParty
+#3rdParty Jars
+com.scapatech.hyades.core/runtime/commons-codec-1.4.jar
+com.scapatech.hyades.core/runtime/commons-logging-1.1.1.jar
+com.scapatech.hyades.core/runtime/httpclient-4.1.2.jar
+com.scapatech.hyades.core/runtime/httpclient-cache-4.1.2.jar
+com.scapatech.hyades.core/runtime/httpcore-4.1.2.jar
+com.scapatech.hyades.core/runtime/httpmime-4.1.2.jar
+
+#3rdParty Native
 com.scapatech.hyades.core/runtime/d3.min.js
 com.scapatech.hyades.core/runtime/freebl3.dll
 com.scapatech.hyades.core/runtime/nspr4.dll
@@ -111,6 +119,8 @@ com.scapatech.hyades.core/runtime/softokn3.dll
 com.scapatech.hyades.core/runtime/sqlite3.dll
 com.scapatech.hyades.core/runtime/ssl3.dll
 com.scapatech.hyades.core/runtime/certutil.exe
+com.scapatech.hyades.core/runtime/extensions.dll
+com.scapatech.hyades.core/runtime/percentile.dll
 
 #Java
 # Compiled class file
