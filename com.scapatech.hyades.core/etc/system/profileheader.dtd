@@ -1,0 +1,46 @@
+<!--
+Document type Definition for the Scapa Test ARchive file.-->
+
+
+<!-- stores information about the profile achive such as the date and no. of modalities etc
+-->
+<!ELEMENT profileheader ( task*, symbolvector ) >
+
+<!--
+-->
+<!ATTLIST profileheader archive_size CDATA #REQUIRED
+                        time CDATA #REQUIRED
+                        min_time CDATA #REQUIRED
+                        max_time CDATA #REQUIRED
+                        test_name CDATA #REQUIRED
+                        test_path CDATA #REQUIRED
+                        modality_count CDATA #REQUIRED>
+
+<!--
+-->
+<!ELEMENT task ( timer* ) >
+
+<!--
+-->
+<!ATTLIST task          task_name CDATA #IMPLIED
+                        task_path CDATA #IMPLIED
+                        timer_count CDATA #IMPLIED
+                        group_ident CDATA #IMPLIED>
+
+<!--
+-->
+<!ELEMENT timer EMPTY>
+
+<!--
+-->
+<!ATTLIST timer          timer_name CDATA #IMPLIED
+                         timer_index CDATA #IMPLIED>
+
+<!ELEMENT symbolvector ( symbol* ) >
+
+<!ATTLIST symbolvector    element_count CDATA #IMPLIED>
+
+<!ELEMENT symbol EMPTY >
+
+<!ATTLIST symbol         value CDATA #IMPLIED>
+

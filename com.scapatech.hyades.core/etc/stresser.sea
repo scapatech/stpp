@@ -1,0 +1,1540 @@
+!**********************************************************************
+! Copyright (C) 2000 Scapa Technologies Limited
+!
+! File: stresser.sea
+! Purpose: Stresser program template
+! Version: 1.0.9
+! Date: October 3, 2001
+! Author:  Lyndon J. Clarke
+!
+!======================================================================
+! begin global head section
+
+.program __P
+.constant BEHAVIOR string "Stresser Version 1.0.9"
+
+!----------------------------------------
+! set up machines (hosts)
+!----------------------------------------
+
+!@REPEAT MACHINES
+.configure machine __M __M_TRANSPORT __M_PORTNUM clear null null __M_SIMULATER_ALLOCATE
+!@END
+
+!----------------------------------------
+! set up clusters of machines
+!----------------------------------------
+
+!@REPEAT CLUSTERS
+.configure cluster __C_HOST_COUNT __C_HOST_NAME
+!@END
+
+.configure threads __P_THREADS
+
+.configure objects __P_OBJECTS
+.configure spawns  __P_SPAWNS
+.configure agents  __P_AGENTS
+.configure semaphores __P_SEMAPHORES
+.configure variables  __P_VARIABLES
+.configure strings 0
+
+.configure trace profile __P_TRACES
+.configure trace notify 1
+
+.configure semaphore distribute 1
+
+.configure spawn foreground __P_FOREGROUND
+
+.component standard "runtime/standard"
+.procedure nul standard nul
+.constant visible int 1
+.constant local int 2
+.constant global int 4
+.constant foreground int 8
+
+.constant HYADES_TYPED_EVENT int 1
+.constant HYADES_MESSAGE_EVENT int 2
+.constant HYADES_VERDICT_EVENT int 3
+.constant HYADES_INVOCATION_EVENT int 4
+!int 0 = FALSE = API traces OFF
+!int 1 = TRUE = API traces ON
+.constant HYADES_TRACE_API_CALLS int 0
+
+.constant groups int __P_GROUPS
+.constant millis int __P_MILLIS
+.constant test_seq_picker_const int __P_TEST_SEQ_PICKER
+
+! These constants change the initialise and finalise synchronisation
+.constant init_additional int __P_INIT_ADDITIONAL
+.constant fini_additional int __P_FINI_ADDITIONAL
+
+.constant TAG_BRA string "<"
+.constant TAG_KET string ">"
+.constant TAG_SET string "!"
+
+! end global head section
+!======================================================================
+
+!@REPEAT GROUPS
+!======================================================================
+! begin modality section
+
+!----------------------------------------------------------------------
+! modality environment
+!
+! BEGIN INSERT ENVIRONMENT
+!@INSERT ENVIRONMENT
+! END INSERT ENVIRONMENT
+
+!
+!----------------------------------------------------------------------
+
+!----------------------------------------------------------------------
+! modality constants
+!
+
+.constant __G.mode int __G_MODE
+.constant __G.count int __G_COUNT
+.constant __G.think  int __G_THINK
+.constant __G.ramp int __G_RAMP
+.constant __G.rampmult int __G_RAMPMULT
+.constant __G.autoresonate int __G_AUTORESONATE
+.constant __G.bandwidth int __G_BANDWIDTH
+.constant __G.wait_multiplier int __G_WAIT_MULTIPLIER
+.constant __G.artificial_userlimit int __G_ARTIFICIAL_USER_LIMIT
+.constant __G.timer_report_cutoff int __G_TIMER_REPORT_CUTOFF
+.constant __G.task_seq_picker int __G_TASK_SEQ_PICKER
+
+! BEGIN INSERT CONSTANTS
+!@INSERT CONSTANTS
+! END INSERT CONSTANTS
+
+!
+!----------------------------------------------------------------------
+
+!----------------------------------------------------------------------
+! begin modality worker
+!
+
+.procedure __G.users standard vp
+
+.argument world_mutex semaphore
+.argument general_mutex semaphore
+.argument group_ready semaphore
+.argument group_init  semaphore
+.argument group_prep  semaphore
+.argument group_fini  semaphore
+.argument group_logic variable
+.argument think variable
+.argument users_ready semaphore
+.argument users_fires semaphore
+.argument users_logic variable
+.argument maintain variable
+.argument last_response_time variable
+.argument users_running variable
+.argument group_mutex semaphore
+.argument autoresonate variable
+.argument bandwidth variable
+.argument wait_multiplier variable
+.argument group_initialised variable
+.argument test_seq_picker variable
+.argument task_seq_picker variable
+
+.register myindex int
+
+.register tmp   int
+.register tmp2   int
+.register running int
+.register ramp_next int
+.register ramp_curr int
+
+.register logic  int
+.register thinks int
+.register status int
+.register polling int
+.register current int
+
+.register extra_autoresonate int
+.register extra_bandwidth int
+.register extra_wait_multiplier int
+
+.register api_position int
+
+.register timer_cutoff int
+
+! BEGIN INSERT VARIABLES
+!@INSERT VARIABLES
+! END INSERT VARIABLES
+
+!----------------------------------------
+! startup objects
+!----------------------------------------
+
+attach %group_ready;
+attach %group_init;
+attach %group_prep;
+attach %group_fini;
+attach %group_logic;
+attach %world_mutex;
+attach %general_mutex;
+attach %think;
+attach %users_ready;
+attach %users_fires;
+attach %users_logic;
+attach %maintain;
+attach %last_response_time;
+attach %users_running;
+attach %group_mutex;
+attach %autoresonate;
+attach %bandwidth;
+attach %wait_multiplier;
+attach %group_initialised;
+attach %test_seq_picker;
+attach %task_seq_picker;
+
+!----------------------------------------
+! serialised initialisation
+!----------------------------------------
+
+index %myindex;
+
+wait %world_mutex, short 1;
+
+wait %general_mutex, short 1;
+! Set the task up to fail and skip the entire initialise section if we
+! already have enough tasks initialised (artificial user limit)
+copy %status, int 1;
+fetch %group_initialised, %tmp2;
+lt %tmp, %tmp2, %%%__G.artificial_userlimit;
+signal %general_mutex, short 1;
+jump :skipinit, %tmp;
+
+copy %thinks, int 0;
+copy %status, int 0;
+
+copy %api_position, int 0;
+
+
+trace;
+
+! BEGIN INSERT INITIALISE
+!@INSERT INITIALISE
+! END INSERT INITIALISE
+
+.label skipinit
+
+trace %status;
+
+jump :init, %status;
+wait %general_mutex, short 1;
+fetch %group_logic, %tmp;
+add %tmp, %tmp, int 1;
+store %group_logic, %tmp;
+signal %general_mutex, short 1;
+.label init
+
+! If this task failed then dont add it to the "succeeded" counter
+! this is how we keep track of failed tasks for the artificial user limit
+eq %tmp, int 0, %status;
+jump :failedinit, %tmp;
+
+wait %general_mutex, short 1;
+fetch %group_initialised, %tmp2;
+add %tmp2, %tmp2, int 1;
+store %group_initialised, %tmp2;
+signal %general_mutex, short 1;
+
+.label failedinit
+
+signal %world_mutex, short 1;
+
+!----------------------------------------
+! slave group barrier
+!----------------------------------------
+
+signal %group_ready, short 1;
+wait   %group_init, short 1;
+
+!----------------------------------------
+! handle initialise failure
+!----------------------------------------
+
+eq %tmp, %status, int 0;
+jump :lend, %tmp;
+
+!----------------------------------------
+! worker prep
+!----------------------------------------
+
+.label prep
+
+!
+!we might be at this point because we changed the driving mode, in which case we should 
+!set the number of running users to 0
+!
+store %users_running, int 0;
+store %maintain, int 0;
+
+!----------------------------------------
+! prep barrier
+!----------------------------------------
+
+!debug string "worker prep start";
+signal %group_ready, short 1;
+!debug string "signalled group_ready", short 1;
+wait %group_prep, short 1;
+!debug string "waited group_prep", short 1;
+!debug string "worker prep finish";
+
+!----------------------------------------
+! worker loop
+!----------------------------------------
+
+copy %polling, %%%MIN_INT;
+
+.label loop
+
+!----------------------------------------
+! queue at the gate
+!----------------------------------------
+
+signal %users_ready, short 1;
+wait %users_fires, short 1;
+fetch %users_logic, %logic;
+
+!----------------------------------------
+! perhaps logic says finish value zero
+!----------------------------------------
+
+jump :lend, %logic;
+
+!----------------------------------------
+! perhaps logic negative, meaning prep
+!----------------------------------------
+
+ge %tmp, %logic, int 0;
+jump :prep, %tmp;
+
+
+!----------------------------------------
+! mutex and increment the users_running variable
+!----------------------------------------
+
+!wait %group_mutex, short 1;
+!fetch %users_running, %tmp;
+!add %tmp, %tmp, int 1;
+!store %users_running, %tmp;
+!signal %group_mutex, short 1;
+
+!----------------------------------------
+! usecase execute
+!----------------------------------------
+
+readtimer %current;
+eq %tmp, %polling, %%%MIN_INT;
+skip %tmp;
+jump :poll, byte 0;
+sub %tmp, %current, %polling;
+gt %tmp, %tmp, %%%millis;
+jump :nopoll, %tmp;
+.label poll
+copy %polling, %current;
+fetch %think, %thinks;
+.label nopoll
+
+!-------------------------------------------
+! responsibility for connector specific fetches have been 
+! handed over to XMLHolder in TestBench
+!-------------------------------------------
+
+copy %status, int 0;
+
+copy %api_position, int 0;
+
+!!fetch %test_seq_picker, %tmp2, int 1;
+!!debug string "TEST SEQUENTIAL PICKER = " %tmp2;
+!!fetch %task_seq_picker, %tmp2, int 1;
+!!debug string "TASK SEQUENTIAL PICKER = " %tmp2;
+
+!-------------------------------------------
+! Partial subsequence timer capture
+! Timing traced if a random number 0-99 is less than the timing number cutoff (__G.timer_report_cutoff) 0-100
+!-------------------------------------------
+uniform %timer_cutoff, int 100;
+lt %timer_cutoff, %timer_cutoff, %%%__G.timer_report_cutoff;
+
+!-------------------------------------------
+! Use this to see when a task is timing
+!skip %timer_cutoff;
+!debug string "TIMING...";
+!-------------------------------------------
+
+!-------------------------------------------
+! Use this to see what the extra connector values are
+!fetch %autoresonate, %extra_autoresonate;
+!fetch %bandwidth, %extra_bandwidth;
+!fetch %wait_multiplier, %extra_wait_multiplier;
+!
+!debug string "AUTORESONATE " %extra_autoresonate;
+!debug string "BANDWIDTH MULTIPLIER" %extra_bandwidth;
+!debug string "WAIT TIME MULTIPLIER" %extra_wait_multiplier;
+!-------------------------------------------
+
+
+!-------------------------------------------
+! responsibility for this trace has been 
+! handed over to XMLHolder in TestBench
+!-------------------------------------------
+!trace; ! START TASK (void)
+
+!---------------------------------------
+! sample one second Script Wait time add
+!---------------------------------------
+!trace string "SLEEP_TIME", string "SLEEP_TIME", int 1000, string "SLEEP_TIME";
+!trace string "SLEEP_TIME", string "SLEEP_TIME", int 1500, string "SLEEP_TIME";
+
+!---------------------------------------
+! sample Wrapper Sub Sequence Timer trace (string, timer name, time taken(ms), think(ms), failures(0|1)
+!---------------------------------------
+!trace string "WRAPPER_TIMER", string "my_timer_name", int 372, int 1000, 0;
+
+!-------------------------------------------
+! responsibility for this trace has been 
+! handed over to XMLHolder in TestBench
+!-------------------------------------------
+!traceh %%%HYADES_TYPED_EVENT, %myindex, string "__G_NICENAME", string "__G_NICENAME", string "start";
+
+! BEGIN INSERT EXECUTE
+!@INSERT EXECUTE
+! END INSERT EXECUTE
+
+!-------------------------------------------
+! responsibility for this trace has been 
+! handed over to XMLHolder in TestBench
+!-------------------------------------------
+!traceh %%%HYADES_TYPED_EVENT, %myindex, string "__G_NICENAME", string "__G_NICENAME", string "stop";
+
+!-------------------------------------------
+! responsibility for this trace has been 
+! handed over to XMLHolder in TestBench
+!-------------------------------------------
+!trace %thinks, %status; ! END TASK (int, int)
+
+!---------------------------------------
+! sample API failure trace
+!---------------------------------------
+!trace string "API_FAIL", string "ARDudupisCall", int 5, string "API_FAIL";
+
+!---------------------------------------
+! sample Hyades trace
+! first (EVENT TYPE) is a constant which specifies event type
+! second (ID) is replaced with user agent index - can be string or int
+! third (OWNER ID) is replaced with Modality name - can be string or int
+! fourth (TEXT) is any string, it is the text part of the generic event
+!---------------------------------------
+
+!sample typed event
+!traceh %%%HYADES_TYPED_EVENT, %myindex, string "__G", string "", string "start";
+!sample message event
+!traceh %%%HYADES_MESSAGE_EVENT, %myindex, string "__G", string "", string "info";
+!sample verdict event
+!traceh %%%HYADES_VERDICT_EVENT, %myindex, string "__G", string "", string "inconclusive", string "unknown";
+!sample invocation event
+!traceh %%%HYADES_INVOCATION_EVENT, %myindex, string "__G", string "", string "unattempted", string "unknown";
+
+!---------------------------------------
+! Begin Critical Section (this is where we maintain the usercount)
+!---------------------------------------
+wait %group_mutex, short 1;
+
+!--------------------------------------
+! decrement the users_running variable
+!--------------------------------------
+fetch %users_running, %running;
+sub %running, %running, int 1;
+
+!--------------------------------------
+! maintain is always 0 in throughput mode, thus no point checking the mode
+!--------------------------------------
+
+fetch %maintain, %tmp2;
+
+!!!debug string "SIMULATER MAINTAINING" %tmp2 string "RUNNING" %running;
+
+sub %tmp, %tmp2, %running;
+
+gt %tmp, %tmp, int 0;
+jump :no_simulater_add, %tmp;
+ge %tmp, %running, int 0;
+jump :no_simulater_add, %tmp;
+
+signal %users_fires, %tmp;
+
+add %running, %running, %tmp;
+
+.label no_simulater_add
+
+store %users_running, %running;
+
+!---------------------------------------
+! End Critical Section
+!---------------------------------------
+signal %group_mutex, short 1;
+
+!--------------------------------------
+! If the response time is -1 then this is the first task to finish, so set it
+! this was in the critical section but on second thoughts it doesnt need to be? is this true?
+!--------------------------------------
+
+fetch %last_response_time, %tmp2;
+eq %tmp, %tmp2, int -1;
+jump :notiming, %tmp;
+
+readtimer %tmp;
+sub %tmp, %tmp, %current;
+store %last_response_time, %tmp;
+
+.label notiming
+
+
+!----------------------------------------
+! loop back
+!----------------------------------------
+
+jump :loop, byte 0;
+
+!----------------------------------------
+! loop exit
+!----------------------------------------
+
+.label lend
+
+!----------------------------------------
+! slave group barrier
+!----------------------------------------
+
+signal %group_ready, short 1;
+wait %group_fini, short 1;
+
+!----------------------------------------
+! serialised finalisation
+!----------------------------------------
+
+wait %world_mutex, short 1;
+
+copy %thinks, int 0;
+copy %status, int 0;
+
+copy %api_position, int 0;
+
+trace;
+
+! BEGIN INSERT FINALISE
+!@INSERT FINALISE
+! END INSERT FINALISE
+
+trace %status;
+
+jump :fini, %status;
+
+wait %general_mutex, short 1;
+fetch %group_logic, %tmp;
+add %tmp, %tmp, int 1;
+store %group_logic, %tmp;
+signal %general_mutex, short 1;
+
+.label fini
+
+signal %world_mutex, short 1;
+
+!----------------------------------------
+! cleanup objects
+!----------------------------------------
+
+detach %task_seq_picker;
+detach %test_seq_picker;
+detach %group_initialised;
+detach %wait_multiplier;
+detach %bandwidth;
+detach %autoresonate;
+detach %group_mutex;
+detach %users_running;
+detach %last_response_time;
+detach %maintain;
+detach %users_logic;
+detach %users_ready;
+detach %users_fires;
+detach %think;
+detach %world_mutex;
+detach %group_logic;
+detach %group_ready;
+detach %group_init;
+detach %group_prep;
+detach %group_fini;
+
+.end
+
+! end modality worker
+!----------------------------------------------------------------------
+
+!----------------------------------------------------------------------
+! begin modality manager
+!
+
+.procedure __G.group standard vp
+
+.argument world_mutex semaphore
+.argument general_mutex semaphore
+.argument taskinitfini_mutex semaphore
+.argument world_ready semaphore
+.argument world_init  semaphore
+.argument world_fini  semaphore
+.argument test_seq_picker variable
+
+.register ramp_wait variable
+.register maintain variable
+.register last_response_time variable
+.register users_running variable
+.register ramp_mult variable
+.register group_mutex semaphore
+
+.register group_cntl int
+.register saved_cntl int
+.register cntl variable
+
+.register group_mode int
+.register saved_mode int
+.register mode variable
+
+.register think variable
+
+.register autoresonate variable
+.register bandwidth variable
+.register wait_multiplier variable
+
+.register users_ready semaphore
+.register users_fires semaphore
+.register users_logic variable
+.register users spawn
+
+.register group_ready semaphore
+.register group_init  semaphore
+.register group_prep  semaphore
+.register group_fini  semaphore
+.register group_logic variable
+
+.register group_initialised variable
+
+.register task_seq_picker variable
+
+.register count int
+.register tmp int
+.register tmp2 int
+.register oldfires int
+.register ramp_next int
+.register ramp_curr int
+
+.register started int
+.register current int
+.register remains int
+.register elapsed int
+.register polling int
+
+!----------------------------------------
+! startup objects
+!----------------------------------------
+
+
+attach %world_mutex;
+attach %general_mutex;
+attach %taskinitfini_mutex;
+attach %world_ready;
+attach %world_init;
+attach %world_fini;
+
+attach %test_seq_picker;
+
+
+copy %tmp, int __G_PLACEMENT;
+add %tmp, %tmp, %%%visible;
+create %think, $think, %tmp ;
+
+copy %tmp, int __G_PLACEMENT;
+add %tmp, %tmp, %%%visible;
+create %mode, $mode, %tmp;
+create %cntl, $cntl, %tmp;
+create %ramp_wait, $ramp_wait, %tmp;
+create %maintain, $maintain, %tmp;
+create %last_response_time, $last_response_time, %tmp;
+create %users_running, $users_running, %tmp;
+create %ramp_mult, $ramp_mult, %tmp;
+create %group_mutex, $group_mutex, %tmp;
+signal %group_mutex, short 1;
+
+create %autoresonate, $autoresonate, %tmp;
+store %autoresonate, int 0;
+
+create %bandwidth, $bandwidth, %tmp;
+store %bandwidth, int 0;
+
+create %wait_multiplier, $wait_multiplier, %tmp;
+store %wait_multiplier, int 1000;
+
+copy %tmp, int __G_PLACEMENT;
+create %users_fires, $users_fires, %tmp ;
+create %users_ready, $users_ready, %tmp ;
+create %users_logic, $users_logic, %tmp ;
+
+copy %tmp, %%%global;
+create %group_ready, $group_ready, %tmp;
+create %group_init,  $group_init,  %tmp;
+create %group_prep,  $group_prep,  %tmp;
+create %group_fini,  $group_fini,  %tmp;
+create %group_logic, $group_logic, %tmp;
+
+create %group_initialised, $group_initialised, %tmp;
+store %group_initialised, int 0;
+
+create %task_seq_picker, $task_seq_picker, %tmp;
+store %task_seq_picker, %%%__G.task_seq_picker;
+
+
+!----------------------------------------
+! TASK level serialised initialisation
+!----------------------------------------
+wait %taskinitfini_mutex, short 1;
+
+!----------------------------------------
+! serialised initialisation
+!----------------------------------------
+
+wait %world_mutex, short 1;
+signal %world_mutex, short 1;
+
+!----------------------------------------
+! notify before worker initialise
+!----------------------------------------
+
+trace %%%TAG_BRA;
+store %group_logic, int 0;
+
+!----------------------------------------
+! spawn worker agents
+!----------------------------------------
+
+copy %tmp, int __G_PLACEMENT;
+add %tmp, %tmp, %%%visible;
+add %tmp, %tmp, int __G_FOREGROUND;
+
+signal %world_mutex, %%%init_additional;
+
+!!create %users, $users, %tmp , %%%__G.count, &::__G.users, %world_mutex, %group_ready, %group_init, %group_prep, %group_fini, %group_logic, %think, %users_ready, %users_fires, %users_logic, %maintain, %last_response_time, %users_running, %group_mutex;! global, visible
+!!create %users, $users, %tmp , &::__G.users, __G_CLUSTER_COUNT, __G_CLUSTER_USERS, __G_CLUSTER_INDEX, %world_mutex, %group_ready, %group_init, %group_prep, %group_fini, %group_logic, %think, %users_ready, %users_fires, %users_logic, %maintain, %last_response_time, %users_running, %group_mutex;! global, visible
+create %users, $users, %tmp , &::__G.users, 
+	__G_CLUSTER_COUNT,						! number of clusters to spawn on
+		__G_CLUSTERS_CONFIG
+	%world_mutex, %general_mutex, %group_ready, %group_init, %group_prep, %group_fini, %group_logic, %think, %users_ready, %users_fires, %users_logic, %maintain, %last_response_time, %users_running, %group_mutex, %autoresonate, %bandwidth, %wait_multiplier, %group_initialised, %test_seq_picker, %task_seq_picker;! global, visible
+
+!----------------------------------------
+! init count
+!----------------------------------------
+
+copy %count, %%%__G.count;
+
+!----------------------------------------
+! barrier - master group, slave world
+! adjust count
+! notify after worker initialise
+!----------------------------------------
+
+wait %group_ready, %%%__G.count;
+wait %world_mutex, %%%init_additional;
+
+!----------------------------------------
+! exit TASK level serialisation
+!----------------------------------------
+signal %taskinitfini_mutex, short 1;
+
+signal %world_ready, short 1;
+
+fetch %group_logic, %tmp;
+
+trace %%%TAG_KET;
+store %group_logic, int 0;
+
+sub %count, %count, %tmp;
+
+wait %world_init, short 1;
+signal %group_init, %%%__G.count;
+
+!----------------------------------------
+! handle zero count
+!----------------------------------------
+
+jump :lend, %count;
+
+!----------------------------------------
+! init think, mode, ramping
+!----------------------------------------
+
+store %think, %%%__G.think;
+
+store %autoresonate, %%%__G.autoresonate;
+store %bandwidth, %%%__G.bandwidth;
+store %wait_multiplier, %%%__G.wait_multiplier;
+
+copy %group_mode, %%%__G.mode;
+store %mode, %group_mode;
+
+copy %tmp, %%%__G.ramp;
+store %ramp_wait, %tmp;
+
+store %maintain, int 0;
+
+store %last_response_time, int 0;
+
+store %users_running, int 0;
+
+copy %tmp, %%%__G.rampmult;
+store %ramp_mult, %tmp;
+
+!----------------------------------------
+! prepare the mode
+!----------------------------------------
+
+copy %polling, %%%MIN_INT;
+
+.label prep
+
+!----------------------------------------
+! prep barrier
+!----------------------------------------
+
+!debug string "group prep start";
+wait %group_ready, %count;
+!debug string "waited group_ready", %count;
+!debug string "signalling group_prep", %count;
+
+!----------------------------------------
+! set logic true
+!
+! If we dont do this before we signal the users
+! barrier then we have a race condition where users
+! can get through and jump to :prep again
+!----------------------------------------
+
+store %users_logic, int 1;
+
+signal %group_prep, %count;
+!debug string "group prep finish";
+
+
+!----------------------------------------
+! perhaps period mode
+!----------------------------------------
+
+eq %tmp, %group_mode, int 1;
+jump :prep_period, %tmp;
+
+!----------------------------------------
+! the users_ready semaphore will be wrong, so we need to correct it here
+!----------------------------------------
+.label users_fin_loop
+
+readtimer %tmp;				!dont soak the cpu
+add %tmp, %tmp, int 100;
+waittimer %tmp;
+
+fetch %users_fires, %tmp;		!check to see if users_fires is full (all users finished)
+eq %tmp, %tmp, %count;			!if it is then artificially set the users_ready semaphore
+jump :users_fin_loop, %tmp;		!to be equal to the number of users
+
+store %users_ready, %count;		!set the users_ready semaphore
+
+copy %group_cntl, %%%MAX_INT;
+copy %started, %%%MIN_INT;
+jump :prep_number, byte 0;
+.label prep_period
+
+!----------------------------------------
+! perhaps number mode
+!----------------------------------------
+
+eq %tmp, %group_mode, int 2; ! prepare number control
+jump :prep_number, %tmp;
+copy %group_cntl, int 0;
+wait %users_ready, %count;
+.label prep_number
+
+!----------------------------------------
+! (re)init cntl
+!----------------------------------------
+
+store %cntl, %group_cntl;
+
+!----------------------------------------
+! trace mode, cntl
+!----------------------------------------
+
+trace %%%TAG_SET, %group_mode, %group_cntl;
+
+!----------------------------------------
+! enter the mode loop
+!----------------------------------------
+
+.label loop
+
+copy %saved_mode, %group_mode;
+copy %saved_cntl, %group_cntl;
+
+readtimer %current;
+eq %tmp, %polling, %%%MIN_INT;
+skip %tmp;
+jump :poll, byte 0;
+sub %tmp, %current, %polling;
+gt %tmp, %tmp, %%%millis;
+jump :nopoll, %tmp;
+.label poll
+copy %polling, %current;
+
+!----------------------------------------
+! handle mode change
+!----------------------------------------
+
+fetch %mode, %group_mode;
+neq %tmp, %saved_mode, %group_mode;
+jump :mode, %tmp;
+
+!----------------------------------------
+! trace mode, cntl undefined
+!----------------------------------------
+
+trace %%%TAG_SET, %group_mode, %%%MIN_INT;
+
+!----------------------------------------
+! perhaps shutdown period mode
+!----------------------------------------
+
+eq %tmp, %saved_mode, int 1;
+jump :mode_period, %tmp;
+copy %tmp, %count;
+jump :mode_number, byte 0;
+.label mode_period
+
+!----------------------------------------
+! perhaps shutdown number mode
+!----------------------------------------
+
+eq %tmp, %saved_mode, int 2;
+jump :mode_number, %tmp;
+copy %tmp, %group_cntl;
+.label mode_number
+
+!----------------------------------------
+! await the group, set mode to undefined,
+! restart the users with negative logic,
+! else terminate users with false logic
+!----------------------------------------
+
+wait %users_ready, %tmp;
+
+trace %%%TAG_SET, %%%MIN_INT, %%%MIN_INT;
+
+copy %tmp, %group_mode;
+skip %tmp;
+copy %tmp, int -1;
+
+store %users_logic, %tmp;
+signal %users_fires, %count;
+
+!----------------------------------------
+! exit loop if terminate mode
+!----------------------------------------
+
+jump :lend, %group_mode;
+
+!----------------------------------------
+! prepare the mode
+!----------------------------------------
+
+jump :prep, byte 0;
+
+!----------------------------------------
+! mode not changed
+!----------------------------------------
+
+.label mode
+
+!----------------------------------------
+! handle cntl change
+!----------------------------------------
+
+fetch %cntl, %group_cntl; 
+neq %tmp, %saved_cntl, %group_cntl;
+jump :cntl, %tmp;
+
+trace %%%TAG_SET, %group_mode, %group_cntl;
+
+lt %tmp, %group_cntl, %saved_cntl;
+jump :cntl, %tmp;
+sub %tmp, %saved_cntl, %group_cntl;
+
+.label cntl
+
+.label nopoll
+
+!----------------------------------------
+! perhaps period mode
+!----------------------------------------
+
+eq %tmp, %group_mode, int 1;
+jump :loop_period, %tmp;
+
+!----------------------------------------
+! figure how much sleep remains
+!----------------------------------------
+
+readtimer %current;
+
+eq %tmp, %group_cntl, %%%MAX_INT;
+jump :remains_control, %tmp;
+copy %elapsed, int 0;
+copy %remains, %group_cntl;
+jump :remains_computed, byte 0;
+.label remains_control
+eq %tmp, %started, %%%MIN_INT;
+jump :remains_started, %tmp;
+copy %elapsed, %group_cntl;
+copy %remains, int 0;
+jump :remains_computed, byte 0;
+.label remains_started
+sub %elapsed, %current, %started;
+sub %remains, %group_cntl, %elapsed;
+.label remains_computed
+
+!----------------------------------------
+! perhaps we sleep for millis
+!----------------------------------------
+
+gt %tmp, %remains, %%%millis;
+jump :millis, %tmp;
+add %tmp, %current, %%%millis;
+waittimer %tmp;
+jump :loop_period, byte 0;
+.label millis
+
+!----------------------------------------
+! perhaps we sleep for remains
+!----------------------------------------
+
+gt %tmp, %remains, int 0;
+jump :remains, %tmp;
+add %tmp, %current, %remains;
+waittimer %tmp;
+.label remains
+
+!----------------------------------------
+! nothing remains so release
+!----------------------------------------
+
+readtimer %started;
+
+wait %users_ready, int 1;
+signal %users_fires, int 1;
+
+!----------------------------------------
+! reset started
+!----------------------------------------
+
+.label loop_period
+
+!----------------------------------------
+! perhaps number mode
+!----------------------------------------
+
+eq %tmp, %group_mode, int 2;
+jump :loop_number_event, %tmp;
+
+!----------------------------------------
+! we ignore the users_ready semaphore here, this stops it overflowing
+!----------------------------------------
+
+add %tmp, %count, %count;
+add %tmp, %count, %count;
+store %users_ready, %tmp;
+
+!----------------------------------------
+! tell the simulaters what level they should maintain (they can only maintain a level or drop it, never increase it)
+!----------------------------------------
+
+fetch %ramp_wait, %oldfires;
+store %maintain, %ramp_curr;		!need this in case the requested amount drops
+
+!----------------------------------------
+! wait for a while so as not to kill CPU
+!----------------------------------------
+
+readtimer %current;
+add %tmp, %current, int 100;
+waittimer %tmp;
+
+.label fast_add
+
+!----------------------------------------
+! user wants less than current maintained level
+!----------------------------------------
+
+lt %tmp, %group_cntl, %ramp_curr;
+
+jump :skip_dec, %tmp;
+copy %ramp_curr, %group_cntl;
+
+.label skip_dec
+
+!----------------------------------------
+! check which kind of ramping we are doing
+!----------------------------------------
+
+neq %tmp2, %oldfires, int -1;
+jump :ramp_by_task_time, %tmp2;
+
+!----------------------------------------
+! We are doing timed ramping by ramp_wait
+!----------------------------------------
+
+store %last_response_time, int 0;		!if we are doing user ramping, reset auto ramping
+
+gt %tmp, %group_cntl, %ramp_curr;		!user requested more than current ramping value
+jump :skip_inc, %tmp;
+
+gt %tmp, %current, %ramp_next;		!ramp wait time has passed
+jump :skip_inc, %tmp;
+
+
+add %ramp_next, %current, %oldfires;	!add the user defined ramping value
+jump :add_simulater, byte 0;
+
+!----------------------------------------
+! We are doing auto ramping by last_response_time
+!----------------------------------------
+
+.label ramp_by_task_time
+
+gt %tmp, %group_cntl, %ramp_curr;		!user requested more than current ramping value
+jump :skip_inc, %tmp;
+
+gt %tmp, %current, %ramp_next;		!ramp wait time has passed
+jump :skip_inc, %tmp;
+
+fetch %last_response_time, %tmp2;		!
+neq %tmp, %tmp2, int -1;			!wait till we have a response time before we do any calculations
+jump :skip_inc, %tmp;				!if the response time is -1 then do nothing
+
+!debug string "current maintained usercount level =" %ramp_curr;
+!debug string "last response time =" %tmp2;
+
+fetch %ramp_mult, %tmp;				!get the user multiplier and multiply
+mul %tmp2, %tmp2, %tmp;				!multiply by the multiplier
+div %tmp2, %tmp2, int 1000;			!divide it by 1000
+
+add %ramp_next, %current, %tmp2;		!set the ramp wait to be the last response time
+
+eq %tmp, %tmp2, int 0;				!
+jump :add_simulater, %tmp;			!if this is the first user to be put in, set the response time to -1
+store %last_response_time, int -1;		!
+!debug string "making response time -1";	!
+
+.label add_simulater
+
+!----------------------------------------
+! add a user and update the maintain, this must be in a mutex
+!----------------------------------------
+
+!if this is not in a mutex then a user could finish, this could add a user, and the finished
+!user would not add one to replace itself since the maintain variable has not yet been updated
+
+wait %group_mutex, short 1;
+
+fetch %users_running, %tmp2;
+
+!----------------------------------------
+! a ramp_wait of 0 means instantaneous, so signal all
+!----------------------------------------
+eq %tmp, %oldfires, int 0;
+jump :add_one, %tmp;
+
+copy %ramp_curr, %group_cntl;
+
+lt %tmp, %tmp2, %ramp_curr;		! signal only if we need to
+jump :store_added, %tmp;
+
+sub %tmp, %ramp_curr, %tmp2;
+signal %users_fires, %tmp;
+add %tmp2, %tmp2, %tmp;
+store %users_running, %tmp2;
+
+jump :store_added, byte 0;
+
+!----------------------------------------
+! otherwise just add one
+!----------------------------------------
+.label add_one
+
+add %ramp_curr, %ramp_curr, int 1;
+
+lt %tmp, %tmp2, %ramp_curr;		! signal only if we need to
+jump :store_added, %tmp;
+
+signal %users_fires, int 1;
+add %tmp2, %tmp2, int 1;
+store %users_running, %tmp2;
+
+.label store_added
+
+!----------------------------------------
+! tell the simulaters to maintain the current ramping level
+!----------------------------------------
+store %maintain, %ramp_curr;
+
+signal %group_mutex, short 1;
+
+jump :fast_add, byte 0;
+
+.label skip_inc
+
+!----------------------------------------
+! perhaps unchanged number equals zero
+!----------------------------------------
+
+eq %tmp, %group_cntl, int 0;
+jump :zero, %tmp;
+store %last_response_time, int 0;
+!readtimer %current;
+!add %tmp, %current, %%%millis;
+!waittimer %tmp;
+!jump :loop_number_event, byte 0;
+.label zero
+
+!----------------------------------------
+! number unchanged greater than zero
+!----------------------------------------
+
+!!!wait %users_ready, int 1;
+!!!signal %users_fires, int 1;
+!!!debug string "NON POLLING - signalled to maintain";
+
+.label loop_number_event
+
+!----------------------------------------
+! loop back
+!----------------------------------------
+
+jump :loop, byte 0;
+
+!----------------------------------------
+! loop exit
+!----------------------------------------
+
+.label lend
+
+!----------------------------------------
+! barrier - master group, slave world
+! notify before worker finalise
+!----------------------------------------
+
+wait %group_ready, %%%__G.count;
+signal %world_ready, short 1;
+
+trace %%%TAG_BRA;
+store %group_logic, int 0;
+
+!----------------------------------------
+! TASK level serialised finalisation
+!----------------------------------------
+wait %taskinitfini_mutex, short 1;
+
+signal %world_mutex, %%%fini_additional;
+
+wait %world_fini, short 1;
+signal %group_fini, %%%__G.count;
+
+wait %world_mutex, %%%fini_additional;
+
+!----------------------------------------
+! exit TASK level serialised finalisation
+!----------------------------------------
+signal %taskinitfini_mutex, short 1;
+
+!----------------------------------------
+! await worker agents
+!----------------------------------------
+
+delete %users;
+
+!----------------------------------------
+! init count
+!----------------------------------------
+
+copy %count, %%%__G.count;
+
+!----------------------------------------
+! notify after worker finalise
+! adjust count
+!----------------------------------------
+
+fetch %group_logic, %tmp;
+
+trace %%%TAG_KET;
+store %group_logic, int 0;
+
+sub %count, %count, %tmp;
+
+!----------------------------------------
+! handle finalisation failures, ...
+! .. well, ignore them in fact
+!----------------------------------------
+
+!----------------------------------------
+! serialised finalisation
+!----------------------------------------
+
+wait %world_mutex, short 1;
+signal %world_mutex, short 1;
+
+!----------------------------------------
+! cleanup objects
+!----------------------------------------
+
+delete %task_seq_picker;
+delete %group_initialised;
+
+delete %group_logic;
+delete %group_fini;
+delete %group_prep;
+delete %group_init;
+delete %group_ready;
+
+delete %users_logic;
+delete %users_fires;
+delete %users_ready;
+
+delete %mode;
+delete %cntl;
+
+delete %ramp_wait;
+delete %maintain;
+delete %last_response_time;
+delete %users_running;
+delete %group_mutex;
+
+delete %autoresonate;
+delete %bandwidth;
+delete %wait_multiplier;
+
+delete %think;
+
+detach %world_mutex;
+detach %world_ready;
+detach %world_init;
+detach %world_fini;
+
+detach %test_seq_picker;
+
+.end
+
+! end modality manager
+!----------------------------------------------------------------------
+
+! end modality section
+!======================================================================
+!@END
+
+!======================================================================
+! begin global tail section
+
+!----------------------------------------------------------------------
+! begin program manager
+
+.procedure __P standard vp
+
+.register world_mutex semaphore
+.register world_ready semaphore
+.register world_init  semaphore
+.register world_fini  semaphore
+
+.register test_seq_picker variable
+.register sample variable
+.register point int
+.register flag  int
+.register tmp   int
+
+.register general_mutex semaphore
+.register taskinitfini_mutex semaphore
+
+!@REPEAT GROUPS
+.register __G spawn
+!@END
+
+!----------------------------------------
+! DONT PUT ANY CREATES BEFORE THIS CREATE - ITS POSITION MUST BE RETAINED
+! This means that the test level sequential picker remains as variable 2 in every test
+! this in turn means that the EngineUtils.dll always knows which variable to deal with
+!----------------------------------------
+
+create %test_seq_picker, $test_seq_picker, %tmp;
+store %test_seq_picker, %%%test_seq_picker_const;
+
+!----------------------------------------
+! startup objects
+!----------------------------------------
+
+copy %tmp, %%%global;
+create %world_mutex, $world_mutex, %tmp;
+create %general_mutex, $general_mutex, %tmp;
+create %taskinitfini_mutex, $taskinitfini_mutex, %tmp;
+create %world_ready, $world_ready, %tmp;
+
+create %world_init,  $world_init, %tmp;
+create %world_fini,  $world_fini, %tmp;
+
+copy %tmp, %%%global;
+add %tmp, %tmp, %%%visible;
+create %sample, $sample, %tmp;
+
+signal %world_mutex, int 1;
+signal %general_mutex, int 1;
+signal %taskinitfini_mutex, int 1;
+
+!----------------------------------------
+! spawn group managers
+!----------------------------------------
+
+!@REPEAT GROUPS
+copy %tmp, %%%global;
+add %tmp, %tmp, %%%visible;
+!!create %__G, $__G, %tmp, int 1, ::__G.group, %world_mutex, %world_ready, %world_init, %world_fini; ! global, visible
+create %__G, $__G, %tmp, ::__G.group, 
+	int 1, 
+	int 1, int 0, 	!!1 user ( group manager), cluster 0
+	%world_mutex, %general_mutex, %taskinitfini_mutex, %world_ready, %world_init, %world_fini, %test_seq_picker; ! global, visible
+
+!@END
+
+!----------------------------------------
+! master initialisation world barrier
+!----------------------------------------
+
+wait %world_ready, %%%groups;
+signal %world_init, %%%groups;
+
+!----------------------------------------
+! prepare loop
+!----------------------------------------
+
+copy %point, int 1;
+
+copy %flag, int -1;
+store %sample, %flag;
+
+.label loop
+
+!----------------------------------------
+! fetch sample
+!----------------------------------------
+
+copy %tmp, %flag;
+fetch %sample, %flag;
+
+!----------------------------------------
+! perhaps value changed
+!----------------------------------------
+
+neq %tmp, %flag, %tmp;
+jump :sample, %tmp;
+
+!----------------------------------------
+! perhaps value is zero, leave the loop
+!----------------------------------------
+
+jump :lend, %flag;
+
+!----------------------------------------
+! perhaps value is positive, begin point
+!----------------------------------------
+
+gt %tmp, %flag, int 0;
+jump :gt, %tmp;
+trace %%%TAG_BRA, %point;
+.label gt
+
+!----------------------------------------
+! perhaps value is negative, end point
+!----------------------------------------
+
+lt %tmp, %flag, int 0;
+jump :lt, %tmp;
+trace %%%TAG_KET;
+add %point, %point, int 1;
+.label lt
+
+.label sample
+
+!----------------------------------------
+! sleep for millis
+!----------------------------------------
+
+readtimer %tmp;
+add %tmp, %tmp, %%%millis;
+waittimer %tmp;
+
+!----------------------------------------
+! back around the loop we go
+!----------------------------------------
+
+jump :loop, byte 0;
+
+!----------------------------------------
+! left the loop so finish up
+!----------------------------------------
+
+.label lend
+
+!----------------------------------------
+! master finalisation world barrier
+!----------------------------------------
+
+wait %world_ready, %%%groups;
+signal %world_fini, %%%groups;
+
+!----------------------------------------
+! await group managers
+!----------------------------------------
+
+!@REPEAT GROUPS
+delete %__G;
+!@END
+
+!----------------------------------------
+! cleanup objects
+!----------------------------------------
+
+wait %world_mutex, int 1;
+wait %general_mutex, int 1;
+
+delete %test_seq_picker;
+delete %sample;
+delete %world_mutex;
+delete %world_ready;
+delete %world_init;
+delete %world_fini;
+
+.end
+
+! end program manager
+!----------------------------------------------------------------------
+
+! end global tail section
+!======================================================================
+
+! End of File
+!**********************************************************************

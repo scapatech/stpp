@@ -1,0 +1,2340 @@
+<?xml version="1.0"?>
+<!DOCTYPE application SYSTEM "file://localhost/C:/Program Files (x86)/Scapa Platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/system/application.dtd" >
+
+<application name="com.scapatech.generic.ThinClient" autoresonate="true" baseVersion="2.0" connectorVersion="2.0" image="applications/com.scapatech.generic.ThinClient/ThinClient.gif" view="expert">
+
+<describe>"Thin Client"</describe>
+
+<converter name="com.scapatech.mediator.ThinClient.converter.ThinClientUsecaseConverter">
+	<describe>"Converts old ThinClient tasks to current connectorVersion"</describe>
+</converter>	
+
+<category id="thinclient" name="ThinClient">
+	<describe>API calls supporting generic interaction with some Virtual Desktop Infrastructure (VDI), including the execution of any arbitrary, 3rd party Script (potentially Scapa-instrumented) within a Virtual Desktop session.</describe>
+</category>
+
+<category id="thinclientClient" name="Session Control" parent="thinclient">
+	<describe>API calls (and supporting documentation) concerned with configuration, creation and control of a test-user's Virtual Desktop session at runtime.</describe>
+	<describe>Each test-user is embodied, at runtime, by a ThinClient Client object which is capable of establishing a real Virtual Desktop session within various Virtual Desktop Infrastructures (VDIs).</describe>
+	<describe>At runtime the ThinClient Client object is created by ThinClientStartup (or ThinClientStartupEx). The test-user's Virtual Desktop session is actually started by ThinClientStartSession (and finished by ThinClientFinishSession), and the ThinClient Client object is destroyed again by ThinClientCleanup.</describe>
+	<describe>The other ThinClient API calls in this section are concerned with pre-configuring the ThinClient Client object before its Virtual Desktop session is launched, i.e. they should be positioned in the Task (API sequence) after ThinClientStartup and before ThinClientStartSession. Beyond that their order is not important.</describe>
+</category>
+
+<category id="thinclientDataTokens" name="Scapa Data Tokens" parent="thinclientClient">
+	<describe>Scapa Data Tokens are a set of pre-defined tokens that will be replaced, at runtime, with corresponding, dynamic data values specific to the test-user.</describe>
+	<describe>Scapa Data Tokens are only supported (resolved at runtime) within 5 particular string values in the Task. These are...'Pre-Connection Command', 'Session Client Launch Command', 'Connection File' (content), 'Session Client Window Title Validator', and 'In-Session Window Title Validator'.</describe>
+	<describe>Scapa Data Tokens can be inserted into any string (that supports them) as a token-identifier enclosed in pair of angle brackets. Each of the tokens has at least 2 different forms of token-identifier; an  abbreviated  form, e.g. &lt;CF&gt;, and a verbose form, e.g. &lt;Connection File&gt;. Some also support a 3rd form (usually the same as the verbose form, but with no spaces), e.g. &lt;ConnectionFile&gt;. It does not matter (to Scapa) which of the 2 (or 3) forms is used. Token-identifiers are NOT case-sensitive (&lt;CF&gt; = &lt;cf&gt;).</describe>
+	<describe>NB: It does not make sense to use the &lt;CF&gt;, &lt;TCF&gt;, or &lt;CFN&gt; tokens inside the Connection File (i.e. in its content) because they themselves resolve to the dynamically created Connection File.</describe> 
+	<describe>All available Scapa Data Tokens are listed and described below...</describe>
+	<describe>Token    &lt;CF&gt; = &lt;Connection File&gt; = &lt;ConnectionFile&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Connection File'. This token is always replaced, at runtime, by an absolute file path. Even if the value of the Connection File is file content, or if it is the empty string, it will be resolved at runtime to a temporary connection file, whose absolute path will replace the token at runtime.</describe>
+	<describe>Token    &lt;TCF&gt; = &lt;Tokenized Connection File&gt; = &lt;TokenizedConnectionFile&gt;    - maps to API Call: ThinClientStartupEx - Arg: 'Connection File'. This token is essentially the same as the &lt;CF&gt; token, but it must be used instead when the Connection File content itself contains Scapa Tokens. To use &lt;TCF&gt; when there are no tokens in the Connection File will do no real harm but is less efficient.</describe>
+	<describe>Token    &lt;CFN&gt; = &lt;Connection File Name&gt; = &lt;ConnectionFileName&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Connection File'. This token is always replaced, at runtime, by the file base name of the Connection File. Even if the value of the Connection File is file content, or if it is the empty string, it will be resolved at runtime to a temporary connection file, whose file base name will replace the token at runtime.</describe>
+	<describe>Token    &lt;PR&gt; = &lt;Protocol&gt; - maps to no API Call. Instead it resolves, at runtime, to a short acronym for the name of the actual virtual channel protocol used. Possible token replacement values are RDP, ICA, TCP, or NONE.</describe>
+	<describe>Token    &lt;SRV&gt; = &lt;Server&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Virtual Desktop Server'.</describe>
+	<describe>Token    &lt;DOM&gt; = &lt;Domain&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Domain'.</describe>
+	<describe>Token    &lt;APP&gt; = &lt;Application&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Application'.</describe>
+	<describe>Token    &lt;USR&gt; = &lt;Username&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Username'.</describe>
+	<describe>Token    &lt;PWD&gt; = &lt;Password&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Password'.</describe>
+	<describe>Token    &lt;PWD51&gt; = &lt;Password 51&gt; = &lt;Password51&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Password'. This token is replaced, at runtime, with an encrypted version of the Password value. The encryption format is of the type required by Microsoft Remote Desktop (RDP) connection files.</describe>
+	<describe>Token    &lt;HRES&gt; = &lt;HRes&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Horizontal Resolution'.</describe>
+	<describe>Token    &lt;VRES&gt; = &lt;VRes&gt; - maps to API Call: ThinClientStartupEx - Arg: 'Vertical Resolution'.</describe>
+	<describe>Token    &lt;WSRV&gt; = &lt;Web Server&gt; = &lt;WebServer&gt; - maps to API Call: ThinClientSetWebServer - Arg: 'Web Server'.</describe>
+	<describe>Token    &lt;WDIR&gt; = &lt;Web Dir&gt; = &lt;WebDir&gt; - maps to API Call: ThinClientSetWebServerHomeDir - Arg: 'Web Directory'.</describe>
+	<describe>Token    &lt;WPRV&gt; = &lt;Web Provider&gt; = &lt;WebProvider&gt; - maps to API Call: ThinClientSetRecoveryConfig - Arg: 'Recovery Configuration File' - Property: 'WebProvider'.</describe>
+	<!--<describe>Token    &lt;WSSL&gt; = &lt;Web Secure&gt; = &lt;WebSecure&gt; this one is not really supported, it always resolves to false in the ThinClient code ???.</describe>-->
+	<describe>Token    &lt;ST&gt; = &lt;Session Timeout&gt; = &lt;SessionTimeout&gt; - maps to API Call: ThinClientSetRecoveryConfig - Arg: 'Recovery Configuration File' - Property: 'SessionTimeout'.</describe>
+	<describe>Token    &lt;PLTR&gt; = &lt;PreLaunchToolRetriesInternal&gt; - maps to API Call: ThinClientSetRecoveryConfig - Arg: 'Recovery Configuration File' - Property: 'PreLaunchToolInternalRetries'.</describe>
+	<describe>Token    &lt;PLTRD&gt; = &lt;PreLaunchToolRetryDelayInternal&gt; - maps to API Call: ThinClientSetRecoveryConfig - Arg: 'Recovery Configuration File' - Property: 'PreLaunchToolInternalRetryDelay'.</describe>
+</category>
+
+<category id="thinclientKeystrokes" name="Scapa Keystrokes Language" parent="thinclientClient">
+	<describe>Scapa ThinClient provides a very simple, embedded, keystrokes-based, mini scripting language which can be used to issue a custom sequence of keystrokes against the VDI Session Client window. This may be necessary to dismiss any system nag dialogs, in the session window, which are blocking the session from being fully established.</describe>
+	<describe>This 'mini scripting language' is very simple and is 'non-robust' in the sense that it is blind, i.e. it seeks no feedback from the Session Client window and has no awareness of its current state. At runtime, at certain, configurable, points during session login the keystrokes will be issued, meaning simply that the appropriate Session Client window will be assigned the focus and the specified keystrokes sequence will be blindly issued to it.</describe>
+	<describe>Note: the examples of keystroke strings used below are all enclosed in double-quotes. This is just to delineate them within this documentation. The quotes are not actually part of keystrokes string. Do not include them when setting keystrokes string values in the Task.</describe>
+	<describe>-------- Single Keystroke Format --------</describe>
+	<describe>In its simplest form this keystrokes language can send any one of a small number of very standard single control keystrokes, namely the Return/Enter key, the Space bar, or the Escape key. In this case the keystrokes string should consist entirely of the string "RETURN" (or "ENTER"), "SPACE", or "ESCAPE" respectively.</describe>
+	<describe>If the keystrokes string does not conform to the Single Keystroke Format described above, then the more sophisticated Keystrokes Sequence Format, described below, is assumed.</describe>
+	<describe>-------- Keystrokes Sequence Format --------</describe>
+	<describe>The more sophisticated keystrokes sequence format supports the execution of an arbitrary sequence of any keystrokes, including the use of key modifiers and pauses.</describe>
+	<describe>In this form, control key-presses are specified using pre-defined tokens within curly brackets. Any character sequences in the keystrokes string NOT embedded within curly brackets (or not matching any of the pre-defined control key tokens) are sent directly as the corresponding character key-press sequence. E.g. the keystrokes string "{TAB}abc" will be sent as the Tab key, followed by the 'a' key, followed by the 'b' key, followed by the 'c' key.</describe>
+	<describe>For example, to deal with a particular nag dialog might require a Tab key press to set the focus to a text field in the dialog, followed by the key sequence; a,b,c,d, followed by another Tab key to set the focus to the OK button, followed by a Return key press to press the OK button. In this case the keystrokes string would be; "{TAB}abcd{TAB}{RETURN}"</describe>
+	<describe>The full set of (hopefully self-explanatory) control key tokens supported is listed below...</describe>
+	<describe>{RETURN} or {ENTER}, {SPACE}, {ESC}, {CAPSLOCK}, {BACKSPACE}, {INSERT}, {DELETE}, {HOME}, {END}, {PGDN}, {PGUP}, {SCRLK}, {PRTSC}, {LEFT}, {RIGHT}, {DOWN}, {UP}</describe>
+	<describe>Technically the following, more exotic, control key tokens are also supported, but will probably not be very useful for dismissing VDI nag dialogs...</describe>
+	<describe>{CLEAR}, {SELECT}, {PRINT}, {EXECUTE}, {HELP}, {WIN}, {APPS}, {PROCESSKEY}, {ATTN}, {EXSEL}, {PLAY}, {ZOOM}, {NONAME}, {PA1}, {BROWSER_BACK}, {BROWSER_FORWARD}, {BROWSER_REFRESH}, {BROWSER_STOP}, {BROWSER_SEARCH}, {BROWSER_FAVORITES}, {BROWSER_HOME}, {VOLUME_MUTE}, {VOLUME_DOWN}, {VOLUME_UP}, {MEDIA_NEXT_TRACK}, {MEDIA_PREV_TRACK}, {MEDIA_STOP}, {MEDIA_PLAY_PAUSE}, {LAUNCH_MAIL}, {LAUNCH_MEDIA_SELECT}, {LAUNCH_APP1}, {LAUNCH_APP2}.</describe>
+	<describe>-------- Key Modifiers --------</describe>
+	<describe>Standard key modifiers; Shift, Ctrl, Alt, and AltGr are supported by use of tokens {SHIFT...}, {CTRL...}, {ALT...}, and {ALTGR...} respectively. The elipsees can be replaced by any valid keystrokes string, e.g. "{SHIFTabc}" will send the keystrokes sequence; shift-key-down, then 'a' key, then 'b', key then 'c' key and finally shift-key-up.</describe>
+	<describe>-------- Pauses --------</describe>
+	<describe>To incorporate a pause in the keystrokes sequence, include, for example; "{PAUSE:2000}" in the keystrokes string to pause for 2000 ms (2 seconds). A pause string without a specified period, i.e. "{PAUSE}" will pause for 1000 ms (1 second).</describe>
+</category>
+
+<category id="thinclientRecoveryConfigProps" name="Recovery Configuration Properties" parent="thinclientClient">
+	<describe>Recovery Configuration Properties are a set of pre-defined configuration properties whose values can be modified to customise the behaviour of the ThinClient test user at runtime, in all kinds of ways.</describe>
+	<describe>Originally created for properties related to session recovery, Recovery Configuration Properties now have a broader scope. It is more accurate to think of Recovery Configuration Properties as just general, additional configuration properties.</describe>
+	<describe>The runtime ThinClient test-user is configured with these properties, by the ThinClient API Call: ThinClientSetRecoveryConfig, which specifies all the properties and their values within a single, multi-line, string argument.</describe>  
+	<describe>Each property is set by a single line within the multi-line string. The line should start with the property's identifying token (a short, case-insensitive, string, containing no whitespace characters), followed by one, or more, whitespace characters, followed by the property value. That is, everything from the first non-whitespace character after the property token to the end of the line is interpreted as the property value, so there is no need to enclose string values in quotes.</describe>
+	<describe>Lines starting with the single quote character (') are ignored when the multi-line string is parsed at runtime, i.e. they can be used as comments. Empty lines are also ignored.</describe>
+	<describe>Each property has a type (String, Integer, Boolean, or Multiple-Choice). If the specified property value cannot be interpreted with-repect-to its designated type, then a runtime failure will occur when the Recovery Configuration Properties string is parsed.</describe>
+	<describe>NB: Each property has a default value. The absence of a property, in the Recovery Configuration Properties string, simply means that the default value is in effect. Properties need only be added to the Recovery Configuration Properties string in order to diverge from that property's default value.</describe>
+</category>
+
+<category id="thinclientRecConfProp_WebProvider" name="Login Property:  Web Provider  (WebProvider)" parent="thinclientRecoveryConfigProps">
+	<describe>The type (manufacturer) of the web server that brokers connections to the Virtual Desktop Server.</describe>
+	<describe>Type: Multiple-Choice</describe>
+	<describe>Default: IIS</describe>
+	<describe>Example: WebProvider Apache</describe>
+	<describe>Valid values are 'IIS', or 'Apache'.</describe>
+	<describe>This property is used to configure ScapaXenTool, i.e. it's value is only relevant when connecting to a Citrix Xen Server via Citrix Storefront. Otherwise its value is ignored/un-used.</describe>
+	<describe>Its value should be set to match the web server manufacturer used by Citrix Storefront.</describe>
+	<describe>Note: The runtime value replaces the Scapa Data Token: &lt;Web Provider&gt; or &lt;WPRV&gt;.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+</category>
+
+<category id="thinclientRecConfProp_TimeSessionStartup" name="Login Property:  Create Startup Timers  (TimeSessionStartup)" parent="thinclientRecoveryConfigProps">
+	<describe>Create a small, pre-defined set of additional timers covering the various stages of session login.</describe>
+	<describe>Type: Multiple-Choice</describe>
+	<describe>Default: TRUE</describe>
+	<describe>Example: TimeSessionStartup VERBOSE</describe>
+	<describe>Valid values are FALSE, TRUE or VERBOSE, where FALSE means no startup timers, TRUE means a minimal set of startup timers, and VERBOSE means a complete set of startup timers;</describe>
+	<describe>The 7 possible startup timers that can be created are...</describe>
+	<describe>1. 'SessionLogin' (VERBOSE only) - The time taken (including any 'Session-Client Pre-Launch Delay') to launch the VDI client application and establish a local socket connection to it (from the Scapa Engine) and, if necessary, to identify the corresponding session-client window.</describe>
+	<describe>2. 'LoginDialog' (VERBOSE only) - The time taken (after completion of the 'SessionLogin' timer) to send the Extra-Keystrokes (including any 'Extra-Keystrokes Delay').</describe>
+	<describe>3. 'SessionConnect' (VERBOSE only) - The time taken (after completion of the 'SessionLogin' timer) to connect to the Scapa Server Agent (metagent.exe). This time will include the time taken to issue any initial Extra-Keystrokes, as well an any retries, with their associated waits and Retry-Keystrokes.</describe>
+	<describe>4. 'InitProgram' (VERBOSE only) - The time taken (after completion of the 'SessionConnect timer) to launch the specified Application Program (including any 'Post-Connection Delay'). This timer will only be created if a non-zero 'Post-Connection Delay' is specified, or if the Application Program is specified and the protocol is not ICA (see 'Application Program' property for more details).</describe>
+	<describe>5. 'SessionValidate' (VERBOSE only) - The time taken for the in-session validating window (if any) to appear within the desktop session. This timer will only be created if in-session validation is active, i.e. if one or more of the in-session validation values ('In-Session Window Title Validator', 'In-Session Window Class Validator', and 'In-Session Window Process Validator') are set. See Session properties.</describe>
+	<describe>6. 'SessionStartup' - The complete time taken to establish a session from launching the client application to establishing the Scapa virtual channel (by connecting to, and configuring, the Scapa Server Agent), and finally performing in-session validation, if required.</describe>
+	<describe>7. 'SessionShutdown' - The complete time take to shutdown the session (log-off from session and terminate session client).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ConnectionFileValidationString" name="Login Property:  Connection File Validator  (ConnectionFileValidationString)" parent="thinclientRecoveryConfigProps">
+	<describe>A validating string which must be found in the Connection File to validate the session for the test user.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: ConnectionFileValidationString administrative session:i:0</describe>
+	<describe>If a Connection File validating string is specified then session creation will be abandoned/failed at runtime if the specified string cannot be found within the contents of the Connection File.</describe>
+	<describe>Default is the empty string, which means no connection file validation will take place, i.e. all Connection Files will be considered valid.</describe>
+</category>
+
+<category id="thinclientRecConfProp_PreConnectionCmdTimeout" name="Client Property:  Pre-Connection Command Timeout  (PreConnectionCmdTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to execution of the Pre-Connection Command.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 300000 (5 mins)</describe>
+	<describe>Example: PreConnectionCmdTimeout 40000</describe>
+	<describe>Maximum time allowed for the Pre-Connection Command executable to complete.</describe>
+	<describe>The value of this property is only relevant if a Pre-Connection Command is actually specified (see API call ThinClientSetPreConnectionCmd), otherwise it is ignored/un-used.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_PreLaunchToolInternalRetries" name="Client Property:  Pre-Connection-Tool Retries  (PreLaunchToolInternalRetries)" parent="thinclientRecoveryConfigProps">
+	<describe>Number of times the Pre-Connection-Tool will retry requesting a connection file from the connection broker before it gives up.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 3</describe>
+	<describe>Example: PreLaunchToolInternalRetries 2</describe>
+	<describe>Note: The runtime value replaces the Scapa Data Token: &lt;PreLaunchToolRetriesInternal&gt; or &lt;PLTR&gt;.</describe>
+	<describe>This property's value is only used at runtime if it's corresponding Scapa Data Token is contained by any of the strings that support Scapa Data Tokens.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+</category>
+
+<category id="thinclientRecConfProp_PreLaunchToolInternalRetryDelay" name="Client Property:  Pre-Connection-Tool Delay  (PreLaunchToolInternalRetryDelay)" parent="thinclientRecoveryConfigProps">
+	<describe>The delay (in milliseconds) between the Pre-Connection-Tool's connection file request retries.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 2000</describe>
+	<describe>Example: PreLaunchToolInternalRetryDelay 5000</describe>
+	<describe>Note: The runtime value replaces the Scapa Data Token: &lt;PreLaunchToolRetryDelayInternal&gt; or &lt;PLTRD&gt;.</describe>
+	<describe>This property's value is only used at runtime if it's corresponding Scapa Data Token is contained by any of the strings that support Scapa Data Tokens.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+</category>
+
+<category id="thinclientRecConfProp_LaunchTimeout" name="Client Property:  Session Client Startup Timeout  (LaunchTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to launching the Session Client application (with Scapa's custom virtual-channel client library loaded).</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: LaunchTimeout 30000</describe>
+	<describe>After the Session Client application is launched, it should almost immediately (certainly before attempting to connect to the Virtual Desktop Server) load any custom virtual-channel client libraries specified in its environment (including, all being well, the Scapa ThinClient one).</describe>
+	<describe>This timeout applies, after launching the Session Client application (via its command-line), as we then wait for confirmation (via a connect-back) that the Scapa virtual-channel client library has indeed been successfully loaded by the Session Client application.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_FinalizeTimeout" name="Client Property:  Session Client Shutdown Timeout  (FinalizeTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to logging-off from the virtual session and terminating the Session Client application.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: FinalizeTimeout 90000</describe>
+	<describe>After initiating a clean session logoff request (via API call ThinClientFinishSession), the Session Client application should, shortly thereafter, automatically self-terminate (after logoff completes).</describe>
+	<describe>This timeout applies, after calling ThinClientFinishSession, as we then wait for that client termination event to be detected (via a clean expiry of the Scapa virtual channel client).</describe>
+	<describe>Note: for older (deprecated) Tasks that do not include a ThinClientFinishSession, ThinClientCleanup will have the same effect.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_KillClientOnConnectFail" name="Client Property:  Kill Session Client on Connect Fail  (KillClientOnConnectFail)" parent="thinclientRecoveryConfigProps">
+	<describe>Terminate the Session Client application if session connection fails.</describe>
+	<describe>Type: Boolean</describe>
+	<describe>Default: true</describe>
+	<describe>Example: KillClientOnConnectFail false</describe>
+	<describe>Controls whether or not to attempt to force-terminate the Session-Client application after it has been successfully launched, but has then failed to establish a remote session on the Virtual Desktop Server, for whatever reason.</describe>
+</category>
+
+<category id="thinclientRecConfProp_KillClientOnDisconnectFail" name="Client Property:  Kill Session Client on Disconnect Fail  (KillClientOnDisconnectFail)" parent="thinclientRecoveryConfigProps">
+	<describe>Terminate the Session Client application if session disconnection fails.</describe>
+	<describe>Type: Boolean</describe>
+	<describe>Default: true</describe>
+	<describe>Example: KillClientOnConnectFail false</describe>
+	<describe>Controls whether or not to attempt to force-terminate the Session-Client application after a session logoff has been successfully requested, but subsequent automatic termination of the Session Client application has not been detected, for whatever reason.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionClientWindowTitle" name="Client Property:  Session Client Window Title Validator  (SessionClientWindowTitle)" parent="thinclientRecoveryConfigProps">
+	<describe>Validating string for Session Client application window title.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: SessionClientWindowTitle Scapa_User_</describe>
+	<describe>If, at runtime, it is necessary to send extra keystrokes to the Session Client window (to dismiss any in-session nag or login dialogs), then it becomes also necessary to correctly identify the Session Client window handle for the current test-user. This is primarily done by checking the process-id of each window on the desktop against the known process-id of the process which has the Scapa virtual channel client loaded.</describe>
+	<describe>Setting a value for this property means that, at runtime, only windows whose title contains the specified validating string will be considered valid candidates for the process-id matching.</describe>
+	<describe>If no value (an empty string) is specified then the default window title validation will apply. This may vary depending on the particular Virtual Desktop Infrastructure being targeted.</describe>
+	<describe>Both default and custom window title matching are case-sensitive.</describe>
+	<describe>Note: Scapa Data Tokens are supported in the Session Client Window Title Validator.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionClientWindowClass" name="Client Property:  Session Client Window Class Validator  (SessionClientWindowClass)" parent="thinclientRecoveryConfigProps">
+	<describe>Validating string for Session Client application window class name.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: SessionClientWindowClass CustShell#992</describe>
+	<describe>If, at runtime, it is necessary to send extra keystrokes to the Session Client window (to dismiss any in-session nag or login dialogs), then it becomes also necessary to correctly identify the Session Client window handle for the current test-user. This is primarily done by checking the process-id of each window on the desktop against the known process-id of the process which has the Scapa virtual channel client loaded.</describe>
+	<describe>Setting a value for this property means that, at runtime, only windows whose class name contains the specified validating string (case-sensitive matching) will be considered valid candidates for the process-id matching.</describe>
+	<describe>If no value (an empty string) is specified then the default class name validation will apply. This means that the window class name must precisly match either '#32770' or 'TSSHELLWND', or must contain the string; 'WindowsForms10', 'wMFService', 'WFIcaClient', or 'TscShellContainerClass'. All default class name matching is case-insensitive.</describe>
+</category>
+
+<category id="thinclientRecConfProp_MaxDialogAttempt" name="Session Startup Property:  Session Connect Max Retries  (MaxDialogAttempt)" parent="thinclientRecoveryConfigProps">
+	<describe>Number of times to retry sending the Retry Keystrokes to the Session Client application window.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 5</describe>
+	<describe>Example: MaxDialogAttempt 3</describe>
+	<describe>If after successfully launching the Session Client application and sending the initial Extra-Keystrokes (if any) to clear any nag dialogs, and waiting for the Session Connect Retry Timeout to expire, we still haven't successfully established the Scapa virtual channel connection to the Scapa Server Agent (metagent.exe) then the retry cycles begin. In each cycle the Retry-Keystrokes will be sent (to try again to clear any nag dialogs in the session window) and then another wait for the Session Connect Retry Timeout to expire again (or for the Scapa virtual channel to be established).</describe>
+	<describe>The value of this property controls how many times the retry cycle is repeated.</describe>
+	<describe>This property and the Session Connect Retry Timeout (StartupTimeout) combine to implement an overall timeout for establishing Scapa's custom virtual-channel, i.e. waiting for the Scapa Server Agent (metagent.exe) to be started in the remote session and to complete the server-end of the virtual-channel connection. This effective overall timeout is the Session Connect Retry Timout multiplied by the Session Connect Max Retries (plus 1).</describe>
+	<describe>NB: This overall timeout still applies even if no Retry-Keystrokes are actually specified. The Retry-Keystrokes are really what makes a retry a retry. Without them nothing is actually being retried as such, we're just waiting a bit longer (another Session Connect Retry Timeout) for the virtual channel to be established. If no keystrokes are actually required to establish the session, then there is no real reason not to set the Session Connect Max Retries to 0, and just set the Session Connect Retry Timeout to whatever overall timeout value is appropriate for fully establishing a new remote session in your environment.</describe>
+</category>
+
+<category id="thinclientRecConfProp_StartupTimeout" name="Session Startup Property:  Session Connect Retry Timeout  (StartupTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to waiting for the Scapa custom virtual-channel to be established, after any Retry-Keystrokes (or Extra-Keystrokes) have been sent to dismiss in-session nag dialogs.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 30000 (30 secs)</describe>
+	<describe>Example: StartupTimeout 45000</describe>
+	<describe>This property works together with the Session Connect Max Retry (MaxDialogAttempt) property to implement an effective overall timeout on establishing the Scapa custom virtual channel, i.e. waiting for the Scapa Server Agent (metagent.exe) to start in the remote session and to complete the server-end of the virtual-channel.</describe>
+	<describe>Its value should typically be set as a fairly generous estimate of how long, after successfully launching the Session Client application, should it take for its remote session to be fully established on the Virtual Desktop Server, i.e. for the test user to logon and for their desktop to be instantiated and for their Windows startup programs to be launched (which should include metagent.exe).</describe>
+	<describe>This should perhaps take only a few seconds with any reasonably powerful remote desktop server, in optimal conditions. However a Scapa test inherently manifests non-optimal conditions, ideally for the target server, but sometimes also for the client. It may sometimes take a few tens of seconds, or even longer, for a new session to startup if the host system is under stress. The value should be set as the maximum acceptable time to establish a remote desktop session in the context of the broader test and environment.</describe>
+	<describe>If Session Connect Retry-Keystrokes are specified then they are re-issued every time this retry timeout expires (as long as the Scapa virtual-channel connection remains un-established and the number of retry cycles is less than Session Connect Max Retries). Since Retry-Keystrokes are issued blindly to the Session Client application window, it is generally advisable not to issue them very frequently. The shorter the gap between issuing the Retry-Keystrokes the greater the risk that they could be applied during the short time when although the Scapa Server Agent has still not yet been started, the blocking, in-session, nag dialog has already been successfully dismissed (by the keystrokes in an earlier retry cycle). In this case the session will be somewhere in the middle of starting up. Its desktop may even be accessible. The Retry-Keystrokes could, in this situation, be applied to the Desktop itself, or perhaps to some initial application running on it. Minimise this risk by setting a generous value for the Session Connect Retry Timeout. Be tentative with Retry-Keystrokes.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_Keystroke" name="Session Startup Property:  Session Connect Retry Keystokes  (Keystroke)" parent="thinclientRecoveryConfigProps">
+	<describe>Keystrokes issued to the Session Client application window periodically, during session startup, while waiting for the session to be fully established (i.e. for Scapa's custom virtual channel to become connected).</describe>
+	<describe>Type: String</describe>
+	<describe>Default: RETURN</describe>
+	<describe>Example1: Keystroke NONE</describe>
+	<describe>Example2: Keystroke EXTRA-KEYSTROKES</describe>
+	<describe>Example3: Keystroke {TAB}1234{RETURN}</describe>
+	<describe>The purpose of the Retry-Keystrokes is to dismiss any known nag dialogs that will appear in the session before the remote desktop login is allowed. This value should only be set if there are known nag dialogs in the session which must be dismissed before a remote desktop session can be fully established.</describe>
+	<describe>Its value represents a sequence of key-presses which will be issued (on the Scapa Client) against the test-user's Session Client application window. The key-press sequence should be designed specifically to handle (dismiss) the in-session nag dialog(s).</describe>
+	<describe>NB: Retry-Keystrokes are issued 'blindly' against the Session Client window. The Scapa ThinClient runtime does not know if they have actually hit their target nag dialogs or not. Its only way of knowing, at this point, whether the keystrokes have been successfull is when the remote session is successfully established and the Scapa Server Agent (metagent.exe) starts and completes the Scapa custom virtual-channel.</describe>
+	<describe>Because of their blind nature, Retry-Keystrokes should be designed carefully and used sparingly. There is a risk that, if issued too frequently, they could be issued accidently against the remote desktop itself. This risk can be reduced by setting an appropriately generous value for the Session Connect Retry Timeout.</describe>
+	<describe>Retry-Keystrokes are technically distinct from Extra-Keystrokes. Extra-Keystrokes are issued once; a short, independently configurable, time after the Session Client application window has been initially identified. Retry-Keystrokes are issued periodically thereafter as long as the Scapa virtual-channel remains un-established and we have not exceeded Session Connect Max Retries. Both however perform the same function (dismissing known, in-session, nag dialogs), have the same key-pressing abilities, and use the same language to describe their key-press sequences. As distinct values in their Task, it is possible for them to issue different key press sequences, however it is common that they should both issue the same sequence, being essentially retries at dismissing the same nag dialog(s).</describe>
+	<describe>Like Extra-Keystrokes, Retry-Keystrokes uses the general Scapa Keystrokes Language to describe its key press sequence. Retry-Keystrokes however exclusively supports two additional special tokens which are not part of the general Scapa Keystrokes Language. These two special tokens are NONE and EXTRA-KEYSTROKES, where NONE is supported for reasons of backwards-compatibility and is functionally equivalent to setting the Extra-Keystokes value to the empty string, i.e. no Retry-Keystrokes, and EXTRA-KEYSTROKES means that the Retry-Keystrokes should be the same as the Extra-Keystrokes, whatever they are.</describe>
+	<describe>See HelpTopic: 'Scapa Keystrokes Language'</describe>
+</category>
+
+<category id="thinclientRecConfProp_ServerHostFinderPort" name="Session Startup Property:  Real VDI Channel Server Port  (ServerHostFinderPort)" parent="thinclientRecoveryConfigProps">
+	<describe>Used to help Scapa's TCP Channel Client identify the test-user's real VDI Channel from analysis of current network connections.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 0</describe>
+	<describe>Example: ServerHostFinderPort 12345</describe>
+	<describe>This is a rather specialised and advanced property. Its value should only ever be changed, from its default value of zero, in very particular (and hopefully rare) circumstances; namely when attempting to use Scapa ThinClient with a VDI that does not support Scapa's custom virtual channel, and where the Virtual Desktop Server's virtual channel service port is non-standard.</describe>
+	<describe>Scapa's custom virtual channel is supported on all major VDI platforms that run on the RDP, ICA, or PCoIP protocols (i.e. Microsoft Remote Desktop, Citrix Virtual Apps and Desktops, and VWare Horizon View), however for other protocols, or possibly other platforms, or perhaps because of breaking-changes in the existing platform/protocol, it is sometimes possible that Scapa's virtual channel will not work in a given environment. One possible solution to this problem is Scapa's TCP Channel.</describe>
+	<describe>Scapa's custom virtual channel is ultimately just a connection between a test-user running on the Scapa Client (in the engine), and a metagent.exe process running on the Scapa Server, over which the two exchange a private Scapa protocol, mainly concerned with running, controlling and monitoring a script. With a VDI in place this (logical) connection is actually made up of 2 hops (or two phyical connections); one local socket connection between the test-user (in the engine) and its local Scapa virtual channel CLIENT (in the Session Client application), and one virtual-channel connection between the Scapa virtual channel CLIENT and the remote Scapa virtual channel SERVER (metagent.exe) running on the Scapa Server (Virtual Desktop Server). The middle-man in this 2-hop connection is the Scapa virtual channel CLIENT. Its job is simply to shovel data back-and-forth across the two connections as quietly and efficiently as possible. It does not make any attempt to parse or understand the data. It just shovels raw data.</describe>
+	<describe>Scapa's ThinClient's Self-Test-Mode and ThickClient mode both use the Scapa TCP Channel and both operate on the basis that the Script (and metagent.exe) will run locally (on the Scapa Client). There is no Virtual Desktop Server, or to put it another way; the Scapa Client and the Scapa Server are the same machine(s). In both cases the logical channel is entirely local. The only difference between ThickClient and Self-Test-Mode is that Self-Test-Mode retains the 2-hop model (2 local socket connections, with a TCP middle-man shovelling data between them; a fake virtual channel client, in effect), whereas ThickClient mode does away with the middle man altogether and simply creates a single local socket connection between the test-user and metagent, which is a bit more efficient.</describe>
+	<describe>Scapa's TCP Channel can also be used, however, in situations where there IS a Virtual Desktop Server and we want to connect to metagent running on it, but the VDI does not support Scapa's custom virtual channel. In this case we can (after modifying appropriate firewall rules) use the TCP Channel instead, i.e. create a remote socket connection between the test-user and metagent. In practice, this requires that the test-user, at runtime, is able to indentify the real virtual channel connections (corresponding to their remote desktop session). To do this, all it needs to know is the port on which the Virtual Desktop Server implements its virtual channels. For most VDIs this is a standard port number (for Microsoft Remote Desktop its port 3389, for example). Leaving this property at its default value of zero means that the known standard port number, appropriate to the specified VDI/protocol, will be used. Otherwise, any non-zero value specified will be used as the port number to identify the real virtual channel when using Scapa's 'fake' virtual channel (the TCP Channel).</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionValidationWindowTitle" name="Session Startup Property:  In-Session Window Title Validator  (SessionValidationWindowTitle)" parent="thinclientRecoveryConfigProps">
+	<describe>Validation string for ensuring that a Window with a particular title is present in the remote desktop session before it is considered valid.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: SessionValidationWindwTitle www.myco.com/login/</describe>
+	<describe>It may in certain circumstances be desirable to validate a newly created remote desktop session by ensuring that some particular application has been successfully started within the session, during session startup, either as a result of Windows Startup, or of some user/domain policy.</describe>
+	<describe>This property provides a mechanism to do so by ensuring that the application's window title contains a particular sub-string, i.e. the value of this property. The sub-string matching is case-sensitive.</describe>
+	<describe>An empty string value for this property means that no such validation will take place.</describe>
+	<describe>Note: Scapa Data Tokens are supported in the In-Session Window Title Validator.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionValidationWindowClass" name="Session Startup Property:  In-Session Window Class Validator  (SessionValidationWindowClass)" parent="thinclientRecoveryConfigProps">
+	<describe>Validation string for ensuring that a Window with a particular class name is present in the remote destktop session before it is considered valid.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: SessionValidationWindowClass CustShell#992</describe>
+	<describe>It may in certain circumstances be desirable to validate a newly created remote desktop session by ensuring that some particular application has been successfully started within the session, during session startup, either as a result of Windows Startup, or of some user/domain policy.</describe>
+	<describe>This property provides a mechanism to do so by ensuring that the application's window class name contains a particular sub-string, i.e. the value of this property. The sub-string matching is case-sensitive.</describe>
+	<describe>An empty string value for this property means that no such validation will take place.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionValidationWindowProcess" name="Session Startup Property:  In-Session Window Process Validator  (SessionValidationWindowProcess)" parent="thinclientRecoveryConfigProps">
+	<describe>Validation string for ensuring that a Window with a particular process name is present in the remote desktop session before it is considered valid.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: SessionValidationWindowProcess MicrosoftEdge.exe</describe>
+	<describe>It may in certain circumstances be desirable to validate a newly created remote desktop session by ensuring that some particular application has been successfully started within the session, during session startup, either as a result of Windows Startup, or of some user/domain policy.</describe>
+	<describe>This property provides a mechanism to do so by ensuring that the application's process name contains a particular sub-string, i.e. the value of this property. The sub-string matching is case-sensitive.</describe>
+	<describe>An empty string value for this property means that no such validation will take place.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionValidationWindowTimeout" name="Session Startup Property:  In-Session Window Validator Timeout  (SessionValidationWindowTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to waiting for the specified 'In-Session Validation Window' to appear.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: SessionValidationWindowTimeout 30000</describe>
+	<describe>This timeout only comes into operation if any of the in-session window validation properties are set (In-Session Window Title/Class/Process Validator).</describe>
+	<describe>It is started once the remote session has been successfully logged-in (and the Scapa virtual channel has been created).</describe>
+	<describe>If a window with the specified combination of Title, Class-Name and Process-Name is not found before the timeout expires the session will be considered invalid and abandoned (logged-out).</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_InitTimeout" name="Session Startup Property:  Session Initialisation Command Timeout  (InitTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to the execution of the Session Initialisation Command.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 300000 (5 mins)</describe>
+	<describe>Example: InitTimeout 120000</describe>
+	<describe>This timeout only comes into operation if a Session Initialisation Command is specified.</describe>
+	<describe>It is started once the remote session has been successfully logged-in (and the Scapa virtual channel created), any In-Session-Window-Validation has completed successfully, and the Session Initialisation Command has been launched.</describe>
+	<describe>If the Session Initialisation Command has not completed before this timeout expires, it's process will be force-terminated and the session abandoned (logged-out).</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionTimeout" name="Session Recovery Property:  Session Idle Timeout  (SessionTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to the amount of time a test-user's remote desktop session will remain logged-in while 'idle', i.e. while not running a script.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 36000000 (1 hour)</describe>
+	<describe>Example: SessionTimeout 18000000</describe>
+	<describe>It is typical that this property's value be set pretty high. It is common for some, or all, test users within the population controlled by a running test to sit idle for extended periods.</describe>
+	<describe>If a given test-user, with an active remote desktop session, sits idle for longer than this timeout period, the the test-user will automatically log-off from the session.</describe> 
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+	<describe>Note: The runtime value replaces the Scapa Data Token: &lt;Session Timeout&gt; or &lt;ST&gt;.</describe>
+	<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	
+</category>
+
+<category id="thinclientRecConfProp_FrameworkTimeout" name="Session Recovery Property:  Scapa Virtual Channel Timeout  (FrameworkTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to each individual Scapa message exchange (transaction) that takes place over the Scapa virtual channel (between the test-user and metagent).</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 10000 (10 secs)</describe>
+	<describe>Example: FrameworkTimeout 6000</describe>
+	<describe>These message exchanges should normally, under favourable conditions, be pretty-much instantaneous. Perhaps taking a few seconds occasionally.</describe>
+	<describe>Note: some message exchanges involve a known, configurable, arbitrarily long, idle time (sleep time) undertaken on the remote side as part of the transaction behind the message exchange. This timeout always takes these known sleeps into account. So the timeout value can be set appropriately low without being concerned that these known sleeps might trigger it.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_MaxReconnect" name="Session Recovery Property:  Max Session Recoveries  (MaxReconnect)" parent="thinclientRecoveryConfigProps">
+	<describe>Maximum number of attempts to reconnect to session during the entire test run.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 10</describe>
+	<describe>Example: MaxReconnect 3</describe>
+	<describe>The value of this property is only relevant (and only used) with Persistent-Session based tests.</describe>
+	<describe>The test-user's remote desktop sessions may fail, or timeout and be abandoned (logged-off) at any point, for a variety of reasons, during the test. For Persistent-Session based tests, Session Recovery means that the session will be automatically re-established on demand (i.e. the next time that particular test-user is selected for execution by the test engine). With Transient-Session based tests the sessions are recreated from scratch on each iteration anyway, so this type of session recovery is not applicable.</describe>
+	<describe>The value of this property controls how many times (over the duration of the test run) this reconnection will be attempted, for each test user.</describe>
+	<describe>If the test-user's session fails after using up all their reconnection attempts, the test-user becomes excluded (or 'blocked') from the test. After this point the test-user in question will no longer be selected for execution by the test engine. If all test-users, in the population, become blocked, the test will self-terminate.</describe>
+</category>
+
+<category id="thinclientRecConfProp_ReconnectDelay" name="Session Recovery Property:  Session Recovery Delay  (ReconnectDelay)" parent="thinclientRecoveryConfigProps">
+	<describe>A delay (in milliseconds) implemented by the test-user, on the Scapa Client, before each Session Recovery attempt.</describe> 
+	<describe>Type: Integer</describe>
+	<describe>Default: 0</describe>
+	<describe>Example ReconnectDelay 3000</describe>
+	<describe>Retained mainly for reasons of backwards compability; there is no known reason or advantage to changing this value to anything other than its default value of zero.</describe>
+</category>
+
+<category id="thinclientRecConfProp_SessionReconnectable" name="Session Recovery Property:  Session Reconnect Supported  (SessionReconnectable)" parent="thinclientRecoveryConfigProps">
+	<describe>Controls whether or not to log-off a test-users's remote desktop session, if it becomes disconnected.</describe>
+	<describe>Type: Boolean</describe>
+	<describe>Default: false</describe>
+	<describe>Example: SessionReconnectable true</describe>
+	<describe>If the value of this property is false, then if the Scapa Server Agent (megagent.exe) detects that the test-users's remote desktop session has become (accidently) disconnected, then it will automatically terminate the session fully (by logging-off the test-user). This means that the test-user will have to perform a fresh login on its next Session Recovery.</describe>
+	<describe>If the value of this property is true, then the Scapa Server Agent (megagent.exe) will not log-off the test-user, but will instead wait for a reconnection (which the test user will attempt on its next Session Recovery).</describe>
+</category>
+
+<category id="thinclientRecConfProp_TestTimeout" name="Session Recovery Property:  Test Timeout  (TestTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout applied to the overall test execution. The test will stop automatically when this timeout expires.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 0</describe>
+	<describe>Example: TestTimeout 36000000</describe>
+	<describe>NB: This timeout is checked by each ThinClient test-user each time they are scheduled for execution. It is one of these test-users who will actually stop the test. In other words the test won't actually stop without at least one test-user being active to trigger it.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_FiniTimeout" name="Session Recovery Property:  Session Finalisation Command Timeout  (FiniTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to the execution of the Session Finalisation Command.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 300000 (5 mins)</describe>
+	<describe>Example: FiniTimeout 120000</describe>
+	<describe>This timeout only comes into operation if a Session Finalisation Command is specified.</describe>
+	<describe>It is started after the Session Finalisation Command has been launched, which happens whenever (immediately before) the remote session is cleanly logged-off.</describe>
+	<describe>If the Session Finalisation Command has not completed before this timeout expires, it's process will be force-terminated and the session abandoned, i.e. it registers as a failure, but the requested log-off proceeds anyway.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptScapaStartTimeout" name="Script Recovery Property:  Script Startup Timeout  (ScriptScapaStartTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to successfully starting a script that contains Scapa functions.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: ScriptScapaStartTimeout 15000</describe>
+	<describe>This timeout only applies if the script contains Scapa functions, in which case the first one in there should be ScapaStart().</describe>
+	<describe>This timeout is started, by the Scapa Server Agent (metagent) immediately after it launches the script (via its command-line). If the running script does not then called ScapaStart() (which connects it back to metagent), before this timeout expires then the script process will be force-terminated, triggering a Script Recovery on the test-user's next iteration.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptScapaAutoBeginLoopTimeout" name="Script Recovery Property:  Script Initialisation Timeout  (ScriptScapaAutoBeginLoopTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to successfully initialising a script that contains a Scapa Loop.</describe> 
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: ScriptScapaAutoBeginLoopTimeout 20000</describe>
+	<describe>This timeout only applies if the script contains a Scapa Loop, in which case it should contain, very near the start, a single ScapaStart() call and, shortly thereafter, a single ScapaAutoBeginLoop() call. Any script activities between these calls is considered 'Script Initialisation'.</describe>
+	<describe>Script Initialization generally involves initializing any global variables, libraries, etc that will then be re-used on each iteration of the Scapa Loop.</describe>
+	<describe>This timeout is started, by the Scapa Server Agent (metagent), immediately after the script connects back to metagent by calling ScapaStart(). If the script does not then call ScapaAutoBeginLoop() before this timeout expires then metagent will force-terminate the script process, triggering a Script Recovery on the test-user's next iteration.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptTimeout" name="Script Recovery Property:  Scapa Functions Timeout  (ScriptTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) which sets the maximum time allowed between Scapa (Scripting API) Functions in the script.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: ScriptTimeout 30000</describe>
+	<describe>This timeout only applies if the script contains Scapa Functions. If the script contains a Scapa Loop the timeout is only applied within that loop.</describe>
+	<describe>The timeout is started, by the Scapa Server Agent (metagent), immediately after it responds to any Scapa function call made by the script. If the script does not make another Scapa functions call before the timeout expires then metagent will force-terminate the script process, triggering a Script Recovery on the test-user's next iteration.</describe>
+	<describe>It is really the maximum time the script is allowed to run, doing its own thing, without 'reporting back' to Scapa by calling another Scapa Function.</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptScapaMainLoopTimeout" name="Script Recovery Property:  Script Execution Timeout  (ScriptScapaMainLoopTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to a single complete iteration (execution) of the script.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 600000 (10 mins)</describe>
+	<describe>Example: ScriptScapaMainLoopTimeout 300000</describe>
+	<describe>This is really the main/fundamental script timeout. It applies to all scripts (whether or not they contain Scapa functions, or a Scapa Loop). It is the maximum time allowed for the script to complete 1 single iteration.</describe>
+	<describe>If the script contains a Scapa Loop then 1 iteration means 1 iteration of that loop. If the script contains Scapa functions, but no Scapa Loop, then 1 iteration means everything between the script's ScapaStart() and ScapaFinish() function calls. If the script does not contain Scapa functions, then 1 iteration means a single complete execution of the script process; from process creation to destruction.</describe> 
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptScapaFinishTimeout" name="Script Recovery Property:  Script Finalisation Timeout  (ScriptScapaFinishTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to successfully finalising a script that contains a Scapa Loop.</describe> 
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: ScriptScapaFinishTimeout 25000</describe>
+	<describe>This timeout only applies if the script contains a Scapa Loop, in which case it should contain, very near the end, a single ScapaFinish() call and, shortly before it, a single ScapaAutoEndLoop() call. Any script activity between these calls is considered 'Script Finalisation'.</describe>
+	<describe>Script Finalisation generally involves un-doing or cleaning-up-after anything that was done during Script Initialisation.</describe>
+	<describe>This timeout comes into operation during test finalisation, i.e. after a test-stop has been requested and after all active users have completed their script iteration. At this point the test will be 'quiet'. All scripts will be blocked on ScapaAutoBeginLoop; waiting to be instructed, by the Scapa engine, to either enter the Scapa Loop again, or to skip over it and perform Script Finalisation.</describe>
+	<describe>This timeout is started, by the Scapa Server Agent (metagent), immediately after the script has been instructed to finalise, i.e. to skip over it's Scapa Loop. If the script does not then call ScapaFinish() before this timeout expires then metagent will force-terminate the script process (and register the failure).</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptShutdownTimeout" name="Script Recovery Property:  Script Shutdown Timeout  (ScriptShutdownTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to successfully shutting down (terminating) a script that contains Scapa functions.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 60000 (1 min)</describe>
+	<describe>Example: ScriptShutdownTimeout 15000</describe>
+	<describe>This timeout only applies if the script contains Scapa functions, in which case the very last of which should be ScapaFinish(), which terminates the connection between the script and metagent. Any script activity after ScapaFinish is considered 'Script Shutdown'. Obviously there can be no further Scapa function calls during Script Shutdown.</describe>
+	<describe>This timeout is started, by metagent, immediately after the script calls ScapaFinish(). If the script process has not then cleanly self-terminated before this timeout expires, then metagent will force-terminate the script process (and register the failure).</describe>
+	<describe>A value of 0 means no timeout (an infinite timeout).</describe>
+</category>
+
+<category id="thinclientRecConfProp_MaxScriptAttempt" name="Script Recovery Property:  Max Script Recoveries  (MaxScriptAttempt)" parent="thinclientRecoveryConfigProps">
+	<describe>Maximum number of times to try restarting a failed script (that contains a Scapa Loop), within a single remote desktop session.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 10</describe>
+	<describe>Example: MaxScriptAttempt 2</describe>
+	<describe>The value of this property is only relevant, and only used, if the script contains a Scapa Loop.</describe>
+	<describe>At runtime, scripts with a Scapa Loop are intended to persist (within a persistent remote desktop session), over multiple test-user execution cycles (iterations). Script Recovery means returning the script to this persisted state after it has failed for whatever reason (on the previous iteration).</describe>
+	<describe>Without a Scapa Loop, scripts are freshly re-launched on every iteration anyway, so this type of script recovery (where failure in one iteration is recovered in the next) is not applicable.</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScreenDumpOnTimeout" name="Script Recovery Property:  Screen-Grab on Script Timeout  (ScreenDumpOnTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>Perform a screen-grab of the script's desktop, and store it as an image file, whenever a script timeout occurs.</describe>
+	<describe>Type: Boolean</describe>
+	<describe>Default: false</describe>
+	<describe>Example: ScreenDumpOnTimeout true</describe>
+	<describe>Potentially useful for debugging scripts.</describe>
+	<describe>The screen-grab will be performed immediately any script timeout occurs.</describe>
+	<describe>The screen-grab is performed by the Scapa Server Agent (metagent), which runs in the same remote desktop session as the script.</describe>
+	<describe>Each screen-grab is stored locally by metagent (on the Scapa Server) as a uniquely named Bitmap image file in the general Scapa logging directory (normally '%ALLUSERSPROFILE%\Scapa\Logs\'), although it is possible to control this directory directly by creating a %SCAPA_SCREENGRABS% environment variable and setting its value to the desired directory.</describe>
+</category>
+
+<category id="thinclientRecConfProp_RecoveryScript" name="Script Recovery Property:  Script Failure Cleanup Cmd  (RecoveryScript)" parent="thinclientRecoveryConfigProps">
+	<describe>A command that is executed on the script host (the Scapa Server) after any kind of script failure is detected.</describe>
+	<describe>Type: String</describe>
+	<describe>Default: &lt;empty string&gt;</describe>
+	<describe>Example: RecoverScript c:\scripting_tools\cleanup.exe</describe>
+	<describe>It may, in certain circumstances, be desirable to run a custom cleanup script/program (in the test-user's remote desktop session) whenever the main test script fails. This is typically to perform additional environmental cleanup/reset, without which a script recovery (in the test-user's next iteration) might be invalid, or even impossible.</describe> 
+	<describe>The default value of the empty string means there is no script cleanup command.</describe>
+</category>
+
+<category id="thinclientRecConfProp_ScriptRecoveryCommandTimeout" name="Script Recovery Property:  Script Failure Cleanup Cmd Timeout  (ScriptRecoveryCommandTimeout)" parent="thinclientRecoveryConfigProps">
+	<describe>A timeout (in milliseconds) applied to successfully completing execution of the Script Failure Cleanup Cmd process.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 300000</describe>
+	<describe>Example: ScriptRecoveryCommandTimeout 40000</describe>
+	<describe>This timeout only applies if a non-empty Script Failure Cleanup Cmd is actually specified.</describe>
+	<describe>This timeout is started, by the Scapa Server Agent (metagent) immediately after launching the Script Failure Cleanup Cmd. If the command does not complete before the timeout expires then it's process will be force-terminated and test-user's remote desktop session abandoned.</describe> 
+</category>
+
+<category id="thinclientRecConfProp_CheckTestStoppedPeriod" name="Script Recovery Property:  Test-Stop Detection Period  (CheckTestStoppedPeriod)" parent="thinclientRecoveryConfigProps">
+	<describe>A period (in milliseconds) at which the Scapa Server Agent (metagent.exe) checks to see of the test has been stopped. If so, it force-terminates the script.</describe>
+	<describe>Type: Integer</describe>
+	<describe>Default: 300000</describe>
+	<describe>Example CheckTestStoppedPeriod 5000</describe>
+	<describe>Normally, from the moment a running Scapa test is stopped no further test-user iterations are started, but any currently active users are allowed to complete their current iteration before test finalisation is initiated. For ThinClient test users this means, in effect, that the script is allowed to complete its current interation.</describe>
+	<describe>It may, in some situations, be preferable to speed things up by force-terminating all currently active scripts as soon as the test is stopped. To do this metagent must periodially query the running test to check if it has been stopped. The value of this property simply controls this check period.</describe>
+	<describe>From the moment the test is stopped it will take metagent, at most, this long to realise it, at which point it will immediately force-terminate the script.</describe>
+	<describe>A value of 0 means no automatic test-stop detection takes place.</describe>
+	<describe>Alternatively, test termination can also be expedited, without any forced process termination, by deactivating this automatic test-stop detection (setting the value of this property to zero) and having the script itself use Scapa functions to check for the test being stopped. Then the script can execute its own clean, fast self-termination.</describe>
+</category>
+
+
+
+<category id="thinclientScript" name="Script Control" parent="thinclient">
+	<describe>API calls supporting specification, execution and control of one or more custom Scripts on the test-user's Virtual Desktop session at runtime.</describe>
+	<describe>ThinClient API call; ThinClientSetScriptList is used to specify the Scripts (and any accompanying support files).</describe>
+	<describe>The actual Script execution is handled by a triplet of ThinClient API calls; ThinClientStart, ThinClientListener, and ThinClientFinish.</describe>
+	<describe>These 3 calls should always appear in the Task (ThinClient API sequence), in that particlar order, and usually with no other API calls between them.</describe>
+	<describe>When the 3 calls appear all-together in the Main-Loop section of the Task, then that means the Task is configured to expect NO Scapa Loop in the Script.</describe>
+	<describe>When the ThinClientStart call appears at the end of the Task's Initialisation section, and the ThinClientListener call is in the Main-Loop, and the ThinClientFinish call is at the start of the Finalisation section, then that means the Task is configured to expect a Scapa Loop in the Script.</describe>
+</category>
+
+<category id="thinclientLogging" name="Logging" parent="thinclient">
+	<describe>API calls to control the runtime logging characteristics of the ThinClient Client.</describe>
+</category>
+
+<category id="web" name="HTTP">
+	<describe>API calls supporting generic HTTP interaction with any standard Web server.</describe>
+</category>
+
+<category id="webClient" name="Client" parent="web">
+	<describe>API calls supporting creation and destruction of HTTP Clients</describe>
+	<describe>Each HTTP Client is a runtime object in the Scapa test engine which can connect-to and communicate with any standard web server via HTTP.</describe>
+	<describe>The HTTP Client is can be thought of as a very simple web browser object with no user-interface.</describe>
+	<describe>Other HTTP API calls typically either set connectivity properties within an HTTP Client, manage the contents of its cookie-jar, or instruct it to send HTTP requests and to process their responses.</describe>
+</category>
+
+<category id="webCookie" name="Cookies" parent="web">
+	<describe>API calls supporting management of HTTP cookies within an HTTP Client.</describe>
+</category>
+
+<category id="webRequest" name="Request" parent="web">
+	<describe>API calls that specify and issue HTTP requests</describe>
+</category>
+
+<category id="webResponse" name="Response Parsing" parent="web">
+	<describe>API calls that support parsing/analysis of HTTP responses</describe>
+	<describe>Only the most recent HTTP response is cached at runtime, so these response parsing API calls must be positioned in the TestComponent sequence immediately after the API call that issued the originating HTTP request, or at least, before the next HTTP request call.</describe>
+</category>
+
+<category id="webLog" name="Logging" parent="web">
+	<describe>API calls to control and configure the logging characteristics/behaviour of the specified HTTP Client</describe>
+</category>
+
+<category id="webLegacy" name="Legacy" parent="web">
+	<describe>Legacy HTTP API calls that pre-date the introduction of the simplified replacement APIs (embodied by httpGET and httpPOST)</describe>
+	<describe>These legacy calls typically require larger and more complex TestComponents, mainly because HTTP request and response objects have to be managed explicitly across the API sequence</describe>
+	<describe>Their replacements (httpGET and httpPOST and a few other associated supporting calls) automate the management of HTTP request and response objects. They typically encapsulate the function of several legacy calls and generally simplify cookie-handling, response-handling and logging behaviour within the HTTP Client.</describe>
+</category>
+
+<category id="webAdv" name="Advanced" parent="web">
+	<describe>API calls to configure and customise the detailed technical characteristics/behaviour of an HTTP Client.</describe>
+</category>
+
+<category id="webDep" name="Deprecated" parent="web">
+	<describe>HTTP API calls that are retained for backwards compatibility only. Their use is unnecessary, discouraged and may be unsupported</describe>
+</category>
+
+<category id="http11" name="Scapa HTTP_1_1 Backwards-Compatibility" parent="webDep">
+	<describe>Legacy API calls supporting generic HTTP interaction with any standard Web server through Scapa's deprecated HTTP_1_1 APIs.</describe>
+	<describe>Retained for backwards compatibility only. Use is unnecessary, discouraged and may be unsupported</describe>
+</category>
+
+<category id="cmd" name="Command Line">
+	<describe>API calls supporting generic command-line execution.</describe>
+</category>
+
+<category id="java" name="Java">
+	<describe>API calls supporting interaction with any local, standard Java components (jars or classes).</describe>
+	<describe>Only very limited interaction is supported. Effectively, only static Java functions with a Java String return type can be invoked.</describe>
+</category>
+
+<category id="util" name="Utility">
+	<describe>Miscellaneous utility API calls including support for String, File, and Time based functionality</describe>
+</category>
+
+<category id="string" name="String" parent="util">
+	<describe>API calls to support general string-based functionality, including string-concatenation, string-parsing, sub-string extraction, etc</describe>
+</category>
+
+<category id="file" name="File" parent="util">
+	<describe>API calls to support general file-based functionality. Currently limited to simple file creation and deletion</describe>
+</category>
+
+<category id="time" name="Time" parent="util">
+	<describe>API calls to support current-time retrieval in various formats</describe>
+</category>
+
+<category id="stppdb" name="STPPDB" parent="util">
+	<describe>API calls to support interaction with STPPDB</describe>
+</category>
+
+
+
+<invoke2 name="TestComponent Creation/Editing" image="record.gif" class="com.scapatech.actions.ThinClient.taskui.ThinClientTaskUIAction">
+	<describe>"TestComponent Creation/Editing"</describe>
+	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent"</ui_node>
+	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.TEMFileBasedTestComponent"</ui_node>
+	<ui_node>"com.scapatech.testeditor.models.testcomponent.ResourceBasedTestComponent"</ui_node>
+	<ui_node>"com.scapatech.hyades.core.testsuite.model.testcomponent.HyadesTestComponent"</ui_node>
+</invoke2>
+
+<invoke name="Equivalence" image="equivalence.gif" detail="expert">
+	<describe>"Generate parameters"</describe>
+	<mediator class="com.scapatech.controller.mediator.EquivalenceProcessor">
+		<parameter>"ThinClient_CLIENT"</parameter>
+		<parameter>"ThinClient_USER"</parameter>
+		<parameter>"ThinClient_PASSWORD"</parameter>
+		<parameter>"ThinClient_KEYSTROKES"</parameter>
+		<parameter>"HTTP_CLIENT"</parameter>
+		<parameter>HTTP_1_1_CLIENT</parameter>
+		<parameter>HTTP_1_1_REQUEST</parameter>
+	</mediator >
+
+</invoke>
+
+<invoke name="LoginProcessor" image="addusertogroup.gif" detail="expert">
+	<describe>"Add user parameters to user group"</describe>
+	<mediator class="com.scapatech.mediator.ThinClient.ThinClientLoginProcessor"/>
+</invoke>
+
+<invoke name="Preference" image="preference.gif" detail="expert">
+	<describe>"Generate start and finish marks"</describe>
+	<mediator class="com.scapatech.mediator.ThinClient.ThinClientPreferenceProcessor"/>
+</invoke>
+
+
+<primitive alias="byte"/>
+<primitive alias="short"/>
+<primitive alias="int"/>
+<primitive alias="long"/>
+<primitive alias="float"/>
+<primitive alias="double"/>
+<primitive alias="boolean"/>
+<primitive alias="char"/>
+<primitive alias="char16"/>
+
+<complex alias="object"/>
+<complex alias="opaque"/>
+<complex alias="string"/>
+<complex alias="block" base="string"/>
+
+<complex alias="ThinClient_CLIENT" base="opaque">
+</complex>
+
+<complex alias="ThinClient_USER" base="string">
+</complex>
+
+<complex alias="ThinClient_PASSWORD" base="string" password="yes">
+</complex>
+
+<complex alias="ThinClient_KEYSTROKES" base="string">
+</complex>
+
+<complex alias="HTTP_CLIENT" base="opaque">
+</complex>
+
+<complex alias="COMMAND_CLIENT" base="opaque">
+</complex>
+
+<!-- OLD HTTP_1_1 types -->
+<complex alias="HTTP_1_1_CLIENT" base="opaque">
+	<describe>HTTP_1_1_CLIENT</describe>
+</complex>
+
+<complex alias="HTTP_1_1_REQUEST" base="opaque">
+	<describe>HTTP_1_1_REQUEST</describe>
+</complex>
+<!-- OLD HTTP_1_1 types -->
+
+<!-- NEW HTTP_1_1 types -->
+<complex alias="HttpClient" base="opaque">
+	<describe>Http Client</describe>
+</complex>
+
+<complex alias="HttpRequest" base="opaque">
+	<describe>Http Request</describe>
+</complex>
+
+<complex alias="HttpBrowser" base="opaque">
+	<describe>Http Browser</describe>
+</complex>
+<!-- NEW HTTP_1_1 types -->
+
+<procedure name="ThinClientStartup" method="1" detail="standard">
+	<describe>Creates (starts-up) a new ThinClient Client object and returns a handle to it.</describe>
+	<describe>From a ThinClient perspective this Client object essentially IS the runtime simulated test user. It embodies the persisted configuration and runtime state information for an individual ThinClient test user at runtime. It gives the raw test user (i.e. the underlying engine thread) a persistent ThinClient identity.</describe>
+	<describe>At runtime, calling ThinClientStartup simply means starting-up (or waking up) the test-user, and readying them for some ThinClient work. It does not mean starting-up the virtual desktop session. It just initialises some user-specific state objects in the Scapa Engine. It should return immediately.</describe>
+	<describe>The ThinClient Client is the fundamental persistent object underpinning the whole ThinClient runtime model, i.e. a Scapa test user logging into a virtual desktop session, running a script inside it, and logging out again. All other ThinClient calls fundamentally pertain to one, and take it as their first argument.</describe>
+	<describe>The initial identity given to the test user by ThinClientStartup consists essentially just of login credentials, and some basic information about the type and identity of the target Virtual Desktop Server. Usually the ThinClient Client must be further configured, by various other ThinClient API calls, before the virtual desktop session can actually be launched.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="out" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>The returned handle to the newly created ThinClient Client object.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Session Type</describe>
+		<describe>The Session Type identifies the specific Virtual Desktop Infrastructure (VDI) that will provide the test-user's virtual desktop at runtime.</describe>
+		<describe>It is the VDI product essentially.</describe>
+		<describe>Setting this argument to the appropriate value is recommended but does not, in itself, enforce the use of the specified VDI product at runtime. That is primarily a function of the Session Client Launch Command.</describe>
+		<describe>This value was originally (and is still largely) held in the Task as a way to remember a user-preference; a flag used by the Scapa ThinClient Task Editor, to remember the Scapa user's preferred/last-selected VDI product, however, increasingly the Session-Type is actually used by the ThinClient runtime components to customise their behaviour, so it is increasingly important that it's value is set correctly in the Task.</describe>
+		<describe>It is stored in the Task as a short acronym, from a pre-defined set, representing the preferred VDI Product.</describe>
+		<describe>Supported values are...</describe>
+		<describe>'MRD' = Microsoft Remote Desktop</describe>
+		<describe>'XAP' = Citrix Virtual Apps</describe>
+		<describe>'XDT' = Citrix Virtual Apps and Desktops</describe>
+		<describe>'VMV' = VMWare View 4</describe>
+		<describe>'HZN' = VMWare Horizon View</describe>
+		<describe>'none' = Scapa ThickClient</describe>
+		<describe>'TCP' = Scapa Socket</describe>
+		<describe>'STM' = Self-Test-Mode</describe>
+		<describe>'RDP' = Remote Desktop Protocol (deprecated)</describe>
+		<describe>'ICA' = Independent Computing Architecture (deprecated)</describe>
+		<describe>'MAN'	= Custom (manual)</describe>
+	</argument>
+	<argument intent="in"  type="ThinClient_USER">
+		<describe>Username</describe>
+		<describe>The username to use when logging into the Virtual Desktop Server.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;Username&gt; or &lt;USR&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="ThinClient_PASSWORD" password="yes">
+		<describe>Password</describe>
+		<describe>The password to use when logging into the Virtual Desktop Server.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Tokens: &lt;Password&gt; or &lt;PWD&gt;, and &lt;Password 51&gt; or &lt;PWD51&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Virtual Desktop Server</describe>
+		<describe>The host name (or IP address) of the target Virtual Desktop Server (aka the Scapa Server).</describe>
+		<describe>The Virtual Desktop Server is the machine that will provide/serve the test-user's virtual desktop session at runtime.</describe>
+		<describe>This machine is also referred to as the Scapa Server because it is the machine where the Scapa Virtual-Channel Server Agent (metagent.exe) runs. It is, thus, also the machine where the script runs.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;Server&gt; or &lt;SRV&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Connection Type</describe>
+		<describe>Whether the Virtual Desktop session is a full Desktop, or a Published Application.</describe>
+		<describe>A value of 0 means full Desktop and a value of 1 (or any non-zero value) means Published Application.</describe>
+		<describe>At runtime the effect of this argument's value is quite minimal. All it does is change how the value of the Application argument is interpreted and used. In 'Desktop' mode it is interpreted and run as an 'Initial Program', whereas in 'Published Application' mode it is interpreted and used as the name of the Published Application.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Domain</describe>
+		<describe>The name of the domain to which the Virtual Desktop Server belongs.</describe>
+		<describe>If the Virtual Desktop Server is not a member of a domain, set this value to the hostname of the Virtual Desktop Server.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;Domain&gt; or &lt;DOM&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Horizontal Resolution</describe>
+		<describe>The width (in pixels) of the virtual desktop session window.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;HRES&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Vertical Resolution</describe>
+		<describe>The height (in pixels) of the virtual desktop session window.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;VRES&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Server Working Directory (obsolete)</describe>
+		<describe>The working directory of the Scapa Server Agent (metagent.exe) on the Virtual Desktop Server.</describe>
+		<describe>This argument is no longer used. It's value has no effect at runtime.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Connection File</describe>
+		<describe>The connection-file used to configure the Virtual Desktop Client application when it is launched, at runtime.</describe>
+		<describe>It is typically contains encrypted login credentials as well as various other session configuration settings, that allows an authorized session to be established without the need for interaction with a login dialog.</describe>
+		<describe>Its value in the Task may be a file path, or file content, or it may be empty. It can be used to specify explicit connection file data, but generally, except in the case of 'Microsoft Remote Desktop', it should be left empty, which typically means that the ThinClient runtime component will automatically handle the generation and complete lifecycle of a temp connection file at runtime, during its negotiation with the specified VDI connection broker.</describe>
+		<describe>With 'Microsoft Remote Desktop' by default the Connection File property holds connection file content, which can be edited to further customize the session. Again the ThinClient runtime component will automatically manage the temporary connection files needed to configure the session clients.</describe>
+		<describe>Note: Scapa Data Tokens are supported in the Connection File content (i.e. the actual contents of the file, not the file's path).</describe>
+		<describe>"Note: The runtime value (i.e. resolved to a file-path), replaces (in different ways) the Scapa Data Tokens: &lt;Connection File&gt; or &lt;CF&gt;, &lt;Tokenized Connection File&gt; or &lt;TCF&gt;, and &lt;Connection File Name&gt; or &lt;CFN&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Application</describe>
+		<describe>An 'Initial Program' (command-line) to run, in the Virtual Desktop session, immediately the Scapa custom virtual-channel has been established.</describe>
+		<describe>NB: The runtime interpretation and use of this argument's value depends on the value of the Connection Type argument.</describe>
+		<describe>It is only interpreted (and run) as an 'Initial Program' if the Connection Type argument is set to 0 (Desktop). Otherwise, if the Connection Type is set to 1 (Published Application), then it is interpreted (and used) as the Published Application name.</describe>
+		<describe>In 'Desktop' mode this argument is commonly left empty. An 'Initial Program' is generally not needed because the Script will usually launch any Applications that it needs itself.</describe>
+		<describe>"Note: The runtime value replaces the Scapa Data Token: &lt;Application&gt; or &lt;APP&gt;."</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Post-Connection Delay</describe>
+		<describe>A delay (in milliseconds) undertaken by the Scapa Server Agent (metagent.exe) immediately after launching the 'Initial Program' (see Application argument).</describe>
+		<describe>The specified delay will still occur even if no Initial Program is specified. It will simply occur immediately after the Scapa virtual channal has been established.</describe>
+		<describe>Note: A negative value converts the Post-Connection Delay into an Initial Program Timeout.</describe>
+		<describe>If an Initial Program is specified, then runtime success, and progress, will normally depend only on that program being launched (started) successfully. A negative value for the Post-Connection Delay (e.g. -15000) will mean that success and progress will require that the Initial Program runs to completion. The negative value will be converted to its positive equivalent (e.g. -15000 will become 15000) and used as a timeout (in milliseconds) on the Initial Program's completion. A negative value when there is no Initial Program is meaningless and will be treated as zero.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientStartupEx" method="13" detail="standard">
+	<describe>Exactly like ThinClientStartup but with additional support for custom 'Extra' keystrokes to dismiss any in-session nag dialogs blocking session login.</describe>
+	<describe>Refer to ThinClientStartup documentation for most information about this API call and for most of its arguments.</describe>
+	<describe>Only the two additional arguments, exclusive to ThinClientStartupEx; 'Extra-Keystrokes' and 'Extra-Keystrokes Delay', are described in detail here.</describe> 
+	<member category="thinclientClient"/>
+	<argument intent="out" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Session Type"</describe>
+	</argument>
+	<argument intent="in"  type="ThinClient_USER">
+		<describe>"Username"</describe>
+	</argument>
+	<argument intent="in"  type="ThinClient_PASSWORD" password="yes">
+		<describe>"Password"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Virtual Desktop Server"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Connection Type"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Domain"</describe>
+	</argument>
+	<argument intent="in"  type="ThinClient_KEYSTROKES">
+		<describe>Extra-Keystrokes</describe>
+		<describe>The purpose of Extra-Keystrokes is to dismiss any known nag dialogs that will appear in the virtual desktop session as part of the the user's system login.</describe>
+		<describe>This value should be set only if there are known nag dialogs in the session which must be dismissed before a remote desktop session login can be fully established.</describe>
+		<describe>Its value represents a sequence of key-presses which will be issued (on the Scapa Client) against the test-user's virtual desktop client window. The key-press sequence should be designed specifically to handle (dismiss) the in-session nag dialog(s).</describe>
+		<describe>Extra-Keystrokes are issued once, shortly after successfully launching the virtual desktop session client and obtaining a handle to its Window object, where 'shortly' means the duration of the Extra-Keystrokes Delay.</describe>
+		<describe>NB: Extra-Keystrokes are issued 'blindly' against the Session Client window. The Scapa ThinClient runtime does not know if they have actually hit their target nag dialogs or not. Its only way of knowing, at this point, whether the keystrokes have been successfull is when the remote session is successfully established and the Scapa Server Agent (metagent.exe) starts and completes the Scapa custom virtual-channel. If this has not happened before the Session Connect Retry Timeout has expired, then Retry-Keystrokes come into play.</describe>
+		<describe>Extra-Keystrokes uses the general Scapa Keystrokes Language to describe its key press sequence.</describe>
+		<describe>See HelpTopic: 'Scapa Keystrokes Language'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Extra-Keystrokes Delay</describe>
+		<describe>A delay (in milliseconds) between successfully launching the virtual desktop client application and sending the Extra-Keystrokes.</describe>
+		<describe>This delay only comes into operation when Extra-Keystrokes are specified.</describe>
+		<describe>The delay is started after launching the virtual desktop client via its command-line, confirming the presence of the Scapa virtual-channel client library, and successfully identifying the corresponding virtual desktop client window handle.</describe>
+		<describe>Since the window handle has been successfully identified it might be assumed that the Extra-Keystrokes can be sent immediately, however, in practice this is not the case (even if the nag dialogs do appear very early in the session window). A few seconds of Extra-Keystrokes Delay is highly recommended to maximise the chances of Extra-Keystrokes dismissing the nag dialogs.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Horizontal Resolution"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Vertical Resolution"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Server Working Directory"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Connection File"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Application"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Post Connection Delay"</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientSetWebServer" method="10" detail="standard">
+	<describe>Sets the Web Server property of the specified ThinClient Client object</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Web Server property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Web Server</describe>
+		<describe>The hostname (or IP address) of the web server that brokers connections to the Virtual Desktop Server.</describe>
+		<describe>Note: The runtime value replaces the Scapa Data Token: &lt;Web Server&gt; or &lt;WSRV&gt;.</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientSetWebServerHomeDir" method="27" detail="standard">
+	<describe>Sets the Web Server Home Directory property of the specified ThinClient client object</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Web Directory property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Web Directory</describe>
+		<describe>The relative URL to the landing page (VDI Home Directory) on the Web Server that brokers connections to the Virtual Desktop Server.</describe>
+		<describe>Note: The runtime value replaces the Scapa Data Token: &lt;Web Dir&gt; or &lt;WDIR&gt;.</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientSetRecoveryConfig" method="18" detail="standard">
+	<describe>Initialises various properties of the supplied ThinClient Client object, from a set of name-value pairs contained in the "Recovery Configuration" argument.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Recovery Configuration is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Recovery Configuration</describe>
+		<describe>Text containing a set of properties (name/value pairs), one per line, each of which configures the specified ThinClient Client object in its own particular way, at runtime.</describe>
+		<describe>See HelpTopic: 'Recovery Configuration Properties'.</describe> 
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientSetPreConnectionCmd" method="26" detail="standard">
+	<describe>Sets the 'Pre-Connection Command' property, and associated delay property of the supplied ThinClient Client object.</describe>
+	<describe>The Pre-Connection Command is executed before launching the Session Client Launch Command.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Pre-Connection Command properties are being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Pre-Connection Command</describe>
+		<describe>The Pre-Connection Command (if any is specified) is executed before launching the Session Client Launch Command.</describe>
+		<describe>It is typically used to run a command-line tool that requests a new Connection File from the Virtual Desktop Connection Broker. ScapaXenTool is one such.</describe>
+		<describe>Note: Scapa Data Tokens are supported in the Pre-Connection Command.</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Pre-Connection Delay</describe>
+		<describe>A delay (in milliseconds) that takes place between successfull completion of the Pre-Connection Command and running the Session Client Launch Command.</describe>
+		<describe>Only applies if a Pre-Connection Command is actually specified.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientSetManualClient" method="23" detail="standard">
+	<describe>Sets the 'Session Client Launch Command' property of the supplied ThinClient Client object.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Session Client Launch Command property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Session Client Launch Command</describe>
+		<describe>This is the command-line that launches the Virtual Desktop Client application on the Scapa Client host, at runtime.</describe>
+		<describe>The value of this argument primarily controls what type of Virtual Desktop session to create (Microsoft, Citrix, VMWare, etc).</describe>
+		<describe>Note: Scapa Data Tokens are supported in the Session Client Launch Command.</describe>
+		<describe>See HelpTopic: 'Scapa Data Tokens'.</describe>
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientSetScript" method="2" detail="standard">
+	<describe>Sets the Script (and some supporting values) that will be executed by the test-user, in their virtual desktop session, at runtime. (Deprecated).</describe>
+	<describe>Originally designed to specify a WinTask script, ThinClientSetScript splits the full script command-line over 2 arguments; Executable and Compiled Script; matching the way WinTask scripts are launched. For more general scripting-tools/executables this split is often not appropriate. For this reason it is perfectly valid to use the Executable argument to specifiy the complete script launch command, and just leave the Compiled Script argument empty.</describe> 
+	<describe>NB: This call is deprecated. Use ThinClientSetScriptList instead.</describe>
+	<describe>More broadly, this call, along with ThinClientInitialize, is deprecated. Use ThinClientSetScriptList combined with ThinClientStartSession and ThinClientFinishSession, instead of ThinClientSetScript combined with ThinClientInitialize.</describe> 
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Executable</describe>
+		<describe>The full path to the installed WinTask scripting-tool executable (TaskExec.exe).</describe>
+		<describe>Note: When not using WinTask, it is valid to enter the complete script command-line here, and leave the Compiled Script argument empty.</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>Compiled Script</describe>
+		<describe>The full path to the compiled WinTask script file (myscript.rob).</describe>
+		<describe>Note: When not using WinTask, it is valid to leave this argument empty and enter the complete script command-line in the Executable argument.</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>Session Initialisation Command</describe>
+		<describe>The Session Initialisation Command is executed, by the Scapa Server Agent, every time the test-user logs-in to (creates) a new virtual desktop session.</describe>
+		<describe>An empty-string value for this argument means there is no Session Initialisation Command.</describe> 
+		<describe>It is an opportunity to run a script/program to initialise the session in some custom way.</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>Support Files</describe>
+		<describe>A list of files that support the main script.</describe>
+		<describe>Typically these support files are 'generalisation files', i.e. text files containing lists of alternate (generalised) data values that will be used by the script at runtime.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Unmodified</describe>
+		<describe>Declares whether or not the Script is 'modified', i.e. instrumented for enhanced STPP integration via the ThinClient Scripting API.</describe>
+		<describe>The Script may, or may not, load and use the ThinClient Scripting API functions to enhance its runtime integration with STPP. It is important to configure the Task appropriately if it is to harness the Script correctly at runtime.</describe>
+		<describe>If the value of this argument is set to false (0), declaring that the script is modified, BUT the Script is NOT actually modified then (all else being equal) one of 2 things might occur. Either Script Startup will timeout (i.e. the Task will launch the Script and wait for it to connect back by calling ScapaStart, which it never does). Or the Script will naturally self-terminate before the Script Startup Timeout expires. In either case the Script process is terminated and Script Startup fails.</describe>
+		<describe>If the value of this argument is set to true (1), declaring that the script is not-modified, BUT the Script IS actually modified (instrumented) then the instrumentation will have no effect at runtime - Any ThinClient Scripting API functions in the Script will be effectively ignored. Any Scapa Loop will be entered only once.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientSetScriptList" method="19" detail="standard">
+	<describe>Specifies a list of scripts to be executed, by metagent, on the Scapa Server at runtime.</describe>
+	<describe>The script list (a comma-separated list of script launch commands) and other associated argument values are stored as script-related properties in the specified ThinClient client object. If the client object is connected to the Scapa Server agent (metagent), when this call is made, then corresponding properties in metagent will also be updated.</describe>
+	<describe>At runtime, metagent will cycle around the scripts in the list, driven by the scheduled execution of its associated test user (in the scapa engine), one script execution per scheduled execution. In other words each time the test user is scheduled to execute, metagent will select and launch the next script in the list (sequence), cycling back round to the first script once it has reached the end of the list.</describe>
+	<describe>You can specify which script in the list to start with by setting the Start Index argument, which is zero-based (0 means 1st script, 1 means 2nd script and so on).</describe>
+	<describe>NB : having more than one script in the list is incompatible with the use of Scapa loops within those scripts. A list of scripts, by definition, requires that the script is launched afresh with each iteration (scheduled execution) of the test user.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script List property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Script List</describe>
+		<describe>An ordered list of script launch commands.</describe>
+		<describe>At runtime the test-user will execute one of the script launch commands per-iteration. Cycling through, and then repeating the list as the test continues to schedule test-user iterations over time.</describe>
+		<describe>In the Task the list is handled as a simple, comma-separated list.</describe>
+		<describe>Each command in the list should be a complete Windows command-line, valid within the test-user's virtual desktop session.</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>Support Files</describe>
+		<describe>A list of files that support the main script(s) (i.e. those specified in the Script List).</describe>
+		<describe>Typically these support files are 'generalisation files', i.e. text files containing lists of alternate (generalised) data values that will be used by the script at runtime.</describe>
+		<describe>There is no correspondence between the Script List and the Support Files list. The two lists are completely independent. The Support Files list is simply an un-ordered list of all support files required by any of the scripts in the Script List, at runtime.</describe> 
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Start Index</describe>
+		<describe>The index of the script command (from the Script List) that will be executed by the test-user on their first iteration.</describe>
+		<describe>The index is zero-based, i.e. the index of the first script command in the list is zero.</describe>
+		<describe>On subsequent iterations the test-user will cycle through the rest of the scripts in the Script List from that index onwards (restarting from the beginning of the list when the end of the list is reached, as normal).</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Unmodified</describe>
+		<describe>Declares whether or not the Script is 'modified', i.e. instrumented for enhanced STPP integration via the ThinClient Scripting API.</describe>
+		<describe>The Script may, or may not, load and use the ThinClient Scripting API functions to enhance its runtime integration with STPP. It is important to configure the Task appropriately if it is to harness the Script correctly at runtime.</describe>
+		<describe>If the value of this argument is set to false (0), declaring that the script is modified, BUT the Script is NOT actually modified then (all else being equal) one of 2 things might occur. Either Script Startup will timeout (i.e. the Task will launch the Script and wait for it to connect back by calling ScapaStart, which it never does). Or the Script will naturally self-terminate before the Script Startup Timeout expires. In either case the Script process is terminated and Script Startup fails.</describe>
+		<describe>If the value of this argument is set to true (1), declaring that the script is not-modified, BUT the Script IS actually modified (instrumented) then the instrumentation will have no effect at runtime - Any ThinClient Scripting API functions in the Script will be effectively ignored. Any Scapa Loop will be entered only once.</describe>
+	</argument>
+</procedure>
+
+<!--
+<procedure name="ThinClientSetScriptNames" method="29" detail="standard">
+	<describe>Specifies a list of names to be assigned to the script launch commands specified by ThinClientSetScriptList.</describe>
+	<describe>The list is a comma-separated list of presentation names to be assigned (matched by index) to the script launch commands in the list specified by ThinClientSetScriptList.</describe>
+	<describe>NB - Naming the script launch commands is the only mechanism by which those commands can be differentiated in test results data.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script Names List property is being set.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Script Names List</describe>
+		<describe>An ordered, comma-separated list of presentation names for the scripts.</describe>
+	</argument>	
+</procedure>
+-->
+
+<procedure name="ThinClientInitialize" method="4" detail="standard">
+	<describe>Creates the Virtual Desktop session for the specified ThinClient client object (test-user), at runtime. (Deprecated)</describe>
+	<describe>This call runs the Pre-Connection Command and then the Session Client Launch Command. It establishes Scapa's custom virtual-channel connection (RDP, ICA or TCP) with the Scapa Server agent (metagent.exe), and then instructs it to run the Session Initialisation Command (specified in ThinClientSetScript), if any.</describe>
+	<describe>NB: This call is deprecated. Use ThinClientStartSession instead.</describe>
+	<describe>More broadly, this call, along with ThinClientSetScript, is deprecated. Use ThinClientSetScriptList combined with ThinClientStartSession and ThinClientFinishSession, instead of ThinClientSetScript combined with ThinClientInitialize.</describe> 
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Virtual Desktop session is to be created.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientStartSession" method="20" detail="standard">
+	<describe>Creates the Virtual Desktop session for the specified ThinClient client object (test-user), at runtime.</describe>
+	<describe>This call runs the Pre-Connection Command and then the Session Client Launch Command. It establishes Scapa's virtual-channel connection (RDP, ICA, PCoIP, or TCP) with the Scapa Server agent (metagent), validates the session, and finally instructs metagent to run the Session Initialisation Command, if any.</describe>
+	<describe>The Session Finalisation Command is also set here, though that is only run when ThinClientFinishSession is called, or in the event of a Session recovery.</describe>	
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Virtual Desktop Session is to be started.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Session Initialisation Command</describe>
+		<describe>The Session Initialisation Command is executed, by the Scapa Server Agent, every time the test-user logs-in to (creates) a new virtual desktop session.</describe>
+		<describe>An empty-string value for this argument means there is no Session Initialisation Command.</describe> 
+		<describe>It is an opportunity to run a script/program to initialise the session in some custom way.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>Session Finalisation Command</describe>
+		<describe>The Session Finalisation Command is executed, by the Scapa Server Agent, every time the test-user logs-out from (destroys) their virtual desktop session.</describe>
+		<describe>An empty-string value for this argument means there is no Session Finalisation Command.</describe> 
+		<describe>It is an opportunity to run a script/program to customise the session log-out in some way. Typically to clean-up after any customisation performed by the Session Initialisation Command.</describe>
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientFinishSession" method="28" detail="standard">
+	<describe>Finishes (logs-off) the Virtual Desktop session for the specified ThinClient client object (test-user), at runtime.</describe>
+	<describe>Before logging-off, this call runs the Session Finalization Command, if any, in the test-user's virtual desktop session. After logging off it tracks the ensuing termination of the Virtual Desktop session client (forcing termination if necessary).</describe>	
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Virtual Desktop Session is to be finished (logged-off).</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientGetSysInfo" method="22" detail="standard">
+	<describe>This call is no longer supported. Its presence in a Task, as such, will do no harm. It simply has no effect at runtime.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Options"</describe>
+	</argument>	
+</procedure>
+
+<procedure name="ThinClientResetScript" method="24" detail="standard">
+	<describe>Resets the Script (and associated supporting values) that will be executed by the test-user, in their Virtual Desktop session, at runtime. (Deprecated).</describe>
+	<describe>Originally designed to support running different Scripts on different iterations of the test-user at runtime. Its function is now redundant.</describe>
+	<describe>ThinClientSetScriptList has been introduced since, which explicitly supports this function. Plus improvements in the general ThinClient runtime logic means that you could just use ThinClientSetScript (or ThinClientSetScriptList) again if you really want to reset the Script that way.</describe>
+	<describe>The effect of ThinClientResetScript at runtime differs from that of ThinClientSetScript only in that the 'Session Initialisation Command' cannot be specified.</describe>
+	<describe>For documentation on ThinClientResetScript and on the meanings of its arguments refer to ThinClientSetScript (matching arguments by name).</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Executable"</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>"Compiled Script"</describe>
+	</argument>	
+	<argument intent="in"  type="string">
+		<describe>"Support Files"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Unmodified"</describe>
+	</argument>
+</procedure>
+
+
+<procedure name="ThinClientStart" method="3" detail="standard">
+	<describe>Starts (launches) the Script in the Virtual Desktop session of the specified ThinClient client object (test-user), at runtime.</describe>
+	<describe>The Script's command line should already have been specified by ThinClientSetScriptList (or ThinClientSetScript) earlier in the Task.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script is to be started.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientListener" method="14" detail="standard">
+	<describe>Listens to the instrumented Script running in the Virtual Desktop session of the specified ThinClient Client object (test-user), at runtime.</describe> 
+	<describe>At runtime, after the Script has been launched (by ThinClientStart), the test-user's activities are governed primarily by the Script. An execution of ThinClientListener corresponds to a single iteration of the (instrumented) Script. The running, instrumented Script determines the test-user's behaviour until it chooses to hand it back to the Scapa test engine and ThinClientListener completes.</describe>
+	<describe>While the Script is running it is in control. ThinClientListener is essentially servicing the running, instrumented Script, i.e. servicing requests from it. The Script makes these requests by calling Scapa Scripting API functions (which are the instrumentation in the Script).</describe>
+	<describe>If the Script is not instumented (contains no Scapa Scripting API Functions), then ThinClientListener is a no-op. In other words it does nothing and should return immediately.</describe>
+	<describe>If the Script does contain Scapa Scripting API Functions but no Scapa Loop, an iteration of the Script refers to everything between the ScapaStart() and ScapaFinish() calls in the Script.</describe>
+	<describe>If the Script does contain a Scapa Loop, an iteration of the Script refers to an iteration of that loop, i.e. everything between the ScapaAutoBeginLoop() and ScapaAutoEndLoop() calls in the Script.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script is to be listened-to.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientFinish" method="11" detail="standard">
+	<describe>Finishes (terminates) the Script running in the Virtual Desktop session of the specified ThinClient Client object (test-user), at runtime.</describe>
+	<describe>It is more accurate to say that ThinClientFinish ensures that the Script is terminated. Normally the Script should self-terminate cleanly. ThinClientFinish only force-terminates the Script if it hasn't terminated itself within the appropriate timeout.</describe>
+	<describe>The appropriate timeout is selected automatically, depending on the structure of the Task and Script.</describe>
+	<describe>If the Script is not instrumented (contains no Scapa Scripting API Functions) then the appropriate timeout is the Script Execution Timeout because the Script has just been launched by ThinClientStart (ThinClientListener is a no-op) and so ThinClientFinish actually covers the entire Script execution.</describe>
+	<describe>If the Script does contain Scapa Scripting API Functions but no Scapa Loop, then the approriate timeout is the Script Shutdown Timeout because ThinClientListener will have already handled/serviced the instrumented Script until it reached ScapaFinish(), after which everything in the Script is considered 'Script Shutdown'.</describe>
+	<describe>If the Script does contain a Scapa Loop, then ThinClientFinish uses both the Script Finalisation Timeout and the Script Shutdown Timeout because it covers both those periods, i.e. everthing in the instrumented Script from ScapaAutoEndLoop() to ScapaFinish(), and everything after ScapaFinish() respectively.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose Script is to be finished.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientLogging" method="25" detail="standard">
+	<describe>Initialises various logging control properties of the supplied ThinClient client object.</describe>
+	<member category="thinclientLogging"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Level (0 - 4) = [err warn info verbose debug])</describe>
+		<describe>Controls the level of detail in the log files generated by the ThinClient client object (test user).</describe>
+		<describe>Log levels are cumulative; from 0 (err) which means log only errors, up to 4 (debug) which means log everything.</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>User ID (-1 = all)</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>File Per User ID (1 or 0) = [true or false]</describe>
+		<describe>If true, the ThinClient client object (test user) will log to it's own dedicated log file, otherwise it will share a log file with its siblings.</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log User ID (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log User Name (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Protocol (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Domain (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Server (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Broker (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Client (1 or 0) = [true or false]</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>Log Scapa Server (1 or 0) = [true or false]</describe>
+	</argument>
+</procedure>
+
+<procedure name="ThinClientCleanup" method="12" detail="standard">
+	<describe>Destroys the specified ThinClient Client object (test-user).</describe>
+	<describe>Note: The test-user's Virtual Desktop session should have already been logged-off and termination of it's session client confirmed by a call to ThinClientFinishSession, however, for backwards compatiblity with ThinClientInitialize (deprecated), ThinClientCleanup will perform this function if it hasn't already been done.</describe>
+	<member category="thinclientClient"/>
+	<argument intent="inout"  type="ThinClient_CLIENT">
+		<describe>"Client"</describe>
+		<describe>A handle to the ThinClient Client object (test-user) to be destroyed.</describe>
+	</argument>
+</procedure>
+
+<!-- Command Line procedures -->
+<procedure name="CommandLineStartup" method="201" prefer="ini" detail="standard">
+	<member category="cmd"/>
+	<argument intent="out" type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+</procedure>
+
+<procedure name="CommandLineCallCommand" method="202" detail="standard">
+	<member category="cmd"/>
+	<argument intent="in" type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Command Line"</describe>
+	</argument>
+</procedure>
+
+<procedure name="CommandLineCleanup" method="203" prefer="fin" detail="standard">
+	<member category="cmd"/>
+	<argument intent="inout"  type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+</procedure>
+
+<procedure name="Sleep" method="204" detail="standard">
+	<member category="util"/>
+	<argument intent="in"  type="int">
+		<describe>"Sleep Time (ms)"</describe>
+	</argument>
+</procedure>
+
+<!-- NEW HTTP_1_1 procedures -->
+<procedure name="httpCreateClient" method="301" detail="standard" prefer="ini">
+	<member category="webClient"/>
+   	<argument type="HttpClient" intent="out">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpDestroyClient" method="302" detail="standard" prefer="fin">
+	<member category="webClient"/>
+   	<argument type="HttpClient" intent="inout">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCreateRequest" method="303" detail="standard">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Host name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Port number</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Method</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookies</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Body</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Http version</describe>
+	</argument>
+	<argument type="HttpRequest" intent="out">
+		<describe>Http request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpDestroyRequest" method="304" detail="standard" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="inout" >
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpRunRequest" method="305" detail="standard" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Use SSL/TLS</describe>
+	</argument >	
+</procedure >
+
+<procedure name="httpGET" method="306" detail="standard">
+	<member category="webRequest"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+
+	<argument type="string" intent="in" >
+		<describe>Description</describe>
+	</argument>
+	
+	<argument type="string" intent="in">
+		<describe>Host</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Port</describe>
+	</argument>
+
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Version</describe>
+	</argument>
+
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+
+</procedure>
+
+<procedure name="httpPOST" method="307" detail="standard">
+	<member category="webRequest"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	
+	<argument type="string" intent="in" >
+		<describe>Description</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Host</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Port</describe>
+	</argument>
+
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+
+	<argument type="string" intent="in"> 
+		<describe>Body</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Version</describe>
+	</argument>
+	
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+
+</procedure>
+
+<procedure name="httpAddSuccess" method="311" detail="standard" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Success string</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddFailure" method="312" detail="standard" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Failure string</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintResponse" method="313" detail="expert" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintRequest" method="314" detail="expert" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetProxy" method="315" detail="expert" prefer="ini" >
+	<member category="webAdv"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Proxy name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Proxy port</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpParseResponse" method="316" detail="standard" argLength="variable">
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish identifier</describe>
+	</argument>
+	<argument type="int" intent="in" >
+		<describe>Skip</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpParseLastResponse" method="317" detail="standard" argLength="variable">
+	<member category="webResponse"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Start Identifier</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>Finish Identifier</describe>
+	</argument>
+
+	<argument type="int" intent="in" >
+		<describe>Skip</describe>
+	</argument>
+
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+
+</procedure >
+
+<procedure name="httpEmptyCookieJar" method="318" detail="expert" >
+	<member category="webCookie"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddManualCookie" method="319" detail="expert" >
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookie name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookie value</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintAllRequests" method="320" detail="expert" prefer="ini" >
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintAllResponses" method="321" detail="expert" prefer="ini" >
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetRetries" method="322" detail="expert" >
+	<member category="webAdv"/>
+	<argument type="HttpClient" intent="in" >
+		   <describe>Http Client</describe>
+	</argument>
+	<argument type="int" intent="in" >
+		   <describe>Number of retries</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetTimeout" method="323" detail="expert" >
+	<member category="webAdv"/>
+	  <argument type="HttpClient" intent="in" >
+		   <describe>Http Client</describe>
+	  </argument>
+	  <argument type="int" intent="in">
+		   <describe>Connection timeout (seconds)</describe>
+	  </argument>
+</procedure>
+
+<procedure name="httpCloseKeepAliveSockets" method="324" detail="expert">
+	<member category="webAdv"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCreateBrowser" method="325" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="HttpBrowser" intent="out">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpRunBrowser" method="326" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Maximum number of browser threads</describe>
+	</argument>		
+</procedure>
+
+<procedure name="httpDestroyBrowser" method="327" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddRequestToBrowser" method="328" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+	<argument type="HttpRequest" intent="in">
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpEmptyBrowser" method="329" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetNagleAlgorithm" method="330" detail="expert" prefer="ini">
+	<member category="webAdv"/>	
+	<argument type="HttpClient" intent="in">
+			<describe>Http Client</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Enable Nagle algorithm</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintAllRequests" method="331" detail="expert" prefer="ini">
+	<member category="webLegacy"/>
+		<argument type="HttpClient" intent="in">
+			<describe>Http Client</describe>
+		</argument>
+</procedure>
+
+<procedure name="httpMiniPrintAllResponses" method="332" detail="expert" prefer="ini">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintRequest" method="333" detail="expert">
+	<member category="webLegacy"/>
+		<argument type="HttpRequest" intent="in">
+			<describe>Http Request</describe>
+		</argument>
+</procedure>
+
+<procedure name="httpMiniPrintResponse" method="334" detail="expert">
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in">
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetErrorReportingLevel" method="335" detail="expert" prefer="ini">
+	<member category="webLog"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Error reporting level</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetErrorReportingDetail" method="352" detail="expert" prefer="ini">
+	<member category="webLog"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Client</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Log Only User ID (-1 = all)"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Create Log File"</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>"Specify Log Folder"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Create Log File Per User"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include User ID"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Scapa Client"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Request"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Request Headers"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Response"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Response Headers"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Length Limit (0 = No-limit)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPRequestsResponsesToFile" method="336" detail="expert" prefer="ini">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPRequestsToFile" method="337" detail="expert" prefer="ini">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPResponsesToFile" method="338" detail="expert" prefer="ini">
+	<member category="webLegacy"/>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetResponseBody" method="339" detail="standard" prefer="rep">
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>		
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="parseString" method="340" detail="standard" prefer="rep">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Search string</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish identifier</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Skip</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetWholeResponseBody" method="341" detail="standard" prefer="rep">
+	<member category="webLegacy"/>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>		
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetClientIPAddress" method="342" detail="standard" prefer="ini">
+	<member category="webAdv"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>		
+	<argument type="string" intent="in">
+		<describe>Client IP Address</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCleanup" method="344" detail="standard" prefer="rep" argLength="fixed">
+	<member category="webClient"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetCookie" method="348" detail="standard" prefer="rep">
+	<member category="webCookie"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>		
+	<argument type="string" intent="in" >
+		<describe>Domain</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Path</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Value</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetLastResponse" method="349" detail="standard" argLength="variable">
+	<member category="webResponse"/>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	
+	<argument type="boolean" intent="in" >
+		<describe>Include Headers</describe>
+	</argument>
+
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+
+</procedure >
+
+<procedure name="printString" method="800" detail="expert" >
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Printed string</describe>
+	</argument>
+</procedure>
+
+<procedure name="setString" method="801" detail="expert" >
+	<member category="string"/>
+	<argument type="string" intent="in" >
+		<describe>Target</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>New value</describe>
+	</argument>
+</procedure>
+
+<!-- START: Java procedures via HTTP connector -->
+<complex alias="javaClient" base="opaque">
+    <describe>"Java Client"</describe>
+  </complex>
+
+  <complex alias="jobject" base="opaque">
+    <describe>"Java Object"</describe>
+  </complex>
+
+<procedure name="startup" method="400" detail="standard" prefer="ini">
+	<member category="java"/>
+    <argument type="javaClient" intent="out">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="startLoop" method="399" detail="expert">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="memorySavingOn" method="388" detail="expert">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="memorySavingOff" method="389" detail="expert">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="garbageCollection" method="387" detail="expert">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+  <procedure name="cleanup" method="347" detail="standard" prefer="fin">
+	<member category="java"/>
+    <argument type="javaClient" intent="inout">
+      <describe>"Java Client"</describe>
+    </argument>
+
+</procedure>
+
+<procedure name="callStaticObjectFunction" method="343" detail="expert" selfdescribe="true" argLength="variable">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+    <argument type="jobject" intent="out">
+      <describe>"Return value (object)"</describe>
+    </argument>
+
+  </procedure>
+
+  <procedure name="createString" method="386" detail="expert">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+    <argument type="string">
+      <describe>"The string name"</describe>
+    </argument>
+
+    <argument type="jobject" intent="out">
+      <describe>"Instantiated java.lang.String"</describe>
+    </argument>
+
+  </procedure>
+  
+  <procedure name="endMainLoopOnFirstFail" method="966" detail="expert" prefer="ini">
+	<member category="java"/>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>
+		<argument type="boolean">
+			<describe>"True or False (default)"</describe>
+		</argument>
+	</procedure>
+  
+  <procedure name="convertJavaStringToString" method="1077" detail="standard" prefer="rep">
+  	<member category="java"/>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>		
+		<argument type="jobject" intent="in">
+			<describe>Java string (java.lang.String)</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="inout">
+			<describe>Result string</describe>
+		</argument>
+	</procedure>
+<!--  END: Java procedures via HTTP connector -->
+
+<!--
+*	START: Scapa Helper
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+-->
+
+<procedure name="String.replace" method="3301">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Target String</describe>
+	</argument>
+	<argument type="char" intent="in">
+		<describe>Old Character</describe>
+	</argument>
+	<argument type="char" intent="in">
+		<describe>New Character</describe>
+	</argument>
+</procedure>
+
+<procedure name="String.charAt" method="3302">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Target String</describe>
+	</argument>
+	<argument type="long" intent="in">
+		<describe>Index</describe>
+	</argument>
+	<argument type="char" intent="out">
+		<describe>Character</describe>
+	</argument>
+</procedure>
+
+<procedure name="String.removeString" method="3303">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Target String</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Regular Expression</describe>
+	</argument>
+	<argument type="long">
+		<describe>"Case-Insensitive (1 for Case-Insensitive)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="String.parseString" method="3304" argLength="variable">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Search String</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start Regular Expression</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>End Regular Expression</describe>
+	</argument>
+	<argument type="long" intent="in">
+		<describe>Get Occurrence (0 for all)</describe>
+	</argument>
+	<argument type="long">
+		<describe>"Case-Insensitive (1 for Case-Insensitive)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="String.parseString2" method="3305" argLength="variable">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Search String</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Regular Expression</describe>
+	</argument>
+	<argument type="long" intent="in">
+		<describe>Group</describe>
+	</argument>
+	<argument type="long" intent="in">
+		<describe>Get Occurrence (default is 0 for all)</describe>
+	</argument>
+	<argument type="long">
+		<describe>"Case-Insensitive (1 for Case-Insensitive)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="String.replace2" method="3306">
+	<member category="string"/>
+	<argument type="string" intent="in">
+		<describe>Target String</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Regular Expression</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Replacement</describe>
+	</argument>
+	<argument type="long">
+		<describe>"Case-Insensitive (1 for Case-Insensitive)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="SetStppdbProperty" method="3307">
+	<member category="stppdb"/>
+	<argument type="string" intent="in">
+		<describe>Property Name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Property Value</describe>
+	</argument>
+</procedure>
+
+  <procedure name="GenerateGUID" method="3308" detail="expert">
+  <member category="string"/>
+    <argument intent="in" type="string">
+      <describe>"Prefix"</describe>
+    </argument>
+    <argument intent="in" type="int">
+      <describe>"Length"</describe>
+    </argument>
+    <argument intent="in" type="string" intentdescribe="inout">
+      <describe>"GUID (result)"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="GetCurrentTime" method="3309" detail="expert">
+  <member category="time"/>
+    <argument intent="in" type="string">
+      <describe>"Format (See ANSI C function: strftime())"</describe>
+    </argument>
+    <argument intent="in" type="string" intentdescribe="inout">
+      <describe>"Current Time (result)"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="GetCurrentUnixTime" method="3310" detail="expert">
+  <member category="time"/>
+    <argument intent="in" type="string" intentdescribe="inout">
+      <describe>"Unix Time (result)"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="GetCurrentUnixTimeMillis" method="3311" detail="expert">
+  <member category="time"/>
+    <argument intent="in" type="string" intentdescribe="inout">
+      <describe>"Unix Time Millis (result)"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="CreateFile" method="3312" detail="expert">
+  <member category="file"/>
+    <argument intent="in" type="string">
+      <describe>"File"</describe>
+    </argument>
+    <argument intent="in" type="string">
+      <describe>"Content"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="DeleteFile" method="3313" detail="expert">
+  <member category="file"/>
+    <argument intent="in" type="string">
+      <describe>"File"</describe>
+    </argument>
+  </procedure>
+
+
+<!--
+*	END: Scapa Helper
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+-->
+
+<!-- NEW HTTP_1_1 procedures -->
+
+<!-- OLD HTTP_1_1 procedures -->
+<procedure name="HTTP_1_1_CreateClient" method="301" detail="standard" prefer="ini">
+	<member category="http11"/>
+       	<argument type="HTTP_1_1_CLIENT" intent="out">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_DestroyClient" method="302" detail="standard" prefer="fin">
+	<member category="http11"/>
+       	<argument type="HTTP_1_1_CLIENT" intent="inout">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_CreateRequest" method="303" detail="standard">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Host name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Port number</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Method</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Cookies</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Body</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Http version</describe>
+	</argument>
+	<argument type="HTTP_1_1_REQUEST" intent="out">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_DestroyRequest" method="304" detail="standard">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="inout">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_RunRequest" method="305" detail="standard">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Use SSL</describe>
+	</argument>	
+</procedure>
+
+<procedure name="HTTP_1_1_AddSuccess" method="311" detail="standard">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Success string</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_AddFailure" method="312" detail="standard">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Failure string</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_PrintResponse" method="313" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_PrintRequest" method="314" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_SetProxy" method="315" detail="expert" prefer="ini">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Proxy name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Proxy port</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_ParseResponse" method="316" detail="standard" argLength="variable">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish identifier</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Start occurrence</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_EmptyCookieJar" method="318" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_AddManualCookie" method="319" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_REQUEST" intent="in">
+		<describe>HTTP_1_1_REQUEST</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Cookie name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Cookie value</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_PrintAllRequests" method="320" detail="expert" prefer="ini">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_PrintAllResponses" method="321" detail="expert" prefer="ini">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_SetRetries" method="322" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Number of retries</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_SetTimeout" method="323" detail="expert">
+	<member category="http11"/>
+	<argument type="HTTP_1_1_CLIENT" intent="in">
+		<describe>HTTP_1_1_CLIENT</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Connection timeout (seconds)</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_PrintString" method="800" detail="expert">
+	<member category="http11"/>
+	<argument type="string" intent="in">
+		<describe>Printed string</describe>
+	</argument>
+</procedure>
+
+<procedure name="HTTP_1_1_SetString" method="801" detail="expert">
+	<member category="http11"/>	
+	<argument type="string" intent="in">
+		<describe>Target</describe>
+	</argument>
+
+	<argument type="string" intent="in">
+		<describe>New value</describe>
+	</argument>
+</procedure>
+<!-- OLD HTTP_1_1 procedures -->
+
+</application>
+
+
+
+
+

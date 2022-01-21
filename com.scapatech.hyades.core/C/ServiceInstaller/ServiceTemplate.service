@@ -1,0 +1,7 @@
+NAME:<service name>
+DISPLAYNAME:<service display name>
+DESCRIPTION:<service description>
+WORKINGDIR:(optional)<working directory>
+CMDLINE:<command line to run as service>
+AUTORESTART:<yes|no - whether this service should restart when killed>
+INTERACTIVE:<yes|no - whether this service should use the user's desktop>

@@ -1,0 +1,7 @@
+NAME:ScapaEngineService
+DISPLAYNAME:Scapa Engine Service
+DESCRIPTION:Engine-Distribution on Scapa Test and Performance Platform
+WORKINGDIR:%%%SCAPA_ROOT%%%\runtime
+CMDLINE:%%%SCAPA_ROOT%%%\runtime\engine.exe listener sock,pipe,null
+AUTORESTART:yes
+INTERACTIVE:yes

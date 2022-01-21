@@ -1,0 +1,125 @@
+<!ENTITY FORMFEED "_FORM*FEED_#xC_">
+<!ENTITY BACKSPACE "_BACK*SPACE_#x8_">
+
+<!ELEMENT describe   	( #PCDATA ) >
+
+<!ELEMENT application   ( describe?, converter?, deprecated?, ( mediator | collator | invoke | invoke2 | procedure | message | primitive | complex | category )* ) >
+<!ATTLIST application   name CDATA #REQUIRED
+                        image CDATA #IMPLIED 
+						view ( standard | expert ) "standard" 
+						wrapper CDATA #IMPLIED
+						connector CDATA #IMPLIED
+						autoresonate ( true | false ) "false"
+						baseVersion CDATA #REQUIRED
+						connectorVersion CDATA #REQUIRED >
+
+<!ELEMENT converter	( describe? ) >
+<!ATTLIST converter	name CDATA #REQUIRED >	
+
+<!ELEMENT primitive	( describe?, ((minValue?,maxValue?)|(enum*)|(fixed?)) ) >
+<!ATTLIST primitive	alias CDATA #REQUIRED
+		  option ( none | rewriter ) "none"
+		  rewriter CDATA #IMPLIED 
+		  password ( yes | no ) "no" 
+		  validator CDATA #IMPLIED
+		  base CDATA #IMPLIED >
+
+<!ELEMENT minValue	EMPTY >
+<!ATTLIST minValue	value CDATA #REQUIRED >
+
+<!ELEMENT maxValue	EMPTY >
+<!ATTLIST maxValue	value CDATA #REQUIRED >
+
+<!ELEMENT enum		EMPTY >
+<!ATTLIST enum		value CDATA #REQUIRED >
+
+<!ELEMENT fixed		EMPTY >
+<!ATTLIST fixed		value CDATA #REQUIRED >
+
+<!ELEMENT complex		( describe?, (field*) ) >
+<!ATTLIST complex		alias CDATA #REQUIRED
+				name CDATA  #IMPLIED 
+				option ( none | rewriter ) "none"
+				rewriter CDATA #IMPLIED 
+				password ( yes | no ) "no" 
+				validator CDATA #IMPLIED
+				base CDATA  #IMPLIED >
+
+<!ELEMENT field		EMPTY >
+<!ATTLIST field		name CDATA #REQUIRED 
+				type CDATA #REQUIRED
+				write ( true | false ) "false"
+				compulsory ( true | false ) "false" >
+
+
+<!ELEMENT invoke        ( describe?, (collator | collator_ref | mediator | mediator_ref)* ) >
+<!ATTLIST invoke		name CDATA #REQUIRED
+						public ( true | false ) "true"
+                        image CDATA #IMPLIED
+                        detail ( standard | expert ) "expert"
+                        license CDATA #IMPLIED >
+
+<!ELEMENT collator      ( describe*, parameter* ) >
+<!ATTLIST collator      name CDATA #IMPLIED
+                        id CDATA #IMPLIED
+                        class CDATA #REQUIRED  >
+
+<!ELEMENT mediator      ( describe*, parameter* ) >
+<!ATTLIST mediator      name CDATA #IMPLIED
+                        id CDATA #IMPLIED
+                        class CDATA #REQUIRED  >
+
+<!ELEMENT collator_ref  EMPTY >
+<!ATTLIST collator_ref  collator CDATA #REQUIRED >
+
+<!ELEMENT mediator_ref  EMPTY >
+<!ATTLIST mediator_ref  mediator CDATA #REQUIRED >
+
+<!ELEMENT parameter     ( #PCDATA ) >
+
+<!ELEMENT procedure     ( describe*, member*, deprecated?, ( argument* | information? ) ) >
+<!ATTLIST procedure     name CDATA #REQUIRED
+                        method CDATA #REQUIRED
+                        public ( true | false ) "true"
+                        category CDATA #IMPLIED
+                        prefer ( ini | rep | fin ) "rep"
+                        detail ( expert | standard ) "expert" 
+                        foreground ( true | false ) "false" 
+						selfdescribe ( true | false ) "false"
+						argLength ( variable | fixed ) "fixed" >
+
+<!ELEMENT information	( identifier* ) >
+
+<!ELEMENT identifier	( #PCDATA ) >
+<!ATTLIST identifier	type ( class | method | signature ) #REQUIRED >
+
+<!ELEMENT argument      ( describe* ) >
+<!ATTLIST argument      name CDATA #IMPLIED
+                        intent ( in | out | inout) "in"
+                        intentdescribe ( in | out | inout | none) "none"
+                        type CDATA #REQUIRED
+						detail ( expert | standard) "expert" 
+						formatter CDATA #IMPLIED
+						password ( yes | no ) "no" >
+
+<!ELEMENT message       ( #PCDATA ) >
+<!ATTLIST message       name CDATA #REQUIRED >
+
+<!ELEMENT invoke2       (describe?, ui_node*) >
+<!ATTLIST invoke2		name CDATA #REQUIRED
+						public ( true | false ) "true"
+                        image CDATA #REQUIRED
+                        class CDATA #REQUIRED >
+                        
+<!ELEMENT ui_node		( #PCDATA ) >
+
+<!ELEMENT category		( describe*, deprecated? ) >
+<!ATTLIST category		id CDATA #REQUIRED
+						name CDATA #REQUIRED 
+						parent CDATA #IMPLIED >
+						
+<!ELEMENT member		EMPTY >
+<!ATTLIST member		category CDATA #REQUIRED >
+
+<!ELEMENT deprecated 	( #PCDATA ) >
+<!ATTLIST deprecated 	noop ( true | false ) "false" >

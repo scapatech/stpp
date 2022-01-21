@@ -1,0 +1,7 @@
+NAME:ScapaControllerService
+DISPLAYNAME:Scapa Controller Service
+DESCRIPTION:Test-Management on Scapa Test and Performance Platform 
+WORKINGDIR:%%%SCAPA_ROOT%%%\runtime
+CMDLINE:%%%SCAPA_ROOT%%%\applications\com.scapatech.java\jre\bin\java.exe -Xms64m -Xmx256m -cp ..\..\com.scapatech.controller_3.3.2\runtime\controller.jar;..\..\com.scapatech.utils_3.3.2\runtime\utils.jar;..\..\com.scapatech.utils_3.3.2\runtime\scapajapi.jar;..\..\com.scapatech.utils_3.3.2\runtime\sqlite-jdbc-3.23.1.jar;..\..\com.scapatech.sdom_3.3.2\runtime\sdom.jar;..\..\com.scapatech.sdom_3.3.2\runtime\comsunxml.jar;..\..\com.scapatech.engine_3.3.2\runtime\engine.jar;..\..\com.scapatech.testeditor_3.3.2\applications\com.scapatech.generic.web\web.jar com.scapatech.controller.SCController Null Null Null Null
+AUTORESTART:yes
+INTERACTIVE:no

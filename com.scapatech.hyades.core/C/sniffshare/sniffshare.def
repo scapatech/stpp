@@ -1,0 +1,15 @@
+LIBRARY sniffshare
+EXPORTS
+	SniffServiceRequested
+	SniffServiceRequestedTS
+	SniffServiceRequestedExtended
+	SniffServiceRequestedExtendedTS
+	SniffServiceRequestedAppend
+	SniffServiceRequestedFinal
+	SniffServiceResponded
+	SniffServiceRespondedTS
+	SniffServiceTerminated
+	getNestLevel
+	getCaptureEnabled
+	logError
+	isCaptureEnabled

@@ -121,6 +121,9 @@ com.scapatech.hyades.core/runtime/ssl3.dll
 com.scapatech.hyades.core/runtime/certutil.exe
 com.scapatech.hyades.core/runtime/extensions.dll
 com.scapatech.hyades.core/runtime/percentile.dll
+com.scapatech.hyades.core/runtime/client.exe
+com.scapatech.hyades.core/runtime/jss4.dll
+
 
 #Java
 # Compiled class file

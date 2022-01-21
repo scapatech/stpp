@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/Scapa Platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/system/application.dtd" >
+
+<application name="com.scapatech.peoplesoft" connector="com.scapatech.generic.web" baseVersion="2.0" connectorVersion="2.0">
+
+    <describe>PeopleSoft</describe>
+    
+</application>

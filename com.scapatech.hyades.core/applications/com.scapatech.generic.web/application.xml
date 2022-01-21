@@ -1,0 +1,1453 @@
+<?xml version="1.0"?>
+<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/Scapa Platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/system/application.dtd" >
+
+<application name="com.scapatech.generic.web" wrapper="web" baseVersion="2.0" connectorVersion="2.0">
+
+    <describe>Web</describe>
+
+    <complex alias="WebClient" base="opaque">
+		<describe>Web Client</describe>
+    </complex>
+    
+	<complex alias="javaClient" base="opaque">
+		<describe>"Java Client"</describe>
+	</complex>
+	
+	<complex alias="jobject" base="opaque">
+		<describe>"Java Object"</describe>
+	</complex>
+	
+	<complex alias="WebHost" base="string">
+		<describe>Web Host</describe>
+	</complex>
+	
+	<complex alias="WebPort" base="string">
+		<describe>Web Port</describe>
+	</complex>
+	
+	<complex alias="WebVersion" base="string">
+		<describe>Web Version</describe>
+	</complex>
+	
+	<primitive alias="WebSecure" base="boolean">
+		<describe>Web Secure</describe>
+	</primitive>
+
+	<complex alias="WebResource" base="string">
+		<describe>Web Resource</describe>
+	</complex>
+
+	<complex alias="WebQuery" base="string">
+		<describe>Web Query</describe>
+	</complex>
+
+	<category id="web" name="Generic Web">
+		<describe>API calls supporting generic, Web (HTTP) interaction with any standard Web server.</describe>
+	</category>
+	
+	<category id="itsm" name="BMC Remedy ITSM Mid-Tier">
+		<describe>API calls supporting Web (HTTP) interaction with BMC Remedy ITSM Mid-Tier</describe>
+	</category>
+
+	<category id="java" name="Java">
+		<describe>API calls supporting interaction with any local, standard Java components (jars or classes).</describe>
+		<describe>Only very limited interaction is supported. Effectively, only static Java functions with a Java String return type can be invoked.</describe>
+	</category>
+
+	<category id="util" name="Utility">
+		<describe>Miscellaneous utility API calls including support for String, File, and Time based functionality</describe>
+	</category>
+
+	<category id="cookie" name="Cookie Handling" parent="web">
+		<describe>API calls supporting use of Web cookies</describe>
+	</category>
+
+	<category id="response" name="Response Parsing" parent="web">
+		<describe>API calls supporting parsing/analysis of Web responses received from a Web server</describe>
+		<describe>Only the most recent Web response is cached at runtime, so these response parsing API calls must be positioned in the TestComponent sequence immediately after the API call that issued the originating Web request (or, at least, before the next Web request call).</describe>
+	</category>
+
+	<category id="log" name="Logging" parent="web">
+		<describe>API calls to control and configure the logging of the Web interactions performed by other Web API calls</describe>
+	</category>
+
+	<category id="webAdv" name="Advanced" parent="web">
+		<describe>API calls to configure and customise the detailed technical behaviour of the WebClient object.</describe>
+	</category>
+
+	<category id="string" name="String" parent="util">
+		<describe>API calls to support general string-based functionality, including string-concatenation, string-parsing, sub-string extraction, etc</describe>
+	</category>
+
+	<category id="file" name="File" parent="util">
+		<describe>API calls to support general file-based functionality. Currently limited to simple file creation and deletion</describe>
+	</category>
+
+	<category id="time" name="Time" parent="util">
+		<describe>API calls to support current-time retrieval in various formats</describe>
+	</category>
+
+	<category id="stppdb" name="STPPDB" parent="util">
+		<describe>API calls to support interaction with STPPDB</describe>
+	</category>
+
+	<collator name="Web Capture" id="com.scapatech.web.collator.capture" class="com.scapatech.web.collator.WebInterceptor" >
+		<describe>Capture/record real web-user activity, into a replayable Task.</describe>
+		<parameter>HTTP_CAPTURE_PORT#18181</parameter>
+		<parameter>TARGET_PROXY_HOST#</parameter>
+		<parameter>TARGET_PROXY_PORT#</parameter>
+		<parameter>AUTO_URLENCODE_GETS#ON</parameter>
+		<parameter>AUTO_URLENCODE_POSTS#ON</parameter>
+		<parameter>AUTO_URLENCODE_COOKIES#ON</parameter>
+		<parameter>AUTO_URLENCODE_MINIMAL#ON</parameter>
+		<parameter>DEBUG#OFF</parameter>
+		<parameter>DEBUG_ERRORS#OFF</parameter>
+		<parameter>DEBUG_PROPERTIES#OFF</parameter>
+		<parameter>DEBUG_CAPTURE_TO_FILE#ON</parameter>
+		<parameter>DEBUG_IMAGES#OFF</parameter>
+		<parameter>DEBUG_FILE_URI_CAPTURE#"C:\ProgramData\Scapa\Web\Capture"</parameter>
+		<parameter>DEBUG_LOG_LEVEL#1</parameter>
+		<parameter>DEBUG_LOG_FILE_PER_CONNECTION#OFF</parameter>
+		<parameter>BACKCHANNEL_API#ON</parameter>
+		<parameter>HTTP_HEADER_CHANGE_1#"Accept-Encoding: gzip"</parameter>
+		<parameter>HTTP_HEADER_CHANGE_2#NULL</parameter>
+		<parameter>HTTP_HEADER_CHANGE_3#NULL</parameter>
+		<parameter>HTTP_HEADER_CHANGE_4#NULL</parameter>
+		<parameter>HTTP_HEADER_CHANGE_5#NULL</parameter>
+		<parameter>KEYSTORE#"C:\ProgramData\Scapa\Web\Certificates\scapa_key_store.jks"</parameter>
+		<parameter>KEYSTORE_PASSWORD#changeit</parameter>
+		<parameter>KEYSTORE_TYPE#jks</parameter>
+		<parameter>KEYSTORE_ROOT_ALIAS#scapa</parameter>
+		<parameter>KEYSTORE_ALIAS_PASSWORD#changeit</parameter>
+		<parameter>CLIENT_AUTHENTICATION#OFF</parameter>
+		<parameter>KEYSTORE_CLIENT#""</parameter>
+		<parameter>KEYSTORE_PASSWORD_CLIENT#""</parameter>
+		<parameter>KEYSTORE_TYPE_CLIENT#""</parameter>
+		<parameter>KEYSTORE_CAPTURE_ALIAS_CLIENT#""</parameter>
+		<parameter>KEYSTORE_ALIAS_PASSWORD_CLIENT#""</parameter>
+		<parameter>KEYSTORE_CACERTS#"C:\Program Files\Scapa Platform\eclipse\jre\lib\security\cacerts"</parameter>
+		<parameter>KEYSTORE_CACERTS_PASSWORD#changeit</parameter>
+		<parameter>KEYSTORE_CACERTS_TYPE#jks</parameter>
+		<parameter>SECURE_CIPHER_SUITE_CLIENT#""</parameter>
+		<parameter>SECURE_CIPHER_SUITE_SERVER#""</parameter>
+		<parameter>SECURE_ALGORITHM#TLS</parameter>
+		<parameter>SECURE_ALGORITHM_2#TLS</parameter>
+		<parameter>SECURE_PROVIDER#"sun.security.provider.Sun"</parameter>
+		<parameter>SECURE_KEY_ALG#RSA</parameter>
+		<parameter>SECURE_KEY_SIZE#2048</parameter>
+		<parameter>SECURE_SIG_ALG#SHA256WITHRSA</parameter>
+		<parameter>SECURE_VALIDITY#365</parameter>
+		<parameter>TARGET_SERVER_HTTP_VERSION#1.1</parameter>
+		<parameter>CLIENT_HTTP_VERSION#1.1</parameter>
+		<parameter>SECURITY_PROVIDER#""</parameter>
+		<parameter>SECURE_CLASSPATH#""</parameter>
+		<parameter>IGNORE_REQUEST_WITH_THESE_RESPONSE_CODES#"404"</parameter>
+		<parameter>GUNZIP_RESPONSES#ON</parameter>
+	</collator>
+	
+	<mediator name="Preference Processor" id="com.scapatech.web.mediator.preference" class="com.scapatech.controller.mediator.PreferenceProcessor" >
+		<describe>Move API calls to their declared preferred section (Initialisation, Main-Loop, or Finalisation) of the Task, where possible, without modifying its essential sequence.</describe>
+	</mediator>
+
+	<mediator name="Equivalence Processor" id="com.scapatech.web.mediator.equivalence" class="com.scapatech.controller.mediator.EquivalenceProcessor">
+		<describe>Parameterise the Task by identifying equivalent values within certain data types (specified as parameters to the mediator).</describe>
+		<parameter>WebClient</parameter>
+		<parameter>WebHost</parameter>
+		<parameter>WebPort</parameter>
+		<parameter>WebVersion</parameter>
+		<parameter>WebSecure</parameter>
+	</mediator>
+	
+	<mediator name="Remove Headers" id="com.scapatech.web.mediator.remove_headers" class="com.scapatech.web.mediator.WebHeaderTerminatorMediatorInvoker">			
+		<describe>Remove specified Headers from all Web API calls in the Task (names of Headers to remove are specified as parameters to the mediator).</describe>
+		<parameter>If-Modified-Since</parameter>
+		<parameter>If-Unmodified-Since</parameter>
+		<parameter>If-Match</parameter>
+		<parameter>If-None-Match</parameter>
+		<parameter>If-Range</parameter>
+		<parameter>Host</parameter>
+		<parameter>ETag</parameter>			
+		<parameter>Content-Length</parameter>
+		<parameter>Referer</parameter>			
+	</mediator>
+	
+	<mediator name="Add Headers" id="com.scapatech.web.mediator.add_headers" class="com.scapatech.web.mediator.WebHeaderCreatorMediatorInvoker">
+		<describe>Add specified Headers (overriding where appropriate) to all Web API calls in the Task (Headers to add are specified as parameters to the mediator).</describe>
+	</mediator>
+
+	<mediator name="Convert URLs to Relative Paths" id="com.scapatech.web.mediator.remove_hosts" class="com.scapatech.web.mediator.WebResourceMediatorInvoker" >
+		<describe>Removes the host:port part of the URL in all Web API calls in the Task, so that only the path part is left.</describe>
+	</mediator>
+	
+	<mediator name="SOAP Processor" id="com.scapatech.web.mediator.soap" class="com.scapatech.web.mediator.WebSOAPMediatorInvoker">
+		<describe>Parameterise elements within any SOAP data found in all Web API calls the Task.</describe>
+	</mediator>
+	
+	<mediator name="Remove webDebugDirectory Calls" id="com.scapatech.web.mediator.remove_webdebugdirectory" class="com.scapatech.web.mediator.WebDebugDirectoryMediatorInvoker" >
+		<describe>Parameterise the location of the capture log from within any webDebugDirectory API calls and then remove those calls.</describe>
+	</mediator>
+	
+	<mediator name="Remove Redirect Markers" id="com.scapatech.web.mediator.remove_redirect_markers" class="com.scapatech.web.mediator.RedirectMarkerRemover" >
+		<describe>Remove any Scapa Redirect Markers (created during capture) from the host, port, resource, and query values of all Web API calls.</describe>
+	</mediator>
+
+	<mediator name="Convert Web Timers to Task Timers" id="com.scapatech.web.mediator.convert_timers" class="com.scapatech.web.mediator.WebTimerMediatorInvoker" >
+		<describe>Convert any webStartTimer/webStopTimers calls in the Task into corresponding Scapa Sub-Sequence Timers.</describe>
+	</mediator>
+
+	<mediator name="Parameter Finder" id="com.scapatech.web.mediator.parameter_finder" class="com.scapatech.controller.mediator.ParameterFinder" >
+		<describe>Transforms the Task so that, when replayed, it can dynamically handle critical in/out dependencies arising from deep with the target web application's business-logic.</describe>
+	</mediator>
+	
+	<mediator name="Remove Unused Parameters" id="com.scapatech.web.mediator.parameter_remover" class="com.scapatech.controller.mediator.ParameterRemover" >
+		<describe>Removes from the Task any Parameters (of specified types) which are used as input data by only 1 (or fewer) API calls.</describe>
+		<parameter>WebResource</parameter>
+		<parameter>WebQuery</parameter>
+	</mediator>
+
+	<mediator name="Remove Web Calls by File-Extension" id="com.scapatech.web.mediator.remove_by_extn" class="com.scapatech.web.mediator.WebResourceTerminatorMediatorInvoker" >
+		<describe>Removes all Web API calls whose target web resource (file) is of one of a specified set of file extensions (specified as parameters to the mediator).</describe>
+		<parameter>.ico</parameter>
+		<parameter>.bmp</parameter>
+		<parameter>.gif</parameter>
+		<parameter>.ief</parameter>
+		<parameter>.jpeg</parameter>
+		<parameter>.jpg</parameter>
+		<parameter>.jpe</parameter>
+		<parameter>.jfif</parameter>
+		<parameter>.png</parameter>
+		<parameter>.btif</parameter>
+		<parameter>.btf</parameter>
+		<parameter>.pti</parameter>
+		<parameter>.tiff</parameter>
+		<parameter>.tif</parameter>
+		<parameter>.dxf</parameter>
+		<parameter>.fbs</parameter>
+		<parameter>.fpx</parameter>
+		<parameter>.fst</parameter>
+		<parameter>.mmr</parameter>
+		<parameter>.rlc</parameter>
+		<parameter>.wbmp</parameter>
+		<parameter>.xif</parameter>
+		<parameter>.ras</parameter>
+		<parameter>.pnm</parameter>
+		<parameter>.pbm</parameter>
+		<parameter>.pgm</parameter>
+		<parameter>.ppm</parameter>
+		<parameter>.rgb</parameter>
+		<parameter>.xbm</parameter>
+		<parameter>.xpm</parameter>
+		<parameter>.xwd</parameter>
+		<parameter>.class</parameter>
+		<parameter>.jar</parameter>
+		<parameter>.zip</parameter>
+		<parameter>.css</parameter>
+		<parameter>.swf</parameter>		
+		<parameter>.woff</parameter>		
+	</mediator>
+	
+	<mediator name="Remove Web Calls by String-Matching" id="com.scapatech.web.mediator.remove_by_substring" class="com.scapatech.web.mediator.WebResourceSubStringRemoverMediatorInvoker">
+		<describe>Removes all Web API calls whose target web resource string contains any one of a set of match strings (specifed as parameters to the mediator).</describe>
+	</mediator>
+
+	<mediator name="Remove Web Calls by Host" id="com.scapatech.web.mediator.remove_by_host" class="com.scapatech.web.mediator.WebHostRemoverMediatorInvoker" >
+		<describe>Remove all Web API calls whose target host matches any one of a set of host names, specified as parameters to the mediator.</describe>
+	</mediator>
+
+	<mediator name="Keep Web Calls by Host" id="com.scapatech.web.mediator.keep_by_host" class="com.scapatech.web.mediator.WebHostKeeperMediatorInvoker" >
+		<describe>Remove all Web API calls whose target host DOES NOT match any one of a set of host names, specified as parameters to the mediator.</describe>
+	</mediator>
+
+   <invoke name="Capture and Auto-Process" image="record.gif" detail="standard">
+		<describe>Capture and Auto-Process</describe>
+		<collator class="com.scapatech.web.collator.WebInterceptorInvoker" />
+		<mediator_ref mediator="com.scapatech.web.mediator.preference" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_hosts" />
+		<mediator_ref mediator="com.scapatech.web.mediator.equivalence" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_headers" />
+		<mediator_ref mediator="com.scapatech.web.mediator.soap" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_webdebugdirectory"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_redirect_markers"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.convert_timers"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_finder"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_remover"/>		
+    </invoke>
+
+   <invoke name="Capture" image="record2.gif">
+		<describe>Capture</describe>
+		<collator class="com.scapatech.web.collator.WebInterceptorInvoker" />
+    </invoke>
+    
+    <invoke name="Auto-Process" image="process.gif" detail="standard">
+		<describe>Auto-Process</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.preference" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_hosts" />
+		<mediator_ref mediator="com.scapatech.web.mediator.equivalence" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_headers" />
+		<mediator_ref mediator="com.scapatech.web.mediator.soap" />
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_webdebugdirectory"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_redirect_markers"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.convert_timers"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_finder"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_remover"/>
+    </invoke>
+
+    <invoke name="Identify Initialisation/Finalisation Sections" image="preference.gif">
+		<describe>Identify Initialisation/Finalisation Sections</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.preference" />
+    </invoke>
+
+	<invoke name="Convert Resources To Relative Paths" image="resource.gif">
+		<describe>Convert Resources To Relative Paths</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_hosts" />
+	</invoke>
+
+	<invoke name="Parameterize Fundamental Handles" image="equivalence.gif">
+		<describe>Parameterize Fundamental Handles</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.equivalence" />
+    </invoke>
+    
+	<invoke name="Remove Specified Headers" image="remove_header.gif">
+		<describe>Remove Specified Headers</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_headers" />
+	</invoke>
+	
+	<invoke name="Parameterize SOAP Data" image="soap.gif">
+		<describe>Parameterize SOAP Data</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.soap"/>
+	</invoke>
+
+	<invoke name="Find Parameters" image="search.gif">
+		<describe>Find Parameters</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_finder"/>
+	</invoke>
+	
+	<invoke name="Remove Unused Parameters" image="remove_parameter.gif">
+		<describe>Remove Unused Parameters</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.parameter_remover"/>
+	</invoke>
+
+	<invoke name="Add Specified Headers" image="add_header.gif">
+		<describe>Add Specified Headers</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.add_headers" />
+	</invoke>
+
+    <invoke name="Remove WebGET And WebPOST Calls By File Extension" image="remove_resource.gif">
+    	<describe>Remove WebGET And WebPOST Calls By File Extension</describe>
+    	<mediator_ref mediator="com.scapatech.web.mediator.remove_by_extn" />
+    </invoke>
+    
+	<invoke name="Remove WebGET and WebPOST Calls By String Matching" image="remove_substring_matches.gif">
+    	<describe>Remove WebGET and WebPOST Calls By String Matching</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_by_substring" />
+    </invoke>
+    
+	<invoke name="Remove Web Calls By Host" image="remove_host.gif">
+    	<describe>Remove Web Calls By Host</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_by_host"/>
+    </invoke>
+
+	<invoke name="Keep Web Calls By Host" image="keep_host.gif">
+    	<describe>Keep Web Calls By Host</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.keep_by_host"/>
+    </invoke>
+
+	<invoke name="Extra Mediation" public="false" image="extra.gif">
+		<describe>Extra Mediation</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_webdebugdirectory"/>
+		<mediator_ref mediator="com.scapatech.web.mediator.convert_timers"/>
+	</invoke>
+
+	<!--<invoke name="Remove Redirect Markers" public="false" image="extra.gif">
+    	<describe>Remove Redirect Markers</describe>
+		<mediator_ref mediator="com.scapatech.web.mediator.remove_redirect_markers"/>
+    </invoke>-->
+
+	<invoke2 name="Import Variants from Remedy ARServer" image="importRemedyServerVariants.gif" class="com.scapatech.actions.arsystem.RemedyImportVariantsAction">
+    	<describe>"Import Variant values from Remedy ARServer"</describe>
+    	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMGroup"</ui_node>
+    	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter"</ui_node>
+	</invoke2>
+  
+	<invoke2 name="Generate and Import Remedy GUID Variants" image="importRemedyGUIDVariants.gif" class="com.scapatech.actions.arsystem.ImportGeneratedGUIDVariantsAction">
+		<describe>"Generate and Import Remedy ARServer GUID Variants"</describe>
+		<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter"</ui_node>
+	</invoke2>
+  
+
+
+    <procedure name="webCreateClient" method="1" detail="standard" prefer="ini">
+    	<describe>Creates a new Web Client and returns a handle to it.</describe>
+		<member category="web"/>
+       	<argument name="Web Client" type="WebClient" intent="out">
+			<describe>The returned handle to the newly created Web Client</describe>
+			<describe>Other Web API calls typically take a Web Client as their first input argument</describe>
+			<describe>A Web Client can be thought of as a headless (no user-interface), single-threaded web-browser.</describe>
+		</argument>
+    </procedure>
+
+    <procedure name="webDestroyClient" method="2" detail="standard" prefer="fin">
+    	<describe>Destroys the specified Web Client.</describe>
+    	<member category="web"/>
+       	<argument name="Web Client" type="WebClient" intent="inout">
+			<describe>A handle to an existing Web Client</describe>
+		</argument>
+    </procedure>
+    
+	<procedure name="webLogging" method="3" detail="expert" prefer="ini">
+		<describe>Configures the logging behaviour for the specified Web Client.</describe>
+		<describe>The execution of all following Web API calls, in the Test Component sequence, that use the same Web Client, will be logged in accordance with this configuration.</describe>
+		<describe>Warning - Web logging has a performance cost. It is intended to be 'turned-up' while developing/testing/debugging the TestComponent (running it in single-user, or low-usercount tests), but then 'turned-down' again for large-scale tests. A Web test with a large population where each test-user performs full logging will potentially consume a lot of resources on the Scapa Clent.</describe> 
+		<member category="log"/>
+		<argument name="Web Client" type="WebClient" intent="in">
+			<describe>A handle to an existing Web Client</describe>
+		</argument>
+		<argument name="Log Level (0 - 4) = [err warn info verb dbg])" intent="in"  type="int">
+			<describe>Controls the basic logging level, i.e. the level of detail at which the runtime Web API calls, and their resulting events, are logged.</describe>
+			<describe>A value of 0(err) means only high-level api events that are known to represent Web errors will be logged.</describe>
+			<describe>A value of 1(warn) means only high-level api events that are known to represent Web errors or warnings will be logged.</describe>
+			<describe>A value of 2(info) means all high-level api events that can be logged, will be logged.</describe>
+			<describe>A value of 3(verb) is like level 2, but potentially with a bit more detail concerning the data.</describe>
+			<describe>A value of 4(dbg) means that in addition to all the high-level api events, further low-level activity (Scapa implementation detail) will also be logged.</describe>
+			<describe>NB - Many important aspects of Web logging (e.g. whether or not to include Response headers in log records, where relevant) are not controlled by the Log Level, but by other arguments like, e.g. 'Include Element - Response Headers'</describe> 
+		</argument>
+		<argument name="Log Only User ID (-1 = all)" intent="in"  type="string">
+			<describe>If set to 0 or greater, then only the test-user whose id (within the runtime engine) matches the specified value will have their logging behaviour affected by this configuration. All other test-users will exhibit default logging behaviour (errors only)</describe>
+		</argument>
+		<argument name="Log To CBE" intent="in"  type="boolean">
+			<describe>Controls whether log events are stored in Scapa's Statistical Profile (.traxmi) results files, and thus displayed in StatCon's CBE Log Viewer</describe>
+		</argument>
+		<argument name="Log To File" intent="in"  type="boolean">
+			<describe>Controls whether log events are stored in a dedicated log text file</describe>
+		</argument>
+		<argument name="Specify Log Folder" type="string" intent="in">
+			<describe>Although the names of dedicated log text files are always generated, their location (directory on the Scapa Client host) can be specified here.</describe>
+			<describe>If not set, the default directory is "%ALLUSERSPROFILE%\Scapa\Logs\".</describe>
+		</argument>
+		<argument name="Create Log File Per User" intent="in"  type="boolean">
+			<describe>If true, a dedicated log text file will be created for each Web test-user, otherwise all will write to a single file.</describe>
+		</argument>
+		<argument name="Include User ID" intent="in" type="boolean">
+			<describe>If true, the engine user id will be included in each log record.</describe>
+		</argument>
+		<argument name="Include Scapa Client" intent="in"  type="boolean">
+			<describe>If true, the Scapa Client host name will be included in each log record.</describe>
+		</argument>
+		<argument name="Include Element - Request" intent="in"  type="boolean">
+			<describe>If true, those Web API calls that create or handle a Web request will include that request's URL in their log records</describe>
+		</argument>
+		<argument name="Include Element - Request Headers" intent="in"  type="boolean">
+			<describe>If true, those Web API calls that create or handle a Web request will include that request's headers in their log records</describe>
+		</argument>
+		<argument name="Include Element - Response" intent="in"  type="boolean">
+			<describe>If true, those Web API calls that provoke or handle a Web response will include that response's content in their log records</describe>			
+		</argument>
+		<argument name="Include Element - Response Headers" intent="in"  type="boolean">
+			<describe>If true, those Web API calls that provoke or handle a Web response will include that response's headers in their log records</describe>
+		</argument>
+		<argument name="CBE Element Max Length (0 = no-limit)" intent="in"  type="int">
+			<describe>Sets the maximum length for any of the 'Include Element' data strings in the Scapa Statistical Profile (.trcaxmi files), as displayed in StatCon's CBE Log Viewer.</describe>
+			<describe>'Include Elements' whose string length is greater that this value will be truncated accordingly in the CBE log record</describe>
+		</argument>
+		<argument name="File Element Max Length (0 = no-limit)" intent="in"  type="int">
+			<describe>Sets the maximum length for any of the 'Include Element' data strings in the dedicated log text files.</describe>
+			<describe>'Include Elements' whose string length is greater that this value will be truncated accordingly in the log file record</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webLog" method="19" detail="expert" >
+		<describe>Logs the specified message, in accordance with the logging preferences specified in webLogging</describe>
+		<member category="log"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Log Message</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="webTLog" method="20" detail="expert" >
+		<describe>Logs the specified, typed message, in accordance with the logging preferences specified in webLogging.</describe>
+		<describe>The message is assigned a numeric type (0=error, 1=warning, 2=info, 3=verbose, 4=debug) and is only logged if this value is less than, or equal to, the 'Log Level' threshold value set in any preceding webLogging call.</describe>
+		<describe>The default log level threshold is 1 (warning)</describe>
+		<member category="log"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument name="Log Message Type (0 - 4) = [err warn info verb dbg])" intent="in" type="int">
+			<describe>The log message type can take 1 of 5 different integer values, representing the range of available log message types (0=error, 1=warning, 2=info, 3=verbose, 4=debug)</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Log Message</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="webGET" method="4" detail="standard">
+		<member category="web"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="WebQuery" intent="in"> 
+			<describe>Query</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="webPOST" method="5" detail="standard">
+		<member category="web"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Body</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webDELETE" method="6" detail="standard">
+		<member category="web"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="WebQuery" intent="in"> 
+			<describe>Query</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webPUT" method="7" detail="standard">
+		<member category="web"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Body</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webPATCH" method="8" detail="standard">
+		<member category="web"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Body</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="webSetCookie" method="10" detail="standard" prefer="rep">
+		<member category="cookie"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>		
+		<argument type="WebHost" intent="in" >
+			<describe>Domain</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Path</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Name</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Value</describe>
+		</argument>
+		<argument type="boolean" intent="in">
+			<describe>URL Encode</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetProxy" method="11" detail="expert" prefer="ini" >
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Proxy Name</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Proxy Port</describe>
+		</argument>
+	</procedure>
+
+	 <procedure name="webSetRetries" method="12" detail="expert" >
+	 	<member category="webAdv"/>
+		  <argument type="WebClient" intent="in" >
+			   <describe>Web Client</describe>
+		  </argument>
+		  <argument type="int" intent="in" >
+			   <describe>Retries</describe>
+		  </argument>
+	</procedure>
+	 
+	<procedure name="webSetTimeout" method="13" detail="expert" >
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="int" intent="in">
+			<describe>Timeout (seconds)</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetNagleAlgorithm" method="14" detail="expert" prefer="ini">
+		<member category="webAdv"/>	
+		<argument type="WebClient" intent="in">
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="boolean" intent="in">
+			<describe>Enable Nagle Algorithm</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetClientIPAddress" method="15" detail="standard" prefer="ini">
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>		
+		<argument type="string" intent="in">
+			<describe>IP Address</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webEmptyCookieJar" method="16" detail="expert" >
+		<member category="cookie"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+	</procedure>
+	 
+	<procedure name="webCloseKeepAliveSockets" method="17" detail="expert">
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in">
+			<describe>Web Client</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetValidHttpResponseCodes" method="18" detail="expert">
+		<describe>Configures the specified Web Client so that it, thereafter, interprets the specified http response codes as meaning success.</describe>
+		<describe>By default, the Web Client will interpret any http response code value in the range 400 to 599 (inclusive) as a failure. All other http response code values are, by default, interpreted as meaning success.</describe>
+		<describe>Use this call to alter this default behaviour so that specific http response codes, which would normally be in the failure range, are instead interpreted as successes.</describe>
+		<describe>Essentially, this call allows you only to extend the range of success codes, i.e. to make the Web Client more tolerant. It cannot be used to make it less tolerant. For example, if you specify "400,401,405" as the Valid Codes, then any web request whose runtime response code equals any one of those three values OR is in the normal success range (any value less than 400 or greater then 599) will be interpreted as a success.</describe>
+		<describe>Thus, it only makes sense here to specify code values that would normally be in the failure range (400 to 599 inclusive), otherwise this call will have no effect on the Web Client's behaviour.</describe>
+		<describe>To reset the Web Client back to its default response-code-validation behaviour, use this call with the empty string as the Valid Codes value.</describe> 
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Valid Codes</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="webRedirect" method="22" detail="expert">
+		<describe>Marks an http redirect. Has no effect at runtime.</describe>
+		<describe>STPP capture tooling places a webRedirect immediately following any captured webGET that received an http redirect response during capture.</describe>
+		<describe>The host, port, resource, and query argument values are derived from the 'Location' header in the captured redirect response. The difference between these values and the corresponding values in the preceding webGET illustrate the nature of the captured redirect. They may also match the corresponding values in another webGET captured later in the sequence, which represents the browser responding to the redirect. This other webGET, if there is one, will be assigned a description that references the description of its redirect source, i.e. the webGET call immediately preceding this webRedirect call (which is also the description of the webRedirect call itself).</describe> 
+		<describe>The webRedirect call is just a marker (useful to follow http redirects within the Task's api sequence). At runtime it is a no-op (does nothing).</describe>
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="WebQuery" intent="in"> 
+			<describe>Query</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetUser" method="23" detail="expert">
+		<describe>Configures the specified Web Client so that it, thereafter, authenticates as the specified user in any HTTP authentication exchanges.</describe>
+		<describe>Without this call the Web Client authenticates, by default, as the user currently running the engine process. To revert to this default state; set the Username to the empty string.</describe>
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Domain</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Username</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Password</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webConfigureKeepAlive" method="24" detail="expert">
+		<describe>Configures the specified Web Client so that it enforces its own limits on the duration of any keep-alive (persistent) http connections it creates thereafter.</describe>
+		<describe>NB: Any equivalent keep-alive configuration settings, specified by the http server (in a Keep-Alive response header) at runtime, take precedence over these; the client settings/preferences.</describe>
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="int" intent="in" >
+			<describe>Timeout (secs)</describe>
+			<describe>The Web Client will close any persistent http connection when its elapsed connection-time reaches this timeout (expressed in seconds).</describe>
+			<describe>A value of zero means no timeout, i.e. the client never closes connections based on elapsed time.</describe>
+			<describe>The default value is 45 seconds.</describe>
+		</argument>
+		<argument type="int" intent="in">
+			<describe>Max Transactions</describe>
+			<describe>The Web Client will close any persistent http connection when this number of http transactions has been performed using it.</describe>
+			<describe>A value of zero means no maximum transactions, i.e. the client never closes connections based on number of transactions.</describe>
+			<describe>The default value is 100 transactions.</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webSetClientCertificatesNickname" method="25" detail="expert">
+		<describe>Configures the specified Web Client (test-user) so that it only presents client certificates with a specific nickname.</describe>
+		<describe>The multiple Web test-users in a Scapa test share a common, custom, certificates database for use in establising secure connections. If the Web server requests a client certificate, then the Scapa Web test-user will, by default, provide the first matching certificate it finds in this database, i.e. the first that matches the server's stated, acceptable, certificate authorities.</describe>
+		<describe>By providing a non-empty value for the nickname, the test-user will choose only matching certificates from the database which have that particular nickname. This provides a mechanism whereby Scapa Web test-users can appear as distinct individuals at the HTTPS layer.</describe>
+		<member category="webAdv"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Nickname</describe>
+			<describe>Note: Setting this value to the empty string, effectively resets the Web Client to its default behaviour wrt client certificates.</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="webGetResponse" method="30" detail="standard">
+		<member category="response"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="boolean" intent="in" >
+			<describe>Include Headers</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="inout">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+	
+	<procedure name="webParseResponse" method="31" detail="standard">
+		<describe>Retrieves a substring from the contents (headers and body) of the last http response received, by the Web Client, based on a pair of simple text-matching delimiters (Start and End). Any text between those delimiters is returned as the result.</describe>
+		<member category="response"/>
+		<argument name="Web Client" type="WebClient" intent="in" >
+			<describe>A handle to an existing Web Client</describe>
+		</argument>
+		<argument name="Start Delimiter" type="string" intent="in">
+			<describe>A string to search for, in the response, that will mark the start of the required text.</describe>
+		</argument>
+		<argument name="End Delimiter" type="string" intent="in">
+			<describe>A string to search for, in the response, that will mark the end of the required text.</describe>
+		</argument>
+		<argument name="Occurrence (e.g. 1 = first)" type="int" intent="in" >
+			<describe>Specifies which of the potentially multiple matches to retrieve.</describe>
+			<describe>NB - value should be 1 or greater. 0 (or less) is not a meaningful value here.</describe>
+		</argument>
+		<argument name="Result" type="string" intent="in" intentdescribe="inout">
+			<describe>Holds the result of the search, i.e. any text between the start and end delimiters, if found.</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="webParseResponseRegex" method="33" detail="standard" argLength="variable">
+		<describe>Uses a standard regular expression to parse the contents (headers and body) of the last http response received by the Web Client.</describe>
+		<member category="response"/>
+		<argument name="Web Client" type="WebClient" intent="in" >
+			<describe>A handle to an existing Web Client</describe>
+		</argument>
+		<argument name="Regular Expression" type="string" intent="in">
+			<describe>A standard regular expression</describe>
+			<describe>This call will fail if this regular expression cannot be matched in the last response.</describe>
+		</argument>
+		<argument name="Occurrence (e.g. 1 = first)" type="int" intent="in" >
+			<describe>Specifies which of the potentially multiple matches to retrieve.</describe>
+			<describe>NB - value should be 1 or greater. 0 (or less) is not a meaningful value here.</describe>
+			<describe>This call will fail if this value is greater than the number of regular expression matches found in the last response.</describe>
+		</argument>
+		<argument name="Result" type="string" intent="in" intentdescribe="inout">
+			<describe>Holds the result of the overall regular expression match, often referred to as group[0] in regular expression terminology.</describe>
+			<describe>To retrieve the contents of any further matching groups, specified in the regular expression, add extra arguments to this call. The first extra argument will hold the result of maching group[1], the second, the result of matching group[2], and so on.</describe>
+			<describe>NB - The addition of extra arguments is a form of validation, i.e. this call will fail if the regular expression does not match enough groups to populate all the extra arguments.</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="webParseResponseJSON" method="34" detail="standard">
+		<describe>Executes the supplied JSON query against the body of the last http response received by the Web Client.</describe>
+		<describe>The JSON query is basically a path, through the internal structure of the target JSON object, that ultimately identifies a single, simple, named object (property) somewhere within the target JSON object. The value of that property is returned by this api call.</describe>
+		<describe>The query path should be composed of a, dot-separated, sequence of object names corresponding exactly to the top-down hierarchy of named objects within the target JSON object, starting with the name of the root JSON object and finishing with the name of the simple leaf JSON object (property) whose value is required. E.g. 'order.address.city'.</describe>
+		<describe>JSON arrays can be handled in the query path by adding an array index inside square brackets at the end of the object name to specify a particular member of the named array. E.g. 'order.promotions[1].agent.outlets[2].address.city'. Note - array-indexing is 1-based (1 refers to the first member of the array), 0 (or less) is not a valid array index.</describe>
+		<describe>If the JSON array is un-named, then the corresponding query path segment can specify only the array index (in square brackets). An un-named array as the JSON root is quite common, though it can also occur anywhere. E.g. '[1].items[5].[1].title' references 2 un-named arrays; one at the root and one inside 'items[5]'.</describe>
+		<describe>The simple query/path language described here is proprietory and incomplete. No provision is made for the possibility that valid object names within the target JSON might contain the dot ('.') character, or might end with square-brackets around an integer. Such cases would conflict with the query language as it stands and are not currently supported.</describe>
+		<member category="response"/>
+		<argument name="Web Client" type="WebClient" intent="in" >
+			<describe>A handle to an existing Web Client</describe>
+		</argument>
+		<argument name="JSON Query" type="string" intent="in">
+			<describe>A Scapa JSON query path</describe>
+			<describe>This call will fail if this query cannot be successfully resolved and matched against the JSON object specified in the last response.</describe>
+			<describe>Note: if no query string is specified (empty string) then the full body of the last response (JSON source) is returned as the Result.</describe>
+		</argument>
+		<argument name="Result" type="string" intent="in" intentdescribe="inout">
+			<describe>Holds the result of the query execution if successfull, i.e. the value of the simple leaf JSON object (property) within the target JSON object, as matched by the supplied JSON query.</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="webValidateResponse" method="32" detail="standard">
+		<member category="response"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Validation String</describe>
+		</argument>
+		<argument type="boolean" intent="in">
+			<describe>Valid If Matched</describe>
+		</argument>
+	</procedure >
+
+
+	<procedure name="itsmBackChannelGET" method="40" detail="standard" argLength="variable">
+		<member category="itsm"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Name</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="itsmBackChannelGET_ExtraParams" method="39" detail="standard" argLength="variable">
+		<member category="itsm"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>ExtraParams</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Name</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="itsmBackChannelPOST_ExtraParams" method="38" detail="standard" argLength="variable">
+		<member category="itsm"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>ExtraParams</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Name</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="itsmBackChannelPOST" method="41" detail="standard" argLength="variable">
+		<member category="itsm"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Description</describe>
+		</argument>
+		<argument type="WebHost" intent="in">
+			<describe>Host</describe>
+		</argument>
+		<argument type="WebPort" intent="in">
+			<describe>Port</describe>
+		</argument>
+		<argument type="WebVersion" intent="in">
+			<describe>Version</describe>
+		</argument>
+		<argument type="WebSecure" intent="in">
+			<describe>Use SSL/TLS</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Headers</describe>
+		</argument>
+		<argument type="WebResource" intent="in"> 
+			<describe>Resource</describe>
+		</argument>
+		<argument type="string" intent="in"> 
+			<describe>Name</describe>
+		</argument>
+	</procedure>
+
+		<procedure name="webDebugDirectory" method="42" public="false" detail="standard" prefer="ini">
+			<argument type="WebClient" intent="in" >
+				<describe>Web Client</describe>
+			</argument>
+			<argument type="string" intent="in">
+				<describe>Debug Directory</describe>
+			</argument>
+		</procedure>
+		
+		<procedure name="webStartTimer" method="43" public="false" detail="standard" prefer="rep">
+			<argument type="WebClient" intent="in" >
+				<describe>Web Client</describe>
+			</argument>
+			<argument type="string" intent="in">
+				<describe>Timer Name</describe>
+			</argument>
+		</procedure>
+		
+		<procedure name="webStopTimer" method="44" public="false" detail="standard" prefer="rep">
+			<argument type="WebClient" intent="in" >
+				<describe>Web Client</describe>
+			</argument>
+			<argument type="string" intent="in">
+				<describe>Timer Name</describe>
+			</argument>
+		</procedure>
+
+	<procedure name="itsmValidationMode" method="45" detail="standard">
+		<member category="itsm"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument type="boolean" intent="in">
+			<describe>Enable</describe>
+		</argument>
+	</procedure>
+
+<procedure name="javaStartup" method="100" prefer="ini">
+	<member category="java"/>
+    <argument type="javaClient" intent="out">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="javaStartLoop" method="99">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="javaMemorySavingOn" method="88" prefer="ini">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="javaMemorySavingOff" method="89" prefer="ini">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="javaGarbageCollection" method="87">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+  <procedure name="javaCleanup" method="47" prefer="fin">
+	<member category="java"/>
+    <argument type="javaClient" intent="inout">
+      <describe>"Java Client"</describe>
+    </argument>
+
+</procedure>
+
+<procedure name="javaCallStaticObjectFunction" method="43" selfdescribe="true" argLength="variable">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+    <argument type="jobject" intent="out">
+      <describe>"Result"</describe>
+    </argument>
+
+  </procedure>
+
+  <procedure name="javaConvertScapaStringToJavaString" method="86">
+	<member category="java"/>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+    <argument type="string">
+      <describe>"Scapa String"</describe>
+    </argument>
+    <argument type="jobject" intent="out">
+      <describe>"Java String"</describe>
+    </argument>
+  </procedure>
+  
+  <procedure name="javaEndMainLoopOnFirstFail" method="666" prefer="ini">
+  		<member category="java"/>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>
+		<argument type="boolean">
+			<describe>"End Main Loop On First Fail"</describe>
+		</argument>
+	</procedure>
+  
+  <procedure name="javaConvertJavaStringToScapaString" method="777">
+		<member category="java"/>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>		
+		<argument type="jobject" intent="in">
+			<describe>Java String</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Scapa String</describe>
+		</argument>
+	</procedure>
+
+
+
+
+
+	<procedure name="stringPrint" method="500" detail="expert" >
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="stringSet" method="501" detail="expert" >
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Result</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringGetLength" method="502" detail="expert" >
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Result</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringParse" method="52" detail="standard" prefer="rep">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Start Delimiter</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>End Delimiter</describe>
+		</argument>
+		<argument type="int" intent="in">
+			<describe>Occurence (e.g. 1 = first)</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Result</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="stringReplaceChar" method="3001">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source/Result</describe>
+		</argument>
+		<argument type="char" intent="in">
+			<describe>Original Char</describe>
+		</argument>
+		<argument type="char" intent="in">
+			<describe>Replacement Char</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="stringGetChar" method="3002">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source</describe>
+		</argument>
+		<argument type="long" intent="in">
+			<describe>Index</describe>
+		</argument>
+		<argument type="char" intent="out">
+			<describe>Result</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringReplace" method="3006">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source/Result</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Matcher Regular Expression</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Replacement</describe>
+		</argument>
+		<argument type="long">
+			<describe>"Case-Insensitive (1 = true)"</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringParseRegex" method="3004" argLength="variable">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Start Delimiter Regular Expression</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>End Delimiter Regular Expression</describe>
+		</argument>
+		<argument type="long" intent="in">
+			<describe>Occurrence (e.g. 1 = first, 0 = all)</describe>
+		</argument>
+		<argument type="long">
+			<describe>"Case-Insensitive (1 = true)"</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringExtract" method="3005" argLength="variable">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Regular Expression</describe>
+		</argument>
+		<argument type="long" intent="in">
+			<describe>Capturing Group</describe>
+		</argument>
+		<argument type="long" intent="in">
+			<describe>Occurrence (e.g. 1 = first, 0 = all)</describe>
+		</argument>
+		<argument type="long">
+			<describe>"Case-Insensitive (1 = true)"</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringAddNumerics" method="503" detail="expert" >
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Numeric String 1</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Numeric String 2</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="stringGenerateGUID" method="3008" detail="expert">
+		<member category="string"/>
+		<argument intent="in" type="string">
+			<describe>"Prefix"</describe>
+		</argument>
+		<argument intent="in" type="int">
+			<describe>"Length"</describe>
+		</argument>
+		<argument intent="in" type="string">
+			<describe>"Result"</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="stringURLEncode" method="50" detail="standard">
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="boolean" intent="in" >
+			<describe>Is URL</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+	
+	<procedure name="stringURLDecode" method="51" detail="standard">
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="stringBase64Encode" method="53" detail="standard">
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="out">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+	
+	<procedure name="stringBase64Decode" method="54" detail="standard">
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="out">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="stringJSONQuery" method="55" detail="standard">
+		<member category="string"/>
+		<argument type="string" intent="in" >
+			<describe>Source</describe>
+		</argument>
+		<argument type="string" intent="in" >
+			<describe>Query</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="out">
+			<describe>Result</describe>
+		</argument>
+	</procedure >
+
+	<procedure name="timeGetCurrent" method="3009" detail="expert">
+		<describe>Fetch the current system time into a formatted string.</describe>
+		<describe>NB - Warning, this function uses the ANSI C function: strftime, which is known to crash, on a Windows platform, if the format specifier string is not valid!</describe>
+		<member category="time"/>
+		<argument intent="in" type="string">
+			<describe>"Format (See ANSI C function: strftime())"</describe>
+		</argument>
+		<argument intent="in" type="string">
+			<describe>"Result"</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="timeGetCurrentUnix" method="3010" detail="expert">
+		<member category="time"/>
+		<argument intent="in" type="string">
+			<describe>"Result"</describe>
+		</argument>
+	</procedure>
+  
+	<procedure name="timeGetCurrentUnixMillis" method="3011" detail="expert">
+		<member category="time"/>
+		<argument intent="in" type="string">
+			<describe>"Result"</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="fileCreate" method="3012" detail="expert">
+		<member category="file"/>
+		<argument intent="in" type="string">
+			<describe>"File"</describe>
+		</argument>
+		<argument intent="in" type="string">
+			<describe>"Content"</describe>
+		</argument>
+	</procedure>
+
+	<procedure name="fileDelete" method="3013" detail="expert">
+		<member category="file"/>
+		<argument intent="in" type="string">
+			<describe>"File"</describe>
+		</argument>
+	</procedure>
+  
+	<procedure name="stppdbSetProperty" method="3007">
+		<member category="stppdb"/>
+		<argument type="string" intent="in">
+			<describe>Name</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Value</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="sleep" method="3014" detail="standard">
+		<member category="util"/>
+		<argument type="WebClient" intent="in" >
+			<describe>Web Client</describe>
+		</argument>
+		<argument intent="in"  type="int">
+			<describe>"Sleep Time (ms)"</describe>
+		</argument>
+	</procedure>
+	
+</application>

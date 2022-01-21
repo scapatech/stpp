@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/scapa platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/System/application.dtd" >
+
+<application 
+	name="com.scapatech.microsoft.CommandLine" 
+	image="applications/com.scapatech.microsoft.CommandLine/cli.gif"
+	wrapper="commandline"
+	baseVersion="2.0"
+	connectorVersion="2.0">
+
+<describe>"CommandLine"</describe>
+
+<invoke name="Equivalence" image="equivalence.gif" detail="expert">
+		<describe>"Generate parameters"</describe>
+		<mediator class="com.scapatech.controller.mediator.EquivalenceProcessor"/>
+</invoke>
+
+<invoke name="Preference" image="preference.gif" detail="expert">
+		<describe>"Find initial and final code blocks"</describe>
+		<mediator class="com.scapatech.controller.mediator.PreferenceProcessor"/>
+</invoke>
+
+<invoke2 name="Import Commands From Text File" image="import_file.gif" class="com.scapatech.actions.commandline.ImportCommandsFromTextFileAction">
+	<describe>"Import Commands From Text File"</describe>
+	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent"</ui_node>
+</invoke2>
+
+<complex alias="COMMAND_CLIENT" base="opaque">
+	<describe>"hClient"</describe>
+</complex>
+
+<procedure name="Startup" method="1" prefer="ini" detail="standard">
+	<argument intent="out" type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+</procedure>
+
+
+<procedure name="CallCommand" method="2" detail="standard">
+	<argument intent="in" type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+	<argument intent="in" type="string">
+		<describe>"Command Line"</describe>
+	</argument>
+</procedure>
+
+<procedure name="Cleanup" method="3" prefer="fin" detail="standard">
+	<argument intent="inout" type="COMMAND_CLIENT">
+		<describe>"hClient"</describe>
+	</argument>
+</procedure>
+
+<procedure name="Sleep" method="4" detail="standard">
+	<argument intent="in" type="int">
+		<describe>"Sleep Time (ms)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="SetStppdbProperty" method="5" detail="standard">
+	<argument intent="in" type="string">
+		<describe>"Property Name"</describe>
+	</argument>
+	<argument intent="in" type="string">
+		<describe>"Property Value"</describe>
+	</argument>
+</procedure>
+
+</application>
+
+
+
+
+

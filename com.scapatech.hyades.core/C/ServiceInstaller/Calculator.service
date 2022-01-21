@@ -1,0 +1,6 @@
+NAME:Calculator
+DISPLAYNAME:Calculator Service
+DESCRIPTION:Calculator Service Description
+WORKINGDIR:C:\temp
+CMDLINE:C:\windows\system32\calc.exe
+AUTORESTART:yes

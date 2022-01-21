@@ -1,0 +1,318 @@
+<!--
+Document type Definition for the Scapa TestBench Project (.test) file.-->
+
+
+<!--
+The project element is the root element of a Scapa TestBench Project (.test) file.-->
+<!ELEMENT project ( instance?, machine*, cluster*, multithreaded?, email?, csv_results?, htm_results?, modality*, macro*, colors? ) >
+
+<!--
+The value of the behaviour attribute should always be "Stresser" (an architectural anachronism - sorry).
+The value of the profile attribute determines whether profiling is switched on ("true" means on). If profiling is switched on then while the test is running, the Scapa runtime engine will be building a growing record in memory of all events pertaining to the activities of each and every virtual user (when they start their task, when they finish it, how many API failures occured during the task execution, etc), so that when the test is finished analysis of this record can be performed to create a persistent record of the application's performance under load. If a test is to be left running for an extended period (days, weeks or months) as in the situation where Scapa TestBench is being used to monitor the performance of a live system, then profiling should be switched off, otherwise there is a risk that this growing record will run out of memory.-->
+<!ATTLIST project behaviour CDATA #REQUIRED 
+            profile (true | false) "false" 
+			messagePanelShown (true | false) "false"
+			messagePanelSize CDATA #IMPLIED 
+			maxMessageHistory CDATA #IMPLIED
+			includeAgentFailures (true | false) "true"
+			includeAPIFailures (true | false) "true"
+			includeTestProgress (true | false) "true"
+			includeConditionBreaches (true | false) "true"
+			taskLevelErrorReporting (true | false) "true"
+			profileEncSave (true | false) "true"
+			profileEncAppendDate (true | false) "true"
+			profileEncAppendTime (true | false) "true"
+			profileEncFilename CDATA #IMPLIED
+			profileEncPath CDATA #IMPLIED
+			profileEncType CDATA #IMPLIED
+			test_seq_picker CDATA #IMPLIED
+			exportToDatabase (true | false) "false"
+			databaseName CDATA #IMPLIED
+			databaseTable CDATA #IMPLIED >
+
+<!--
+A project may contain one instance element. The instance host is the physical machine which will host the Scapa engine's instance controller process at runtime. If this element is omitted then the instance host will default to localhost (the machine on which TestBench is running).-->
+<!ELEMENT instance ( host ) >
+
+<!--
+A project may contain one, or more machine elements. Each machine host is a physical machine which will host a Scapa engine's machine controller process at runtime. Each physical machine which is to take part in the load test will host a machine controller process. If no machine elements are specified then a single machine controller process will be created on the same machine as is hosting the instance controller process.-->
+<!ELEMENT machine ( host ) >
+
+<!--
+A host element specifies a physical machine which is to host some component process (either an instance, or a machine controller) of Scapa's runtime engine.-->
+<!ELEMENT host ( port? ) >
+
+<!-- 
+The value of the name attribute is the name by which the host is known (an IP address can be used). If this name is being used to refer to the instance host then it should resolve to a host address referable by the machine on which the TestBench is running. If it is being used to refer to a machine host then it should resolve to a host address which is referable by the instance host.
+The value of the protocol attribute may be either "sock" (TCP-IP Sockets) or "pipe" (Named Pipes). The choice to be made here is dependent on which of these protocols is installed on the host in question. If both are available then bear in mind that Named Pipes will be more efficient for communication between processes running on the same machine, and TCP-IP Sockets will be more efficient for communication between processes running on different machines. These optimisations are used in the TestBench's default behaviour. Also note that the instance host must support TCP-IP Sockets and that the choice of Named Pipes is not available for the instance host.-->
+<!ATTLIST host  name CDATA #REQUIRED
+                protocol ( sock | pipe ) "sock" >
+
+<!--
+The port element is an optional child of a host element. If omitted then the Scapa runtime engine's default port value of 10000 will be used.-->
+<!ELEMENT port ( #PCDATA ) >
+
+<!--
+A project may contain any number of clusters with unique names.  Each cluster contains a list of 0 or more hosts.-->
+<!ELEMENT cluster ( host* ) >
+
+<!--
+Each cluster must have a name-->
+<!ATTLIST cluster  name CDATA #REQUIRED >
+
+<!--
+The optional multithreaded element controls whether each Scapa virtual user is implemented as a thread or as a process. If this element is omitted then the TestBench's default behaviour is to implement each virtual user as a thread (multithreaded on="true"). This is much preferrable, and means that many more virtual users can be hosted by the physical machines on which the Scapa runtime engine is running. It should only be necessary to switch multithreaded off in situations where the target application is not threadsafe.-->
+<!ELEMENT multithreaded EMPTY >
+<!ATTLIST multithreaded on ( true | false ) #REQUIRED >
+
+<!--
+A project element can contain zero or more modality elements. In short; a modality is a task, however to be more accurate, a modality is an old name for a Task which has been included in a Test. Essentially a modality refers to a .task file (the file child element) and associates with that task a collection of additional properties which are appropriate to specifying, controlling, and monitoring a population of virtual users executing that task within the context of a Scapa load test.-->
+<!ELEMENT modality ( file, preferences*, timer*, condition*, modality_placement? ) >
+
+<!--
+The value of the population attribute is the number of virtual users who will be available at runtime to perform the task (default is 1).
+The value of the mode attribute refers to whether the modality is initially controlled by "NUMBER" (number of active tasks) or "PERIOD" (rate at which virtual users start the performance of the task (Task Rate)).
+The value of the think attribute is the wait time (in milliseconds) associated with the task (may differ from the captured wait time).
+The value of the units attribute determines whether Task Rate is initially expressed as tasks per second, tasks per minute, or task per hour.
+The value of the ramp attribute determines whether Active Tasks ramping is initially switched on (changes to Active Tasks are made gradually) or off (changes are made instantly).
+The value of the autoresonate attribute determines the initial autoresonation value (-1=off, 0=on with no additional simulated latency, >0=on with additional simulated latency specified in milliseconds) -->
+<!ATTLIST modality  population CDATA #IMPLIED
+                    mode ( NUMBER | PERIOD ) "NUMBER"
+                    think CDATA #IMPLIED
+                    units ( TPS | TPM | TPH ) "TPS"
+                    ramp ( true | false ) "true"
+		        maximized ( true | false ) "true" 
+                    ramp_wait CDATA #IMPLIED
+                    ramp_mult CDATA #IMPLIED
+                    autoresonate CDATA #IMPLIED
+                    bandwidth CDATA #IMPLIED
+                    wait_mult CDATA #IMPLIED
+                    use_artificial ( true | false ) "false" 
+                    artificial_userlimit CDATA #IMPLIED
+                    timer_cutoff CDATA #IMPLIED
+                    task_seq_picker CDATA #IMPLIED
+                    name CDATA #IMPLIED>
+
+<!--
+A list of clusters placement elements, to specify this modality's user placement-->
+<!ELEMENT modality_placement ( cluster_placement* ) >
+
+<!--
+A cluster placement element, specifies the cluster name, how many users or the percentage of users this task
+will have on this cluster-->
+<!ELEMENT cluster_placement EMPTY >
+<!ATTLIST cluster_placement	name CDATA #REQUIRED
+					type ( USERS | PERCENT ) "PERCENT"
+					value CDATA #REQUIRED>
+
+<!--
+A generic file reference element. Use either "\\" or "/" as separator. E.g "C:\\temp\\file1.txt", "C:/temp/file2.txt" and "C:/temp\\file3.txt are all valid.-->
+<!ELEMENT file ( #PCDATA ) >
+
+<!--
+A preferences element describes presentation preferences for a given metric within a modality. Each of the 5 possible metrics (USERCOUNT aka Active Tasks, THROUGHPUT aka Task Rate, FAILS aka Fail Rate, TIME aka Task Time, and THINK aka Wait Time) which describe the modality should have a single preferences element associated with it. Note that the THINK metric is a special case since it does not have its own scale on the TestBench GUI, and therefore the optional attributes; scalemin, scalemax, minLocked, maxLocked should be omitted for the THINK metric.-->
+<!ELEMENT preferences  EMPTY >
+
+<!--
+The value of the metric attribute determines to which metric the preferences apply.
+The value of the visible attribute determines whether this metric is initially visible. This attribute is currently ignored.
+The value of the period attribute controls the initial averaging period applied to the presentation of the metric on the TestBench's graph. If this attribute is omitted then graph averaging is automatic (i.e. it is equal to the time difference between ticks on the TestBench's elapsed time scale).
+The value of the scalemin attribute controls minimum value initially visible on the scale for the metric (default is 0).
+The value of the scalemax attribute controls maximum value initially visible on the scale for the metric (default is metric dependent).
+The value of the minLocked attribute determines whether or not the lower end of the scale for the metric is initially locked.
+The value of the maxLocked attribute determines whether or not the upper end of the scale for the metric is initially locked.-->
+<!ATTLIST preferences   metric ( THROUGHPUT | USERCOUNT | FAILS | TIME | THINK ) #REQUIRED
+                        visible ( true | false ) "true"
+                        period CDATA #IMPLIED
+                        scalemin CDATA #IMPLIED
+                        scalemax CDATA #IMPLIED
+                        minLocked ( true | false ) "true"
+                        maxLocked ( true | false ) "false" >
+
+<!ELEMENT color EMPTY >
+
+<!ATTLIST color red CDATA #REQUIRED
+                green CDATA #REQUIRED
+                blue CDATA #REQUIRED >
+
+<!--
+A modality may contain zero or more sub-sequence timers. These timers are really
+properties of the task (i.e. they are defined as part of the .task file underlying
+the modality). All that's stored here are display preferences for the timers. Every
+time a .task file is compiled by the TestBench the sub-sequence timers found in 
+the task have to be matched up with the preferences stored in the .test file.-->
+<!ELEMENT timer (color) >
+
+<!ATTLIST timer name CDATA #REQUIRED
+                graph ( true | false ) "true"
+                indicate ( true | false ) "true"
+                wait ( true | false ) "false"
+                average CDATA #IMPLIED > 
+
+<!--
+A modality may contain zero or more conditions. A condition is an old name for a load-monitor. Between zero and 4 actions may be children of a condition element corresponding to; sound action when condition is triggered, email action when action is triggered, sound action when condition is recovered, and email action when condition is recovered.-->
+<!ELEMENT condition ( action* ) >
+
+<!--
+The value of the name attribute is a name to describe the condition.
+The value of the metric attribute determines the metric to which the condition applies.
+The value of the upper attribute determines whether the condition is an upper or lower condition. An upper condition is triggered when the metric value exceeds a specific value. A lower condition is triggered when the metric value drops below a specific value.
+The value of the trigger attribute is the condition's trigger value.
+The value of the latch attribute determines the condition's recover value. The recover value is calculated by subtracting/adding the latch value from/to the trigger value if the condition is upper/lower.
+The units within which the trigger and latch values are expressed are metric dependent, i.e:
+THROUGHPUT	units = tasks/sec.
+USERCOUNT	units = number of active tasks.
+FAILS		units = tasks/sec.
+TIME		units = milliseconds.
+The value of the window attribute is a measure of the size (in milliseconds) of the moving time window within which averaging of the metric value is performed in order that it can be compared with the trigger and recover values.-->
+<!ATTLIST condition name CDATA #REQUIRED
+                    metric ( THROUGHPUT | USERCOUNT | FAILS | TIME ) #REQUIRED
+                    upper ( true | false ) "true"
+                    trigger CDATA #REQUIRED
+                    latch CDATA #IMPLIED
+                    window CDATA #IMPLIED >
+
+<!--
+The action element describes an action associated with a condition. It may describe a sound action, or an email action.-->
+<!ELEMENT action ( sound | email ) >
+
+<!--
+The value of the reason attribute determines whether the action is associated with a condition being triggered or recovered.
+The value of the active attribute determines whether the action is active or not. This attribute is currently ignored.-->
+<!ATTLIST action    reason ( TRIGGERED | RECOVERED ) #REQUIRED
+                    active ( true | false ) "true" >
+
+<!--
+The sound element is a child of an action element. It provides the information necessary for TestBench to play a sound.-->
+<!ELEMENT sound  EMPTY >
+
+<!--
+The value of the name attribute is the file base name of one of the sound files in the etc/sounds/ directory of the Scapa installation directory.
+The value of the repeat attribute is an integral number which determines how many times the sound is to be repeated.-->
+<!ATTLIST sound name CDATA #REQUIRED
+                repeat CDATA #IMPLIED >
+
+<!--
+The email element provides the information necessary for TestBench to send an email. It may appear either as the child of the project element, in which case it describes the default email set-up for the project, or it may appear as the child element of an action element in which case it describes the email set-up for that action and overides and default email set-up.-->
+<!ELEMENT email  EMPTY  >
+
+<!--
+The value of the recipient attribute is the email address of the email recipient.
+The value of the sender attribute is the email address of the email sender (who the email should appear to come from).
+The value of the host attribute is the name of the machine which hosts the mail server.
+The value of the port attribute is the port number on which the mail server is listening (usually 25).-->
+<!ATTLIST email recipient CDATA #IMPLIED
+                sender CDATA #IMPLIED
+		localhostDomain CDATA #IMPLIED
+                host CDATA #IMPLIED
+                port CDATA #IMPLIED >
+
+<!--
+The csv_results element provides the information necessary for TestBench to generate a post-test results file in a .csv format.
+The child file element provides the location of this file.-->
+<!ELEMENT csv_results ( file? ) >
+
+<!--
+The value of the produce attribute simply determines whether or not a .csv results file is to be produced (if "true" then .csv results will be produced).
+The value of the warning attribute determines whether, if the .csv results file already exists, the user should be warned before it is overwritten (if "true" then the user will be warned before overwriting).
+The value of the timeStamp attribute determines whether a timestamp will appended to the .csv results filename (if "true" then a timestamp will be appended).-->
+<!ATTLIST csv_results produce ( true | false ) "true" 
+                      warning ( true | false ) "true"
+                      timeStamp (true | false ) "true" >
+
+<!--
+The htm_results element provides the information necessary for TestBench to generate a post-test results file in a .htm format.
+The child file element provides the location of this file.-->
+<!ELEMENT htm_results ( file? ) >
+
+<!--
+The value of the produce attribute simply determines whether or not a .htm results file is to be produced (if "true" then .htm results will be produced).
+The value of the warning attribute determines whether, if the .htm results file already exists, the user should be warned before it is overwritten (if "true" then the user will be warned before overwriting).
+The value of the timeStamp attribute determines whether a timestamp will appended to the .htm results filename (if "true" then a timestamp will be appended).-->
+<!ATTLIST htm_results produce ( true | false ) "true" 
+                      warning (true | false  ) "true" 
+                      timeStamp (true | false ) "true" >
+
+<!--
+The macro element describes a macro within the project. A macro is a mechanism whereby user actions within the TestBench can be recorded as a sequence and then replayed as a completely automatic test run. Typically a macro is used to generate a progression of different levels of load from the Tasks (modalities) which constitute the test, and for each level, gather performance statistics by activating the TestBench's tracing mechanism for a sufficient period of time. A macro consists of an initial_state, followed by a sequence of modality_actions and records. Although macros can be recorded and replayed within the TestBench, there is currently no way to view or edit those macros other than through direct textual manipulation of the elements within the .test file.-->
+<!ELEMENT macro ( initial_state, ( modality_action | record )* ) >
+
+<!--
+The value of the name attribute is simply the user-supplied name by which to identify the macro.-->
+<!ATTLIST macro name CDATA #REQUIRED >
+
+<!--
+The initial_state element describes the initial state of the test just prior to running the macro. It consists of one modality_state element for each modality of the test.-->
+<!ELEMENT initial_state ( modality_state* ) >
+
+<!--
+The attribute list for the initial state of the test.  Most state stuff is specific to the modalities but there are
+some things that are specific to the entire test-->
+<!ATTLIST initial_state test_seq_picker CDATA #IMPLIED>
+
+<!--
+The modality_state element describes the values of the critical properties of a given modality which should be set prior to replaying a macro such that the modality is in the same initial state as it was when the macro was recorded. A preferences element is also used to store the modaltity's presentation preferences.-->
+<!ELEMENT modality_state ( preferences* ) >
+
+<!--
+The value of the id attribute is the file basename of the modality's task file. Since these base names must be unique within the test they are suitable to act as modality identifiers.
+The other attributes of the modality_state have the same definitions as their namesakes within the modality element. Bear in mind that each modality has a state (population size, mode etc) which is (optionally) saved and reapplied each time the test is closed and reopened. However, each macro that exists within the test must maintain its own version of that state which can then be applied whenever the user elects to run that macro.-->
+<!ATTLIST modality_state id CDATA #REQUIRED
+                         population CDATA #REQUIRED
+                         mode ( NUMBER | PERIOD ) #REQUIRED
+                         units ( TPS | TPM | TPH ) "TPS"
+                         think CDATA #REQUIRED
+                         ramp (true | false) #REQUIRED 
+                         ramp_wait CDATA #IMPLIED
+                         ramp_mult CDATA #IMPLIED
+                         autoresonate CDATA #IMPLIED
+                         bandwidth CDATA #IMPLIED
+                         wait_mult CDATA #IMPLIED
+                         use_artificial_limit CDATA #IMPLIED
+                         artificial_count CDATA #IMPLIED
+                         timer_cutoff CDATA #IMPLIED
+                         task_seq_picker CDATA #IMPLIED>
+
+
+<!--
+The modality_action element is a general method for describing any of the recordable actions which the user may apply to a modality while recording a macro.-->
+<!ELEMENT modality_action EMPTY >
+
+<!--
+The value of the id attribute has the same definition as the id attribute of the modality_state element, and serves the same purpose.
+The value of the type attribute determines the type of the action. The options available are described as follows:
+CONTROL	- the user has changed the value of the driving metric.
+MODE	- the user has toggled the driving metric, i.e. changed from Active-Tasks to Task-Rate or visa-versa.
+THINK	- the user has changed the Wait-Time of the task.
+RAMP	- the user has toggled the ramp control, i.e. turned ramping on or off.
+These actions alone alter the nature of the load being generated, and are therefore the only ones recorded as part of a macro. Actions such as changing the resolutions of the scales, changing the averaging periods of the graphs, and adding, editing or removing load-monitors do not effect the nature of the load and are therefore not recorded as part of the macro.
+The meaning of the value attribute is dependant on the value of the type attribute as well as the state of the test generally.
+If type="CONTROL" then the value of the value attribute is a number describing the new CONTROL (driving) value. However the meaning and units of that driving value will depend on whether the test is currently being driven by Active-Tasks (units will be number-of-active-tasks) or by Task-Rate (units will be milliseconds and will represent the period between successive tasks being released (e.g. if value="500" then a task is released every 500 ms, i.e. 2 tasks/sec))).
+If type="MODE" then the value of the value attribute should be either "NUMBER" to change the driving metric to Active-Tasks, or "PERIOD" to change the driving metric to "Task-Rate".
+If type="THINK" then the value of the value attribute should be an integral number specifying the the new Wait-Time in milliseconds.
+If type="RAMP" then the value of the value attribute should be either "true" to switch ramping on, or "false" to switch ramping off.
+The value of the settle attribute should be an integral number specifying how long (in milliseconds) to allow the system to settle down before performing the next macro action. Note that the settle time will not start until the macro action with which it is associated has absolutely completed. This may be some time after the action has been initiated (especially if the action is a change to the number of Active-Tasks when ramping is on).
+Also, note that macros are single-threaded. This means that the sequence of macro actions will be completely serialised, i.e. no action can begin until the previous action has completed.-->
+<!ATTLIST modality_action id CDATA #REQUIRED
+                          type ( CONTROL | MODE | THINK | RAMP | RAMP_WAIT | RAMP_MULT | AUTORESONATE | BANDWIDTH | WAIT_MULT ) #REQUIRED
+                          value CDATA #REQUIRED
+                          settle CDATA #REQUIRED >
+
+<!--
+The record element describes a period within the macro during which results-recording (tracing) should be switched on. Each record element within the macro corresponds to a row within the results files which are produced.-->
+<!ELEMENT record EMPTY >
+
+<!--
+The value of the sample attribute should be an integral number specifying for how long (in milliseconds) tracing should be switched on. Note that in order for tracing to be activated, profiling must be switched on (see project element). Profiling means that every event pertaining to the activities of virtual users is recorded by the engine resulting in an in-memory profile at the end of the test. Tracing simply means that the profile is marked such that when the test is finished, the data in the profile can be summarised with respect to the periods of activity and levels of load in which the user is interested.-->
+<!ATTLIST record sample CDATA #REQUIRED >
+
+<!--
+The colors element contains a collection of colors which, if present, override the default colors used for the background and foreground colors for the graphs and sliders, as well as the default colors for the metrics.-->
+<!ELEMENT colors ( backgroundcolor?, foregroundcolor?, activetaskscolor?, taskratecolor?, failratecolor?, tasktimecolor? ) >
+
+<!ELEMENT backgroundcolor ( color ) >
+<!ELEMENT foregroundcolor ( color ) >
+<!ELEMENT activetaskscolor ( color ) >
+<!ELEMENT taskratecolor ( color ) >
+<!ELEMENT failratecolor ( color ) >
+<!ELEMENT tasktimecolor ( color ) >

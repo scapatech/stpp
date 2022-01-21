@@ -1,0 +1,128 @@
+<!ENTITY FORMFEED "_FORM*FEED_#xC_">
+<!ENTITY BACKSPACE "_BACK*SPACE_#x8_">
+
+<!ELEMENT describe   	(#PCDATA) >
+
+<!ELEMENT usecase      	( describe?,  declare, execute ) >
+<!ATTLIST usecase      	name CDATA #IMPLIED
+                       	application CDATA #REQUIRED 
+		       			        baseVersion CDATA #REQUIRED
+				       	        connectorVersion CDATA #REQUIRED
+				       	        appxml CDATA #IMPLIED 
+				       	        populationSize CDATA "1"
+				       	        waitTime CDATA "1000"
+				       	        drivingMetric (throughput | concurrency) "concurrency"
+				       	        rampMode (auto | user) "auto"
+				       	        responseTimeMultiplier (0.125 | 0.25 | 0.5 | 1.0 | 1.25 | 1.5 | 1.75 | 2.0) "0.5"
+				       	        rampPeriod CDATA "1000"
+				       	        configurationURI CDATA #IMPLIED
+                        editorHint CDATA "0"
+                        runtimeHint CDATA "0">
+
+<!ELEMENT declare     	( parameter | group )* >
+<!ELEMENT execute     	(call | wait | timer | mark | embed)* >
+
+<!ELEMENT group       	( describe?, picker?) >
+<!ATTLIST group       	name CDATA #REQUIRED >
+
+
+<!ELEMENT picker        (describe?, ( fixed | index | uniform | task_sequential | test_sequential )+ ) >
+<!ELEMENT fixed         ( describe? ) > <!-- uses fixed value -->
+<!ATTLIST fixed         value CDATA #IMPLIED> <!-- implicit unity, i.e. the first value -->
+<!ELEMENT index         ( describe? ) > <!-- uses agent index to lookup value -->
+<!ATTLIST index         wraps ( yes | no ) "no">
+<!ELEMENT uniform       ( describe? ) > <!-- uses uniform pdf to lookup value -->
+<!ELEMENT task_sequential  ( describe? ) > <!-- counts sequentially, accessed by task -->
+<!ATTLIST task_sequential  wraps ( yes | no ) "no">
+<!ELEMENT test_sequential  ( describe? ) > <!-- counts sequentially, accessed by test -->
+<!ATTLIST test_sequential  wraps ( yes | no ) "no">
+
+<!ELEMENT parameter    	( describe?, sampled, variant* ) >
+<!ATTLIST parameter    	name CDATA #REQUIRED
+                       	group CDATA #IMPLIED
+                       	type CDATA #REQUIRED 
+                       	length CDATA #IMPLIED
+                       	variable ( yes | no ) "no" >
+
+<!ELEMENT sampled       ANY >
+<!ATTLIST sampled       intent ( in | out ) "in" >
+
+<!ELEMENT variant       ANY >
+<!ATTLIST variant       reuse CDATA #IMPLIED > <!-- value numbers start with unity -->
+
+<!ELEMENT call          ( describe?, data* ) >
+<!ATTLIST call          procedure CDATA #REQUIRED
+                        duration CDATA #IMPLIED
+						startTime CDATA #IMPLIED
+						endTime CDATA #IMPLIED
+						class CDATA #IMPLIED
+						function CDATA #IMPLIED
+						signature CDATA #IMPLIED
+                        return  CDATA "0" >
+
+<!ELEMENT data          ( describe?, ((in, out?) | out )  ) >
+<!ATTLIST data          argument CDATA #IMPLIED 
+						name CDATA #IMPLIED
+						type CDATA #IMPLIED >
+
+<!ELEMENT in            ANY >
+<!ATTLIST in            parameter CDATA #IMPLIED 
+				type CDATA #IMPLIED >
+
+<!ELEMENT out           ANY >
+<!ATTLIST out           parameter CDATA #IMPLIED 
+				type CDATA #IMPLIED >
+
+<!ELEMENT wait          ( describe? ) >
+<!ATTLIST wait          duration CDATA #REQUIRED
+				parameter CDATA #IMPLIED
+                        type ( human |  machine ) "human" >
+
+<!ELEMENT mark          ( describe? ) >
+<!ATTLIST mark          name CDATA #REQUIRED
+                        type ( start | finish ) #REQUIRED >
+
+<!ELEMENT timer         ( describe? ) >
+<!ATTLIST timer         name CDATA #REQUIRED
+                        type    ( start | finish ) #REQUIRED
+                        timed	( yes | no ) "yes"
+                        prefersCollapsed	( yes | no ) "yes" >
+
+<!ELEMENT embed         ( #PCDATA ) >
+<!ATTLIST embed         verbatim ( yes | no ) "yes" >
+
+<!ELEMENT string		( #PCDATA ) >
+<!ATTLIST string		parameter CDATA #IMPLIED 
+				type CDATA #IMPLIED >
+
+<!-- the following are included but not referenced anywhere;
+     implementation is expected for version 2.1 of Scapa
+ -->
+
+<!ELEMENT unique		EMPTY >
+<!ATTLIST unique		parameter CDATA #REQUIRED >
+
+<!ELEMENT calculation   ( item, operator )* >
+<!ATTLIST calculation   parameter CDATA #REQUIRED >
+
+<!ELEMENT operator	( item, operator )* >
+<!ATTLIST operator	type ( add | substract | multiply | divide ) #REQUIRED >
+
+<!ELEMENT item		( #PCDATA ) >
+<!ATTLIST item		parameter CDATA #IMPLIED >
+
+<!ELEMENT information	( identifier* ) >
+
+<!ELEMENT identifier	( #PCDATA ) >
+<!ATTLIST identifier	type ( class | method | signature ) #REQUIRED >
+
+
+
+
+
+
+
+
+
+
+
