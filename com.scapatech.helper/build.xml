@@ -1,0 +1,21 @@
+<?xml version='1.0'?>
+<project name="BUILD" default="jar_helper" basedir=".">
+
+<property name="runtime_dir" value="../com.scapatech.hyades.core/runtime" />
+
+<property name="rootdir" value="../" />
+
+<target name="make plugin jar">
+	<echo>Making JAR for ${plugin}</echo>
+	<delete verbose="false" failonerror="false" file="${plugindir}/${jarfile}" />
+    <jar jarfile="${plugindir}/${jarfile}" 
+         basedir="${plugindir}/${bindir}/" />
+</target>
+<target name="jar_helper">
+	<property name="plugin" value="com.scapatech.helper" />
+	<property name="plugindir" value="${rootdir}/${plugin}/" />
+	<property name="jarfile" value="${runtime_dir}/scapa_helper.jar" />
+	<property name="bindir" value="bin" />
+	<antcall target="make plugin jar" />
+</target>
+</project>
