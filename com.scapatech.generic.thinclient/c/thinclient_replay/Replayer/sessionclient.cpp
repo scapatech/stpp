@@ -505,10 +505,10 @@ BOOL Replayer::AnalyzeSessionClientLaunchCommand(char* callingMethod, SE_HANDLE 
 	if (thickClient && sessionType == SESSIONTYPE_FAT)
 	{
 		// Installed version of metagent
-		//char tmp [] = "\"%SCAPA_INST%applications\\com.scapatech.generic.thinclient\\server\\bin\\metagent.exe\" -protocol TCP -timeout <SessionTimeout> -port 0";
+		char tmp [] = "\"%SCAPA_INST%applications\\com.scapatech.generic.thinclient\\server\\bin\\metagent.exe\" -protocol TCP -timeout <SessionTimeout> -port 0";
 
 		// Development version of metagent
-		char tmp[] = "\"C:\\scapa\\dev\\com.scapatech.hyades.core\\applications\\com.scapatech.generic.thinclient\\server\\bin\\metagent.exe\" -protocol TCP -timeout <SessionTimeout> -port 0";
+		//char tmp[] = "\"C:\\scapa\\dev\\com.scapatech.hyades.core\\applications\\com.scapatech.generic.thinclient\\server\\bin\\metagent.exe\" -protocol TCP -timeout <SessionTimeout> -port 0";
 
 		if (logger->RealloChar(methodDesc, handle, logData, &sessionClientLaunchCommand, (int)strlen(tmp) + 1))
 			sprintf(sessionClientLaunchCommand, "%s\0", tmp);
