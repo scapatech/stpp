@@ -6,8 +6,9 @@ import java.net.Socket;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
-import com.scapatech.utils.HexData;
+import com.scapatech.utils.ScapaBoost;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.Logger;
 
 public class TelegrafSocketListener extends TelegrafServiceInputPlugin
 {
@@ -20,9 +21,9 @@ public class TelegrafSocketListener extends TelegrafServiceInputPlugin
 	
 	DataOutputStream telegrafInputService;
 	
-	public void initialise() throws SCException
+	public void initialise(Logger logger) throws SCException
 	{
-		super.initialise();
+		super.initialise(logger);
 		
 		String serviceAddress = getServiceAddress();
 		
@@ -81,6 +82,8 @@ public class TelegrafSocketListener extends TelegrafServiceInputPlugin
 	 */
 	public void sendData(String data, boolean zipped) throws SCException
 	{
+		//String methodDesc = getClass().getSimpleName() + ".sendData(" + data.length() + " bytes " + (zipped?"'zipped'":"plain-text") + ")";
+		
 		if (!Utilities.isBlank(data))
 		{
 			if (telegrafInputService == null)
@@ -97,22 +100,36 @@ public class TelegrafSocketListener extends TelegrafServiceInputPlugin
 	
 			try
 			{
-				if (getContentEncoding().equalsIgnoreCase("gzip"))						// The Telegraf Service Input Plugin expects gzipped data
+				if (getContentEncoding().equalsIgnoreCase("gzip"))	// The Telegraf Service Input Plugin expects gzipped data
 				{
 					if (zipped) 
-						telegrafInputService.write(HexData.hexStringToByteArray(data));						// Our data is already gzipped (we just need to hex-decode it).
+					{
+						// Source is 'zipped' and Sink expects zipped, so we just need to do our internal decode and write...
+						//telegrafInputService.write(HexData.hexStringToByteArray(data));
+						telegrafInputService.write(ScapaBoost.base64Decode(data));
+					}
 					else
-						telegrafInputService.write(Utilities.gzipString(data));								// Our data is not gzipped, so we have to gzip it.
+					{
+						// Source is plain but Sink expects zipped, so we need to zip and write...
+						telegrafInputService.write(Utilities.gzipString(data));
+					}
 				}
-				else																	// Else, the Telegraf Service Input Plugin expects plain-text data
+				else	// Else, the Telegraf Service Input Plugin expects plain-text data
 				{
-					if (zipped) 
-						telegrafInputService.write(Utilities.gunzip(HexData.hexStringToByteArray(data))); 	// Our data is gzipped, so we have to gunzip it.
+					if (zipped)
+					{
+						// Source is 'zipped', but Sink expects plain, so we need to do our internal-decode, unzip and write...
+						//telegrafInputService.write(Utilities.gunzip(HexData.hexStringToByteArray(data)));	
+						telegrafInputService.write(Utilities.gunzip(ScapaBoost.base64Decode(data))); 
+					}
 					else
-						telegrafInputService.write(data.getBytes());										// Our data is already plain-text, so we can just send it.
+					{
+						// Source is plain, and Sink expects plain, so we just need to write...
+						telegrafInputService.write(data.getBytes());
+					}
 				}
 			}
-			catch (IOException e)
+			catch (Exception e)
 			{
 				close();
 				throw new SCException(SCProtocol.CONNECTIVITY_ERR, "Failed to send data to Telegraf " + NAME + " at " + getServiceAddress() + " - " + e.getClass().getSimpleName() + "(" + e.getMessage() + ")");

@@ -126,7 +126,7 @@ public class TelegrafWriter implements Runnable
     		throw new SCException(SCProtocol.USEAGE_ERR, "No Telegraf Input found in configuration");
     	else
     	{
-    		inputService.initialise();
+    		inputService.initialise(test);
     		
     		timingTags.add(new Tag(TAG_AGENT_HOST_NAME,		null, true));
     		timingTags.add(new Tag(TAG_COMPONENT_NAME,		null, true));

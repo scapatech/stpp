@@ -14,6 +14,150 @@ extern SE_INT SE_GetPickerSequential(SE_HANDLE *handle, int *value, int picker_n
 extern SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* dataCollectorType, SE_INT sampleIndex);
 extern SE_INT SE_TraceHost(SE_HANDLE *handle);
 
+/*
+	NB : The Base64 encoding and decoding functions here are copied from ScapaBoost.dll (which is a bad thing because that means code-duplication).
+	This is a stop-gap measure until we get all those pesky utility functions sorted out.
+*/
+const char b64_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+
+/* DECODE_B64: decodes a valid base64 character. */
+#define DECODE_B64(ch) ((ch) >= 'a' ? ((ch) + 26 - 'a') : \
+                       ((ch) >= 'A' ? ((ch) - 'A') : \
+                       ((ch) >= '0' ? ((ch) + 52 - '0') : \
+                       ((ch) == '+' ? 62 : 63))))
+
+static inline BOOLEAN is_base64(BYTE c)
+{
+	return (isalnum(c) || (c == '+') || (c == '/'));
+}
+
+char* base64Encode(unsigned char *input, size_t inlen, size_t* outlen)
+{
+	// The tricky thing about this is doing the padding at the end,
+	// doing the bit manipulation requires a bit of concentration only
+
+	char *output, *point;
+
+	// Use 'buffer' to store the output. Work out how big it should be...
+	// This must be a multiple of 4 bytes */
+
+	*outlen = (inlen * 4) / 3;
+	if ((inlen % 3) > 0) /* got to pad */
+		*outlen += 4 - (inlen % 3);
+
+	output = (char*)malloc((*outlen) + 1); /* +1 for the \0 */
+
+	// now do the main stage of conversion, 3 bytes at a time,
+	// leave the trailing bytes (if there are any) for later
+
+	for (point = output; inlen >= 3; inlen -= 3, input += 3)
+	{
+		*(point++) = b64_alphabet[(*input) >> 2];
+		*(point++) = b64_alphabet[((*input) << 4 & 0x30) | (*(input + 1)) >> 4];
+		*(point++) = b64_alphabet[((*(input + 1)) << 2 & 0x3c) | (*(input + 2)) >> 6];
+		*(point++) = b64_alphabet[(*(input + 2)) & 0x3f];
+	}
+
+	// Now deal with the trailing bytes
+	if (inlen > 0)
+	{
+		// We always have one trailing byte
+		*(point++) = b64_alphabet[(*input) >> 2];
+		*(point++) = b64_alphabet[(((*input) << 4 & 0x30) | (inlen == 2 ? (*(input + 1)) >> 4 : 0))];
+		*(point++) = (inlen == 1 ? '=' : b64_alphabet[(*(input + 1)) << 2 & 0x3c]);
+		*(point++) = '=';
+	}
+
+	// Null-terminate
+	*point = '\0';
+
+	return output;
+}
+
+/* 
+ * Complements base64Encode function above, but is never actually needed in engineutils.
+ *
+size_t base64Decode(const char *input, unsigned char **output)
+{
+	char methodDesc[] = "base64Decode";
+	BOOLEAN valid = TRUE;
+	size_t outSize = 0;
+
+	if (input != NULL && strcmp(input, ""))
+	{
+		int inLen = strlen(input);
+
+		if (valid = inLen > 1)
+		{
+			unsigned char* outp = *output = (unsigned char*)realloc(*output, (inLen * 3 / 4) + 4);
+			int i = 0;
+			int in_ = 0;
+			BYTE quadruplet[4];
+
+			// First loop through the input string, decoding each consecutive block of 4 Base64 (6 bit) characters into 3 real (8 bit) characters
+
+			while (inLen-- && (input[in_] != '=') && (valid = is_base64(input[in_])))
+			{
+				quadruplet[i++] = input[in_++];
+
+				if (i == 4)
+				{
+					for (i = 0; i < 4; i++)
+						quadruplet[i] = DECODE_B64(quadruplet[i]);
+
+					*outp++ = (quadruplet[0] << 2) + ((quadruplet[1] & 0x30) >> 4);
+					*outp++ = ((quadruplet[1] & 0xf) << 4) + ((quadruplet[2] & 0x3c) >> 2);
+					*outp++ = ((quadruplet[2] & 0x3) << 6) + quadruplet[3];
+
+					outSize += 3;
+
+					i = 0;
+				}
+			}
+
+			if (valid)
+			{
+				// Finally, deal with any dangling Base64 characters at the end (there may be 0, 2, or 3, but never 1)
+
+				if (i > 0)
+				{
+					if (valid = i > 1)
+					{
+						int j = 0;
+
+						for (j = i; j < 4; j++)
+							quadruplet[j] = 0;
+
+						for (j = 0; j < 4; j++)
+							quadruplet[j] = DECODE_B64(quadruplet[j]);
+
+						*outp++ = (quadruplet[0] << 2) + ((quadruplet[1] & 0x30) >> 4);
+						*outp++ = ((quadruplet[1] & 0xf) << 4) + ((quadruplet[2] & 0x3c) >> 2);
+						*outp++ = ((quadruplet[2] & 0x3) << 6) + quadruplet[3];
+
+						outSize += i == 2 ? 1 : 2;
+					}
+					else
+						printf("%s - Invalid input - Only 1 character left-over after splitting input into quadruplets\n", methodDesc);
+				}
+			}
+			else
+				printf("%s - Invalid input - Character '%c' at index %d is not a valid Base64 character\n", methodDesc, input[in_], in_);
+		}
+		else
+			printf("%s - Invalid input '%s' (too short)\n", methodDesc, input);
+	}
+
+	if (!valid && *output)
+	{
+		free(*output);
+		*output = NULL;
+	}
+
+	return valid ? outSize : 0;
+}
+*/
+
 char* hexToBytes(char* hexdata, int hexsize)
 {
 	char *bytes;
@@ -21,41 +165,41 @@ char* hexToBytes(char* hexdata, int hexsize)
 	char v;
 	int bsize;
 	int hpointer, bpointer;
-	
-	bsize = hexsize/2;
-	
-	bytes = (char*) malloc(bsize + 1);
-	memset(bytes,'\0',(bsize+1));
-	
+
+	bsize = hexsize / 2;
+
+	bytes = (char*)malloc(bsize + 1);
+	memset(bytes, '\0', (bsize + 1));
+
 	bpointer = 0;
 	hpointer = 0;
-	
-	while (hpointer < hexsize) 
+
+	while (hpointer < hexsize)
 	{
 		a = hexdata[hpointer++];
 		b = hexdata[hpointer++];
-		
-		if (a >= 65) 
-			a = a-55;	//A-F
+
+		if (a >= 65)
+			a = a - 55;	//A-F
 		else
-			a = a-48;	//0-9
-		
-		if (b >= 65) 
-			b = b-55;	//A-F
-		else 
-			b = b-48;	//0-9
+			a = a - 48;	//0-9
+
+		if (b >= 65)
+			b = b - 55;	//A-F
+		else
+			b = b - 48;	//0-9
 
 		v = ((0x0F & a) << 4) | (0x0F & b);
-		
+
 		bytes[bpointer++] = v;
 	}
-	
+
 	return bytes;
 }
 
-char* bytesToHex(char* bytesdata, int fsize) 
+char* bytesToHex(char* bytesdata, int fsize)
 {
-	char a,b;
+	char a, b;
 	char v;
 	int hexsize;
 	int hpointer, bpointer;
@@ -63,30 +207,30 @@ char* bytesToHex(char* bytesdata, int fsize)
 
 	hexsize = fsize * 2;
 
-	hexfile = (char*) malloc(hexsize + 1);
-	memset(hexfile,'\0',(hexsize + 1));
+	hexfile = (char*)malloc(hexsize + 1);
+	memset(hexfile, '\0', (hexsize + 1));
 
 	bpointer = 0;
 	hpointer = 0;
 
-	while (bpointer < fsize) 
+	while (bpointer < fsize)
 	{
 		v = bytesdata[bpointer++];
-		
-		b = v & 0x0F;
-		a = (v>>4) & 0x0F;
 
-		if (a < 10) 
+		b = v & 0x0F;
+		a = (v >> 4) & 0x0F;
+
+		if (a < 10)
 			a = 48 + a;
-		else if (a >= 10) 
-			a = 65 + (a-10);
+		else if (a >= 10)
+			a = 65 + (a - 10);
 
 		hexfile[hpointer++] = a;
 
-		if (b < 10) 
+		if (b < 10)
 			b = 48 + b;
-		else if (b >= 10) 
-			b = 65 + (b-10);
+		else if (b >= 10)
+			b = 65 + (b - 10);
 
 		hexfile[hpointer++] = b;
 	}
@@ -623,16 +767,16 @@ SE_INT SE_Transport(SE_HANDLE *handle, int agentId, int size, unsigned char* rep
 	DWORD cursor = 0;
 	DWORD traceSize = TRANSPORT_CHUNKSIZE - 1;	// Size of actual data inside chunk (will always be at least 1 less than size of chunk, to accomodate our 'fake' null terminator).
 	SE_INT isLastChunk = FALSE;
-	unsigned char* hexReport = NULL;
+	unsigned char* plainText = NULL;
 
 	// Haven't found a way yet to pass binary data back through the engine directly.
-	// Instead we have to convert the binary data into ascii text and pass that through.
-	// We're using hex encoding at the moment, but should really switch to base64 encoding
-	// to reduce the packet size as much as we can. 
+	// Instead we have to convert the binary data into plain-text and pass that through.
+	// We're using base64-encoding to convert binary to plain-text.
 	if (binary)
 	{
-		hexReport = bytesToHex(report, size);
-		len = size * 2;
+		//plainText = bytesToHex(report, size);
+		//len = size * 2;
+		plainText = base64Encode(report, size, &len);
 	}
 
 	name = (SE_STRING*)nameChars;
@@ -656,7 +800,7 @@ SE_INT SE_Transport(SE_HANDLE *handle, int agentId, int size, unsigned char* rep
 	while (len >= traceSize)
 	{
 		if (binary)
-			memcpy(data->data, hexReport + cursor, traceSize);
+			memcpy(data->data, plainText + cursor, traceSize);
 		else
 			memcpy(data->data, report + cursor, traceSize);
 
@@ -676,7 +820,7 @@ SE_INT SE_Transport(SE_HANDLE *handle, int agentId, int size, unsigned char* rep
 	if (len > 0)
 	{
 		if (binary)
-			memcpy(data->data, hexReport + cursor, len);
+			memcpy(data->data, plainText + cursor, len);
 		else
 			memcpy(data->data, report + cursor, len);
 
@@ -689,7 +833,7 @@ SE_INT SE_Transport(SE_HANDLE *handle, int agentId, int size, unsigned char* rep
 		rtn = SE_Trace(handle, argc, argv);
 	}
 
-	free(hexReport);
+	free(plainText);
 
 	return rtn;
 }

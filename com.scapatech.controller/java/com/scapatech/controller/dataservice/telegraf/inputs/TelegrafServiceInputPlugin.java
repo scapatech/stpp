@@ -6,9 +6,12 @@ import java.util.Hashtable;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.Logger;
 
 public abstract class TelegrafServiceInputPlugin extends Object
 {
+	Logger logger;
+	
 	public static final String SERVICE_ADDRESS = "service_address";
 	public static final String DATA_FORMAT = "data_format";
 	
@@ -96,8 +99,10 @@ public abstract class TelegrafServiceInputPlugin extends Object
 		return equal;
 	}
 	
-	public void initialise() throws SCException
+	public void initialise(Logger logger) throws SCException
 	{
+		this.logger = logger;
+		
 		if (Utilities.isBlank(getServiceAddress()))
 			throw new SCException(SCProtocol.USEAGE_ERR, "No " + SERVICE_ADDRESS + " property found in configuration.");
 		
