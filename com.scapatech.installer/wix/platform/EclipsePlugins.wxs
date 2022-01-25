@@ -9,271 +9,277 @@
     </Fragment>
     <Fragment>
         <ComponentGroup Id="CompGrp__EclipsePlugins">
-            <Component Id="cmp49C55227A11B057FEDC75AE43C37E0B7" Directory="Dir__EclipsePlugins" Guid="0F4E6EF0-1943-4ACA-BD6C-7E9C73761A7F">
+            <Component Id="cmp49C55227A11B057FEDC75AE43C37E0B7" Directory="Dir__EclipsePlugins" Guid="74D5C1A1-5495-4FEC-8678-63F10D28F5BB">
                 <File Id="fil5820AB9DF4F65EEE96BA17CA06023EB8" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\com.ibm.icu_4.4.2.v20110208.jar" />
             </Component>
-            <Component Id="cmp3D8446F401784AE37D2BCF1D88EDA522" Directory="Dir__EclipsePlugins" Guid="68B7565B-330A-47D5-B171-F822D6A8D202">
+            <Component Id="cmp3D8446F401784AE37D2BCF1D88EDA522" Directory="Dir__EclipsePlugins" Guid="40790228-BDE4-4C0E-B074-65DC22B163E0">
                 <File Id="filB26D75D201574FC1A4319C542E91CA50" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\javax.servlet.jsp_2.0.0.v201101211617.jar" />
             </Component>
-            <Component Id="cmp83350FDD2601A061F34D3F3A13CFB1FE" Directory="Dir__EclipsePlugins" Guid="A3D711FE-5B3C-438A-AAED-02C03FCCC1A1">
+            <Component Id="cmp83350FDD2601A061F34D3F3A13CFB1FE" Directory="Dir__EclipsePlugins" Guid="AD533E44-6A6E-47EA-A378-0190B37EFCF5">
                 <File Id="fil0248C87FAC1FFD9EF7048188D4005292" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\javax.servlet_2.5.0.v201103041518.jar" />
             </Component>
-            <Component Id="cmp8FE09EC174BB834CE9315A3A3FF9F332" Directory="Dir__EclipsePlugins" Guid="14AB79BD-CB7B-4F7E-8463-9418CAA83AB9">
+            <Component Id="cmp8FE09EC174BB834CE9315A3A3FF9F332" Directory="Dir__EclipsePlugins" Guid="6679FC87-FB1E-4E39-B1F0-699074BE5C7C">
                 <File Id="fil78431A7C683CD1AC9E8516117FC6ED0B" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.commons.el_1.0.0.v201101211617.jar" />
             </Component>
-            <Component Id="cmpDB3BE47248A6E5B7B75D50A54EB26644" Directory="Dir__EclipsePlugins" Guid="C0E0912F-B747-4014-A473-7E151ABE2569">
+            <Component Id="cmpDB3BE47248A6E5B7B75D50A54EB26644" Directory="Dir__EclipsePlugins" Guid="C7532BFF-5BD1-490D-BA31-CF56E4A9DAA9">
                 <File Id="fil86C710A5116801C18077D47A58E42BAB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.commons.logging_1.0.4.v201101211617.jar" />
             </Component>
-            <Component Id="cmpFD6036C58172F53A5D03CD9C38E9BD44" Directory="Dir__EclipsePlugins" Guid="E81DF0D2-7D55-4AE8-AAE1-AFBA04050A44">
+            <Component Id="cmpFD6036C58172F53A5D03CD9C38E9BD44" Directory="Dir__EclipsePlugins" Guid="6FF11DD3-9FCF-42DC-B653-B8780F2B096D">
                 <File Id="fil9387A62429947F566AEB34F07A3BF9E2" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.jasper_5.5.17.v201101211617.jar" />
             </Component>
-            <Component Id="cmpF2638F638DD700F50599AE80A677E1A3" Directory="Dir__EclipsePlugins" Guid="A6B3D628-362D-4AEF-AEFD-696D28388A63">
+            <Component Id="cmpF2638F638DD700F50599AE80A677E1A3" Directory="Dir__EclipsePlugins" Guid="6623DAC5-E103-4856-89EB-E50BE6DB175C">
                 <File Id="fil75CF7CC235ACF4822CE84837D82A378E" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.lucene.analysis_2.9.1.v201101211721.jar" />
             </Component>
-            <Component Id="cmp6154341F18B9DAEA62AEEF7DFE965FE6" Directory="Dir__EclipsePlugins" Guid="4C69413D-B7E8-4C4E-B8E7-971A926A6B5A">
+            <Component Id="cmp6154341F18B9DAEA62AEEF7DFE965FE6" Directory="Dir__EclipsePlugins" Guid="684CAD95-1D56-4A09-8B92-796AB11679DC">
                 <File Id="fil9E537C32D29CDCF4A24BF59EBE500E50" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.lucene.core_2.9.1.v201101211721.jar" />
             </Component>
-            <Component Id="cmp2F25BFF8F6B781E6EB5F7BC2DCA528ED" Directory="Dir__EclipsePlugins" Guid="38E48A23-0BD9-473E-8CDA-3ABB3316B807">
+            <Component Id="cmp2F25BFF8F6B781E6EB5F7BC2DCA528ED" Directory="Dir__EclipsePlugins" Guid="EE516866-EE42-46EF-A1E0-2D04190AA414">
                 <File Id="fil9C0E955643482A98B2BF63184FB035EF" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.apache.lucene_2.9.1.v201101211721.jar" />
             </Component>
-            <Component Id="cmpF42309CB8B7924266652631B12414A83" Directory="Dir__EclipsePlugins" Guid="543E3425-2433-47FB-921B-9E58CA7AD1C0">
+            <Component Id="cmpF42309CB8B7924266652631B12414A83" Directory="Dir__EclipsePlugins" Guid="3DE37F6A-9826-47F8-A08C-CF04CFFBA8BC">
                 <File Id="fil5D44A493D3CD9564461B0E0AC92874ED" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ant.core_3.2.300.v20110511.jar" />
             </Component>
-            <Component Id="cmpF8C78819CD7E8B10784875DE94F730BF" Directory="Dir__EclipsePlugins" Guid="33BCBD57-95DB-4233-A328-D05A4CBB49EC">
+            <Component Id="cmpFF79B528E924B25F0C4C47D45D6B3256" Directory="Dir__EclipsePlugins" Guid="AC16F8BD-B312-40A1-B2B2-2891A0058C81">
+                <File Id="filC2D449B9AD6D394061828B3E834F7065" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.compare.core_3.5.200.I20110208-0800.jar" />
+            </Component>
+            <Component Id="cmpF8C78819CD7E8B10784875DE94F730BF" Directory="Dir__EclipsePlugins" Guid="029B055A-35EA-436C-862E-CB756D9B3EC7">
                 <File Id="fil25A5590DD187B679D1155146E56A9E08" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.commands_3.6.0.I20110111-0800.jar" />
             </Component>
-            <Component Id="cmp6680F74482CD9D1AF3F8ED744B821546" Directory="Dir__EclipsePlugins" Guid="E33D0F1E-44CA-4B96-AF05-FF79E9252E29">
+            <Component Id="cmp6680F74482CD9D1AF3F8ED744B821546" Directory="Dir__EclipsePlugins" Guid="79E423AB-A85D-48D2-9D31-91B276DFD4FB">
                 <File Id="fil5296DB2EC736299E442C8B9C6E63328D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.contenttype_3.4.100.v20110423-0524.jar" />
             </Component>
-            <Component Id="cmpF9AFA85BB7EF5ADD53175678FC845FBA" Directory="Dir__EclipsePlugins" Guid="F34089E3-B488-42AB-BA41-75D18F6B5FAB">
+            <Component Id="cmpF9AFA85BB7EF5ADD53175678FC845FBA" Directory="Dir__EclipsePlugins" Guid="B672E30D-EE37-4C6B-B365-889A4B759B7C">
                 <File Id="fil044693203A3536FBDCB70BC0776B67B1" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.databinding.observable_1.4.0.I20110222-0800.jar" />
             </Component>
-            <Component Id="cmp22303769C86DA11C4C2EF32B0A59C6B0" Directory="Dir__EclipsePlugins" Guid="D90D812E-D4F3-42DD-8ED4-0DDA4AD12EB7">
+            <Component Id="cmp22303769C86DA11C4C2EF32B0A59C6B0" Directory="Dir__EclipsePlugins" Guid="63248A23-ABD7-4DEE-B3E6-8DF00CE45799">
                 <File Id="filF5194A0568E8357697F677A2C2DCF71D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.databinding.property_1.4.0.I20110222-0800.jar" />
             </Component>
-            <Component Id="cmp9A8946638E09027CEDB5BC95BD8F1E60" Directory="Dir__EclipsePlugins" Guid="BA7ADDAB-9BD4-4779-833A-B38E8E9E449C">
+            <Component Id="cmp9A8946638E09027CEDB5BC95BD8F1E60" Directory="Dir__EclipsePlugins" Guid="A1DD764B-4514-40E9-9037-E387150ABAD0">
                 <File Id="filE8E19667759AA5296E0C0CE35710A7FA" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.databinding_1.4.0.I20110111-0800.jar" />
             </Component>
-            <Component Id="cmpA60D669811EA7477B8FB5B5F8ADDB457" Directory="Dir__EclipsePlugins" Guid="6CB97026-9FE0-400B-84B5-8B85741F093A">
+            <Component Id="cmpA60D669811EA7477B8FB5B5F8ADDB457" Directory="Dir__EclipsePlugins" Guid="2C5CE86C-E7C5-4835-BE05-D1CB311F067B">
                 <File Id="fil4EFAD67AA1499110F17D8F7212B384E4" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.expressions_3.4.300.v20110228.jar" />
             </Component>
-            <Component Id="cmp8CBFB89D5AC31928874C1FF3AFFCD354" Directory="Dir__EclipsePlugins" Guid="E0A4DD0E-DBD7-4C41-A3FC-2242A2D326E9">
+            <Component Id="cmp8CBFB89D5AC31928874C1FF3AFFCD354" Directory="Dir__EclipsePlugins" Guid="C8555AF8-DD53-4D84-9881-231A58057D42">
                 <File Id="filF25D5D1993C74C29219EF54C82214739" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.filesystem.win32.x86_1.1.300.v20110423-0524.jar" />
             </Component>
-            <Component Id="cmp1CE8239BB881830372E6A593ED6B6E41" Directory="Dir__EclipsePlugins" Guid="58ECB5FD-F843-43CD-A258-D075492C7D29">
+            <Component Id="cmp1CE8239BB881830372E6A593ED6B6E41" Directory="Dir__EclipsePlugins" Guid="DCFE2971-0A58-4A3A-8621-327BC8E55329">
                 <File Id="fil44E74FB5DF4A6D356B332F073C799019" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.filesystem_1.3.100.v20110423-0524.jar" />
             </Component>
-            <Component Id="cmpC448361B9CBDA10CB8854209636E0BDE" Directory="Dir__EclipsePlugins" Guid="042FEB1A-6D84-4066-92F9-6CB072A2D00C">
+            <Component Id="cmpC448361B9CBDA10CB8854209636E0BDE" Directory="Dir__EclipsePlugins" Guid="CB1124CD-2CC5-4A77-A5CF-53E95A1D153D">
                 <File Id="fil5A9D163AFE558A76A719062AF5AD1937" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.jobs_3.5.100.v20110404.jar" />
             </Component>
-            <Component Id="cmpD22D6F5AD773E1DB5661A5935CA6CA8B" Directory="Dir__EclipsePlugins" Guid="D305C539-8739-4BCA-B168-8671D6CA4D39">
+            <Component Id="cmpD22D6F5AD773E1DB5661A5935CA6CA8B" Directory="Dir__EclipsePlugins" Guid="B35D548F-8E76-4106-B4D6-843DBE17F73B">
                 <File Id="fil2C2B70ECFCF057745A94043A4A8FFE88" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.resources.win32.x86_3.5.100.v20110423-0524.jar" />
             </Component>
-            <Component Id="cmp0903FA3086E6248EFD10A18A0C0687D8" Directory="Dir__EclipsePlugins" Guid="5B45EA4F-6A97-43A9-9EDA-3A9DAB1683B0">
+            <Component Id="cmp0903FA3086E6248EFD10A18A0C0687D8" Directory="Dir__EclipsePlugins" Guid="72C4A6E1-0D3B-4B7A-B755-BE662B9A592B">
                 <File Id="fil332412A1131BDFAEAFC1772D342B4C6C" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.resources_3.7.100.v20110510-0712.jar" />
             </Component>
-            <Component Id="cmpB5D68DA2251D6BD9FC7EF72840855097" Directory="Dir__EclipsePlugins" Guid="672A6F7F-9F8F-4B73-92C4-54F3F06D39FF">
+            <Component Id="cmpB5D68DA2251D6BD9FC7EF72840855097" Directory="Dir__EclipsePlugins" Guid="641863C0-1EF4-4CAA-998E-007B30B65EBE">
                 <File Id="fil901C15A404C0CA40E4371E25D54EBB38" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.auth_3.2.200.v20110110.jar" />
             </Component>
-            <Component Id="cmpB5A4EA0E8ABE65B8920DD7E574D00EEE" Directory="Dir__EclipsePlugins" Guid="10BC0647-58F5-453A-ACBE-595AB9A92A60">
+            <Component Id="cmpB5A4EA0E8ABE65B8920DD7E574D00EEE" Directory="Dir__EclipsePlugins" Guid="2DD11DAA-5639-4E4F-9AE9-10314A10C37A">
                 <File Id="fil63FB45483B7B216F3BD7918D616B40FB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility_3.2.100.v20100505.jar" />
             </Component>
-            <Component Id="cmp489C308434FF94A802C8965328EF4E53" Directory="Dir__EclipsePlugins" Guid="2AD0EB47-0F59-48D7-B510-8848301B2970">
+            <Component Id="cmp489C308434FF94A802C8965328EF4E53" Directory="Dir__EclipsePlugins" Guid="C1B69549-E70F-4C8B-8ACE-F2E965A5D694">
                 <File Id="fil7577D33EB4930C076E74C88C8640470C" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime_3.7.0.v20110110.jar" />
             </Component>
-            <Component Id="cmp98CD4E68661D8FB6C5E84659E8B5C349" Directory="Dir__EclipsePlugins" Guid="16B32BDB-4F61-4D9E-A534-7B434C1FE231">
+            <Component Id="cmp98CD4E68661D8FB6C5E84659E8B5C349" Directory="Dir__EclipsePlugins" Guid="2E366C05-0A9E-4E2E-B1A3-11A6B1575434">
                 <File Id="fil6B44168DA6B4DD1482C4B7C2C3C19071" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.variables_3.2.500.v20110511.jar" />
             </Component>
-            <Component Id="cmp229BF8D8D1DD6BA1C33A70C95AE28D83" Directory="Dir__EclipsePlugins" Guid="F534F2F6-E012-436F-B3F0-FE91DEAE8670">
+            <Component Id="cmp229BF8D8D1DD6BA1C33A70C95AE28D83" Directory="Dir__EclipsePlugins" Guid="D949BD49-6A95-498B-A4FD-0052D6FFB0EC">
                 <File Id="filB6623D5E0664B98553169B68F9933D66" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.app_1.3.100.v20110321.jar" />
             </Component>
-            <Component Id="cmp6E443A34893EC09898233BA56DF45A1D" Directory="Dir__EclipsePlugins" Guid="342CDED8-8F34-4583-BB42-F089BB3AA424">
+            <Component Id="cmp6E443A34893EC09898233BA56DF45A1D" Directory="Dir__EclipsePlugins" Guid="17D341CC-272C-4460-817A-99ECD8AB3C6D">
                 <File Id="fil6CAE3BD94047A23BE6FC897EA3C60712" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.common_3.6.0.v20110523.jar" />
             </Component>
-            <Component Id="cmpC702FCA1BD5F07809DB6CBE398B5052D" Directory="Dir__EclipsePlugins" Guid="D6B8F8AC-BBB7-4085-BC00-2FAECC5FAE96">
+            <Component Id="cmpC702FCA1BD5F07809DB6CBE398B5052D" Directory="Dir__EclipsePlugins" Guid="B4B5FD3B-E77A-438E-A38C-7AAA9C4FD094">
                 <File Id="fil505926F90F5C885E3628E9CF5C80B521" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.http.jetty_2.0.100.v20110502.jar" />
             </Component>
-            <Component Id="cmpE0CA2F0B896C8211F80C97233B0481A7" Directory="Dir__EclipsePlugins" Guid="4B686FA0-774F-4073-8EFF-0E733F938BA3">
+            <Component Id="cmpE0CA2F0B896C8211F80C97233B0481A7" Directory="Dir__EclipsePlugins" Guid="BB73A181-365A-4ABC-A465-F6EBC60A0572">
                 <File Id="fil870E589C4DAED3B30EE70436784FDB5A" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.http.registry_1.1.100.v20110502.jar" />
             </Component>
-            <Component Id="cmp90CD92B05E04BBD1E5F8ED83FF8750EF" Directory="Dir__EclipsePlugins" Guid="FA180ADB-EF95-4894-ADA9-F260D4AFA0B8">
+            <Component Id="cmp90CD92B05E04BBD1E5F8ED83FF8750EF" Directory="Dir__EclipsePlugins" Guid="97D21E3E-E271-4A6C-9A67-7BB9B729B523">
                 <File Id="fil7FE401F4F3B8081220256707833D1992" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.http.servlet_1.1.200.v20110502.jar" />
             </Component>
-            <Component Id="cmpDFC00B0F90976DF9EA89C34277908461" Directory="Dir__EclipsePlugins" Guid="650FD15D-BE8E-4B9E-9288-7A2A8C25DE7B">
+            <Component Id="cmpDFC00B0F90976DF9EA89C34277908461" Directory="Dir__EclipsePlugins" Guid="13B17E94-DD05-4D52-B8BE-D45A86109B41">
                 <File Id="fil486AA22694C7E5B7D8D5D492112681A5" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.jsp.jasper.registry_1.0.200.v20100503.jar" />
             </Component>
-            <Component Id="cmp4303B89CD5C023EE6BBA41692CAEF342" Directory="Dir__EclipsePlugins" Guid="8045B4A9-4444-4E12-B466-FDEF719557D1">
+            <Component Id="cmp4303B89CD5C023EE6BBA41692CAEF342" Directory="Dir__EclipsePlugins" Guid="CDE562BE-4579-4922-A827-1E477508E6DE">
                 <File Id="fil46B6608CE3C115831554670DDE746832" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.jsp.jasper_1.0.300.v20110502.jar" />
             </Component>
-            <Component Id="cmp3C2C4A9938A909A75743C3E7382F997C" Directory="Dir__EclipsePlugins" Guid="098ABC49-6D7C-4898-962B-316D3D3DD823">
+            <Component Id="cmp3C2C4A9938A909A75743C3E7382F997C" Directory="Dir__EclipsePlugins" Guid="BDF20D31-E680-4833-9D96-53DFE1A12507">
                 <File Id="fil03F0E4849DFD659A20013CB30B10B68D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher_1.2.0.v20110502.jar" />
             </Component>
-            <Component Id="cmpA512A3491526AF58FD09230FF4747013" Directory="Dir__EclipsePlugins" Guid="04C153B9-E8B8-4CC0-B2AB-CF434EA5CE7A">
+            <Component Id="cmpA512A3491526AF58FD09230FF4747013" Directory="Dir__EclipsePlugins" Guid="2EBE9E3E-D1C3-40E5-B29C-133AF2C16B7C">
                 <File Id="fil96C240F3B03C34DD9104043036A7ECEF" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.core_2.1.0.v20110502-1955.jar" />
             </Component>
-            <Component Id="cmpF61F411F0F0552FB8A2A9BCE00BA0892" Directory="Dir__EclipsePlugins" Guid="B6950EF5-51BB-44E6-9C5B-9DB2D30596B7">
+            <Component Id="cmpF61F411F0F0552FB8A2A9BCE00BA0892" Directory="Dir__EclipsePlugins" Guid="31C45811-D790-4F3F-B5C9-3B24A3AA0BDE">
                 <File Id="fil881E9DC1F68DD2CC25BFFE82444E66BB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.engine_2.1.0.v20110511.jar" />
             </Component>
-            <Component Id="cmp6A6067B2CA8C82C73888E5BA817713C3" Directory="Dir__EclipsePlugins" Guid="D74621F8-7910-49EB-8BBC-F22F15E92672">
+            <Component Id="cmp6A6067B2CA8C82C73888E5BA817713C3" Directory="Dir__EclipsePlugins" Guid="95B559B6-07C1-4B49-9317-3AF69AEBFD5C">
                 <File Id="fil52156A13E675E8F5F04B3159EC2C8865" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.metadata.repository_1.2.0.v20110511-1359.jar" />
             </Component>
-            <Component Id="cmp318C7FB77F66489DE5D55546BE23A984" Directory="Dir__EclipsePlugins" Guid="F4527E78-BD37-4AA6-BF3B-F9555DB2A8B5">
+            <Component Id="cmp318C7FB77F66489DE5D55546BE23A984" Directory="Dir__EclipsePlugins" Guid="02F6BFB5-A765-46B0-934C-DFEC834F2547">
                 <File Id="fil1B109B49FB1957A2A89836215FF47AD7" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.metadata_2.1.0.v20110510.jar" />
             </Component>
-            <Component Id="cmp80789BC6AE6292375C44D85DFD1295C8" Directory="Dir__EclipsePlugins" Guid="6D248C47-11A4-4159-A6D3-830FE01344C1">
+            <Component Id="cmp80789BC6AE6292375C44D85DFD1295C8" Directory="Dir__EclipsePlugins" Guid="A48260F5-B22B-4A12-BB4A-D242C2CE5444">
                 <File Id="fil793483C2003CE12AD689A7AD04D616D0" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.repository_2.1.0.v20110601.jar" />
             </Component>
-            <Component Id="cmpA63247B435E00883ACD64336E5FF1812" Directory="Dir__EclipsePlugins" Guid="44046FB4-0DCF-4CA3-BDD0-5A4B9DAEE3F1">
+            <Component Id="cmpA63247B435E00883ACD64336E5FF1812" Directory="Dir__EclipsePlugins" Guid="F42EB22D-B949-4119-96EC-CB26340380F8">
                 <File Id="filA49A863D7B14D1E5ED2CFE4228974A96" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.preferences_3.4.1.R37x_v20110725.jar" />
             </Component>
-            <Component Id="cmp63456C210F0091DEA2547BABD9FE17D5" Directory="Dir__EclipsePlugins" Guid="C208132B-03DC-4A07-9A18-965286F176DA">
+            <Component Id="cmp63456C210F0091DEA2547BABD9FE17D5" Directory="Dir__EclipsePlugins" Guid="CCA9C3E1-C0D6-4929-B451-6ADE909992C6">
                 <File Id="fil29178D6B3C7535E6359EE885B05A75D1" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.registry_3.5.101.R37x_v20110810-1611.jar" />
             </Component>
-            <Component Id="cmp983EC1AD8FA0C5F766416776D6AF471D" Directory="Dir__EclipsePlugins" Guid="42A68007-A865-4907-BEB1-96370038EFCD">
+            <Component Id="cmp983EC1AD8FA0C5F766416776D6AF471D" Directory="Dir__EclipsePlugins" Guid="E868D7FD-10DB-49B3-844E-69895D353C19">
                 <File Id="fil5CD314833E7B81BEBD108099628E380D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.security.win32.x86_1.0.200.v20100503.jar" />
             </Component>
-            <Component Id="cmpF6E444EFB1D40B677A4987EB9F453A84" Directory="Dir__EclipsePlugins" Guid="742F3150-D89C-4122-BD0E-8E584EC9A4A4">
+            <Component Id="cmpF6E444EFB1D40B677A4987EB9F453A84" Directory="Dir__EclipsePlugins" Guid="60ECB175-A1BB-4F33-861C-4E43D7385778">
                 <File Id="filCD195E910264B03E2A75207446A135C8" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.security_1.1.1.R37x_v20110822-1018.jar" />
             </Component>
-            <Component Id="cmpC22CC6B3EB235EB09D188075BD36A9CF" Directory="Dir__EclipsePlugins" Guid="07210D8F-0DF9-48F3-84CD-B2AF477F5C88">
+            <Component Id="cmpC22CC6B3EB235EB09D188075BD36A9CF" Directory="Dir__EclipsePlugins" Guid="0D612046-80B5-46AB-B745-5E1F7EA1A957">
                 <File Id="filAE4FB54778F6C705780C3DAB95FFD3EA" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.simpleconfigurator_1.0.200.v20110502-1955.jar" />
             </Component>
-            <Component Id="cmpB6F56A6EF86E0AF0127D7F4D750D5F8D" Directory="Dir__EclipsePlugins" Guid="EE9D8D29-4975-43A7-B88E-74BD1217AED6">
+            <Component Id="cmpB6F56A6EF86E0AF0127D7F4D750D5F8D" Directory="Dir__EclipsePlugins" Guid="7C5E202A-A0F8-4387-972D-5E50E9A890D2">
                 <File Id="fil854426D1709869257D4825E9BC972490" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.help.appserver_3.1.400.v20110425.jar" />
             </Component>
-            <Component Id="cmp0F252DCDB6BCF2400CE7D1D867E38657" Directory="Dir__EclipsePlugins" Guid="D6CDD6A8-8C3B-4262-B79F-94FC9E2373EA">
+            <Component Id="cmp0F252DCDB6BCF2400CE7D1D867E38657" Directory="Dir__EclipsePlugins" Guid="76A02227-D0E8-4C2A-85C4-844045FA4DD6">
                 <File Id="filE418ABFAEFC4803A5024D9541F0DA845" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.help.base_3.6.1.v201109091335.jar" />
             </Component>
-            <Component Id="cmp1E945AE09D9A3949BDAB122E1ECBEE02" Directory="Dir__EclipsePlugins" Guid="95F83BFB-E9B8-44CD-9847-64C8A45EFB57">
+            <Component Id="cmp1E945AE09D9A3949BDAB122E1ECBEE02" Directory="Dir__EclipsePlugins" Guid="F2B3B277-2BC4-460A-9E63-A295A067BE9A">
                 <File Id="fil21D731724EE62E17CB1A4611A5BF17FF" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.help.ui_3.5.101.r37_20110819.jar" />
             </Component>
-            <Component Id="cmp30893EBA8A9CFD265F4637E9B03B4B9C" Directory="Dir__EclipsePlugins" Guid="053AFFE1-B370-44B6-B0F9-97B2D742E924">
+            <Component Id="cmp30893EBA8A9CFD265F4637E9B03B4B9C" Directory="Dir__EclipsePlugins" Guid="0AAA4729-8016-4EC7-BBF3-5E3A33F3D66A">
                 <File Id="fil2CFD88663DE8A62C36235D983800B929" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.help.webapp_3.6.0.v20110518.jar" />
             </Component>
-            <Component Id="cmpCB46B5D4D5F1FD2BDC3C60D24ACC8E7E" Directory="Dir__EclipsePlugins" Guid="9C403446-246F-4C57-943E-7CD03629E9A7">
+            <Component Id="cmpCB46B5D4D5F1FD2BDC3C60D24ACC8E7E" Directory="Dir__EclipsePlugins" Guid="1204F01A-BD04-4A5F-A7AF-AD8120CF7507">
                 <File Id="filF427EEC8A17781E4B437812560209006" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.help_3.5.100.v20110426.jar" />
             </Component>
-            <Component Id="cmp81CB976D65A2CAFEAA1484DC7B5859B2" Directory="Dir__EclipsePlugins" Guid="1868747D-4C12-47F9-B804-1EC4D693423A">
+            <Component Id="cmp81CB976D65A2CAFEAA1484DC7B5859B2" Directory="Dir__EclipsePlugins" Guid="49B9F541-9798-4ED8-8F99-7BCD2BE97A32">
                 <File Id="fil0A0416D03E9FB53114D47C7052FE2D14" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.jface.databinding_1.5.0.I20100907-0800.jar" />
             </Component>
-            <Component Id="cmp609D511B9A3845F110D369ED346CED14" Directory="Dir__EclipsePlugins" Guid="628DF723-44C9-4248-9204-556730B88550">
+            <Component Id="cmp609D511B9A3845F110D369ED346CED14" Directory="Dir__EclipsePlugins" Guid="18FFBD2C-AB20-4BEE-830C-07DCA2B08785">
                 <File Id="fil42E5D8E549055170F0C72D06179828A2" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.jface.text_3.7.1.r371_v20110825-0800.jar" />
             </Component>
-            <Component Id="cmpF2CD4330DB9B0FDA252BF5A3BC022443" Directory="Dir__EclipsePlugins" Guid="DCE45E7E-3A98-4C87-89C9-715EDE6F4E1B">
+            <Component Id="cmpF2CD4330DB9B0FDA252BF5A3BC022443" Directory="Dir__EclipsePlugins" Guid="D97879EC-2926-45AD-8ADE-53F68B17D1DD">
                 <File Id="filA1408DB1E02E25768507CC1A45E66C74" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.jface_3.7.0.I20110522-1430.jar" />
             </Component>
-            <Component Id="cmp2091CE4117C87BB672122F2509DF739B" Directory="Dir__EclipsePlugins" Guid="07B4D80F-B1FF-497D-81F2-71FC437EF51B">
+            <Component Id="cmp2091CE4117C87BB672122F2509DF739B" Directory="Dir__EclipsePlugins" Guid="82821E10-5A6D-426E-81BA-A5BB9A5854FC">
                 <File Id="filFBA0448F88A0A266C1EAB50DE2D3C471" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.osgi.services_3.3.0.v20110513.jar" />
             </Component>
-            <Component Id="cmp52F018FAB6B9A4860738D1A24FA67608" Directory="Dir__EclipsePlugins" Guid="892A6A90-F0C0-4603-858F-69058EB4FEF2">
+            <Component Id="cmp52F018FAB6B9A4860738D1A24FA67608" Directory="Dir__EclipsePlugins" Guid="775CBC59-E105-4E60-9611-81838350C930">
                 <File Id="fil210E0304A980BD9D13C1E7B2C836EB6B" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.osgi_3.7.1.R37x_v20110808-1106.jar" />
             </Component>
-            <Component Id="cmpEF7F9EB7582E7098061758FBC0CA5B70" Directory="Dir__EclipsePlugins" Guid="5A8BB5C9-29AD-4716-89A1-CB9DB48B2B81">
+            <Component Id="cmpEF7F9EB7582E7098061758FBC0CA5B70" Directory="Dir__EclipsePlugins" Guid="1CAEAED7-B2AC-43D4-BD67-251F2136EE29">
                 <File Id="filEE9C1E881D7DA50C0F5B6D6CC2A85C8E" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.swt.win32.win32.x86_3.7.1.v3738a.jar" />
             </Component>
-            <Component Id="cmpFEF2FA672AB0C9BA5306F3CB08C00C4A" Directory="Dir__EclipsePlugins" Guid="9239BD6D-44AF-4AE4-80B3-0E256891C6B4">
+            <Component Id="cmpFEF2FA672AB0C9BA5306F3CB08C00C4A" Directory="Dir__EclipsePlugins" Guid="C1F0BF0E-FA52-4FB4-9E82-8674D2EBD3E2">
                 <File Id="filC4C3AEBE9635B0B3CC5CB69164D69C5F" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.swt_3.7.1.v3738a.jar" />
             </Component>
-            <Component Id="cmpFC91125F9A852FA40AD9F0F16E19ADFC" Directory="Dir__EclipsePlugins" Guid="C4E8874D-9BDC-43C7-9E88-ADC41628FD07">
+            <Component Id="cmpFC91125F9A852FA40AD9F0F16E19ADFC" Directory="Dir__EclipsePlugins" Guid="8B5FC7E4-2474-46C2-94E0-109014F26A03">
                 <File Id="fil726390B85595D8A21F4D64A4CA35C03E" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.text_3.5.101.r371_v20110810-0800.jar" />
             </Component>
-            <Component Id="cmp74D204A004C3ED29CACB790D6AAE237F" Directory="Dir__EclipsePlugins" Guid="EF0754F8-6020-41BD-B7AD-87F6D6313578">
+            <Component Id="cmp74D204A004C3ED29CACB790D6AAE237F" Directory="Dir__EclipsePlugins" Guid="B5BE786E-2910-451A-B735-DE212A7E209A">
                 <File Id="fil90FEFCED927861C2EECC718028D9D38D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.forms_3.5.100.v20110425.jar" />
             </Component>
-            <Component Id="cmp96E3A6C5D425A6FAB6BFFB4A3F1EFC7B" Directory="Dir__EclipsePlugins" Guid="C3D58A30-AF4D-4DF3-A4B1-57C283A27C9D">
+            <Component Id="cmp96E3A6C5D425A6FAB6BFFB4A3F1EFC7B" Directory="Dir__EclipsePlugins" Guid="6D56F05F-B6FF-4AC0-AF28-B6F3791210E4">
                 <File Id="fil33CDB00EDE0F59D176BEB8170744D9ED" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.ide_3.7.0.v20110809-1737.jar" />
             </Component>
-            <Component Id="cmp6FB4B7E1D726728049D73BBE2D78F68D" Directory="Dir__EclipsePlugins" Guid="49B47F88-1B5B-42E5-9B0F-7218616AD592">
+            <Component Id="cmp6FB4B7E1D726728049D73BBE2D78F68D" Directory="Dir__EclipsePlugins" Guid="A8474546-AB82-4FAC-A418-7B2DCAEF6C0B">
                 <File Id="fil1F9B57EE24AAEEE87B04EF78C90961AB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.views_3.6.0.I20110412-0800.jar" />
             </Component>
-            <Component Id="cmpC6ADBAD48741C0A95521FED550426049" Directory="Dir__EclipsePlugins" Guid="D62E63EA-FBEC-4355-A708-FA7B8A15B67D">
+            <Component Id="cmpC6ADBAD48741C0A95521FED550426049" Directory="Dir__EclipsePlugins" Guid="D2166F59-072F-43BB-9202-73736A70B882">
                 <File Id="fil21F9E62CAFC92F4286C2C1B6942FAC3E" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.win32_3.2.200.I20100509-0800.jar" />
             </Component>
-            <Component Id="cmp91B142C3D3368423C4F72F9AD8B29A95" Directory="Dir__EclipsePlugins" Guid="E2341929-5035-4E42-8044-B55959155D73">
+            <Component Id="cmpE065D3B0565A54EB38C288467E2705E9" Directory="Dir__EclipsePlugins" Guid="8E5C0A84-6056-489A-B0F9-30E4294662CB">
+                <File Id="fil3CC0009656A612514596A1B39FDC251D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.workbench.texteditor_3.7.0.v20110505-0800.jar" />
+            </Component>
+            <Component Id="cmp91B142C3D3368423C4F72F9AD8B29A95" Directory="Dir__EclipsePlugins" Guid="4FDD1D0B-421C-4904-B157-624C9314224E">
                 <File Id="fil7B23490742D91C018BBB7BF506B57BBE" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui.workbench_3.7.0.I20110519-0100.jar" />
             </Component>
-            <Component Id="cmp0AC91D20B25F7752E3931C1A4036E5F6" Directory="Dir__EclipsePlugins" Guid="44E58D32-FEC0-4B01-862D-1AC1E85BE464">
+            <Component Id="cmp0AC91D20B25F7752E3931C1A4036E5F6" Directory="Dir__EclipsePlugins" Guid="0B0921D0-BBB7-4864-BCF1-3C3457A11650">
                 <File Id="fil48BCE67F0EB20D1108C42AC53955F3A3" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.ui_3.7.0.I20110602-0100.jar" />
             </Component>
-            <Component Id="cmp695218D15BE691FA8FC511019B83B0AE" Directory="Dir__EclipsePlugins" Guid="781D1C03-646B-4E58-9B18-577924E4001D">
+            <Component Id="cmp695218D15BE691FA8FC511019B83B0AE" Directory="Dir__EclipsePlugins" Guid="04F5A577-7F73-4BAF-B341-9C825345E621">
                 <File Id="fil04E0EAA1BD093F495CA0665A39D3A67A" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.update.configurator_3.3.100.v20100512.jar" />
             </Component>
-            <Component Id="cmpAE8AD47BF68453C4A4A4A46B1D29F503" Directory="Dir__EclipsePlugins" Guid="AE05ED6C-7AD9-435E-BC57-425EA21F3FC8">
+            <Component Id="cmpAE8AD47BF68453C4A4A4A46B1D29F503" Directory="Dir__EclipsePlugins" Guid="B64ABB9B-D714-448C-AA49-600B67B5F6DE">
                 <File Id="filB31C9888347BC859BA58BD91870B5D74" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.mortbay.jetty.server_6.1.23.v201012071420.jar" />
             </Component>
-            <Component Id="cmpCB97ED807E7F38C8C266B577ACE06E8C" Directory="Dir__EclipsePlugins" Guid="1B9CDBF5-4C54-4851-A775-C7004BBC61FF">
+            <Component Id="cmpCB97ED807E7F38C8C266B577ACE06E8C" Directory="Dir__EclipsePlugins" Guid="CFAB3B9B-9C1E-4E4B-BD5B-A1F8B0E2E342">
                 <File Id="fil9762F1DD750497D7C1267DB203E9BDBD" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.mortbay.jetty.util_6.1.23.v201012071420.jar" />
             </Component>
-            <Component Id="cmp8E9F7464746DA097DD1D220F572F78B6" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="AEAB0851-C146-4A27-A56E-2CEC545B272E">
+            <Component Id="cmp8E9F7464746DA097DD1D220F572F78B6" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="F1D89473-CAB0-48DF-B094-40F52E9BAB4A">
                 <File Id="filFE01B7CF5C7DD3DDEA5B1BF33FDFB061" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\.api_description" />
             </Component>
-            <Component Id="cmp9B51C1B390B6000042902B538807D829" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="51EBEB35-152F-4C24-B958-DFD99DDC6F38">
+            <Component Id="cmp9B51C1B390B6000042902B538807D829" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="A9ED25A8-1E7C-4A97-B43B-9403EA081D15">
                 <File Id="filCD08E7CFA374C3F886DFB1B4DBEB9857" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\about.html" />
             </Component>
-            <Component Id="cmp80AFEA016D69A5C87E012A3CDE864476" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="F78567AA-0F3A-42FB-AF18-EE43D643FC2E">
+            <Component Id="cmp80AFEA016D69A5C87E012A3CDE864476" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="EFC0F86D-4B26-4446-A4AF-4CFD87088F71">
                 <File Id="fil9A76C6327A12FFE4AC0A8BECAD825FE9" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\fragment.properties" />
             </Component>
-            <Component Id="cmp91CB283E79D424099C0786D89A210BF4" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="5C73BD8D-1864-4E95-AEAE-5937CD9B8B10">
+            <Component Id="cmp91CB283E79D424099C0786D89A210BF4" Directory="dir6275ED1C448DA3FE86A92A4F99BC4EC4" Guid="8C81E442-0747-4C58-9614-BD3D0AB38B6B">
                 <File Id="filF2035BB7B23C49E9B75D136CC9BEF215" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\runtime_registry_compatibility.jar" />
             </Component>
-            <Component Id="cmp614B06F4F18B9593E4B90849A531D0F4" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="F439968D-3CD7-4E20-97A8-C24C8BCE52A1">
+            <Component Id="cmp614B06F4F18B9593E4B90849A531D0F4" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="13BD108D-D3E2-41AF-850E-5119AB1E2452">
                 <File Id="fil4A352F063035BEB5EA67A77C396D8A28" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\META-INF\eclipse.inf" />
             </Component>
-            <Component Id="cmpD42A7E213C7F6915AA093F08E2A8C280" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="7C215B3F-2621-45C0-B5CF-2362160495CE">
+            <Component Id="cmpD42A7E213C7F6915AA093F08E2A8C280" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="73982E55-2F7B-40BA-BF05-8B2666BF81C9">
                 <File Id="fil41D500FC34D81EEBC6D00F11FDF079A5" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\META-INF\ECLIPSEF.RSA" />
             </Component>
-            <Component Id="cmpBBBD3D8CA183E345A595C0E823CFFF48" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="A06A3FD1-3034-4A88-8512-8C7FAE4B4B2A">
+            <Component Id="cmpBBBD3D8CA183E345A595C0E823CFFF48" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="03918B60-DD4A-422B-8CB8-F8DFCB734CB0">
                 <File Id="filE6F6F8CE0BB473D08AE4CB73C74814AB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\META-INF\ECLIPSEF.SF" />
             </Component>
-            <Component Id="cmp7C1832FCF20770F246FDFB7CDD80D23A" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="55DA91C2-C5C4-4ADB-B227-DA97D1D3642C">
+            <Component Id="cmp7C1832FCF20770F246FDFB7CDD80D23A" Directory="dir4B896D0ED420CB56B714E6EF96E72262" Guid="086FD39A-926F-4F1B-B08F-9EA065616B7E">
                 <File Id="fil920E7DECEBCDCBDF1C45418214644139" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.core.runtime.compatibility.registry_3.5.0.v20110505\META-INF\MANIFEST.MF" />
             </Component>
-            <Component Id="cmp410DC3D93BC19DA172EB9893CE69EBC7" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="D147ADDC-C43B-40A3-9406-D32BA93F6875">
+            <Component Id="cmp410DC3D93BC19DA172EB9893CE69EBC7" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="B75314A2-C16D-43AA-8919-90C9D8B343AF">
                 <File Id="fil47FCB0236C5E390167F32991CAAED1C4" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\about.html" />
             </Component>
-            <Component Id="cmp38E5CF61424BE9DB50BE36D310CC1B33" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="06F51514-7DBF-4343-BA6D-546E6F2F4C6F">
+            <Component Id="cmp38E5CF61424BE9DB50BE36D310CC1B33" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="5F9EC03C-8A8B-4AA9-B383-3A7B733F89FA">
                 <File Id="fil9B1DDB36718154E6A6A3F01FE1B0F20F" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\eclipse_1406.dll" />
             </Component>
-            <Component Id="cmp2D564628E78C858E03A8FA6D234A4F42" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="E641DE7F-3332-452B-9C01-DA33E8E9ECA7">
+            <Component Id="cmp2D564628E78C858E03A8FA6D234A4F42" Directory="dirF00701310D12ADB24AD0E70A8D33C4CB" Guid="B945F6A9-4E72-436D-BD23-8B190E0F03C9">
                 <File Id="fil992000C3089A38BE97DE8FE9A9D6BDCE" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\launcher.win32.win32.x86.properties" />
             </Component>
-            <Component Id="cmp3B8FF658AF6B50A27E18D94945881D55" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="FF33617F-77AB-4F9B-85FC-F8B40E09BF07">
+            <Component Id="cmp3B8FF658AF6B50A27E18D94945881D55" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="2CA3D04B-631A-4ABC-BBE0-581D7CC22C35">
                 <File Id="fil91BCA48B49F4C28021502A9EA4472BA0" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\META-INF\eclipse.inf" />
             </Component>
-            <Component Id="cmpBF7A527740C1CEDFD95B4CBB5D65D68E" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="CCAA5325-122E-402A-80E3-64862EE6E899">
+            <Component Id="cmpBF7A527740C1CEDFD95B4CBB5D65D68E" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="70A21C86-F64A-42EC-A5E8-EE09A185C6D3">
                 <File Id="filC5F6B8FA98A306D5C69D4EB807F389FB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\META-INF\ECLIPSEF.RSA" />
             </Component>
-            <Component Id="cmpB24768EDA074AAC846C8914A72951DAF" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="6E318C99-3C38-47CB-8B88-7E5305CE185F">
+            <Component Id="cmpB24768EDA074AAC846C8914A72951DAF" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="4D190D6F-FE6D-4C18-B87C-5C7C983EA76B">
                 <File Id="filD4CD714E505235E2DECC921EA0DA97E7" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\META-INF\ECLIPSEF.SF" />
             </Component>
-            <Component Id="cmp3556286CD9C61A73CA9982DFA132FE1C" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="16A96D38-5C3A-411D-8D9B-6CA396AF2C0C">
+            <Component Id="cmp3556286CD9C61A73CA9982DFA132FE1C" Directory="dirBDD30D5E2D52963D7A6D268BFAE02669" Guid="5B1E9A2D-35AD-455D-A85E-90BA432D9273">
                 <File Id="filFC256011767F340A33F75AD5E4A5F90C" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.launcher.win32.win32.x86_1.1.100.v20110502\META-INF\MANIFEST.MF" />
             </Component>
-            <Component Id="cmpED3A223AB44593EA4497A5DA16C4828F" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="00304A13-E029-4512-9342-7081685F967F">
+            <Component Id="cmpED3A223AB44593EA4497A5DA16C4828F" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="16638B2B-8DF8-470E-8E8D-183593B3A68E">
                 <File Id="fil72812AD926B6509595EB692DBDC27174" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\about.html" />
             </Component>
-            <Component Id="cmp3C1CE54A5B8715CFE1C54553E5F5007B" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="4EA7A0CC-4ABE-4209-9CEC-BE43E342341E">
+            <Component Id="cmp3C1CE54A5B8715CFE1C54553E5F5007B" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="0A967CCB-3D75-403D-B9E1-567A7AA9214B">
                 <File Id="filF9C647E70001ECF36399ADABF9CD228D" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\pdepublishing.jar" />
             </Component>
-            <Component Id="cmp447C6AC4F9794A5BBF4BF1CB65FC259E" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="5DE41A99-08F9-45CC-B649-E167D3ED447B">
+            <Component Id="cmp447C6AC4F9794A5BBF4BF1CB65FC259E" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="93ACD4FA-AD8F-4CD7-8606-C5F07551CEE4">
                 <File Id="filF9D23FE3313F25F4E13963EF87F04ACB" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\plugin.properties" />
             </Component>
-            <Component Id="cmp2431A9A61469848AE1A36DD0D313D4CD" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="CF8453B1-3D87-4E18-AAE8-E3F341C39A89">
+            <Component Id="cmp2431A9A61469848AE1A36DD0D313D4CD" Directory="dir07C64043B6938B4CDEB766B01AA30026" Guid="AA494E27-A665-430E-B677-90F0708DD86D">
                 <File Id="filFC8F0AE1EF3D4DC5601B1D996F8B874B" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\plugin.xml" />
             </Component>
-            <Component Id="cmpFE6C1782974F2D2CF653FA5DB433390B" Directory="dir9637E5740CC19A72F78FBD8517F43047" Guid="D9A7CC07-FC2E-4FF3-8D36-34540DF5CB45">
+            <Component Id="cmpFE6C1782974F2D2CF653FA5DB433390B" Directory="dir9637E5740CC19A72F78FBD8517F43047" Guid="5A331224-9FA0-4D91-9951-401D615AE718">
                 <File Id="fil18FBAA3A2C18510EC4A16525527A8B51" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\ant_tasks\pdepublishing-ant.jar" />
             </Component>
-            <Component Id="cmp83F7A8530EE11B3458FA50B40F89D3C2" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="48140C81-4062-4619-A219-71ADF4A023CC">
+            <Component Id="cmp83F7A8530EE11B3458FA50B40F89D3C2" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="4914E2D0-8113-4E26-B3E3-5A0D6EF7218A">
                 <File Id="filB8318C848A11650DCA1B375C918FCE5F" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\META-INF\eclipse.inf" />
             </Component>
-            <Component Id="cmpB1E54364C14EB27BD9600CABF629E245" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="13A10CF6-98F2-4A9F-8691-69BAE2DE6151">
+            <Component Id="cmpB1E54364C14EB27BD9600CABF629E245" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="31F6CF7C-AC64-42EE-BB39-D9CA7057ED8F">
                 <File Id="filB7BA6854089D169739BEE7F1870DBA82" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\META-INF\ECLIPSEF.RSA" />
             </Component>
-            <Component Id="cmpC42109DF0AE4AC22CF1B100FEC494020" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="CEC12E4F-FB8C-4EBA-9B7C-D83779F79FBB">
+            <Component Id="cmpC42109DF0AE4AC22CF1B100FEC494020" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="F0C357C3-7F6A-4606-8D06-6DA75E64B870">
                 <File Id="filEBD8B8040DDA3F0C8D041643C10E4737" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\META-INF\ECLIPSEF.SF" />
             </Component>
-            <Component Id="cmp660038CC8CE5FC5617870ABD65117470" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="1471188D-004D-4645-A1E0-50A131E62204">
+            <Component Id="cmp660038CC8CE5FC5617870ABD65117470" Directory="dir9E5060BC329A12F36605DAAD13BB6DFE" Guid="4899F354-E5EC-44F4-9F16-DB288AC2B8BD">
                 <File Id="filC6CD0AE10D4A4AA067751D9AF9DCFF96" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\org.eclipse.equinox.p2.publisher.eclipse_1.0.0.v20110511\META-INF\MANIFEST.MF" />
             </Component>
         </ComponentGroup>

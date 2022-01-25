@@ -16,6 +16,7 @@ org.apache.lucene,2.9.1.v201101211721,plugins/org.apache.lucene_2.9.1.v201101211
 org.apache.lucene.analysis,2.9.1.v201101211721,plugins/org.apache.lucene.analysis_2.9.1.v201101211721.jar,4,false
 org.apache.lucene.core,2.9.1.v201101211721,plugins/org.apache.lucene.core_2.9.1.v201101211721.jar,4,false
 org.eclipse.ant.core,3.2.300.v20110511,plugins/org.eclipse.ant.core_3.2.300.v20110511.jar,4,false
+org.eclipse.compare.core,3.5.200.I20110208-0800,plugins/org.eclipse.compare.core_3.5.200.I20110208-0800.jar,4,false
 org.eclipse.core.commands,3.6.0.I20110111-0800,plugins/org.eclipse.core.commands_3.6.0.I20110111-0800.jar,4,false
 org.eclipse.core.contenttype,3.4.100.v20110423-0524,plugins/org.eclipse.core.contenttype_3.4.100.v20110423-0524.jar,4,false
 org.eclipse.core.databinding,1.4.0.I20110111-0800,plugins/org.eclipse.core.databinding_1.4.0.I20110111-0800.jar,4,false
@@ -68,6 +69,7 @@ org.eclipse.ui.forms,3.5.100.v20110425,plugins/org.eclipse.ui.forms_3.5.100.v201
 org.eclipse.ui.ide,3.7.0.v20110809-1737,plugins/org.eclipse.ui.ide_3.7.0.v20110809-1737.jar,4,false
 org.eclipse.ui.views,3.6.0.I20110412-0800,plugins/org.eclipse.ui.views_3.6.0.I20110412-0800.jar,4,false
 org.eclipse.ui.win32,3.2.200.I20100509-0800,plugins/org.eclipse.ui.win32_3.2.200.I20100509-0800.jar,4,false
+org.eclipse.ui.workbench.texteditor,3.7.0.v20110505-0800,org.eclipse.ui.workbench.texteditor_3.7.0.v20110505-0800.jar,4,false
 org.eclipse.ui.workbench,3.7.0.I20110519-0100,plugins/org.eclipse.ui.workbench_3.7.0.I20110519-0100.jar,4,false
 org.eclipse.update.configurator,3.3.100.v20100512,plugins/org.eclipse.update.configurator_3.3.100.v20100512.jar,3,true
 org.mortbay.jetty.server,6.1.23.v201012071420,plugins/org.mortbay.jetty.server_6.1.23.v201012071420.jar,4,false
