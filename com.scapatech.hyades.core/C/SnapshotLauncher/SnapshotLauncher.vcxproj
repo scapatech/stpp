@@ -19,7 +19,7 @@
     <SccLocalPath />
     <ProjectGuid>{C3CFC091-41AC-4998-BAAD-B5FE8D0E6771}</ProjectGuid>
     <ProjectName>SnapshotLauncher</ProjectName>
-    <WindowsTargetPlatformVersion>10.0.17763.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0.22000.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|Win32'" Label="Configuration">
