@@ -12,10 +12,12 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import com.scapatech.controller.SCException;
+import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.telegraf.TelegrafTestHarness;
 import com.scapatech.controller.testcontroller.STCTest;
 import com.scapatech.controller.testruntimemodel.messages.APIFailureMessage;
 import com.scapatech.utils.HexData;
+import com.scapatech.utils.ScapaBoost;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.logger.FileLogger;
@@ -801,7 +803,20 @@ public class Emitter
         			
         			if (!handled && logger != null)
         			{
-        				logger.flog(methodDesc, packet);
+        				if (contentEncoding.equalsIgnoreCase("gzip"))
+        				{
+        					try
+        					{
+        						logger.flog(methodDesc, new String(Utilities.gunzip(ScapaBoost.base64Decode(packet))));
+        					}
+        					catch (Exception e)
+        					{
+        						throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to decode data packet", e);
+        					}
+        				}
+        				else
+        					logger.flog(methodDesc, packet);
+        				
         				handled = true;
         			}
         				
