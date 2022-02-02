@@ -46,8 +46,6 @@ int IO(BOOL read, HANDLE hFile, void *se, Logger *logger, LoggerUser *logData, c
 
 	ol.hEvent = CreateEvent(NULL, TRUE, FALSE, read?"Local\\MessageReadFileOverlappedIoEvent":"Local\\MessageWriteFileOverlappedIoEvent");
 
-	Sleep(20);  // 20 ms wait (pretty meaningless really, but it just reduces logging a little bit by at least allowing the possibility that the io operation will complete immediately
-	
 	startTime = GetTickCount();
 
 	SetLastError(0);
@@ -76,11 +74,8 @@ int IO(BOOL read, HANDLE hFile, void *se, Logger *logger, LoggerUser *logData, c
 			int loopCount = 0;
 			char countdownDesc[32];
 			BOOL timeoutExpanded = FALSE;
-			//DWORD tmpBytes = 0;
 
 			sprintf(countdownDesc, "%s\0", timeoutValueDesc);
-
-			//Sleep(10);  // 10 ms wait (pretty meaningless really, but it just reduces logging a little bit by at least allowing the possibility that the io operation will complete immediatly
 
 			while (pending)
 			{
@@ -107,12 +102,7 @@ int IO(BOOL read, HANDLE hFile, void *se, Logger *logger, LoggerUser *logData, c
 
 				SetLastError(0);
 
-				//tmpBytes = 0;
 				ioSuccess = GetOverlappedResult(hFile, &ol, bytes, FALSE);
-				//if (tmpBytes > 0)
-				//	noDataCount = 0;
-				//else
-				//	*bytes += tmpBytes;
 
 				lastError = GetLastError();
 
@@ -149,9 +139,6 @@ int IO(BOOL read, HANDLE hFile, void *se, Logger *logger, LoggerUser *logData, c
 							sleep = 10;
 
 						noDataCount++;
-
-						//if (timeoutRemains > 0 && sleep > timeoutRemains)
-						//	sleep = (int)timeoutRemains;
 
 						if (timeout > 0)
 						{
@@ -234,6 +221,8 @@ BOOL ReadFromPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 					logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "System.ReadFile() failed");
 					*sz = 0;
 				}
+				else
+					logger->Log(se, LOG_DEBUG, GetLastError(), methodDesc, logData, "ReadFile Complete - %lu bytes read", available);
 			}
 			else
 				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "System.malloc() failed" );

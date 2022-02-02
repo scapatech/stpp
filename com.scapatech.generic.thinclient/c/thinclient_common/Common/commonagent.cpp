@@ -277,7 +277,7 @@ DWORD WINAPI VCTestThreadProc(LPVOID lpParameter)
 	VCTest test = *(VCTest*)lpParameter;
 	BOOL foundScapaVCs = FALSE;
 
-	methodDesc = (char*)malloc(sizeof(char) * (strlen(test.methodDesc) + 16));
+	methodDesc = (char*)malloc(sizeof(char) * (strlen(test.methodDesc) + 24));
 	sprintf(methodDesc, "%s::CheckFor%s\0", test.methodDesc, test.agent->ConnectionTypeToString(test.type));
 
 	switch (test.type)
@@ -705,15 +705,15 @@ int CommonAgent::ICAReadFromClient(char* callingMethod, int connType, short chan
 
 int CommonAgent::ICAChannelRead(char* callingMethod, int connType, short channel, ReadBuffer *buf, int timeout, char* timeoutDesc, int onFail)
 {
-	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
 	int sts = MESSAGE_SUCCESS;
 	unsigned long read = 0;
-	char channelDesc[16];
+	//char channelDesc[16];
 	LONGLONG startTime, finishTime, nowTime;
 
-	sprintf(methodDesc, "%s - ChannelRead()\0", callingMethod);
+	sprintf(methodDesc, "%s - %sChannelRead()\0", callingMethod, ConnectionTypeToString(connType));
 
-	sprintf(channelDesc, "%s\0", channel == CONTROL_CHANNEL_REQUEST ? "Request" : (channel == CONTROL_CHANNEL_RESPONSE ? "Response" : "Unknown"));
+	//sprintf(channelDesc, "%s\0", channel == CONTROL_CHANNEL_REQUEST ? "Request" : (channel == CONTROL_CHANNEL_RESPONSE ? "Response" : "Unknown"));
 
 	logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Receive started. Timeout:[%d ms (%s)]", timeout, timeoutDesc);
 
@@ -745,8 +745,6 @@ int CommonAgent::ICAChannelRead(char* callingMethod, int connType, short channel
 				
 				ClockMillis(&nowTime);
 
-				logger->Log(NULL, LOG_DEBUG, lastError, methodDesc, logData, "WTSVirtualChannelRead failed with error code: %d after %d ms", lastError, (int)(nowTime-startTime));
-
 				if ((sts = (lastError == WAIT_TIMEOUT || lastError == ERROR_IO_INCOMPLETE || lastError == ERROR_IO_PENDING) ? MESSAGE_SUCCESS : MESSAGE_ERROR) == MESSAGE_SUCCESS)
 				{
 					if ((sts = (nowTime < finishTime) ? MESSAGE_SUCCESS : MESSAGE_TIMEOUT) == MESSAGE_SUCCESS)
@@ -755,7 +753,7 @@ int CommonAgent::ICAChannelRead(char* callingMethod, int connType, short channel
 						logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Receive timed-out after %d ms. Timeout:[%d ms (%s)]", (int)(nowTime - startTime), timeout, timeoutDesc);
 				}
 				else
-					logger->Log(NULL, onFail, lastError, methodDesc, logData, "Receive failed after %d ms. %sVirtualChannelRead() function failed.", (int)(nowTime - startTime), ConnectionTypeToString(connType));
+					logger->Log(NULL, onFail, lastError, methodDesc, logData, "Receive failed after %d ms. %sVirtualChannelRead() function failed.", (int)(nowTime - startTime), connType==CONNECTION_TYPE_ICA?"WF":"WTS");
 			}
 		}
 	}
@@ -1337,7 +1335,7 @@ char* CommonAgent::ConnectionTypeToString(int connType)
 			return CONNECTION_TYPE_TCP_STR;
 	}
 
-	return CONNECTION_TYPE_NONE_STR;
+	return CONNECTION_TYPE_UNK_STR;
 }
 
 int CommonAgent::ConnectionTypeFromString(char *connTypeStr)
@@ -1365,8 +1363,8 @@ void CommonAgent::CloseVirtualChannels(char *methodDesc, char** protType)
 
 	establishedConnectionType = -1;
 
-	*protType = (char*)realloc(*protType, sizeof(char) * (strlen(CONNECTION_TYPE_NONE_STR) + 1));
-	sprintf(*protType, "%s\0", CONNECTION_TYPE_NONE_STR);
+	*protType = (char*)realloc(*protType, sizeof(char) * (strlen(CONNECTION_TYPE_UNK_STR) + 1));
+	sprintf(*protType, "%s\0", CONNECTION_TYPE_UNK_STR);
 }
 
 void CommonAgent::CleanupRDP(char* callingMethod)

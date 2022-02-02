@@ -155,7 +155,7 @@ static int Start(char *methodDesc)
 		{
 			if (WaitNamedPipe(pipeName, 0))	// 0 timeout value means default set by named-pipe server in CreateNamedPipe
 			{
-				if((metagentChannel->handle = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL)) != NULL)
+				if((metagentChannel->handle = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_NEW, FILE_FLAG_OVERLAPPED, NULL)) != NULL)
 				{
 					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Created named-pipe connection to Metagent (%s)", pipeName);
 

@@ -87,9 +87,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Library Include="..\..\thinclient_include\lib\WtsApi32.Lib" />
-  </ItemGroup>
-  <ItemGroup>
     <ResourceCompile Include="..\..\..\..\com.scapatech.product\C\scapaver.rc">
       <Filter>Source Files</Filter>
     </ResourceCompile>

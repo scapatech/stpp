@@ -156,7 +156,7 @@ int TryPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logDa
 	{
 		if (WaitNamedPipe(pipeName, 0))
 		{
-			if((*pipe = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL)))
+			if((*pipe = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_FLAG_OVERLAPPED, NULL)))
 			{	
 				if ((retval = SendInt(methodDesc, NULL, logger, logData, *pipe, "client", GetCurrentProcessId(), "PID")))
 				{
