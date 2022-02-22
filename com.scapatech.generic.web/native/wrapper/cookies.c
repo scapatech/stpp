@@ -65,7 +65,7 @@ void destroyCookie(Cookie * pCookie)
 	}
 }
 
-char* getRequestCookies(SE_HANDLE *handle, char *methodDesc, LogData logData, HttpRequest *request, int* cookiesLen, int* cookiesCount)
+char* getRequestCookies_ORIG(SE_HANDLE *handle, char *methodDesc, LogData logData, HttpRequest *request, int* cookiesLen, int* cookiesCount)
 {
 	CookieJar cookieJar = request->pHttpClient->cookieJar;
 	Cookie* cookie = NULL;
@@ -101,6 +101,101 @@ char* getRequestCookies(SE_HANDLE *handle, char *methodDesc, LogData logData, Ht
 			(*cookiesCount)++;
 		}
 	}
+
+	return cookies;
+}
+
+/*
+ * We create a string containing the list of name-value-pairs from those cookies intended for the specified request/url.
+ * The main cookie jar may contain multiple cookies with the same which all match the request, however we select
+ * only one of those, based on which is the best (most specific) match.
+ */
+char* getRequestCookies(SE_HANDLE *handle, char *methodDesc, LogData logData, HttpRequest *request, int* cookiesLen, int* cookiesCount)
+{
+	char* cookies = NULL;	// This is the string (nvps list) we'll build and return.
+	CookieJar cookieJar = request->pHttpClient->cookieJar;	// The main cookie-jar
+	Cookie* cookie = NULL;
+	int nameLen = 0;
+	int valueLen = 0;
+	int indicesSize = 10;
+	int* indices = (int*)malloc(sizeof(int) * indicesSize);	// This is the int array we'll build to store indices of matched cookies
+	BOOL found = FALSE;
+	BOOL replaced = FALSE;
+
+	*cookiesCount = 0;
+	*cookiesLen = 0;
+
+	// In this first loop we cycle through all cookies in the main cookie-jar; building a list of the indices of
+	// those cookies that match the Request, i.e. those whose domain matches the request's host.
+	//
+	// It may be, however, that there exist multiple cookies in the main cookie-jar with the same name, and which
+	// all match the request, in which case we want to pick only the one which is the best match.
+	//
+	// The most specific match is the best match. E.g. if the Request's host is 'mail.scapatech.com' then a cookie 
+	// whose domain is also 'mail.scapatech.com' is a better match than a cookie whose domain is '.scapatech.com',
+	// though they both technically match.
+	//
+	// Basically for commonly-named, matching cookies, the one with the longest domain is the best match, and that's
+	// the one we want to add to the Request.
+	for (int i = 0; i < cookieJar.size; i++)
+	{
+		if ((cookie = cookieJar.cookies[i]) != NULL && checkCookie(handle, methodDesc, logData, request, cookie, TRUE))
+		{
+			found = FALSE;
+			replaced = FALSE;
+			
+			// Compare each matching Cookie with our growing list of those we have already matched, looking for name clashes.
+			for (int j = 0; j < *cookiesCount && !found; j++)
+				if (found = strcmp(cookie->name, cookieJar.cookies[indices[j]]->name) == 0)						// Check of Cookie names match
+					if (replaced = strlen(cookie->domain) > strlen(cookieJar.cookies[indices[j]]->domain))		// Check if new Cookie has longer domain than existing match
+						indices[j] = i;																			// If so, replace existing Cookie with new one.
+
+			if (!found)
+			{
+				// Matching Cookie's index is not already in our list, so here's where we add it
+
+				(*cookiesCount)++;
+
+				if (*cookiesCount > indicesSize)	// Check if we need to expand our indices list buffer (a growing array of ints basically)
+				{
+					indicesSize += 10;	// Expand by 10 ints at a time (just to reduce dynamic memory allocation).
+					indices = (int*)realloc(indices, sizeof(int) * indicesSize);
+				}
+				
+				indices[(*cookiesCount) - 1] = i;	// Store the matching Cookie's index in our list
+			}
+
+			//Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "Host:[%s] - %s Cookie#%d %s (%s%s) - Value:[%s]", request->host, found?(replaced?"Upd":"Ign"):"Add", i, cookie->name, cookie->domain, cookie->path, cookie->value);
+		}
+	}
+
+	// The second loop merely cycles through our list of selected indices and builds a
+	// string of Cookie name-value pairs, i.e. the value for the Request's 'Cookies' header.
+	for (int i = 0; i < *cookiesCount; i++)
+	{
+		cookie = cookieJar.cookies[indices[i]];
+
+		nameLen = strlen(cookie->name);
+		valueLen = strlen(cookie->value);
+
+		cookies = realloc(cookies, *cookiesLen + nameLen + valueLen + 8);
+
+		if (*cookiesLen > 0)
+		{
+			memcpy(cookies + *cookiesLen, "; ", 2);
+			*cookiesLen += 2;
+		}
+
+		memcpy(cookies + *cookiesLen, cookie->name, nameLen);
+		*cookiesLen += nameLen;
+		memset(cookies + *cookiesLen, '=', 1);
+		(*cookiesLen)++;
+		memcpy(cookies + *cookiesLen, cookie->value, valueLen);
+		*cookiesLen += valueLen;
+		memset(cookies + *cookiesLen, 0, 1);
+	}
+
+	free(indices);	// Free our dynamically allocated ints array
 
 	return cookies;
 }
@@ -457,6 +552,53 @@ int getCookiesSize(HttpClient *	pHttpClient)
 	return count;
 }
 
+/*
+	Still not really not sure about the exact rules for cookie-handling wrt paths.
+	More reading required - patch matching is turned off for now
+*/
+BOOL pathMatch(char* resource, char* cookie)
+{
+	BOOL match = TRUE;
+
+	if (resource != NULL && cookie != NULL && strcmp(cookie, "/") != 0 && strcmp(cookie, "") != 0)
+	{
+		/*
+			First we use resourcePathLen to identify the resource-path, i.e. the relevant prefix of the full resource,
+			(what's left after stripping away any query tail section and then the rightmost '/' and everything after it).
+
+			Then just match the cookie-path to the resource-path, character by character, starting at the beginning.
+			If there's any unmatched resource-path left over, then its considered a match if the cookie-path ends
+			with '/', or if the 1st unmatched character	in the resource-path is a '/'.
+		*/
+
+		int i = 0, diffLen = 0;
+		int cookiePathLen = strlen(cookie);
+		int resourcePathLen = strlen(resource);
+
+		char* query = strstr(resource, "?");
+		if (query)
+			resourcePathLen = query - resource;
+
+		while (resource[resourcePathLen - 1] != '/')
+			resourcePathLen--;
+
+		while (resource[resourcePathLen - 1] == '/')
+			resourcePathLen--;
+
+		// Generally, if the cookiePathLen > resourceLen, then it can't be a match, unless the difference is only 1 and the last character of the cookie-path is '/'
+		if ((diffLen = resourcePathLen - cookiePathLen) < 0)
+			match = diffLen == -1 && cookie[cookiePathLen - 1] == '/';
+
+		for (i = 0; i < cookiePathLen && i < resourcePathLen && match; i++)
+			match = resource[i] == cookie[i];
+
+		if (match && resourcePathLen > cookiePathLen)
+			match = cookie[cookiePathLen - 1] == '/' || resource[i] == '/';
+	}
+
+	return match;
+}
+
 /**
  *	This function decides whether the information in the cookie should be used with the given request
  *
@@ -477,68 +619,98 @@ BOOL checkCookie(SE_HANDLE* handle, char *callingMethod, LogData logData, HttpRe
 		methodDesc = (char*)realloc(methodDesc, sizeof(char) * (strlen(callingMethod) + strlen(pCookie->name) + 24));
 		sprintf(methodDesc, "%s::checkCookie(%s)\0", callingMethod, pCookie->name);
 
-		if (pCookie->domain != NULL && strcmp(pCookie->domain, "") != 0)
+		if (pCookie->value != NULL && strcmp(pCookie->value, "") != 0)
 		{
-			if (pHttpRequest->host != NULL && strcmp(pHttpRequest->host, "") != 0)
+			if (pCookie->domain != NULL && strcmp(pCookie->domain, "") != 0)
 			{
-				if (strlen(pCookie->domain) <= strlen(pHttpRequest->host))
+				if (pHttpRequest->host != NULL && strcmp(pHttpRequest->host, "") != 0)
 				{
-					// Compare the Request host with the Cookie domain, character by character, starting at the end and working backwards.
+					/* From RFC 6265
+					5.1.3.Domain Matching
 
-					BOOL domainMatch = TRUE;
-					int cookieDomainIndex = strlen(pCookie->domain) - 1;
-					int requestHostIndex = strlen(pHttpRequest->host) - 1;
+					A string domain - matches a given domain string if at least one of the
+					following conditions hold :
 
-					while (requestHostIndex >= 0 && cookieDomainIndex >= 0 && domainMatch)
-						domainMatch = tolower(pHttpRequest->host[requestHostIndex--]) == tolower(pCookie->domain[cookieDomainIndex--]);
+					o  The domain string and the string are identical.  (Note that both
+						the domain string and the string will have been canonicalized to
+						lower case at this point.)
 
-					if (domainMatch)
+					o  All of the following conditions hold :
+
+						*	The domain string is a suffix of the string.
+
+						*	The last character of the string that is not included in the
+							domain string is a %x2E(".") character.
+
+						*	The string is a host name(i.e., not an IP address).
+					*/
+
+					if (strlen(pCookie->domain) <= strlen(pHttpRequest->host))
 					{
-						// Cookie domain matches Request host
+						// Compare the Request host with the Cookie domain, character by character, starting at the end and working backwards.
 
-						if (pCookie->value != NULL && strcmp(pCookie->value, "") != 0)
+						BOOL domainMatch = TRUE;
+						int cookieDomainIndex = strlen(pCookie->domain) - 1;
+						int requestHostIndex = strlen(pHttpRequest->host) - 1;
+
+						while (requestHostIndex >= 0 && cookieDomainIndex >= 0 && domainMatch)
+							domainMatch = tolower(pHttpRequest->host[requestHostIndex--]) == tolower(pCookie->domain[cookieDomainIndex--]);
+
+						if (domainMatch && requestHostIndex >= 0 && pCookie->domain[0] != '.')
+							domainMatch = pHttpRequest->host[requestHostIndex] == '.';	// Last unmatched character in request host must be a "."
+
+						if (domainMatch)
 						{
-							if (pCookie->expiryTime == 0)
+							// Cookie domain matches Request host
+
+							// Now match the Request's resource to the Cookie's path (if there is one)
+
+							if (TRUE || pathMatch(pHttpRequest->resource, pCookie->path))	// Actually, don't. Path-matching is turned off for now
 							{
-								if (log)
-									Log(handle, LOG_VERBOSE, 0, 0, methodDesc, logData, "Match - Request host '%s' matches Cookie domain '%s' - Cookie never expires", pHttpRequest->host, pCookie->domain);
-
-								sendCookie = TRUE;
-							}
-							else if (pCookie->expiryTime > 0)
-							{
-								// Compare the cookie expiry time with current time
-
-								time_t	currentTime;
-								time(&currentTime);
-
-								if (difftime(currentTime, pCookie->expiryTime) <= 0)
+								if (pCookie->expiryTime == 0)
 								{
 									if (log)
-										Log(handle, LOG_VERBOSE, 0, 0, methodDesc, logData, "Match - Request host '%s' matches Cookie domain '%s' - Cookie is valid until %s", pHttpRequest->host, pCookie->domain, pCookie->expires);
+										Log(handle, LOG_VERBOSE, 0, 0, methodDesc, logData, "Match - Request host '%s' matches Cookie domain '%s' - Cookie never expires", pHttpRequest->host, pCookie->domain);
 
 									sendCookie = TRUE;
 								}
+								else if (pCookie->expiryTime > 0)
+								{
+									// Compare the cookie expiry time with current time
+
+									time_t	currentTime;
+									time(&currentTime);
+
+									if (difftime(currentTime, pCookie->expiryTime) <= 0)
+									{
+										if (log)
+											Log(handle, LOG_VERBOSE, 0, 0, methodDesc, logData, "Match - Request host '%s' matches Cookie domain '%s' - Cookie is valid until %s", pHttpRequest->host, pCookie->domain, pCookie->expires);
+
+										sendCookie = TRUE;
+									}
+									else if (log)
+										Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie expired on %s", pCookie->expires);
+								}
 								else if (log)
-									Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie expired on %s", pCookie->expires);
+									Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie expiry (%s) could not be parsed as UTC time", pCookie->expires);
 							}
-							else if (log)
-								Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie expiry (%s) could not be parsed as UTC time", pCookie->expires);
+							else if (log)	// Normal mismatch (don't log anything)
+								Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "No match - Request resource '%s' does not match Cookie path '%s'", pHttpRequest->resource, pCookie->path);
 						}
-						else if (log)
-							Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie value is %s - Deleted cookie", pCookie->value == NULL ? "null" : "empty");
+						else if (log && FALSE)	// Normal mismatch (don't log anything)
+							Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Request host '%s' does not match Cookie domain '%s'", pHttpRequest->host, pCookie->domain);
 					}
 					else if (log && FALSE)	// Normal mismatch (don't log anything)
-						Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Request host '%s' does not match Cookie domain '%s'", pHttpRequest->host, pCookie->domain);
+						Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie domain '%s' is longer than Request host '%s' - cannot be a match", pCookie->domain, pHttpRequest->host);
 				}
-				else if (log && FALSE)	// Normal mismatch (don't log anything)
-					Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie domain '%s' is longer than Request host '%s' - cannot be a match", pCookie->domain, pHttpRequest->host);
+				else if (log)
+					Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "Invalid Request - Request host is %s", pHttpRequest->host ? "null" : "empty");
 			}
 			else if (log)
-				Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "Invalid Request - Request host is %s", pHttpRequest->host ? "null" : "empty");
+				Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "Invalid Cookie - Cookie domain is %s", pCookie->domain == NULL ? "null" : "empty");
 		}
 		else if (log)
-			Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "Invalid Cookie - Cookie domain is %s", pCookie->domain == NULL ? "null" : "empty");
+			Log(handle, LOG_DEBUG, 0, 0, methodDesc, logData, "No match - Cookie value is %s - Deleted cookie", pCookie->value == NULL ? "null" : "empty");
 	}
 	else if (log)
 		Log(handle, LOG_WARNING, 0, 0, methodDesc, logData, "Invalid Cookie - Cookie name is %s", pCookie->name == NULL ? "null" : "empty");

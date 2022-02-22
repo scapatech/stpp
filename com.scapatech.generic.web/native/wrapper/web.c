@@ -989,12 +989,16 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 			if (argsValid)
 			{
 				Cookie* cookie = createCookie((char*)SE_STRING_CHARS(arguments[1].pvalue));
+				char* path = (char*)SE_STRING_CHARS(arguments[2].pvalue);
 				char* name = (char*)SE_STRING_CHARS(arguments[3].pvalue);
 				char* rawValue = (char*)SE_STRING_CHARS(arguments[4].pvalue);
 				char* value = NULL;
 
 				cookie->name = (char*)malloc(((sizeof(char))*(strlen(name)))+1);
 				strncpy(cookie->name, name, (strlen(name)+1));
+
+				cookie->path = (char*)malloc(((sizeof(char))*(strlen(path))) + 1);
+				strncpy(cookie->path, path, (strlen(path) + 1));
 
 				if (*(char*)arguments[5].pvalue == 00000001)
 					value = urlEncode(rawValue, FALSE);

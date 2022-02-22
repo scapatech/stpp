@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "stdlib.h"
 #include "string.h"
+#include "windows.h"
 
 static char* BACKCHANNEL_LIST = "SCAPA_ITSM_BACKCHANNEL_LIST_";
 static char* BACKCHANNEL_QUERY = "SCAPA_ITSM_BACKCHANNEL_QUERY_";
@@ -15,6 +16,100 @@ char* buildBackChannelQuery(void* handle, char* methodDesc, int n_argument, int 
 char* getBackChannelContent(void* handle, char* methodDesc, int n_argument, int listSize, char** arguments, int* index);
 void processBackChannelContent(void* handle, char* methodDesc, int n_argument, char** arguments, int* index, char** content);
 
+BOOL pathMatch(char* resource, char* cookie)
+{
+	BOOL match = TRUE;
+
+	if (resource != NULL && cookie != NULL && strcmp(cookie, "/") != 0 && strcmp(cookie, "") != 0)
+	{
+		/*
+			First we use resourcePathLen to identify the resource-path, i.e. the relevant prefix of the full resource,
+			(what's left after stripping away any query tail section and then the rightmost '/' and everything after it).
+
+			Then just match the cookie-path to the resource-path, character by character, starting at the beginning.
+			If there's any unmatched resource-path left over, then its considered a match if the cookie-path ends
+			with '/', or if the 1st unmatched character	in the resource-path is a '/'.
+		*/
+
+		int i = 0, tmp = 0;
+		int cookieLen = strlen(cookie);
+		int resourceLen = strlen(resource);
+
+		char* query = strstr(resource, "?");
+		if (query)
+			resourceLen = query - resource;
+
+		/*
+		// Remove the tail (from rightmost '/' onwards), UNLESS the rightmost '/' is the 1st character (e.g. '/docs')
+		
+		tmp = resourceLen;
+
+		while (resource[resourceLen - 1] != '/')
+			resourceLen--;
+
+		if (resourceLen > 1)
+		{
+			while (resource[resourceLen - 1] == '/')
+				resourceLen--;
+		}
+		else
+			resourceLen = tmp;
+		*/
+
+		printf("CookiePath:[%s] - Len: %d\n", cookie, cookieLen);
+		printf("Resource:[%s] - Len: %d (Path-Len: %d)\n", resource, strlen(resource), resourceLen);
+
+		// Generally, if the cookiePathLen > resourceLen, then it can't be a match, unless the difference is only 1 and the last character of the cookie-path is '/'
+		//if ((tmp = resourceLen - cookieLen) < 0)
+		//	match = tmp == -1 && cookie[cookieLen - 1] == '/';
+
+		for (i = 0; i < cookieLen && i < resourceLen && match; i++)
+			match = resource[i] == cookie[i];
+
+		if (match && resourceLen > cookieLen)
+			match = cookie[cookieLen - 1] == '/' || resource[i] == '/';
+	}
+
+	printf("%sMatch\n", match ? "" : "No ");
+
+	return match;
+}
+
+int _tmain(int argc, _TCHAR* argv[])
+{
+	char* cookiePath = "/a/b";
+	char* resource = "/a";
+
+	pathMatch(resource, cookiePath);
+
+	return 0;
+}
+
+/*
+int _tmain(int argc, _TCHAR* argv[])
+{
+	char* domain = ".scapatech.com";
+	char* host = "mail.scapatech.com";
+
+	BOOL match = TRUE;
+
+	int cookieDomainIndex = strlen(domain) - 1;
+	int requestHostIndex = strlen(host) - 1;
+
+	while (requestHostIndex >= 0 && cookieDomainIndex >= 0 && match == 1)
+	{
+		printf("Compare '%c' with '%c'\n", tolower(host[requestHostIndex]), tolower(domain[cookieDomainIndex]));
+		
+		match = tolower(host[requestHostIndex--]) == tolower(domain[cookieDomainIndex--]);
+	}
+
+	printf("%sMatch\n", match ? "" : "No ");
+
+	return 0;
+}
+*/
+
+/*
 int _tmain(int argc, _TCHAR* argv[])
 {
 	char* result = NULL;
@@ -27,6 +122,7 @@ int _tmain(int argc, _TCHAR* argv[])
 
 	return 0;
 }
+*/
 
 char* buildBackChannelContent(void* handle, char* methodDesc, char* backChannelApiName, int n_argument, char** arguments, int offset, char* extraParams)
 {
