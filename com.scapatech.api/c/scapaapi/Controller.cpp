@@ -141,7 +141,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__UPGRADE, "");
 }
 
-// Controller - Get Mediator is Collator?
+// ControllerNeedsUpgrade
 extern "C" __declspec(dllexport) int __cdecl ControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen)
 {
 	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__NEEDS_UPGRADE, NEEDS_UPGRADE_DESC, (unsigned int*)needsUpgrade, "");
@@ -153,6 +153,34 @@ extern "C" __declspec(dllexport) int __stdcall StdControllerNeedsUpgrade(int id,
 extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerNeedsUpgrade(JNIEnv* env, jobject caller)
 {
 	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__NEEDS_UPGRADE, NEEDS_UPGRADE_DESC, "");
+}
+
+// ControllerEncrypt
+extern "C" __declspec(dllexport) int __cdecl ControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__ENCRYPT, ENCRYPTED_DESC, encrypted, encryptedCapacity, "Z", PLAINTEXT_DESC, plainText);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerEncrypt(id, plainText, encrypted, encryptedCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerEncrypt(JNIEnv* env, jobject caller, jstring jPlainText)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__ENCRYPT, ENCRYPTED_DESC, 256, "Z", PLAINTEXT_DESC, jPlainText);
+}
+
+// ControllerDecrypt
+extern "C" __declspec(dllexport) int __cdecl ControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__DECRYPT, DECRYPTED_DESC, decrypted, decryptedCapacity, "Z", ENCRYPTED_DESC, encrypted);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerDecrypt(id, encrypted, decrypted, decryptedCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerDecrypt(JNIEnv* env, jobject caller, jstring jEncrypted)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__DECRYPT, DECRYPTED_DESC, 256, "Z", ENCRYPTED_DESC, jEncrypted);
 }
 
 // ControllerGetTestControllerPorts

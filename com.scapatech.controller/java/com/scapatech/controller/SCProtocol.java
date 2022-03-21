@@ -56,7 +56,8 @@ public class SCProtocol
 	public static final short SC__UPGRADE								= 2017;
 	public static final short SC__NEEDS_UPGRADE							= 2018;
 	public static final short SC__GET_TESTCONTROLLER_PORTS				= 2019;
-	//public static final short SC__SET_CONNECTION_LOGGING				= 2020;
+	public static final short SC__ENCRYPT								= 2020;
+	public static final short SC__DECRYPT								= 2021;
 	
 	
 	public static final short SC__GET_CONNECTORS			= 2101;

@@ -114,6 +114,21 @@ public class ScapaJapiController
 	}
 	private native int jniControllerNeedsUpgrade() throws ScapaJapiException;
 	
+	
+	
+	public String encrypt(String plain) throws ScapaJapiException
+	{
+		return jniControllerEncrypt(plain);
+	}
+	private native String jniControllerEncrypt(String plain) throws ScapaJapiException;
+
+	public String decrypt(String encrypted) throws ScapaJapiException
+	{
+		return jniControllerDecrypt(encrypted);
+	}
+	private native String jniControllerDecrypt(String encrpyted) throws ScapaJapiException;
+	
+
 	public String [] getConnectors() throws ScapaJapiException
 	{
 		return ScapaJapi.string2StringArray(jniControllerGetConnectors());
@@ -162,8 +177,6 @@ public class ScapaJapiController
 	}
 	private native int jniControllerGetMediatorIsTimeable(String connectorId, String mediatorId) throws ScapaJapiException;
 	
-	
-
 	public String getRunningTestFolders(String folder) throws ScapaJapiException 
 	{
 		return jniControllerGetRunningTestFolders(folder);

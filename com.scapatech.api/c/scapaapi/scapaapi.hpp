@@ -13,6 +13,9 @@
 #include <ctime>
 #include "jni.h"
 #include <pdh.h>
+#include <nss.h>
+#include <pk11pub.h>
+#include <prerror.h>
 extern "C"
 {
 	#include "engineutils.h"
@@ -64,6 +67,8 @@ const static unsigned short SCAPAAPI__LOG					= 105;
 const static unsigned short SCAPAAPI__SET_LOG_ARG_MAX_LEN	= 106;
 const static unsigned short SCAPAAPI__GET_LOG_ARG_MAX_LEN	= 107;
 const static unsigned short SCAPAAPI__SLEEP					= 108;
+const static unsigned short SCAPAAPI__SHIN					= 109;
+const static unsigned short SCAPAAPI__SHOUT					= 110;
 
 const static unsigned short SCAPAAPI__INT_TO_STRING		= 151;
 const static unsigned short SCAPAAPI__STRING_TO_INT		= 152;
@@ -135,6 +140,10 @@ const static unsigned short SC__RUN_RESULTSDB_SNAPSHOT				= 2016;
 const static unsigned short SC__UPGRADE								= 2017;
 const static unsigned short SC__NEEDS_UPGRADE						= 2018;
 const static unsigned short SC__GET_TESTCONTROLLER_PORTS			= 2019;
+const static unsigned short SC__ENCRYPT								= 2020;
+const static unsigned short SC__DECRYPT								= 2021;
+
+
 
 const static unsigned short SC__GET_CONNECTORS				= 2101;
 const static unsigned short SC__GET_COLLATORS				= 2102;
@@ -1224,6 +1233,10 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define COMPONENT_PER_HOST_DESC					("ComponentPerHost")
 
 #define TELEGRAF_CONFIG_DESC					("TelegrafConfig")
+
+#define PLAINTEXT_DESC							("PlainText")
+#define ENCRYPTED_DESC							("Encrypted")
+#define DECRYPTED_DESC							("Decrypted")
 
 int NewID();
 

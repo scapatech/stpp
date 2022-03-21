@@ -72,7 +72,20 @@ public class ScapaJapi
 		return null;
 	}
 	
-    public static String[] string2StringArray(String str)
+	public String shIn(String pw, String pl) throws ScapaJapiException
+	{
+		return jniShIn(pw, pl);
+	}
+	private native String jniShIn(String pw, String pl) throws ScapaJapiException;
+	
+	public String shOut(String pw, String en) throws ScapaJapiException
+	{
+		return jniShOut(pw, en);
+	}
+	private native String jniShOut(String pw, String en) throws ScapaJapiException;
+
+	
+	public static String[] string2StringArray(String str)
     {
 		return string2StringArray(str, ",");
     }

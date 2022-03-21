@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
-import com.scapatech.controller.dataservice.stppdb.FileSTPPDB;
 import com.scapatech.controller.projects.SCLegacyProject;
 import com.scapatech.controller.projects.SCProject;
 import com.scapatech.controller.projects.SCProjectsHelper;
@@ -838,6 +837,30 @@ public class SCController implements Runnable
 		return port;
 	}
 	
+	public String encrypt(String plainText) throws SCException
+	{
+		try
+		{
+			return getScapi().shIn("password", plainText);
+		}
+		catch (ScapaJapiException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to encrypt '" + plainText + "'", e);
+		}
+	}
+	
+	public String decrypt(String encrypted) throws SCException
+	{
+		try
+		{
+			return getScapi().shOut("password", encrypted);
+		}
+		catch (ScapaJapiException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to decrypt '" + encrypted + "'", e);
+		}
+	}
+
 	public Application getApplication(String id) throws SCException
 	{
 		Application application = applications.get(id);

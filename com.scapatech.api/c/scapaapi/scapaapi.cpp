@@ -1359,6 +1359,10 @@ char* GetMethodName(unsigned short method)
 			return "GetLogArgMaxLen";
 		case SCAPAAPI__SLEEP:
 			return "Sleep";
+		case SCAPAAPI__SHIN:
+			return "ShIn";
+		case SCAPAAPI__SHOUT:
+			return "ShOut";
 
 		case SCAPAAPI__INT_TO_STRING:
 			return "IntegerToString";
@@ -1488,6 +1492,10 @@ char* GetMethodName(unsigned short method)
 			return "ControllerNeedsUpgrade";
 		case SC__GET_TESTCONTROLLER_PORTS:
 			return "ControllerGetTestControllerPorts";
+		case SC__ENCRYPT:
+			return "ControllerEncrypt";
+		case SC__DECRYPT:
+			return "ControllerDecrypt";
 
 		case SC__GET_CONNECTORS:
 			return "ControllerGetConnectors";

@@ -176,6 +176,14 @@ public class SCConnection implements Runnable
 	        			case SCProtocol.SC__GET_TESTCONTROLLER_PORTS:
 	        				SCController.returnString(out, getTestControllerPorts(methodDesc));
 	        				break;
+	        				
+	        			case SCProtocol.SC__ENCRYPT:
+	        				SCController.returnString(out, controller.encrypt(SCController.receiveString(in)));
+	        				break;
+
+	        			case SCProtocol.SC__DECRYPT:
+	        				SCController.returnString(out, controller.decrypt(SCController.receiveString(in)));
+	        				break;
 
 	        			case SCProtocol.SC__GET_CONNECTORS:
 	        				SCController.returnString(out, getConnectors(methodDesc));

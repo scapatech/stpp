@@ -33,6 +33,8 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int DumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdDumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int ShOut(char* pw, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShIn(char* pw, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
 
 	// Controller
 	__declspec(dllimport) int ControllerConnect(int* id, char* host, int port, int* errId, int* errMsgLen);
@@ -71,6 +73,11 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int ControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
+	
+	__declspec(dllimport) int ControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
 
 	// Mediators
 	__declspec(dllimport) int ControllerGetConnectors(int id, char* connectorIdsList, unsigned int* connectorIdsListCapacity, int* errId, int* errMsgLen);
