@@ -479,8 +479,17 @@ BOOL SniffService::CreateSecurityThing(PSECURITY security)
 
 void SniffService::FreeSecurityThing(PSECURITY security)
 {
-	LocalFree(security->pSD);
-	FreeSid(security->pEveryoneSID);
+	if (security->pSD)
+	{
+		LocalFree(security->pSD);
+		security->pSD = NULL;
+	}
+
+	if (security->pEveryoneSID)
+	{
+		FreeSid(security->pEveryoneSID);
+		security->pEveryoneSID = NULL;
+	}
 }
 
 void SniffService::Run()
