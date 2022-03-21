@@ -74,7 +74,7 @@ Replayer::Replayer(void)
 	doScreenDumpOnTimeout = FALSE;
 	killClientOnConnectFail = TRUE;
 	killClientOnDisconnectFail = TRUE;
-	
+
 	scriptAttempt = 0;
 	sessionRecoveryCount = 0;
 	reconnectCount = 0;
@@ -121,6 +121,8 @@ Replayer::Replayer(void)
 	sprintf(webprovider, "IIS\0");
 
 	vcInitErr = 0;
+
+	clientLaunchSynchMode = CLIENT_LAUNCH_SYNCH_CONNECT;
 
 	scriptState = SCRIPT_NOT_RUNNING;
 

@@ -131,6 +131,9 @@
     <ClInclude Include="scapaver_filedesc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\..\com.scapatech.api\c\scapaapi\scapaapi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\..\..\..\com.scapatech.product\C\scapaver.rc">

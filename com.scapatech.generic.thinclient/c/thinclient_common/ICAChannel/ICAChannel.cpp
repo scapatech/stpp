@@ -32,6 +32,7 @@ extern "C"
 #include "message.h"
 #include "logger.hpp"
 #include "shared.hpp"
+#include "fileutil.hpp"
 
 /* Scapatons NOTE /Gz compiler option to get this sucker to work in VStudio */
 

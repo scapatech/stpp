@@ -66,6 +66,7 @@ public class BBexternal
     private static native int StartTransportAgent(int agentId, int port);
     private static native int StopTransportAgent(int agentId);
     
+    private static native String Decrypt(String encrypted);
     
     public static int ScapaStart()
     {
@@ -366,5 +367,10 @@ public class BBexternal
     public static int ScapaStopTransportAgent(int agentId)
     {
     	return StopTransportAgent(agentId);
+    }
+    
+    public static String ScapaDecrypt(String encrypted)
+    {
+    	return Decrypt(encrypted);
     }
 }

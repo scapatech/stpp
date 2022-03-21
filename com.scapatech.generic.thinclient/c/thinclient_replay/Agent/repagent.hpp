@@ -183,12 +183,13 @@ class MetaFrameAgent
 		HANDLE clientRendezvousRespondedEvent;
 		HANDLE clientGetPickerRespondedEvent;
 		HANDLE clientSetVerdictRespondedEvent;
+		HANDLE clientDecryptRespondedEvent;
 		HANDLE clientGetClientHostNameRespondedEvent;
 		HANDLE clientGetClientPIDRespondedEvent;
 		HANDLE clientGetClientAgentIDRespondedEvent;
 		HANDLE clientRunClientCommandRespondedEvent;
 		HANDLE clientScriptStillRunningRespondedEvent;
-
+		
 		HANDLE scapaSleepInterruptedEvent;
 
 		HANDLE scriptFailedEvent;
@@ -272,6 +273,7 @@ class MetaFrameAgent
 		int ClientStopScript(char* callingMethod, Message* message);
 		//int ClientFailScript(char* callingMethod, Message* message);
 		int CleanupScript(char* methodDesc);
+		int Decrypt(char* callingMethod, Message* message);
 
 		BOOL StartTestStopDetector(char* callingMethod);
 		void StopTestStopDetector(char* callingMethod);
@@ -359,7 +361,9 @@ class MetaFrameAgent
 		int ScapaTransportAgentSetProperty(char* methodDesc, Message* req);
 		int ScapaStartTransportAgent(char* methodDesc, Message* req);
 		int ScapaStopTransportAgent(char* methodDesc, Message* req);
-		
+
+		int ScapaDecrypt(char* callingMethod, Message* req);
+
 		void stopAllActiveTimers(char* methodDesc, BOOL success);
 		
 		int ClientTransact(char* methodDesc, int responseType, HANDLE synchEvent, int timeout, char* timeoutDesc, char* payloadDesc, int requestType, char* fmt, ...);

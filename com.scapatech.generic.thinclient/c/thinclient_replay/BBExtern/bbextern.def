@@ -147,3 +147,6 @@ StdScapaStartTransportAgent
 
 ScapaStopTransportAgent
 StdScapaStopTransportAgent
+
+ScapaDecrypt
+StdScapaDecrypt

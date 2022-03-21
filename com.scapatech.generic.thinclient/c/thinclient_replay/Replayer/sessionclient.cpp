@@ -160,7 +160,10 @@ BOOL Replayer::SessionClientLaunch(char *callingMethod, SE_HANDLE *handle, int* 
 	BOOL clientConnected = FALSE;
 	char* timeoutDesc = NULL;
 	DWORD startTime = GetTickCount();
-	
+	BOOL inExclusionZone = FALSE;
+
+	//named_mutex sessionClientLaunchMutex{ open_or_create, GLOBAL_SESSIONCLIENTLAUNCH_MUTEX_NAME };	// For inter-process exclusion (turned-off for now).
+
 	sprintf(methodDesc, "%s::SessionClientLaunch\0", callingMethod);
 
 	if (preConnectionDelay > 0)
@@ -174,19 +177,55 @@ BOOL Replayer::SessionClientLaunch(char *callingMethod, SE_HANDLE *handle, int* 
 
 	manualClient = AnalyzeSessionClientLaunchCommand(methodDesc, handle);
 
-	if (thickClient || CreateNamedPipes(methodDesc, handle))
+	if (manualClient && (thickClient || CreateNamedPipes(methodDesc, handle)))
 	{
 		Logger::logTimeout(sessionClientStartupTimeout, SESSION_CLIENT_STARTUP_TIMEOUT_DESC, &timeoutDesc);
 		logger->Log(handle, sessionClientStartupTimeout>0 ? LOG_INFO : LOG_WARNING, 0, methodDesc, logData, "Launch %s - %s", SESSION_CLIENT_DESC, timeoutDesc);
 
-		EnterCriticalSection(&connectToClientCS);
+		if (clientLaunchSynchMode > CLIENT_LAUNCH_SYNCH_NONE)
+		{
+			logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Entering ClientLaunch exclusion zone...");
+			EnterCriticalSection(&connectToClientCS);	// In-Process Exclusion
+			//sessionClientLaunchMutex.lock();			// Inter-Process Exclusion
+			inExclusionZone = TRUE;
+		}
 
 		if (sessionType != SESSIONTYPE_TCP)
 		{
-			if (!manualClient)
-				clientLaunched = LaunchLauncherSession(methodDesc, handle);
-			else if (thickClient || (clientLaunched = SetPipeName(methodDesc, handle, logger, logData, shmemName, controlRqPipeName)))
+			if (thickClient)
+				clientLaunched = TRUE;
+			else if (clientLaunchSynchMode <= CLIENT_LAUNCH_SYNCH_MIN)	// Login Storm
+			{
+				clientLaunched = RegisterGlobalClient(methodDesc, handle, logger, logData, shmemName, controlRqPipeName);
+
+				if (inExclusionZone)
+				{
+					//sessionClientLaunchMutex.unlock();
+					LeaveCriticalSection(&connectToClientCS);
+					logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Exited ClientLaunch exclusion zone.");
+					inExclusionZone = FALSE;
+				}
+			}
+			else
+				clientLaunched = SetPipeName(methodDesc, handle, logger, logData, shmemName, controlRqPipeName, clientLaunchSynchMode == CLIENT_LAUNCH_SYNCH_LAUNCH);
+
+			if (clientLaunched)
+			{
 				clientLaunched = LaunchManualSession(methodDesc, handle, &sessionClientPID);
+
+				if (clientLaunchSynchMode == CLIENT_LAUNCH_SYNCH_LAUNCH)	// VC Driver is guaranteed to pick up client pipe-name from its environment.  
+				{
+					SetPipeName(methodDesc, handle, logger, logData, NULL, NULL, TRUE);
+
+					if (inExclusionZone)
+					{
+						//sessionClientLaunchMutex.unlock();
+						LeaveCriticalSection(&connectToClientCS);
+						logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Exited ClientLaunch exclusion zone.");
+						inExclusionZone = FALSE;
+					}
+				}
+			}
 		}
 
 		if (thickClient)
@@ -225,7 +264,7 @@ BOOL Replayer::SessionClientLaunch(char *callingMethod, SE_HANDLE *handle, int* 
 
 				logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "%s process launched successfully after %lu ms - Await connection from its %s%svirtual channel driver - %s", SESSION_CLIENT_DESC, GetTickCount() - startTime, protDesc, isValid(protDesc)?" ":"", timeoutDesc);
 
-				if (manualClient && protocol == PROTOCOL_TCP)
+				if (protocol == PROTOCOL_TCP)
 				{
 					if (localScript)
 					{
@@ -255,13 +294,25 @@ BOOL Replayer::SessionClientLaunch(char *callingMethod, SE_HANDLE *handle, int* 
 					clientConnected = ConnectSessionClient(methodDesc, handle);
 			}
 
-			if (manualClient)
-				SetPipeName(methodDesc, handle, logger, logData, NULL, NULL);
-			//else if (pLaunch)
-			//	pLaunch->ClearNamedPipes();
+			if (!thickClient && sessionType != SESSIONTYPE_TCP)
+			{
+				if (clientLaunchSynchMode <= CLIENT_LAUNCH_SYNCH_MIN)
+				{
+					if (!clientConnected)
+						RemoveGlobalClient(methodDesc, handle, logger, logData, shmemName, controlRqPipeName);
+				}
+				else
+					SetPipeName(methodDesc, handle, logger, logData, NULL, NULL, clientLaunchSynchMode == CLIENT_LAUNCH_SYNCH_LAUNCH);
+			}
 		}
 
-		LeaveCriticalSection(&connectToClientCS);
+		if (inExclusionZone)
+		{
+			//sessionClientLaunchMutex.unlock();
+			LeaveCriticalSection(&connectToClientCS);
+			logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Exited ClientLaunch exclusion zone.");
+			inExclusionZone = FALSE;
+		}
 	}
 	
 	if (clientConnected)
@@ -705,8 +756,6 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 
 	if (isValid(sessionClientLaunchCommand))
 	{
-		EnterCriticalSection(&keystrokesCS);
-
 		FileUtil::replaceEnvironmentVars((const char *)sessionClientLaunchCommand, &envResolved);
 
 		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE))
@@ -714,10 +763,13 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 			STARTUPINFO si;
 			PROCESS_INFORMATION pi;
 			DWORD startTime = GetTickCount();
-
+			
 			memset( &si, 0, sizeof(si) );
 			si.cb = sizeof(si);
 			si.wShowWindow = SW_SHOW;
+
+			if (!headless)
+				EnterCriticalSection(&keystrokesCS);
 
 			if ((launched = CreateProcess(NULL, commandLine, NULL, NULL, TRUE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &pi)))
 			{
@@ -733,11 +785,14 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 			{
 				logger->Log(handle, LOG_ERROR, GetLastError(), methodDesc, logData, "%s - CreateProcess(%s) failed.", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine);
 			}
+
+			if (!headless)
+				LeaveCriticalSection(&keystrokesCS);
 		}
 		else
 			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Invalid Scapa token values in %s:[%s]", SESSION_CLIENT_LAUNCH_CMD_DESC, sessionClientLaunchCommand);	
 
-		LeaveCriticalSection(&keystrokesCS);
+			
 	}
 	else
 		logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "%s is empty", SESSION_CLIENT_LAUNCH_CMD_DESC);	

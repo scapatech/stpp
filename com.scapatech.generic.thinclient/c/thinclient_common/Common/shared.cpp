@@ -1,6 +1,13 @@
 #include "shared.hpp"
 #include <Lmcons.h>
 #include "message.h"
+#include "fileutil.hpp"
+
+static char* LOGIN_STORM_MUTEX_NAME = "Global\\STPPThinClientLoginStormMutex";
+static char* GLOBAL_THINCLIENT_WORKAREA = "%ALLUSERSPROFILE%\\Scapa\\ThinClient\\";
+static char* LOGIN_STORM_FILE_NAME = "LoginStorm.txt";
+static unsigned long LOGIN_STORM_TIMEOUT = 10000;
+static HANDLE loginStormMutex = NULL;
 
 int GetRegistryValue(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HKEY key, char*keyDesc, char* path, char *name, char val[])
 {
@@ -79,32 +86,38 @@ int GetEnvarSharedValue(char* callingMethod, void* se, Logger* logger, LoggerUse
 	return retval;
 }
 
-int SetSharedValue(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char *name, char val[])
+int SetSharedValue(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char *name, char val[], BOOL envOnly)
 {
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
 	int success = FALSE;
 
 	sprintf(methodDesc, "%s::%sSharedValue\0", callingMethod, val&&strlen(val)?"Set":"Clear");
 
-	success = SetEnvironmentVariable(name, val);
+	if ((success = SetEnvironmentVariable(name, val)))
+		logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Set environment variable succeeded - Name:[%s] - Value:[%s]", name, val&&strlen(val) ? val : "<empty>");
+	else
+		logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Set environment variable failed - System.SetEnvironmentVariable(%s, %s) failed", name, val&&strlen(val)?val:"<empty>");
 
-	success = SetRegistryValue(methodDesc, se, logger, logData, HKEY_CURRENT_USER, "HKCU", SCAPA_REGKEY, name, val) || success;
+	if (!envOnly)
+	{
+		success = SetRegistryValue(methodDesc, se, logger, logData, HKEY_CURRENT_USER, "HKCU", SCAPA_REGKEY, name, val) || success;
 
-	success = SetRegistryValue(methodDesc, se, logger, logData, HKEY_LOCAL_MACHINE, "HKLM", SCAPA_REGKEY, name, val) || success;
+		success = SetRegistryValue(methodDesc, se, logger, logData, HKEY_LOCAL_MACHINE, "HKLM", SCAPA_REGKEY, name, val) || success;
+	}
 
 	free(methodDesc);
 	
 	return success;
 }
 
-int SetPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[])
+int SetPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[], BOOL envOnly)
 {
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
 	int retval = FALSE;
 
 	sprintf(methodDesc, "%s::SetPipeName\0", callingMethod);
 
-	if ((retval = SetSharedValue(methodDesc, se, logger, logData, SHMEM_REGKEY, shmem)))
+	if ((retval = SetSharedValue(methodDesc, se, logger, logData, SHMEM_REGKEY, shmem, envOnly)))
 	{
 		char srvPID[PIPE_NAME_SIZE];
 
@@ -113,10 +126,383 @@ int SetPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logDa
 		else
 			sprintf(srvPID, "\0");
 
-		if ((retval = SetSharedValue(methodDesc, se, logger, logData, SRVPID_REGKEY, srvPID)))
-			retval = SetSharedValue(methodDesc, se, logger, logData, PIPENAME_REGKEY, pipeName);
+		if ((retval = SetSharedValue(methodDesc, se, logger, logData, SRVPID_REGKEY, srvPID, envOnly)))
+			retval = SetSharedValue(methodDesc, se, logger, logData, PIPENAME_REGKEY, pipeName, envOnly);
 	}
 
+	free(methodDesc);
+
+	return retval;
+}
+
+char* ansiiFileContents(const char* filePath)
+{
+	FILE* file;
+	char* contents = NULL;
+
+	if ((file = fopen(filePath, "rb")) != NULL)
+	{
+		long fileSize;
+
+		fseek(file, 0L, SEEK_END);
+		fileSize = ftell(file);
+		rewind(file);
+
+		contents = (char*)malloc(fileSize + 1);
+		memset(contents, 0, fileSize + 1);
+
+		if (fileSize > 0)
+			for (int i = 0; i < fileSize; i++)
+				contents[i] = fgetc(file);
+		else
+			contents[0] = 0;
+
+		fclose(file);
+	}
+
+	return contents;
+}
+
+int parseLine(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, char* line, char shmem[], char pipeName[], char serverPID[])
+{
+	int retval = FALSE;
+	char* cursor = line;
+	char* separator = strstr(cursor, ">>");
+
+	if (separator)
+	{
+		long len = separator - cursor;
+
+		memcpy(shmem, cursor, len);
+		memset(shmem + len, 0, 1);
+
+		logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Name:[SharedMemory] - Value:[%s]", shmem);
+
+		cursor += len + 2;
+
+		separator = strstr(cursor, ">>");
+
+		if (separator)
+		{
+			len = separator - cursor;
+
+			memcpy(pipeName, cursor, len);
+			memset(pipeName + len, 0, 1);
+
+			logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Name:[NamedPipe] - Value:[%s]", pipeName);
+
+			sprintf(serverPID, separator + 2);
+
+			logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Name:[ServerPID] - Value:[%s]", serverPID);
+
+			retval = TRUE;
+		}
+	}
+
+	if (!retval)
+		logger->Log(se, LOG_WARNING, 0, methodDesc, logData, "Could not parse shmem-name, pipe-name and pid from data '%s'", line);
+
+	return retval;
+}
+
+BOOL CreateLoginStormMutex(char* callingMethod, void* se, Logger* logger, LoggerUser *logData)
+{
+	SID_IDENTIFIER_AUTHORITY SIDAuthWorld = SECURITY_WORLD_SID_AUTHORITY;
+	PSID pEveryoneSID = NULL;
+	BOOL result = FALSE;
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+
+	sprintf(methodDesc, "%s::CreateLoginStormMutex\0", callingMethod);
+
+	// Create a well-known SID for the Everyone group.
+	if (AllocateAndInitializeSid(&SIDAuthWorld, 1, SECURITY_WORLD_RID, 0, 0, 0, 0, 0, 0, 0, &pEveryoneSID))
+	{
+		EXPLICIT_ACCESS ea[1];
+		DWORD err;
+		PACL pACL = NULL;
+
+		// Initialize an EXPLICIT_ACCESS structure for an ACE.
+		// The ACE will allow Everyone read access to the key.
+		ZeroMemory(&ea, 1 * sizeof(EXPLICIT_ACCESS));
+		ea[0].grfAccessPermissions = SYNCHRONIZE;
+		ea[0].grfAccessMode = SET_ACCESS;
+		ea[0].grfInheritance = NO_INHERITANCE;
+		ea[0].Trustee.TrusteeForm = TRUSTEE_IS_SID;
+		ea[0].Trustee.TrusteeType = TRUSTEE_IS_WELL_KNOWN_GROUP;
+		ea[0].Trustee.ptstrName = (LPTSTR)pEveryoneSID;
+
+		// Create a new ACL that contains the new ACEs.
+		if ((err = SetEntriesInAcl(1, ea, NULL, &pACL)) == ERROR_SUCCESS)
+		{
+			PSECURITY_DESCRIPTOR pSD = NULL;
+
+			if ((pSD = (PSECURITY_DESCRIPTOR)LocalAlloc(LPTR, SECURITY_DESCRIPTOR_MIN_LENGTH)) != NULL)
+			{
+				// Initialize a security descriptor.  
+				if (InitializeSecurityDescriptor(pSD, SECURITY_DESCRIPTOR_REVISION))
+				{
+					// Add a null DACL to the security descriptor (i.e. allow everyone access)
+					if (SetSecurityDescriptorDacl(pSD, TRUE, pACL, FALSE))
+					{
+						SECURITY_ATTRIBUTES sa;
+
+						// Initialize a security attributes structure.
+						sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+						sa.lpSecurityDescriptor = pSD;
+						sa.bInheritHandle = FALSE;
+
+						if ((loginStormMutex = CreateMutexEx(&sa, LOGIN_STORM_MUTEX_NAME, 0, SYNCHRONIZE)))
+							result = TRUE;
+						else
+							logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "CreateMutexEx Failed");
+					}
+					else
+						logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "SetSecurityDescriptionDacl Failed");
+				}
+				else
+					logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "InitializeSecurityDescriptor Failed");
+
+				LocalFree(pSD);
+			}
+			else
+				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "LocalAlloc Failed");
+
+			LocalFree(pACL);
+		}
+		else
+			logger->Log(se, LOG_ERROR, err, methodDesc, logData, "SetEntriesInAcl Failed");
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "AllocateAndInitializeSid Failed");
+
+	free(methodDesc);
+
+	return result;
+}
+
+BOOL AwaitLoginStormMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData)
+{
+	DWORD result = WaitForSingleObject(loginStormMutex, LOGIN_STORM_TIMEOUT);
+
+	if (result != WAIT_OBJECT_0)
+	{
+		if (result == WAIT_ABANDONED)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get clean ownership of mutex '%s' - Previous owner abandoned it", LOGIN_STORM_MUTEX_NAME);
+		else if (result == WAIT_TIMEOUT)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get ownership of mutex '%s' - Timed-out after %lu ms", LOGIN_STORM_MUTEX_NAME, LOGIN_STORM_TIMEOUT);
+		else
+			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to get ownership of mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+	}
+
+	return result == WAIT_OBJECT_0;
+}
+
+/*
+	Append a new line of client details to the global clients file, within a global critical-section
+*/
+int RegisterGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[])
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	int retval = FALSE;
+	
+	sprintf(methodDesc, "%s::RegisterGlobalClient\0", callingMethod);
+
+	if (loginStormMutex || CreateLoginStormMutex(methodDesc, se, logger, logData))
+	{
+		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		{
+			// We should now be in a host-level exclusion zone
+
+			char* dirPath = NULL;
+
+			FileUtil::replaceEnvironmentVars(GLOBAL_THINCLIENT_WORKAREA, &dirPath);
+
+			if (FileUtil::checkFilePath(dirPath) == 0)
+			{
+				FILE* f;
+				char* filePath = (char*)malloc(strlen(dirPath) + strlen(LOGIN_STORM_FILE_NAME) + 1);
+
+				sprintf(filePath, "%s%s", dirPath, LOGIN_STORM_FILE_NAME);
+
+				if ((f = fopen(filePath, "ab")))
+				{
+					fprintf(f, "%s>>%s>>%lu\n\0", shmem, pipeName, GetCurrentProcessId());
+					fclose(f);
+
+					retval = TRUE;
+
+					if (logData->logLevel >= LOG_VERBOSE)
+						logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Registered '%s>>%s>>%lu' in file '%s'", shmem, pipeName, GetCurrentProcessId(), filePath);
+				}
+				else
+					logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to open or create file '%s'", filePath);
+
+				free(filePath);
+			}
+			else
+				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or create directory '%s'", dirPath);
+
+			if (!ReleaseMutex(loginStormMutex))
+				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+
+			free(dirPath);
+		}
+	}
+	else
+		logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to open or create mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+
+	free(methodDesc);
+
+	return retval;
+}
+
+/*
+	Fetch and remove the first line of client details from the global clients file, all within a global critical-section
+*/
+int GetNextGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[], char serverPID[])
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	int retval = FALSE;
+	char* firstLine = NULL;
+	char* dirPath = NULL;
+	char* filePath = NULL;
+	
+	sprintf(methodDesc, "%s::GetNextGlobalClient\0", callingMethod);
+
+	FileUtil::replaceEnvironmentVars(GLOBAL_THINCLIENT_WORKAREA, &dirPath);
+	filePath = (char*)malloc(strlen(dirPath) + strlen(LOGIN_STORM_FILE_NAME) + 1);
+	sprintf(filePath, "%s%s", dirPath, LOGIN_STORM_FILE_NAME);
+
+	if (loginStormMutex || (loginStormMutex = OpenMutex(SYNCHRONIZE, FALSE, LOGIN_STORM_MUTEX_NAME)))
+	{
+		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		{
+			// We should now be in a host-level exclusion zone
+
+			char* fileContents = NULL;
+
+			if ((fileContents = ansiiFileContents(filePath)) != NULL)
+			{
+				char* newLine = strstr(fileContents, "\n");
+
+				if (newLine)
+				{
+					FILE* f;
+					long lineLen = newLine - fileContents;
+
+					firstLine = (char*)malloc(lineLen + 1);
+
+					memcpy(firstLine, fileContents, lineLen);
+					memset(firstLine + lineLen, 0, 1);
+
+					if ((f = fopen(filePath, "wb")) != NULL)
+					{
+						if (fileContents[lineLen + 1] != 0)
+							fprintf(f, fileContents + lineLen + 1);
+
+						fclose(f);
+
+						logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Extracted '%s' from file '%s'.", firstLine, filePath);
+					}
+					else
+						logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to open file for overwriting - '%s'.", filePath);
+				}
+				else
+					logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "No newline found in file '%s'.", filePath);
+
+				free(fileContents);
+			}
+			else
+				logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "File not found - '%s'.", filePath);
+
+			if (!ReleaseMutex(loginStormMutex))
+				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+		}
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or open mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+
+	if (firstLine!= NULL && strcmp(firstLine, ""))
+		retval = parseLine(methodDesc, se, logger, logData, firstLine, shmem, pipeName, serverPID);
+
+	free(firstLine);
+	free(filePath);
+	free(dirPath);
+	free(methodDesc);
+
+	return retval;
+}
+
+/*
+	Remove the specified line of client details from the global clients file, within a global critical-section
+*/
+int RemoveGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[])
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	int retval = FALSE;
+	char* dirPath = NULL;
+	char* filePath = NULL;
+
+	sprintf(methodDesc, "%s::RemoveGlobalClient\0", callingMethod);
+
+	FileUtil::replaceEnvironmentVars(GLOBAL_THINCLIENT_WORKAREA, &dirPath);
+	filePath = (char*)malloc(strlen(dirPath) + strlen(LOGIN_STORM_FILE_NAME) + 1);
+	sprintf(filePath, "%s%s", dirPath, LOGIN_STORM_FILE_NAME);
+
+	if (loginStormMutex || (loginStormMutex = OpenMutex(SYNCHRONIZE, FALSE, LOGIN_STORM_MUTEX_NAME)))
+	{
+		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		{
+			// We should now be in a host-level exclusion zone
+
+			char* fileContents = NULL;
+
+			if ((fileContents = ansiiFileContents(filePath)) != NULL)
+			{
+				char data[PIPE_NAME_SIZE];
+				char* entry = NULL;
+				long lineLen = 0;
+
+				sprintf(data, "%s>>%s>>%lu\n\0", shmem, pipeName, GetCurrentProcessId());
+
+				if ((entry = strstr(fileContents, data)))
+				{
+					// We've found the matching line in the file-contents, so now we have to remove it...
+
+					FILE* f;
+
+					if ((f = fopen(filePath, "wb")) != NULL)	// Open the file ready to overwrite its contents
+					{
+						long prefixLen = entry - fileContents;
+						long lineLen = strlen(data);
+
+						// Write to file everything from before the matching line (if there is anything)
+						for (int i = 0; i < prefixLen; i++)
+							fputc(fileContents[i], f);
+
+						// Write to file everything after the matching line (if there is anything)
+						if (fileContents[prefixLen + lineLen] != 0)
+							fprintf(f, fileContents + prefixLen + lineLen);
+
+						fclose(f);
+
+						if (logData->logLevel >= LOG_VERBOSE)
+							logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "Removed '%s>>%s>>%lu' from file '%s'.", shmem, pipeName, GetCurrentProcessId(), filePath);
+					}
+				}
+
+				free(fileContents);
+			}
+
+			if (!ReleaseMutex(loginStormMutex))
+				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+		}
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or open mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+
+	free(filePath);
+	free(dirPath);
 	free(methodDesc);
 
 	return retval;
@@ -206,8 +592,10 @@ int ConnectClient(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 	sprintf(methodDesc, "%s::ConnectClient\0", callingMethod);
 
 	memset(pipeName, 0, PIPE_NAME_SIZE);
+	memset(shmemName, 0, PIPE_NAME_SIZE);
+	memset(pipeServerPID, 0, PIPE_NAME_SIZE);
 
-	if ((retval = GetEnvarSharedValue(methodDesc, se, logger, logData, PIPENAME_REGKEY, pipeName)))
+	if (!retval && (retval = GetEnvarSharedValue(methodDesc, se, logger, logData, PIPENAME_REGKEY, pipeName)))
 		if ((retval = GetEnvarSharedValue(methodDesc, se, logger, logData, SHMEM_REGKEY, shmemName)))
 			if ((retval = GetEnvarSharedValue(methodDesc, se, logger, logData, SRVPID_REGKEY, pipeServerPID)))
 				retval = TryPipeName(methodDesc, se, logger, logData, pipeName, atoi(pipeServerPID), pipe);
@@ -221,6 +609,9 @@ int ConnectClient(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 		if ((retval = GetRegistryValue(methodDesc, se, logger, logData, HKEY_LOCAL_MACHINE, "HKLM", SCAPA_REGKEY, SHMEM_REGKEY, shmemName)))
 			if ((retval = GetRegistryValue(methodDesc, se, logger, logData, HKEY_LOCAL_MACHINE, "HKLM", SCAPA_REGKEY, SRVPID_REGKEY, pipeServerPID)))
 				retval = TryPipeName(methodDesc, se, logger, logData, pipeName, atoi(pipeServerPID), pipe);
+
+	if (!retval && (retval = GetNextGlobalClient(methodDesc, se, logger, logData, shmemName, pipeName, pipeServerPID)))
+		retval = TryPipeName(methodDesc, se, logger, logData, pipeName, atoi(pipeServerPID), pipe);
 
 	if (retval && (retval = SendInt(methodDesc, NULL, logger, logData, *pipe, "client", protocol, "Protocol")))
 		retval = (*shmem = MapSharedMemory(methodDesc, NULL, logger, logData, shmemName)) != NULL;

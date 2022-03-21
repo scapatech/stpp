@@ -220,6 +220,9 @@ int MetaFrameAgent::ProcessClientMessage(char*methodDesc, int connType, Message 
 		case METAFRAME_CLIENT_RS_GETCLIENTAGENTID:
 			return GetClientAgentID(methodDesc, message);
 
+		case METAFRAME_CLIENT_RS_DECRYPT:
+			return Decrypt(methodDesc, message);
+
 		default:
 			Message::LogUnexpectedMessageType(logger, logData, methodDesc, message->GetType());
 			return MESSAGE_ERROR;
@@ -951,6 +954,25 @@ int MetaFrameAgent::GetClientAgentID(char* callingMethod, Message* message)
 			logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded - ClientAgentID:[%d]", agentId);
 
 	SetEvent(clientGetClientAgentIDRespondedEvent);
+
+	free(methodDesc);
+
+	return sts;
+}
+
+int MetaFrameAgent::Decrypt(char* callingMethod, Message* message)
+{
+	int sts = MESSAGE_ERROR;
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	char* decrypted = NULL;
+
+	sprintf(methodDesc, "%s%s\0", callingMethod, strstr(callingMethod, "ScapaDecrypt") ? "" : "::ScapaDecrypt");
+
+	if ((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "Z", &decrypted)) == MESSAGE_SUCCESS)
+		if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_DECRYPT, "Z", decrypted) == MESSAGE_SUCCESS)
+			logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded");
+
+	SetEvent(clientDecryptRespondedEvent);
 
 	free(methodDesc);
 

@@ -2077,6 +2077,69 @@ static int StopTransportAgent(char* methodDesc, int id)
 	return AutoTerminate(methodDesc, sts);
 }
 
+static int Decrypt(char *methodDesc, char* encrypted, char* decrypted, int size)
+{
+	int sts = BBEXTERN_FAILURE;
+	char* myMethodDesc = NULL;
+	int actualSize = size;
+	//unsigned char data[1024];
+
+	myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(encrypted) + 8));
+	sprintf(myMethodDesc, "%s('%s')\0", methodDesc, encrypted);
+
+	logStart(methodDesc);
+
+	logger->Log(NULL, LOG_ERROR, 0, myMethodDesc, logData, "I'm doing it. I'm doing it now!");
+
+	if (frameworked)
+	{
+		EnterCriticalSection(&serialisedGatewayCS);
+
+		if (Message::Write(metagentChannel, NULL, logger, logData, myMethodDesc, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR, BBEXTERN_RQ_DECRYPT, "Z", encrypted) == MESSAGE_SUCCESS)
+		{
+			char *value = NULL;
+
+			if (Message::Read(metagentChannel, NULL, logger, logData, myMethodDesc, frameworkTimeout, BBEXTERN_FRMWRK_TIMEOUT_DESC, LOG_ERROR, BBEXTERN_RS_DECRYPT, "Z", &value) == MESSAGE_SUCCESS)
+			{
+				sts = BBEXTERN_SUCCESS;
+
+				memset(decrypted, 0, size);
+
+				actualSize = strlen(value);
+
+				if (actualSize > size)
+				{
+					memcpy(decrypted, value, size);
+
+					logger->Log(NULL, LOG_WARNING, 0, myMethodDesc, logData, "Completed, but truncated result from actual size:[%d] to specified buffer size:[%d]. Returning truncated decrypted value", actualSize, size);
+				}
+				else
+				{
+					memcpy(decrypted, value, actualSize);
+
+					logger->Log(NULL, LOG_INFO, 0, myMethodDesc, logData, "Completed Successfully. Returning decrypted value");
+				}
+			}
+
+			free(value);
+		}
+
+		LeaveCriticalSection(&serialisedGatewayCS);
+	}
+	else
+	{
+		sts = BBEXTERN_SUCCESS;
+
+		logger->Log(NULL, LOG_INFO, 0, myMethodDesc, logData, "Completed successfully (not connected). Returning input value:[%s]", encrypted);
+	}
+
+	sts = AutoTerminate(myMethodDesc, sts);
+
+	free(myMethodDesc);
+
+	return actualSize;
+}
+
 static void logStart(char *methodDesc)
 {
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Started");
@@ -2622,6 +2685,16 @@ extern "C" __declspec(dllexport) int __stdcall StdScapaStopTransportAgent(int id
 	return StopTransportAgent("StdScapaStopTransportAgent", id);
 }
 
+extern "C" __declspec(dllexport) int __cdecl ScapaDecrypt(char* encrypted, char* decrypted, int size)
+{
+	return Decrypt("ScapaDecrypt", encrypted, decrypted, size);
+}
+
+extern "C" __declspec(dllexport) int __cdecl StdScapaDecrypt(char* encrypted, char* decrypted, int size)
+{
+	return Decrypt("StdScapaDecrypt", encrypted, decrypted, size);
+}
+
 
 //JNI functions
 /*
@@ -3108,6 +3181,32 @@ JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_StartTransportAg
 JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_StopTransportAgent(JNIEnv * env, jclass, jint agentId)
 {
 	return StopTransportAgent("JStopTransportAgent", agentId);
+}
+
+JNIEXPORT jstring JNICALL Java_com_scapatech_bbexternal_BBexternal_Decrypt(JNIEnv * env, jclass, jstring jEncrypted)
+{
+	int bufsize = 128;
+	char* encrypted = (char*)env->GetStringUTFChars(jEncrypted, 0);
+	char* decrypted = (char*)malloc(sizeof(char) * (bufsize + 1));
+	int actualSize = 0;
+	jstring result = NULL;
+
+	memset(decrypted, 0, bufsize + 1);
+
+	while ((actualSize = Decrypt("JDecrypt", encrypted, decrypted, bufsize)) > bufsize)
+	{
+		bufsize = actualSize;
+		decrypted = (char*)realloc(decrypted, sizeof(char) * (bufsize + 1));
+		memset(decrypted, 0, bufsize + 1);
+	}
+
+	env->ReleaseStringUTFChars(jEncrypted, encrypted);
+
+	result = env->NewStringUTF(decrypted);
+
+	free(decrypted);
+
+	return result;
 }
 
 static char* bytesToHex(char* bytesdata, int fsize)

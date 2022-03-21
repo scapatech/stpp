@@ -417,6 +417,14 @@ void Replayer::ReadConfigProperty(char *methodDesc, SE_HANDLE *handle, char *nam
 	{
 		ReadConfigPropertyInteger(methodDesc, handle, name, value, &metagentPort);
 	}
+	else if (_stricmp(name, "sessionClientLaunchSynchMode") == 0) // sessionClientLaunchSynchMode
+	{
+		if (value)
+			if (_stricmp(value, "LOGIN_STORM") == 0)
+				clientLaunchSynchMode = CLIENT_LAUNCH_SYNCH_MIN;
+			else if (_stricmp(value, "ENVIRONMENT_ONLY") == 0)
+				clientLaunchSynchMode = CLIENT_LAUNCH_SYNCH_LAUNCH;
+	}
 	else		
 	{
 		logger->Log(handle, LOG_WARNING, 0, methodDesc, logData, "Unrecognised recovery config setting - '%s'. This will be ignored.", name);

@@ -159,6 +159,9 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 	sprintf(tmp, "Local\\ClientSetVerdictRespondedEvent_%4d\0", currentPID);
 	clientSetVerdictRespondedEvent = CreateEvent(NULL, FALSE, FALSE, tmp);
 
+	sprintf(tmp, "Local\\ClientDecryptRespondedEvent_%4d\0", currentPID);
+	clientDecryptRespondedEvent = CreateEvent(NULL, FALSE, FALSE, tmp);
+
 	sprintf(tmp, "Local\\ClientGetClientHostNameRespondedEvent_%4d\0", currentPID);
 	clientGetClientHostNameRespondedEvent = CreateEvent(NULL, FALSE, FALSE, tmp);
 
@@ -237,11 +240,13 @@ MetaFrameAgent::~MetaFrameAgent(void)
 	CloseHandle(clientRendezvousRespondedEvent);
 	CloseHandle(clientGetPickerRespondedEvent);
 	CloseHandle(clientSetVerdictRespondedEvent);
+	CloseHandle(clientDecryptRespondedEvent);
 	CloseHandle(clientGetClientHostNameRespondedEvent);
 	CloseHandle(clientGetClientPIDRespondedEvent);
 	CloseHandle(clientGetClientAgentIDRespondedEvent);
 	CloseHandle(clientRunClientCommandRespondedEvent);
 	CloseHandle(clientScriptStillRunningRespondedEvent);
+	
 	
 	DeleteCriticalSection(&scriptTerminationCS);
 	DeleteCriticalSection(&scriptFailureCS);

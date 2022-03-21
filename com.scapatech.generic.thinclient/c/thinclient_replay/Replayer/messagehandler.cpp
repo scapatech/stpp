@@ -478,6 +478,9 @@ int Replayer::ProcessMessage(char* callingMethod, Message* msg, SE_HANDLE *handl
 			status = ScapaGetClientAgentID(methodDesc, handle);
 			break;
 
+		case METAFRAME_AGENT_RQ_DECRYPT:
+			status = ScapaDecrypt(methodDesc, msg, handle);
+			break;
 
 		default: 
 			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Unrecognised or unsupported message type:[%d]", msg->GetType());
@@ -515,12 +518,26 @@ int Replayer::ServerStarted(char *callingMethod, Message *message, SE_HANDLE *ha
 
 					if (colonSeparator != NULL)
 					{
-						char *tmpBuffer = NULL;
-						char *tripleColonSeparator = NULL;
+						char* tmpBuffer = NULL;
+						char* tripleColonSeparator = NULL;
+
+						BOOL identitySwitched = FALSE;
+						char* oldUserName = NULL;
+						char* oldMetagentHost = NULL;
+						
+						if (logData->username != NULL && strcmp(logData->username, ""))
+						{
+							size_t len = strlen(logData->username);
+							oldUserName = (char *)realloc(oldUserName, len + 1);
+							strncpy(oldUserName, logData->username, len);
+							sprintf(oldUserName + len, "\0");
+						}
 
 						logData->username = (char *)realloc(logData->username, (colonSeparator - text) + 1);
 						strncpy(logData->username, text, colonSeparator - text);
 						sprintf(logData->username + (colonSeparator - text), "\0");
+
+						identitySwitched = oldUserName && strcmp(logData->username, oldUserName);
 
 						tmpBuffer = (char *)realloc(tmpBuffer, ((text + strlen(text)) - colonSeparator) + 1);
 						sprintf(tmpBuffer, "%s\0", colonSeparator + 1);
@@ -531,9 +548,28 @@ int Replayer::ServerStarted(char *callingMethod, Message *message, SE_HANDLE *ha
 						{
 							char *metagentLogFilePath = NULL;
 
+							if (logData->metagentHost != NULL && strcmp(logData->metagentHost, ""))
+							{
+								size_t len = strlen(logData->metagentHost);
+								oldMetagentHost = (char *)realloc(oldMetagentHost, len + 1);
+								strncpy(oldMetagentHost, logData->metagentHost, len);
+								sprintf(oldMetagentHost + len, "\0");
+							}
+
 							logData->metagentHost = (char *)realloc(logData->metagentHost, (tripleColonSeparator - tmpBuffer) + 1);
 							strncpy(logData->metagentHost, tmpBuffer, tripleColonSeparator - tmpBuffer);
 							sprintf(logData->metagentHost + (tripleColonSeparator - tmpBuffer), "\0");
+
+							if (!identitySwitched)
+								identitySwitched = oldMetagentHost != NULL && strcmp(logData->metagentHost, oldMetagentHost);
+
+							if (identitySwitched)
+							{
+								// During a login storm, its possible for a different Session-Client to connect-back than the one launched by this user.
+								// Basically, its possible, we could've just changed identity.
+
+								logger->Log(handle, LOG_WARNING, 0, methodDesc, logData, "Session swap detected - From '%s' on %s to '%s' on %s", oldUserName ? oldUserName : logData->username, oldMetagentHost ? oldMetagentHost : logData->metagentHost, logData->username, logData->metagentHost);
+							}
 
 							metagentLogFilePath = (char *)malloc(((tmpBuffer + strlen(tmpBuffer)) - tripleColonSeparator));
 							sprintf(metagentLogFilePath, "%s\0", tripleColonSeparator + 3);
@@ -556,6 +592,8 @@ int Replayer::ServerStarted(char *callingMethod, Message *message, SE_HANDLE *ha
 							sprintf(logData->metagentHost, "%s\0", tmpBuffer);
 						}
 
+						free(oldUserName);
+						free(oldMetagentHost);
 						free(tmpBuffer);
 					}
 					else
@@ -1846,6 +1884,33 @@ int Replayer::SetRuntimeVars(char *callingMethod, SE_HANDLE *handle, int autores
 	return sts;
 }
 
+int Replayer::ScapaDecrypt(char *callingMethod, Message *message, SE_HANDLE *handle)
+{
+	int sts = REPLAYER_ERROR;
+	char* encrypted = NULL;
+	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
+
+	sprintf(methodDesc, "%s::ScapaDecrypt\0", callingMethod);
+
+	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, message->UnpackMessage(handle, logger, logData, methodDesc, message->GetType(), "Z", &encrypted))) == REPLAYER_SUCCESS)
+	{
+		unsigned int sz = strlen(encrypted) + 1;
+		char* decrypted = (char*)malloc(sz);
+		int errId = 0;
+		int errMsgLen = 0;
+
+		ShOut("password", encrypted, decrypted, &sz, &errId, &errMsgLen);
+
+		sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, 0, NULL, LOG_ERROR, METAFRAME_CLIENT_RS_DECRYPT, "Z", decrypted));
+
+		free(decrypted);
+	}
+
+	free(encrypted);
+	free(methodDesc);
+	
+	return sts;
+}
 
 int Replayer::StandardResponse(char *methodDesc, Message *message, SE_HANDLE *handle, BOOL log)
 {

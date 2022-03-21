@@ -11,6 +11,7 @@
 #include "logger.hpp"
 #include "shared.hpp"
 #include "RDPChannel.h"
+#include "fileutil.hpp"
 
 #define KEY_HIVE HKEY_CURRENT_USER
 #define KEY_NAME_32BIT "Software\\Microsoft\\Terminal Server Client\\Default\\AddIns\\STPP_VC_32"

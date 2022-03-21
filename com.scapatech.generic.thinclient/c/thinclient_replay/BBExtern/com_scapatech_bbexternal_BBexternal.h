@@ -56,6 +56,8 @@ JNIEXPORT jstring JNICALL Java_com_scapatech_bbexternal_BBexternal_GetClientHost
 
 JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_GetClientPID(JNIEnv * env, jclass);
 
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_GetClientAgentID(JNIEnv * env, jclass);
+
 JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_RunClientCommand(JNIEnv * env, jclass, jstring jCmd, jboolean jWait, jint jTimeout);
 
 JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_GetNamedStateInt(JNIEnv * env, jclass, jstring jName);
@@ -65,6 +67,28 @@ JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_SetNamedStateInt
 JNIEXPORT jstring JNICALL Java_com_scapatech_bbexternal_BBexternal_GetNamedStateStr(JNIEnv * env, jclass, jstring jName);
 
 JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_SetNamedStateStr(JNIEnv * env, jclass, jstring jName, jstring jValue);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_CreateTransportAgent(JNIEnv * env, jclass);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_TransportAgentSetProperty(JNIEnv * env, jclass, jint agentId, jstring jPropName, jstring jPropValue);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_StartTransportAgent(JNIEnv * env, jclass, jint agentId, jint port);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_StopTransportAgent(JNIEnv * env, jclass, jint agentId);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfCreateCounter(JNIEnv * env, jclass, jstring jPerfobj, jstring jCounter, jint type);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfCreateInstance(JNIEnv * env, jclass, jstring jInstance);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfSampleValues(JNIEnv * env, jclass);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfUpdateCounters(JNIEnv * env, jclass);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfSetCounterValue(JNIEnv * env, jclass, jint counterId, jdouble value);
+
+JNIEXPORT jint JNICALL Java_com_scapatech_bbexternal_BBexternal_WinPerfSetInstanceValue(JNIEnv * env, jclass, jint counterId, jint instanceId, jdouble value);
+
+JNIEXPORT jstring JNICALL Java_com_scapatech_bbexternal_BBexternal_Decrypt(JNIEnv * env, jclass, jstring jEncrypted);
 
 #ifdef __cplusplus
 }

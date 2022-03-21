@@ -18,7 +18,12 @@
 #define SRVPID_REGKEY		"ServerPID"
 #define PIPENAME_REGKEY		"NamedPipe"
 
-int SetPipeName(char* methodDesc, void* se, Logger *logger, LoggerUser *logData, char shmem[], char pipeName[]);
+int SetPipeName(char* methodDesc, void* se, Logger *logger, LoggerUser *logData, char shmem[], char pipeName[], BOOL envOnly);
+
+int RegisterGlobalClient(char* methodDesc, void* se, Logger *logger, LoggerUser *logData, char shmem[], char pipeName[]);
+int GetNextGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[], char serverPID[]);
+int RemoveGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[]);
+
 int ConnectPipe(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe);
 
 BOOL ConnectClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe, int** shmem, int protocol);

@@ -492,6 +492,9 @@ int MetaFrameAgent::ProcessScriptMessage(char *methodDesc, Message *req)
 		case BBEXTERN_RQ_GETCLIENTAGENTID:
 			return ScapaGetClientAgentID(methodDesc);
 
+		case BBEXTERN_RQ_DECRYPT:
+			return ScapaDecrypt(methodDesc, req);
+
 		default:
 			Message::LogUnexpectedMessageType(logger, logData, methodDesc, req->GetType());
 			return MESSAGE_SUCCESS;
@@ -1528,6 +1531,23 @@ int MetaFrameAgent::ScapaTraceStats(char* callingMethod, Message* req)
 	return sts;
 }
 
+int MetaFrameAgent::ScapaDecrypt(char* callingMethod, Message* req)
+{
+	int sts = MESSAGE_ERROR;
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 16));
+	char* encrypted = NULL;
+
+	sprintf(methodDesc, "%s::ScapaDecrypt\0", callingMethod);
+
+	if ((sts = req->UnpackMessage(NULL, logger, logData, methodDesc, req->GetType(), "Z", &encrypted)) == MESSAGE_SUCCESS)
+		sts = ClientTransact(methodDesc, METAFRAME_CLIENT_RS_DECRYPT, clientDecryptRespondedEvent, TRANSACTION_TIMEOUT(vChannel.channelTimeout), TRANSACTION_TIMEOUT_DESC, NULL, METAFRAME_AGENT_RQ_DECRYPT, "Z", encrypted);
+
+	free(encrypted);
+	free(methodDesc);
+
+	return sts;
+}
+
 int MetaFrameAgent::ClientTransact(char* methodDesc, int responseType, HANDLE synchEvent, int timeout, char* timeoutDesc, char* payloadDesc, int requestType, char* fmt, ...)
 {
 	int sts = MESSAGE_ERROR;
@@ -1849,12 +1869,12 @@ void MetaFrameAgent::StopServiceScriptThread(char* callingMethod)
 	SetEvent(clientRendezvousRespondedEvent);
 	SetEvent(clientGetPickerRespondedEvent);
 	SetEvent(clientSetVerdictRespondedEvent);
+	SetEvent(clientDecryptRespondedEvent);
 	SetEvent(clientGetClientHostNameRespondedEvent);
 	SetEvent(clientGetClientPIDRespondedEvent);
 	SetEvent(clientGetClientAgentIDRespondedEvent);
 	SetEvent(clientRunClientCommandRespondedEvent);
 	SetEvent(clientScriptStillRunningRespondedEvent);
-
 
 	if (IsScriptRunning(3000))
 	{

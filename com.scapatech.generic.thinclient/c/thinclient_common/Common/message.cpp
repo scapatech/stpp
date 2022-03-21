@@ -1746,6 +1746,22 @@ void Message::GetMessageTypeName(int type, char *name)
 			sprintf(name, "METAFRAME_CLIENT_RS_GETCLIENTAGENTID");
 			break;
 
+		case BBEXTERN_RQ_DECRYPT:
+			sprintf(name, "BBEXTERN_RQ_DECRYPT");
+			break;
+
+		case BBEXTERN_RS_DECRYPT:
+			sprintf(name, "BBEXTERN_RS_DECRYPT");
+			break;
+
+		case METAFRAME_AGENT_RQ_DECRYPT:
+			sprintf(name, "METAFRAME_AGENT_RQ_DECRYPT");
+			break;
+
+		case METAFRAME_CLIENT_RS_DECRYPT:
+			sprintf(name, "METAFRAME_CLIENT_RS_DECRYPT");
+			break;
+
 		case BBEXTERN_NULL:
 			sprintf(name, "BBXTERN_NULL\0");
 			break;

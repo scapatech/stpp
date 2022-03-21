@@ -12,6 +12,7 @@
 #include <tchar.h>
 #include <stdio.h>
 #include "Timers.hpp"
+#include "scapaapi.h"
 
 extern "C"
 {
@@ -120,6 +121,11 @@ extern LONGLONG testStartTime;
 extern BOOL gTransientSession;
 extern CRITICAL_SECTION sendKeyCS;
 extern CRITICAL_SECTION keystrokesCS;
+
+static short CLIENT_LAUNCH_SYNCH_NONE = 0;		// Zero exclusion
+static short CLIENT_LAUNCH_SYNCH_MIN = 1;		// Min exclusion - only registering client details is serialised (aka 'login storm').
+static short CLIENT_LAUNCH_SYNCH_LAUNCH = 2;	// Launch exclusion - only session-client launch is serialised (virtual channel driver MUST inherit session-client launch environment).
+static short CLIENT_LAUNCH_SYNCH_CONNECT = 3;	// Connect exclusion (default) - the full launch-and-connect cycle is serialised.
 
 class Replayer
 {
@@ -269,6 +275,8 @@ class Replayer
 		char controlRqPipeName[128];
 		char controlRsPipeName[128];
 		char resonatorPipeName[128];
+
+		short clientLaunchSynchMode;
 
 		CRITICAL_SECTION metagentWriteSerialiserCS;
 		
@@ -420,6 +428,9 @@ class Replayer
 		
 		int ManageAgent(char *callingMethod, Message *response, SE_HANDLE *handle);
 		int TransportData(char *callingMethod, Message *response, SE_HANDLE *handle);
+
+		int ScapaDecrypt(char *callingMethod, Message *response, SE_HANDLE *handle);
+
 		void gunzip(SE_HANDLE *handle, char* methodDesc, Logger* logger, LoggerUser* logData, unsigned char* body, int size);
 
 		void SynchTransportAgentRegistry(char* methodDesc, SE_HANDLE* handle, int transportAgentId, int mode);
