@@ -274,6 +274,7 @@ public class TestComponentMultiWidget extends Composite implements IDialogSettin
 						control = new TaskBenchWidget(this, this);
 						control.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
 						((TaskBenchWidget)control).setTestComponent(testComponent, editorSettingsUniqueId);
+						((TaskBenchWidget)control).setController(cntrlr);
 						break;
 
 					case TEMPLATE_TREE_EDITOR:

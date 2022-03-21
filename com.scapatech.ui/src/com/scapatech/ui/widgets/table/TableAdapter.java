@@ -53,7 +53,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	public static final int FLOAT = 5;
 	public static final int DOUBLE = 6;	
 	public static final int COLOR = 7;	
-	public static final int CUSTOM = 8;	//the entire element is passed in
+	public static final int ENC = 8;
+	public static final int CUSTOM = 9;	//the entire element is passed in
 	
 	public static int EXTRA_COLUMN_WIDTH = 23;
 	//public static int MAX_COLUMN_WIDTH = 500;
@@ -310,6 +311,10 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				case COLOR:
 					editors[i] = new ColorCellEditor(viewer.getTable());
 					break;
+				case ENC:
+					//editors[i] = new TextCellEditor(viewer.getTable(), SWT.PASSWORD);
+					editors[i] = new TextCellEditor(viewer.getTable());
+					break;
 			}
 		}
 
@@ -411,6 +416,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				return new Boolean(viewer.getTable().getItem(getRow(element)).getChecked());
 			case COLOR:
 				return getColumnRGB(element,column);
+			case ENC:
+				return scapaDecrypt(getColumnText(element, column));
 			case CUSTOM:
 				return element;
 			default:
@@ -447,6 +454,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			case DOUBLE:
 				return true;
 			case COLOR:
+				return true;
+			case ENC:
 				return true;
 			case CUSTOM:
 				return true;
@@ -493,6 +502,10 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 					if (value != null)
 						valueChanged(((TableItem)element).getData(),column, (RGB)value);
 					break;
+				case ENC:
+					if (value != null)
+						valueChanged(((TableItem)element).getData(),column, scapaEncrypt((String)value));
+					break;
 				case CUSTOM:
 					if (value != null)
 						valueChanged(((TableItem)element).getData(),column);
@@ -505,6 +518,18 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		{
 			MessageDialog.openError(getShell(), "Cannot Update Value", "Could not change " + property + " value.\n\n" + e.getClass().getName() + "\n" + e.getMessage());
 		}
+	}
+	
+	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
+	
+	protected String scapaEncrypt(String plainText)
+	{
+		return plainText;
+	}
+	
+	protected String scapaDecrypt(String encrypted)
+	{
+		return encrypted;
 	}
 	
 	public void valueChanged(Object element, int column, String newValue) throws InvalidTableValueException

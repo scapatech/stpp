@@ -3,7 +3,6 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 import java.util.ArrayList;
 
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -18,6 +17,8 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIn;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIntent;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -241,12 +242,15 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 			return false;
 		else
 		{
-			if (getColumn(property) == VALUE_COLUMN)
+			if (super.canModify(element, property))
 			{
-				return ((TEMIntent)element).getVariantValue(index) != null;
+				if (getColumn(property) == VALUE_COLUMN)
+					return ((TEMIntent)element).getVariantValue(index) != null;
+
+				return true;
 			}
-			return super.canModify(element, property);
 		}
+		return false;
 	}
 	
 	public int getColumnType(Object element, int column)
@@ -266,6 +270,8 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					{
 						return LABEL;
 					}
+					break;
+					
 				case TYPE_COLUMN:
 					if (intent instanceof TEMIn || intent instanceof TEMOut)
 					{
@@ -275,10 +281,24 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					{
 						return LABEL;
 					}
+					break;
+					
 				case PARAMETER_COLUMN:
 					return CHOICE;
+
 				case VALUE_COLUMN:
+					if (intent instanceof TEMIn)
+					{
+						TEMParameter p;
+						
+						if (((TEMIn)intent).getData().getType().equalsIgnoreCase("SCAPA_ENCRYPTED"))
+							return ENC;
+						
+						if ((p = intent.getParameter()) != null && p.getType().equalsIgnoreCase("SCAPA_ENCRYPTED"))
+							return ENC;
+					}
 					return TEXT;
+
 				default:
 					return LABEL;
 			}
@@ -293,8 +313,10 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		if (column == VALUE_COLUMN)
 		{
 			String value = ((TEMIntent)element).getVariantValue(index);
-			if (value == null) return "";
-			return value;
+			if (value == null)
+				return "";
+			
+			return columnTypes[column] == ENC ? scapaDecrypt(value): value;
 		}
 		else
 		{
@@ -302,6 +324,47 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		}
 	}
 	
+	protected String scapaEncrypt(String plainText)
+	{
+		if (editor != null && editor.getScapaTreeSection() != null)
+		{
+			ScapaJapiController cntrlr = editor.getScapaTreeSection().getController();
+			if (cntrlr != null)
+			{
+				try
+				{
+					return cntrlr.encrypt(plainText);
+				}
+				catch (ScapaJapiException e)
+				{
+					
+				}
+			}
+		}
+
+		return plainText;
+	}
+	
+	protected String scapaDecrypt(String encrypted)
+	{
+		if (editor != null && editor.getScapaTreeSection() != null)
+		{
+			ScapaJapiController cntrlr = editor.getScapaTreeSection().getController();
+			if (cntrlr != null)
+			{
+				try
+				{
+					return cntrlr.decrypt(encrypted);
+				}
+				catch (ScapaJapiException e)
+				{
+					
+				}
+			}
+		}
+
+		return encrypted;
+	}
 	
 	public void valueChanged(Object element, int column, String newValue)
 	{

@@ -60,7 +60,7 @@ public class TEMApiCall extends TEMExecuteChild
 		String [][] callData = app.getCallData(procedure);
 		
 		for (int i=0; i<callData[0].length; i++)
-			datas.add(new TEMData(this, callData[0][i], callData[1][i], callData[2][i], callData[3][i], callData[4][i]));
+			datas.add(new TEMData(this, callData[0][i], callData[1][i], callData[2][i], callData[3][i], callData[4][i], callData[5][i]));
 	}
 	
 	public void refreshFromConnector() throws TEMInvalidTestException
@@ -105,7 +105,7 @@ public class TEMApiCall extends TEMExecuteChild
 		for (int i=0; i<dataNodesCount; i++)
 		{
 			if (i < callData[0].length)
-				datas.add(new TEMData(this, (Element)dataNodes.item(i), callData[0][i], callData[1][i], callData[2][i], callData[3][i], callData[4][i]));
+				datas.add(new TEMData(this, (Element)dataNodes.item(i), callData[0][i], callData[1][i], callData[2][i], callData[3][i], callData[4][i], callData[5][i]));
 			else
 				datas.add(new TEMData(this, (Element)dataNodes.item(i)));
 		}

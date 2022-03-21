@@ -603,6 +603,7 @@
 		<parameter>"ThinClient_CLIENT"</parameter>
 		<parameter>"ThinClient_USER"</parameter>
 		<parameter>"ThinClient_PASSWORD"</parameter>
+		<parameter>"SCAPA_ENCRYPTED"</parameter>
 		<parameter>"ThinClient_KEYSTROKES"</parameter>
 		<parameter>"HTTP_CLIENT"</parameter>
 		<parameter>HTTP_1_1_CLIENT</parameter>
@@ -644,6 +645,9 @@
 </complex>
 
 <complex alias="ThinClient_PASSWORD" base="string" password="yes">
+</complex>
+
+<complex alias="SCAPA_ENCRYPTED" base="string">
 </complex>
 
 <complex alias="ThinClient_KEYSTROKES" base="string">

@@ -13,6 +13,7 @@ import org.eclipse.swt.widgets.Shell;
 import com.scapatech.controller.testeditmodel.TEMElement;
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.search.TEMSearchProperty;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.widgets.taskbench.generic.search.ScapaSearchDialog;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.InvokerAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.mediator.EclipseDisplayer;
@@ -60,6 +61,8 @@ public interface ScapaTreeSection
 	public void setDistributionPollerReconfigured();
 
 	public void usurpDistributionPoller();
+	
+	public ScapaJapiController getController();
 }
 
 

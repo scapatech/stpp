@@ -3582,11 +3582,11 @@ public class Application
         {
         	if (arguments == null)
         	{
-        		return new String[5][0];
+        		return new String[6][0];
         	}
         	else
         	{
-	        	String [][] callData = new String[5][arguments.length];
+	        	String [][] callData = new String[6][arguments.length];
 
 	        	for (int i=0; i<arguments.length; i++)
 	        	{
@@ -3595,6 +3595,7 @@ public class Application
 	        		callData[2][i] = arguments[i].getDescription();
 	        		callData[3][i] = arguments[i].getPresentationIntent();
 	        		callData[4][i] = arguments[i].getName();
+	        		callData[5][i] = arguments[i].getIsPassword();
 	        	}
 
         		return callData;
@@ -4119,6 +4120,8 @@ public class Application
 
         // Argument name - value of 'type' attribute
         String type;
+        
+        String isPassword;
 
         String description = "No argument description found in application document";
         
@@ -4147,7 +4150,9 @@ public class Application
             	presentationIntent = intent;
             
             type = Application.getAttributeValue(element, "type");
-
+            
+            isPassword =  Application.getAttributeValue(element, "password");
+            
 			try
 			{
 				DescribeElement desc = (DescribeElement)element.getElementsByTagName("describe").get(0);
@@ -4275,6 +4280,11 @@ public class Application
 			}
 			
 			return typeDesc;
+        }
+        
+        public String getIsPassword()
+        {
+        	return isPassword;
         }
 
 		/**

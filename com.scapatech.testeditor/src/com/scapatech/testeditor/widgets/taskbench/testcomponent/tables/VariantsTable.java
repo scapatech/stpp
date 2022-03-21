@@ -10,6 +10,8 @@ import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElement;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
@@ -44,7 +46,7 @@ public class VariantsTable extends TableAdapter
 		for (int i=1; i<names.length; i++)
 		{
 			names[i] = ((TEMParameter)parameters.get(i-1)).getName();
-			types[i] = TEXT;
+			types[i] = ((TEMParameter)parameters.get(i-1)).getType().equalsIgnoreCase("SCAPA_ENCRYPTED") ? ENC : TEXT;
 		} 
 		setColumnNames(names);			
 		setColumnTypes(types);
@@ -187,7 +189,10 @@ public class VariantsTable extends TableAdapter
 		
 		try
 		{
-			return ((TEMParameterChild)((TEMParameter)parameters.get(column - 1)).getVariants().get(((Integer)element).intValue())).getValue();
+			String value = ((TEMParameterChild)((TEMParameter)parameters.get(column - 1)).getVariants().get(((Integer)element).intValue())).getValue();
+			if (value == null)
+				return "";
+			return columnTypes[column] == ENC ? scapaDecrypt(value): value;
 		}
 		catch (IndexOutOfBoundsException e)
 		{
@@ -216,5 +221,50 @@ public class VariantsTable extends TableAdapter
 			}
 		}
 	}
+	
+	protected String scapaEncrypt(String plainText)
+	{
+		if (section != null)
+		{
+			ScapaJapiController cntrlr = section.getController();
+
+			if (cntrlr != null)
+			{
+				try
+				{
+					return cntrlr.encrypt(plainText);
+				}
+				catch (ScapaJapiException e)
+				{
+					
+				}
+			}
+		}
+
+		return plainText;
+	}
+	
+	protected String scapaDecrypt(String encrypted)
+	{
+		if (section != null)
+		{
+			ScapaJapiController cntrlr = section.getController();
+			
+			if (cntrlr != null)
+			{
+				try
+				{
+					return cntrlr.decrypt(encrypted);
+				}
+				catch (ScapaJapiException e)
+				{
+					
+				}
+			}
+		}
+
+		return encrypted;
+	}
+
 }
 

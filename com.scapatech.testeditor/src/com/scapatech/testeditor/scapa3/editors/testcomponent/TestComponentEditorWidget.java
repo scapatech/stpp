@@ -69,6 +69,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.TEMWait;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMApiCall;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.dirtiable.IDirtiable;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
@@ -244,6 +245,11 @@ public class TestComponentEditorWidget extends Composite implements ScapaTreeSec
 	public TEMTestComponent getTestComponent()
 	{
 		return testComponent;
+	}
+	
+	public ScapaJapiController getController()
+	{
+		return null;
 	}
 	
 	public void markDirty()

@@ -30,9 +30,10 @@ public class TEMData extends TEMTestComponentElement
 	String argument		= "";
 	String description	= DEFAULT_DATA_DESCRIPTION;
 	
-	String typeApp		= "";	
-	int	intentApp		= IN;
-	String nameApp		= "";
+	String typeApp			= "";	
+	int	intentApp			= IN;
+	String nameApp			= "";
+	boolean isPasswordApp	= false;
 	
 	TEMIn in;
 	TEMOut out;
@@ -54,7 +55,7 @@ public class TEMData extends TEMTestComponentElement
 		setDomElement(element);
 	}
 	
-	public TEMData(TEMElement parent, String typeApp, String intentApp, String description, String presentationIntentApp, String nameApp)
+	public TEMData(TEMElement parent, String typeApp, String intentApp, String description, String presentationIntentApp, String nameApp, String isPasswordApp)
 	{
 		super(parent);
 		
@@ -64,11 +65,12 @@ public class TEMData extends TEMTestComponentElement
 		this.intentApp = getIntentCode(intentApp);
 		this.presentationIntentApp = getIntentCode(presentationIntentApp);
 		this.nameApp = nameApp;
+		this.isPasswordApp = isPasswordApp.equalsIgnoreCase("yes") || isPasswordApp.equalsIgnoreCase("true");
 		
 		switch (this.intentApp)
 		{
 			case IN:
-				in = new TEMIn(this, this.presentationIntentApp);
+				in = new TEMIn(this, this.presentationIntentApp, this.isPasswordApp);
 				break;
 			case OUT:
 				out = new TEMOut(this);
@@ -82,9 +84,9 @@ public class TEMData extends TEMTestComponentElement
 		this.description = description;
 	}
 
-	public TEMData(TEMElement parent, Element element, String typeApp, String intentApp, String description, String presentationIntentApp, String nameApp) throws DocumentHelperException, TEMInvalidTestException
+	public TEMData(TEMElement parent, Element element, String typeApp, String intentApp, String description, String presentationIntentApp, String nameApp, String isPasswordApp) throws DocumentHelperException, TEMInvalidTestException
 	{
-		this(parent, typeApp, intentApp, description, presentationIntentApp, nameApp);
+		this(parent, typeApp, intentApp, description, presentationIntentApp, nameApp, isPasswordApp);
 		setDomElement(element);
 	}
 	
@@ -255,6 +257,11 @@ public class TEMData extends TEMTestComponentElement
 	public boolean isExtra()
 	{
 		return isExtra;
+	}
+	
+	public boolean isPassword()
+	{
+		return this.isPasswordApp;
 	}
 	
 	public void setName(String name)

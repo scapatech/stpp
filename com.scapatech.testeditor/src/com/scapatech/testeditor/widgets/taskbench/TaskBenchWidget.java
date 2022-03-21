@@ -71,6 +71,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.TEMWait;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMApiCall;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteLabels;
 import com.scapatech.testeditor.models.dirtiable.IEdit;
@@ -152,6 +153,8 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 	transient SearchAction 		searchAction = null;
 	transient ImportTaskAction 	importAction = null;
 	transient ExportTaskAction 	exportAction = null;
+	
+	ScapaJapiController cntrlr = null;
 	
 	public TaskBenchWidget(Composite parent)
 	{
@@ -378,6 +381,16 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 		return testComponent;
 	}
 	
+	public void setController(ScapaJapiController cntrlr)
+	{
+		this.cntrlr = cntrlr;
+	}
+	
+	public ScapaJapiController getController()
+	{
+		return cntrlr;
+	}
+
 	public void markDirty()
 	{
 		if (parentEditor != null)

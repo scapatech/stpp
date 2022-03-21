@@ -9,16 +9,18 @@ import com.scapatech.utils.document.DocumentHelperException;
 public class TEMIn extends TEMIntent
 {
 	int presentationIntent = TEMData.IN;	// This is most definitely an 'In' Intent, however, we may wish to present it as an 'Out' in the UI 
+	boolean isPassword = false;
 	
 	public TEMIn(TEMElement parent)
 	{
-		this(parent, TEMData.IN);
+		this(parent, TEMData.IN, false);
 	}
 	
-	public TEMIn(TEMElement parent, int presentationIntent)
+	public TEMIn(TEMElement parent, int presentationIntent, boolean isPassword)
 	{
 		super(parent);
 		this.presentationIntent = presentationIntent;
+		this.isPassword = isPassword;
 	}
 
 	public TEMIn(TEMElement parent, Element element) throws DocumentHelperException, TEMInvalidTestException
@@ -36,6 +38,11 @@ public class TEMIn extends TEMIntent
 	public int getPresentationIntent()
 	{
 		return presentationIntent;
+	}
+	
+	public boolean getIsPassword()
+	{
+		return isPassword;
 	}
 	
 	public String getDomNodeName()
