@@ -114,7 +114,7 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 
 	logData = new LoggerUser;
 	logger = new Logger();
-	logger->initialise(logData, "Scapa_ICAChannel", Logger::GetEnvironmentLogLevel("SCAPA_VCD_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, logData, "Scapa_ICAChannel", "SCAPA_VCD_LOGLEVEL", LOG_ERROR);
 
 	connected = ConnectClient(methodDesc, NULL, logger, logData, &clientPipe, &shmem, PROTOCOL_ICA);
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "%sScapa client (test engine) detected.", connected?"":"No ");

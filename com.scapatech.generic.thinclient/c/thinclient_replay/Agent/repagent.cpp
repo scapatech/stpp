@@ -30,7 +30,7 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 
 	logger = new Logger();
 	logData = new LoggerUser;
-	logger->initialise(logData, "Scapa_Metagent", Logger::GetEnvironmentLogLevel("SCAPA_METAGENT_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, logData, "Scapa_Metagent", "SCAPA_METAGENT_LOGLEVEL", LOG_ERROR);
 	logData->protocol = (char*)realloc(logData->protocol, sizeof(char) * (strlen(CONNECTION_TYPE_UNK_STR) + 1));
 	sprintf(logData->protocol, "%s\0", CONNECTION_TYPE_UNK_STR);
 

@@ -3,6 +3,8 @@
 #include <sys/stat.h>
 
 BOOL fileExists(const char* filePath);
+int GetRegistryLogLevel(HKEY key, char* path, char *name, BOOL x64);
+int parseLogLevel(char *logLevelStr);
 
 Logger::Logger(void)
 {
@@ -34,12 +36,10 @@ Logger::~Logger(void)
 	DeleteCriticalSection(&criticalSection);
 }
 
-void Logger::initialise(LoggerUser *logData, char* fileName, int logLevel)
+void Logger::initialise(char* methodDesc, LoggerUser *logData, char* fileName, char* logLevelControlName, int defaultLogLevel)
 {
 	char loggerFileName[128];
 	SYSTEMTIME localTime;
-	unsigned long userNameLen = UNLEN;
-	char userName[UNLEN + 1];
 
 	GetLocalTime(&localTime);
 	sprintf(loggerFileName, "%s_%04d-%02d-%02d_%02d-%02d-%02d-%03d_P%d.log\0", fileName, localTime.wYear, localTime.wMonth, localTime.wDay, localTime.wHour, localTime.wMinute, localTime.wSecond, localTime.wMilliseconds, GetCurrentProcessId());
@@ -47,14 +47,67 @@ void Logger::initialise(LoggerUser *logData, char* fileName, int logLevel)
 
 	if (logData)
 	{
+		unsigned long userNameLen = UNLEN;
+		char userName[UNLEN + 1];
+		char logLevelSourceDesc[256];
+
 		initialise(logData);
-		
-		logData->logLevel = logLevel;
 
 		if (GetUserName(userName, &userNameLen) != 0)
 		{
 			logData->username = (char *)malloc(sizeof(char) * (userNameLen + 1));
 			sprintf(logData->username, "%s\0", userName);
+		}
+
+		logData->logLevel = -1;
+
+		if ((logData->logLevel = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, logLevelControlName, TRUE)) < 0)	// HKCU 64bit
+		{
+			if ((logData->logLevel = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, logLevelControlName, FALSE)) < 0)	// HKCU 32bit
+			{
+				if ((logData->logLevel = GetRegistryLogLevel(HKEY_LOCAL_MACHINE, SCAPA_LOGGING_REGKEY, logLevelControlName, TRUE)) < 0)	// HKLM 64bit
+				{
+					if ((logData->logLevel = GetRegistryLogLevel(HKEY_LOCAL_MACHINE, SCAPA_LOGGING_REGKEY, logLevelControlName, FALSE)) < 0)	// HKLM 32bit
+					{
+						DWORD result = 0;
+						char envLogLevel[16];
+
+						memset(envLogLevel, 0, 16);
+
+						result = GetEnvironmentVariable(logLevelControlName, envLogLevel, 16);
+
+						if (result > 0 && result < 16)
+						{
+							logData->logLevel = parseLogLevel(envLogLevel);
+							sprintf(logLevelSourceDesc, "from environment variable '%s'", logLevelControlName);
+						}
+						else
+						{
+							logData->logLevel = defaultLogLevel;
+							sprintf(logLevelSourceDesc, "default");
+						}
+					}
+					else
+						sprintf(logLevelSourceDesc, "from 32bit registry value '%s\\%s\\%s'", "HKEY_LOCAL_MACHINE", SCAPA_LOGGING_REGKEY, logLevelControlName);
+				}
+				else
+					sprintf(logLevelSourceDesc, "from 64bit registry value '%s\\%s\\%s'", "HKEY_LOCAL_MACHINE", SCAPA_LOGGING_REGKEY, logLevelControlName);
+			}
+			else
+				sprintf(logLevelSourceDesc, "from 32bit registry value '%s\\%s\\%s'", "HKEY_CURRENT_USER", SCAPA_LOGGING_REGKEY, logLevelControlName);
+		}
+		else
+			sprintf(logLevelSourceDesc, "from 64bit registry value '%s\\%s\\%s'", "HKEY_CURRENT_USER", SCAPA_LOGGING_REGKEY, logLevelControlName);
+
+		if (logData->logLevel < 0)
+			logData->logLevel = defaultLogLevel;
+
+		if (logData->logLevel >= LOG_INFO)
+		{
+			int errId = 0;
+			int errMsgLen = 0;
+
+			Log(NULL, LOG_INFO, 0, methodDesc, logData, "Startup-LogLevel: %d '%s' (%s)", logData->logLevel, GetLogLevelDesc(logData->logLevel), logLevelSourceDesc);
 		}
 	}
 }
@@ -112,33 +165,57 @@ void Logger::finalise(LoggerUser *logData)
 		logData->domain = NULL;
 		logData->broker = NULL;
 		logData->metagentHost = NULL;
-
-
 	}
 }
 
-int Logger::GetEnvironmentLogLevel(char* envarname, int logLevelIn)
+int parseLogLevel(char *logLevelStr)
 {
-	int logLevel = logLevelIn;
-	char envLogLevel[16];
-	DWORD result = 0;
+	int logLevel = -1;
 
-	memset(envLogLevel, 0, 16);
-
-	result = GetEnvironmentVariable(envarname, envLogLevel, 16);
-
-	if(result > 0 && result < 16)
+	if (logLevelStr && strcmp(logLevelStr, ""))
 	{
-		if (strstr(envLogLevel, "DEBUG") || strstr(envLogLevel, "debug") || atoi(envLogLevel) >= LOG_DEBUG)
-			logLevel = LOG_DEBUG;
-		else if (strstr(envLogLevel, "VERBOSE") || strstr(envLogLevel, "verbose") || atoi(envLogLevel) == LOG_VERBOSE)
-			logLevel = LOG_VERBOSE;
-		else if (strstr(envLogLevel, "INFO") || strstr(envLogLevel, "info") || atoi(envLogLevel) == LOG_INFO)
-			logLevel = LOG_INFO;
-		else if (strstr(envLogLevel, "WARNING") || strstr(envLogLevel, "warning") || atoi(envLogLevel) == LOG_WARNING)
-			logLevel = LOG_WARNING;
-		else if (strstr(envLogLevel, "ERROR") || strstr(envLogLevel, "error") || atoi(envLogLevel) == LOG_ERROR)
+		if (strcmp(logLevelStr, "0") == 0)	// Zero is a special case because we can't rely on atoi() to parse zero (atoi returns 0 for any string it can't parse as a number).
 			logLevel = LOG_ERROR;
+		else
+		{
+			if (strstr(logLevelStr, "DEBUG") || strstr(logLevelStr, "debug") || atoi(logLevelStr) >= LOG_DEBUG)
+				logLevel = LOG_DEBUG;
+			else if (strstr(logLevelStr, "VERBOSE") || strstr(logLevelStr, "verbose") || atoi(logLevelStr) == LOG_VERBOSE)
+				logLevel = LOG_VERBOSE;
+			else if (strstr(logLevelStr, "INFO") || strstr(logLevelStr, "info") || atoi(logLevelStr) == LOG_INFO)
+				logLevel = LOG_INFO;
+			else if (strstr(logLevelStr, "WARNING") || strstr(logLevelStr, "warning") || atoi(logLevelStr) == LOG_WARNING)
+				logLevel = LOG_WARNING;
+			else if (strstr(logLevelStr, "ERROR") || strstr(logLevelStr, "error"))
+				logLevel = LOG_ERROR;
+		}
+	}
+
+	return logLevel;
+}
+
+int GetRegistryLogLevel(HKEY key, char* path, char *name, BOOL x64)
+{
+	int logLevel = -1;
+	HKEY hkScapa = NULL;
+	DWORD result = ERROR_SUCCESS;
+
+	if (x64)
+		result = RegOpenKeyEx(key, path, 0, KEY_READ | KEY_WOW64_64KEY, &hkScapa);
+	else
+		result = RegOpenKeyEx(key, path, 0, KEY_READ | KEY_WOW64_32KEY, &hkScapa);
+
+	if (result == ERROR_SUCCESS)
+	{
+		DWORD sz = 16;
+		char val[16];
+
+		memset(val, 0, sz);
+
+		if (RegQueryValueEx(hkScapa, name, NULL, NULL, (LPBYTE)val, &sz) == ERROR_SUCCESS)
+			logLevel = parseLogLevel(val);
+
+		RegCloseKey(hkScapa);
 	}
 
 	return logLevel;

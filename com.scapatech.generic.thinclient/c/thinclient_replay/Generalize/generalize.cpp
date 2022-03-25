@@ -56,7 +56,7 @@ int LoadGenFiles(char *genFiles)
 	LoggerUser logData;
 	Logger *logger = new Logger();
 
-	logger->initialise(&logData, "Scapa_Generalize", Logger::GetEnvironmentLogLevel("SCAPA_GENERALIZE_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, &logData, "Scapa_Generalize", "SCAPA_GENERALIZE_LOGLEVEL", LOG_ERROR);
 
 	if (generalize)
 		delete [] generalize;

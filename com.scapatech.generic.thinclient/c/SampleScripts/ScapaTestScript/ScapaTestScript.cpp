@@ -113,7 +113,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	logData = new LoggerUser;
 
 	logger = new Logger();
-	logger->initialise(logData, "ScapaTestScript", Logger::GetEnvironmentLogLevel("SCAPATESTSCRIPT_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, logData, "ScapaTestScript", "SCAPATESTSCRIPT_LOGLEVEL", LOG_ERROR);
 
 	for (i=1; i<__argc; i++)
 	{
@@ -194,7 +194,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		}
 	}
 
-	logData->logLevel = LOG_INFO;
+	//logData->logLevel = LOG_INFO;
 
 	if (title == NULL || strlen(title) == 0)
 	{
@@ -237,7 +237,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	return 0;
 }
 
-void run()
+void run_decryption()
 {
 	int rtn = 0;
 
@@ -249,13 +249,17 @@ void run()
 		{
 			char msg[32];
 
-			MessageBox(NULL, "Wibble", "Wobble", MB_OK);
+			rtn = ScapaDecrypt("elbbiW", msg, 32);
 
-			rtn = ScapaTimer("Wibble", "abort");
+			MessageBox(NULL, msg, "Deeecrypted", MB_OK);
+
+			//rtn = ScapaTimer("Wibble", "abort");
 			
-			sprintf(msg, "Abort=%d", rtn);
+			//sprintf(msg, "Abort=%d", rtn);
 
 			ScapaMsg(msg);
+
+			ScapaTimer("Wibble", "finish");
 		}
 
 		/*
@@ -273,7 +277,7 @@ void run()
 	ScapaFinish(rtn);
 }
 
-void rune()
+void run()
 {
 	int rtn = 0;
 	char methodDesc [] = "ScapaTestScript.run()";

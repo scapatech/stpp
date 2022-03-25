@@ -68,7 +68,7 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDL
 		sprintf(methodDesc, "SE_ComponentInitialiseProcedure()\0");
 
 	logger = new Logger();
-	logger->initialise(&nullData, "Scapa_ThinClient", Logger::GetEnvironmentLogLevel("SCAPA_THINCLIENT_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, &nullData, "Scapa_ThinClient", "SCAPA_THINCLIENT_LOGLEVEL", LOG_ERROR);
 
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, &nullData, "Started");
 

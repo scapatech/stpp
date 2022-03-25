@@ -23,7 +23,7 @@ DWORD Replayer::TCPChannel()
 
 	tcpvcLogger = new Logger();
 	tcpvcLogData = new LoggerUser;
-	tcpvcLogger->initialise(tcpvcLogData, "Scapa_TCPChannel", Logger::GetEnvironmentLogLevel("SCAPA_VCD_LOGLEVEL", DEFAULT_LOG_LEVEL));
+	tcpvcLogger->initialise(methodDesc, tcpvcLogData, "Scapa_TCPChannel", "SCAPA_VCD_LOGLEVEL", DEFAULT_LOG_LEVEL);
 
 	if ((tcpChannelConnected = ConnectClient(methodDesc, NULL, tcpvcLogger, tcpvcLogData, &hTCPClientControlRqPipe, &shmem, PROTOCOL_TCP)))
 	{

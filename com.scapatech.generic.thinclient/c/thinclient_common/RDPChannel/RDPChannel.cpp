@@ -62,7 +62,7 @@ BOOL VCAPITYPE VirtualChannelEntry(PCHANNEL_ENTRY_POINTS pEntryPoints)
 
 	logData = new LoggerUser;
 	logger = new Logger();
-	logger->initialise(logData, "Scapa_RDPChannel", Logger::GetEnvironmentLogLevel("SCAPA_VCD_LOGLEVEL", LOG_ERROR));
+	logger->initialise(methodDesc, logData, "Scapa_RDPChannel", "SCAPA_VCD_LOGLEVEL", LOG_ERROR);
 
 #ifdef X64
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Started (64bit)");

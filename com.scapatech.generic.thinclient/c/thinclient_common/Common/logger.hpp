@@ -19,6 +19,8 @@ extern "C"
 }
 #endif
 
+#define SCAPA_LOGGING_REGKEY	"SOFTWARE\\Scapa\\Logging"
+
 class Logger
 {
 	private:
@@ -35,10 +37,9 @@ class Logger
 		Logger(void);
 		~Logger(void);
 
-		void initialise(LoggerUser *logData, char* fileName, int logLevel);
+		void initialise(char* methodDesc, LoggerUser *logData, char* fileName, char* logLevelControlName, int defaultLogLevel);
 		void initialise(LoggerUser *logData);
 		void finalise(LoggerUser *logData);
-		static int GetEnvironmentLogLevel(char* envarname, int logLevelIn);
 		void SetInteractive(BOOL interactive);
 		char *GetLogFilePath();
 		void SetLogFilePath(char *file);

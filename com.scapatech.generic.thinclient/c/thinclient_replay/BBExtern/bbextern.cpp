@@ -88,7 +88,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 			logData = new LoggerUser;
 			logger = new Logger();
-			logger->initialise(logData, "Scapa_BBExternal", Logger::GetEnvironmentLogLevel("SCAPA_BBEXTERNAL_LOGLEVEL", LOG_ERROR));
+			logger->initialise(methodDesc, logData, "Scapa_BBExternal", "SCAPA_BBEXTERNAL_LOGLEVEL", LOG_ERROR);
 
 			if((logData->metagentHost = (char *)realloc(logData->metagentHost, sizeof(char) * ((int)sz + 1))) != NULL)
 				GetComputerName(logData->metagentHost, &sz);
@@ -2088,8 +2088,6 @@ static int Decrypt(char *methodDesc, char* encrypted, char* decrypted, int size)
 	sprintf(myMethodDesc, "%s('%s')\0", methodDesc, encrypted);
 
 	logStart(methodDesc);
-
-	logger->Log(NULL, LOG_ERROR, 0, myMethodDesc, logData, "I'm doing it. I'm doing it now!");
 
 	if (frameworked)
 	{
