@@ -2,6 +2,8 @@
 
 static CRITICAL_SECTION criticalSection;
 
+#define SCAPA_LOGGING_REGKEY	"SOFTWARE\\Scapa\\Logging"
+
 Logger::Logger(void)
 {
 	DWORD  computerNameCharCount = MAX_COMPUTERNAME_LENGTH + 1;
@@ -129,6 +131,135 @@ void Logger::SetLogFile(const char *logFile, BOOL deleteFile)
 char * Logger::GetLogFile()
 {
 	return (char*)file;
+}
+
+int parseLogLevel(char *logLevelStr)
+{
+	int logLevel = -1;
+
+	if (logLevelStr && strcmp(logLevelStr, ""))
+	{
+		if (strcmp(logLevelStr, "0") == 0)	// Zero is a special case because we can't rely on atoi() to parse zero (atoi returns 0 for any string it can't parse as a number).
+			logLevel = LOG_ERROR;
+		else
+		{
+			if (strstr(logLevelStr, "DEBUG") || strstr(logLevelStr, "debug") || atoi(logLevelStr) >= LOG_DEBUG)
+				logLevel = LOG_DEBUG;
+			else if (strstr(logLevelStr, "VERBOSE") || strstr(logLevelStr, "verbose") || atoi(logLevelStr) == LOG_VERBOSE)
+				logLevel = LOG_VERBOSE;
+			else if (strstr(logLevelStr, "INFO") || strstr(logLevelStr, "info") || atoi(logLevelStr) == LOG_INFO)
+				logLevel = LOG_INFO;
+			else if (strstr(logLevelStr, "WARNING") || strstr(logLevelStr, "warning") || atoi(logLevelStr) == LOG_WARNING)
+				logLevel = LOG_WARNING;
+			else if (strstr(logLevelStr, "ERROR") || strstr(logLevelStr, "error"))
+				logLevel = LOG_ERROR;
+		}
+	}
+
+	return logLevel;
+}
+
+char* GetLogLevelDesc(int logLevel)
+{
+	switch (logLevel)
+	{
+	case LOG_ERROR:
+		return "error";
+	case LOG_WARNING:
+		return "warning";
+	case LOG_INFO:
+		return "info";
+	case LOG_VERBOSE:
+		return "verbose";
+	default:
+		return "debug";
+	}
+}
+
+
+int GetRegistryLogLevel(HKEY key, char* path, char *name, BOOL x64)
+{
+	int logLevel = -1;
+	HKEY hkScapa = NULL;
+	DWORD result = ERROR_SUCCESS;
+
+	if (x64)
+		result = RegOpenKeyEx(key, path, 0, KEY_READ | KEY_WOW64_64KEY, &hkScapa);
+	else
+		result = RegOpenKeyEx(key, path, 0, KEY_READ | KEY_WOW64_32KEY, &hkScapa);
+
+	if (result == ERROR_SUCCESS)
+	{
+		DWORD sz = 16;
+		char val[16];
+
+		memset(val, 0, sz);
+
+		if ((result = RegQueryValueEx(hkScapa, name, NULL, NULL, (LPBYTE)val, &sz)) == ERROR_SUCCESS)
+			logLevel = parseLogLevel(val);
+
+		RegCloseKey(hkScapa);
+	}
+
+	return logLevel;
+}
+
+void Logger::InitLogLevel(char* methodDesc)
+{
+	char* name = "SCAPA_API_LOGLEVEL";
+	char logLevelSourceDesc[256];
+	
+	level = -1;
+
+	// We check 4 different registry locations in total.
+	// All 4 have the same key-path and name, but we look in both the HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE hives for each. Plus we check both the 64bit and 32bit hive for each. 
+	
+	if ((level = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, name, TRUE)) < 0)
+	{
+		if ((level = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, name, FALSE)) < 0)
+		{
+			if ((level = GetRegistryLogLevel(HKEY_LOCAL_MACHINE, SCAPA_LOGGING_REGKEY, name, TRUE)) < 0)
+			{
+				if ((level = GetRegistryLogLevel(HKEY_LOCAL_MACHINE, SCAPA_LOGGING_REGKEY, name, TRUE)) < 0)
+				{
+					// Nothing valid found in any of the 4 registry locations, so finally we check the environment
+
+					DWORD result = 0;
+					char envLogLevel[16];
+					int errId = 0;
+					int errMsgLen = 0;
+
+					memset(envLogLevel, 0, 16);
+
+					result = GetEnvironmentVariable(name, envLogLevel, 16);
+
+					if (result > 0 && result < 16 && (level = parseLogLevel(envLogLevel)) >= 0)
+						sprintf(logLevelSourceDesc, "from environment variable '%s'", name);
+					else
+					{
+						level = LOG_WARNING;
+						sprintf(logLevelSourceDesc, "default");
+					}
+				}
+				else
+					sprintf(logLevelSourceDesc, "from 32bit registry value '%s\\%s\\%s'", "HKEY_LOCAL_MACHINE", SCAPA_LOGGING_REGKEY, name);
+			}
+			else
+				sprintf(logLevelSourceDesc, "from 64bit registry value '%s\\%s\\%s'", "HKEY_LOCAL_MACHINE", SCAPA_LOGGING_REGKEY, name);
+		}
+		else
+			sprintf(logLevelSourceDesc, "from 32bit registry value '%s\\%s\\%s'", "HKEY_CURRENT_USER", SCAPA_LOGGING_REGKEY, name);
+	}
+	else
+		sprintf(logLevelSourceDesc, "from 64bit registry value '%s\\%s\\%s'", "HKEY_CURRENT_USER", SCAPA_LOGGING_REGKEY, name);
+
+	if (level >= LOG_INFO)
+	{
+		int errId = 0;
+		int errMsgLen = 0;
+
+		Log(NULL, LOG_INFO, 0, 0, &errId, &errMsgLen, methodDesc, "Startup-LogLevel: %d '%s', (%s)", level, GetLogLevelDesc(level), logLevelSourceDesc);
+	}
 }
 
 char *escapePercent(char *nocoded)

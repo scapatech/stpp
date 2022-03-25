@@ -767,6 +767,7 @@ class Logger
 		Logger(void);
 		~Logger(void);
 
+		void	InitLogLevel(char* methodDesc);
 		void	SetLogLevel(int level);
 		void	SetLogFile(const char *logFile, BOOL deleteFile);
 		void	SetLogArgMaxLen(int maxLen);

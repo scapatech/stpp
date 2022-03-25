@@ -69,7 +69,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 			logger = new Logger();
 			logger->SetLogFile(loggerFileName, TRUE);
-			//logger->SetLogLevel(LOG_DEBUG);
+			logger->InitLogLevel(methodDesc);
 
 			InitializeCriticalSection(&testStartSerialiser);
 			
