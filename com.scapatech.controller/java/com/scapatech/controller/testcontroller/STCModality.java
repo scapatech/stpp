@@ -9,6 +9,8 @@ import org.w3c.dom.Element;
 
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMVariant;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.TEMExecuteSection;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMApiCall;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
@@ -21,6 +23,8 @@ import com.scapatech.controller.testruntimemodel.exceptions.CompileException;
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectConfigurationException;
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectFileParseException;
 import com.scapatech.controller.testruntimemodel.timers.SSTimerManager;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 
 public class STCModality extends Modality
@@ -157,205 +161,251 @@ public class STCModality extends Modality
     {
     	String methodDesc = STCModality.this.getClass().getSimpleName() + ".getRunnableBehaviour";
     	
-    	if (getEnvironment().equals("com.scapatech.scapapapi"))
+    	if (getEnvironment().equals("com.scapatech.scapapapi") || needsDecrypted)
     	{
+			ScapaJapiController cntrlr = null;
+			
+    		if (needsDecrypted && Utilities.isBlank(encryptor))
+    			throw new CompileException("Component contains encrypted Parameters, but no Encryption Key");
+    			
     		try
     		{
     			TEMTestComponent editable = TEMTestComponent.constructFromTask(getBehaviour(), getName());
-    			TEMExecuteSection [] sections = editable.getExecute().getSections();
-
-    			TEMExecuteSection section;
-    			Object child;
-    			TEMApiCall call;
-    			TEMApiCall newCall;
-    			int j = 0;
-    			TEMParameter param0, param1, param2;
-    			ArrayList<TEMParameter> explicitTestControllerSTPPDBs = new ArrayList<TEMParameter>(); 
-    			ArrayList<TEMParameter> explicitTestControllerParentRunGuids = new ArrayList<TEMParameter>();
-    			ArrayList<TEMParameter> explicitTestControllerProjectInfos = new ArrayList<TEMParameter>();
     			
-    			for (int i=0; i<sections.length; i++)
+    			if (needsDecrypted)
     			{
-    				section = sections[i];
-    				j=0;
+    				ArrayList encParams = editable.getDeclare().getAllParameters("SCAPA_ENCRYPTED");
     				
-    				while (j < section.getExecuteChildren().size())
+    				if (encParams.size() > 0)
     				{
-    					if ((child = section.getExecuteChildren().get(j)) instanceof TEMApiCall)
-        				{
-        					call = (TEMApiCall)child;
-        					
-        					if (call.getProcedure().equals("ControllerAutoConnect"))
-        					{
-        						// Replace ControllerAutoConnect with ControllerConnect
-        						
-        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();
-        						param1 = ((TEMData)call.getDatas().get(1)).getOut().getParameter();
-        						
-        						newCall = new TEMApiCall(section, "ControllerConnect");
-        						
-        						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-        						((TEMData)newCall.getDatas().get(1)).getOut().setParameter(param1);
-        						((TEMData)newCall.getDatas().get(2)).getIn().setValue("localhost");
-        						((TEMData)newCall.getDatas().get(3)).getIn().setValue("" + getControllerTest().getEventCoordinator().getControllerPort());
-        						
-        						section.insertChild(newCall, call);
-        						section.removeChild(call);
-        					}
-        					//else if (call.getProcedure().equals("TestControllerConfigureSetProjectSnapshotId") || call.getProcedure().equals("TestControllerConfigureSetProjectTestId") || call.getProcedure().equals("TestControllerConfigureSetResultsDatabasePath"))
-        					else if (call.getProcedure().equals("TestControllerConfigureSetResultsDatabasePath"))	
-        					{
-        						// Cache any TestController references that have an explicit results-database already specified in the task
-        						
-        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
-        						if (param1 != null)
-        							explicitTestControllerSTPPDBs.add(param1);
-        					}
-        					else if (call.getProcedure().equals("TestControllerConfigureSetParentRunGuid"))
-        					{
-        						// Cache any TestController references that have an explicit parentRunGuid already specified in the task
-
-        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
-        						if (param1 != null)
-        							explicitTestControllerParentRunGuids.add(param1);
-        					}
-        					else if (call.getProcedure().equals("TestControllerConfigureSetProjectInfo"))
-        					{
-        						// Cache any TestController references that have explicit ProjectInfo already specified in the task
-
-        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
-        						if (param1 != null)
-        							explicitTestControllerProjectInfos.add(param1);
-        					}
-        					else if (call.getProcedure().equals("TestControllerStartTest"))
-        					{
-        						// Insert new apis before TestControllerStartTest to specify its results database and parentRunGuid dynamically (if not already explicitly specified in the task).
-        						
-        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();
-        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
-
-        						if (param0 != null && param1 != null)
-        						{
-	        						if (!explicitTestControllerSTPPDBs.contains(param1))
-	        						{
-	        							/*
-	        							if (getControllerTest().useProjectSnapshot())
-	        							{
-	        								newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectTestId");
-
-	        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
-	                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectTestId());
-	                						
-		            						section.insertChild(newCall, call);
-		            						
-		        							j++;
-
-		        							newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectSnapshotId");
-	        								
-	        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
-	                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectSnapshotId());
-	        							}
-	        							else if (getControllerTest().useProjectTest())
-	        							{
-	        								newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectTestId");
-
-	        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
-	                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectTestId());
-	        							}
-	        							else
-	        							{
-	        							*/
-	        								newCall = new TEMApiCall(section, "TestControllerConfigureSetResultsDatabasePath");
-	        								
-	        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getResultFile());
-	        							//}
-	        							
-	            						section.insertChild(newCall, call);
-	            						
-	        							j++;
-	        						}
-	        						
-	        						if (!explicitTestControllerProjectInfos.contains(param1))
-	        						{
-	        							newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectInfo");
-	            						
-	            						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	            						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	            						((TEMData)newCall.getDatas().get(2)).getIn().setValue(String.valueOf(getControllerTest().getProjectName()));
-	            						((TEMData)newCall.getDatas().get(3)).getIn().setValue(String.valueOf(getControllerTest().getProjectSnapshotId()));
-	            						((TEMData)newCall.getDatas().get(4)).getIn().setValue(String.valueOf(getControllerTest().getProjectSnapshotName()));
-	            						
-	            						section.insertChild(newCall, call);
-	            						
-	            						j++;
-	        						}
-
-	        						if (!explicitTestControllerParentRunGuids.contains(param1))
-	        						{
-	        							newCall = new TEMApiCall(section, "TestControllerConfigureSetParentRunGuid");
-	            						
-	            						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	            						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	            						((TEMData)newCall.getDatas().get(2)).getIn().setValue(String.valueOf(getControllerTest().stppdbHarness.getRunGuid(methodDesc)));
-	            						
-	            						section.insertChild(newCall, call);
-	            						
-	            						j++;
-	        						}
-        						}
-        					}
-        					else if (call.getProcedure().equals("PerfmonTestControllerStart"))
-        					{
-        						// Just have to modify a couple of arguments in PerfmonTestControllerStart call (unless they're already set)
-        						
-        						TEMIn resultsDatabaseIn = ((TEMData)call.getDatas().get(11)).getIn();
-        						TEMIn parentRunGuidIn = ((TEMData)call.getDatas().get(12)).getIn();
-        						
-        						if (resultsDatabaseIn.getParameter() == null && resultsDatabaseIn.getValue().equals(""))
-       								resultsDatabaseIn.setValue(getControllerTest().getResultFile());
-        						
-        						if (parentRunGuidIn.getParameter() == null && parentRunGuidIn.getValue().equals(""))
-        							parentRunGuidIn.setValue("" + getControllerTest().stppdbHarness.getRunGuid(methodDesc));
-        					}
-        					else if (call.getProcedure().equals("TestControllerAutoConnect"))
-        					{
-        						// Replace TestControllerAutoConnect with TestControllerConnect
-        						
-        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();	// ScapaApiClient
-        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();	// Controller
-        						param2 = ((TEMData)call.getDatas().get(2)).getOut().getParameter();	// Test-Controller
-        						
-        						if (param0 != null && param1 != null && param2 != null)
-        						{
-	        						newCall = new TEMApiCall(section, "TestControllerConnect");
-	        						
-	        						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
-	        						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
-	        						((TEMData)newCall.getDatas().get(2)).getIn().setValue("" + getControllerTest().getTestControllerPort());
-	        						((TEMData)newCall.getDatas().get(3)).getOut().setParameter(param2);
-	        						
-	        						section.insertChild(newCall, call);
-	        						section.removeChild(call);
-        						}
-        					}
-        				}
-    					
-    					j++;
+						STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
+    					TEMParameter p;
+						ArrayList vs;
+        				TEMParameterChild c;
+						
+						cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+						
+	    				for (int i=0; i<encParams.size(); i++)
+	    				{
+	    					p = (TEMParameter)encParams.get(i);
+	    					
+	    					vs = p.getVariants();
+	    					
+	    					for (int j=0; j<vs.size(); j++)
+	    					{
+	    						c = (TEMParameterChild)vs.get(j);
+	    						
+	    						c.setValue(cntrlr.decrypt(encryptor, c.getValue()));
+	    					}
+	    					
+	    					p.setType("string");
+	    				}
+	    				
+	    				if (cntrlr != null)
+	    					try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
     				}
     			}
     			
+    			if (getEnvironment().equals("com.scapatech.scapapapi"))
+    			{
+	    			TEMExecuteSection [] sections = editable.getExecute().getSections();
+	
+	    			TEMExecuteSection section;
+	    			Object child;
+	    			TEMApiCall call;
+	    			TEMApiCall newCall;
+	    			int j = 0;
+	    			TEMParameter param0, param1, param2;
+	    			ArrayList<TEMParameter> explicitTestControllerSTPPDBs = new ArrayList<TEMParameter>(); 
+	    			ArrayList<TEMParameter> explicitTestControllerParentRunGuids = new ArrayList<TEMParameter>();
+	    			ArrayList<TEMParameter> explicitTestControllerProjectInfos = new ArrayList<TEMParameter>();
+	    			
+	    			for (int i=0; i<sections.length; i++)
+	    			{
+	    				section = sections[i];
+	    				j=0;
+	    				
+	    				while (j < section.getExecuteChildren().size())
+	    				{
+	    					if ((child = section.getExecuteChildren().get(j)) instanceof TEMApiCall)
+	        				{
+	        					call = (TEMApiCall)child;
+	        					
+	        					if (call.getProcedure().equals("ControllerAutoConnect"))
+	        					{
+	        						// Replace ControllerAutoConnect with ControllerConnect
+	        						
+	        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();
+	        						param1 = ((TEMData)call.getDatas().get(1)).getOut().getParameter();
+	        						
+	        						newCall = new TEMApiCall(section, "ControllerConnect");
+	        						
+	        						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+	        						((TEMData)newCall.getDatas().get(1)).getOut().setParameter(param1);
+	        						((TEMData)newCall.getDatas().get(2)).getIn().setValue("localhost");
+	        						((TEMData)newCall.getDatas().get(3)).getIn().setValue("" + getControllerTest().getEventCoordinator().getControllerPort());
+	        						
+	        						section.insertChild(newCall, call);
+	        						section.removeChild(call);
+	        					}
+	        					//else if (call.getProcedure().equals("TestControllerConfigureSetProjectSnapshotId") || call.getProcedure().equals("TestControllerConfigureSetProjectTestId") || call.getProcedure().equals("TestControllerConfigureSetResultsDatabasePath"))
+	        					else if (call.getProcedure().equals("TestControllerConfigureSetResultsDatabasePath"))	
+	        					{
+	        						// Cache any TestController references that have an explicit results-database already specified in the task
+	        						
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
+	        						if (param1 != null)
+	        							explicitTestControllerSTPPDBs.add(param1);
+	        					}
+	        					else if (call.getProcedure().equals("TestControllerConfigureSetParentRunGuid"))
+	        					{
+	        						// Cache any TestController references that have an explicit parentRunGuid already specified in the task
+	
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
+	        						if (param1 != null)
+	        							explicitTestControllerParentRunGuids.add(param1);
+	        					}
+	        					else if (call.getProcedure().equals("TestControllerConfigureSetProjectInfo"))
+	        					{
+	        						// Cache any TestController references that have explicit ProjectInfo already specified in the task
+	
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
+	        						if (param1 != null)
+	        							explicitTestControllerProjectInfos.add(param1);
+	        					}
+	        					else if (call.getProcedure().equals("TestControllerStartTest"))
+	        					{
+	        						// Insert new apis before TestControllerStartTest to specify its results database and parentRunGuid dynamically (if not already explicitly specified in the task).
+	        						
+	        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();
+	
+	        						if (param0 != null && param1 != null)
+	        						{
+		        						if (!explicitTestControllerSTPPDBs.contains(param1))
+		        						{
+		        							/*
+		        							if (getControllerTest().useProjectSnapshot())
+		        							{
+		        								newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectTestId");
+	
+		        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
+		                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectTestId());
+		                						
+			            						section.insertChild(newCall, call);
+			            						
+			        							j++;
+	
+			        							newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectSnapshotId");
+		        								
+		        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
+		                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectSnapshotId());
+		        							}
+		        							else if (getControllerTest().useProjectTest())
+		        							{
+		        								newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectTestId");
+	
+		        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getProjectName());
+		                						((TEMData)newCall.getDatas().get(3)).getIn().setValue(getControllerTest().getProjectTestId());
+		        							}
+		        							else
+		        							{
+		        							*/
+		        								newCall = new TEMApiCall(section, "TestControllerConfigureSetResultsDatabasePath");
+		        								
+		        								((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		        								((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		                						((TEMData)newCall.getDatas().get(2)).getIn().setValue(getControllerTest().getResultFile());
+		        							//}
+		        							
+		            						section.insertChild(newCall, call);
+		            						
+		        							j++;
+		        						}
+		        						
+		        						if (!explicitTestControllerProjectInfos.contains(param1))
+		        						{
+		        							newCall = new TEMApiCall(section, "TestControllerConfigureSetProjectInfo");
+		            						
+		            						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		            						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		            						((TEMData)newCall.getDatas().get(2)).getIn().setValue(String.valueOf(getControllerTest().getProjectName()));
+		            						((TEMData)newCall.getDatas().get(3)).getIn().setValue(String.valueOf(getControllerTest().getProjectSnapshotId()));
+		            						((TEMData)newCall.getDatas().get(4)).getIn().setValue(String.valueOf(getControllerTest().getProjectSnapshotName()));
+		            						
+		            						section.insertChild(newCall, call);
+		            						
+		            						j++;
+		        						}
+	
+		        						if (!explicitTestControllerParentRunGuids.contains(param1))
+		        						{
+		        							newCall = new TEMApiCall(section, "TestControllerConfigureSetParentRunGuid");
+		            						
+		            						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		            						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		            						((TEMData)newCall.getDatas().get(2)).getIn().setValue(String.valueOf(getControllerTest().stppdbHarness.getRunGuid(methodDesc)));
+		            						
+		            						section.insertChild(newCall, call);
+		            						
+		            						j++;
+		        						}
+	        						}
+	        					}
+	        					else if (call.getProcedure().equals("PerfmonTestControllerStart"))
+	        					{
+	        						// Just have to modify a couple of arguments in PerfmonTestControllerStart call (unless they're already set)
+	        						
+	        						TEMIn resultsDatabaseIn = ((TEMData)call.getDatas().get(11)).getIn();
+	        						TEMIn parentRunGuidIn = ((TEMData)call.getDatas().get(12)).getIn();
+	        						
+	        						if (resultsDatabaseIn.getParameter() == null && resultsDatabaseIn.getValue().equals(""))
+	       								resultsDatabaseIn.setValue(getControllerTest().getResultFile());
+	        						
+	        						if (parentRunGuidIn.getParameter() == null && parentRunGuidIn.getValue().equals(""))
+	        							parentRunGuidIn.setValue("" + getControllerTest().stppdbHarness.getRunGuid(methodDesc));
+	        					}
+	        					else if (call.getProcedure().equals("TestControllerAutoConnect"))
+	        					{
+	        						// Replace TestControllerAutoConnect with TestControllerConnect
+	        						
+	        						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();	// ScapaApiClient
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();	// Controller
+	        						param2 = ((TEMData)call.getDatas().get(2)).getOut().getParameter();	// Test-Controller
+	        						
+	        						if (param0 != null && param1 != null && param2 != null)
+	        						{
+		        						newCall = new TEMApiCall(section, "TestControllerConnect");
+		        						
+		        						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+		        						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param1);
+		        						((TEMData)newCall.getDatas().get(2)).getIn().setValue("" + getControllerTest().getTestControllerPort());
+		        						((TEMData)newCall.getDatas().get(3)).getOut().setParameter(param2);
+		        						
+		        						section.insertChild(newCall, call);
+		        						section.removeChild(call);
+	        						}
+	        					}
+	        				}
+	    					
+	    					j++;
+	    				}
+	    			}
+    			}
+	    			
     			return new DocumentHelper().convertDocumentToStringNoDTD(editable.getDomElement().getOwnerDocument());
     		}
     		catch (Exception e)
     		{
+    			if (cntrlr != null)
+    				try{cntrlr.disconnect();}catch(Exception ignore){}
+
     			throw e instanceof CompileException ? (CompileException)e : new CompileException(e.getMessage());
     		}
     	}

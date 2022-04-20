@@ -5,6 +5,8 @@ public class ScapaJapiController
 {
 	int id;
 	ScapaJapi api;
+	String host = null;
+	int port = 0;
 	
 	public ScapaJapiController(ScapaJapi api)
 	{
@@ -21,9 +23,25 @@ public class ScapaJapiController
 		return id;
 	}
 	
+	public String getHost()
+	{
+		return host;
+	}
+	
+	public int getPort()
+	{
+		return port;
+	}
+	
 	public int connect(String host, int port) throws ScapaJapiException
 	{
-		return jniControllerConnect(host, port);
+		int rtn = jniControllerConnect(host, port);
+		if (rtn == 0)
+		{
+			this.host = host;
+			this.port = port;
+		}
+		return rtn;
 	}
 	private native int jniControllerConnect(String host, int port) throws ScapaJapiException;
 	
@@ -37,6 +55,9 @@ public class ScapaJapiController
 	
 	public int disconnect() throws ScapaJapiException
 	{
+		host = null;
+		port = 0;
+		
 		return jniControllerDisconnect();
 	}
 	private native int jniControllerDisconnect() throws ScapaJapiException;
@@ -113,21 +134,67 @@ public class ScapaJapiController
 		return jniControllerNeedsUpgrade() != 0;
 	}
 	private native int jniControllerNeedsUpgrade() throws ScapaJapiException;
-	
-	
-	
-	public String encrypt(String plain) throws ScapaJapiException
-	{
-		return jniControllerEncrypt(plain);
-	}
-	private native String jniControllerEncrypt(String plain) throws ScapaJapiException;
 
-	public String decrypt(String encrypted) throws ScapaJapiException
-	{
-		return jniControllerDecrypt(encrypted);
-	}
-	private native String jniControllerDecrypt(String encrpyted) throws ScapaJapiException;
 	
+	public int getSecurityStatus() throws ScapaJapiException
+	{
+		return jniControllerGetSecurityStatus();
+	}
+	private native int jniControllerGetSecurityStatus() throws ScapaJapiException;
+	
+	public String lock() throws ScapaJapiException
+	{
+		return jniControllerLock();
+	}
+	private native String jniControllerLock() throws ScapaJapiException;
+	
+	public String unlock(String pwd) throws ScapaJapiException
+	{
+		return jniControllerUnlock(pwd);
+	}
+	private native String jniControllerUnlock(String pwd) throws ScapaJapiException;
+
+	public String createKey(String desc) throws ScapaJapiException
+	{
+		return jniControllerCreateKey(desc);
+	}
+	private native String jniControllerCreateKey(String desc) throws ScapaJapiException;
+
+	public String[] getKeys() throws ScapaJapiException
+	{
+		return ScapaJapi.string2StringArray(jniControllerGetKeys());
+	}
+	private native String jniControllerGetKeys() throws ScapaJapiException;
+	
+	public int setKeyDescription(String key, String description) throws ScapaJapiException
+	{
+		return jniControllerSetKeyDescription(key, description);
+	}
+	private native int jniControllerSetKeyDescription(String key, String description) throws ScapaJapiException;
+
+	public String getKeyDescription(String key) throws ScapaJapiException
+	{
+		return jniControllerGetKeyDescription(key);
+	}
+	private native String jniControllerGetKeyDescription(String key) throws ScapaJapiException;
+	
+	public int deleteKey(String key) throws ScapaJapiException
+	{
+		return jniControllerDeleteKey(key);
+	}
+	private native int jniControllerDeleteKey(String key) throws ScapaJapiException;
+	
+	public String encrypt(String key, String plain) throws ScapaJapiException
+	{
+		return jniControllerEncrypt(key, plain);
+	}
+	private native String jniControllerEncrypt(String key, String plain) throws ScapaJapiException;
+
+	public String decrypt(String key, String encrypted) throws ScapaJapiException
+	{
+		return jniControllerDecrypt(key, encrypted); 
+	}
+	private native String jniControllerDecrypt(String key, String encrypted) throws ScapaJapiException;
 
 	public String [] getConnectors() throws ScapaJapiException
 	{

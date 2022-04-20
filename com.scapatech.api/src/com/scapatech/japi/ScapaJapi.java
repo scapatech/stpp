@@ -72,6 +72,12 @@ public class ScapaJapi
 		return null;
 	}
 	
+	public String shNewKey() throws ScapaJapiException
+	{
+		return jniShNewKey();
+	}
+	private native String jniShNewKey() throws ScapaJapiException;
+
 	public String shIn(String pw, String pl) throws ScapaJapiException
 	{
 		return jniShIn(pw, pl);

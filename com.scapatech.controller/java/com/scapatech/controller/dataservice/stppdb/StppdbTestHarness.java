@@ -9,6 +9,7 @@ import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.testcontroller.STCTest;
 import com.scapatech.controller.testruntimemodel.Modality;
 import com.scapatech.controller.testruntimemodel.ScapaTest;
+import com.scapatech.utils.Utilities;
 
 public class StppdbTestHarness
 {
@@ -196,25 +197,7 @@ public class StppdbTestHarness
         		
         		try
         		{
-	        		SimpleDateFormat sdf = new SimpleDateFormat("Z");
-	        		
-	        		String utcOffsetStr = sdf.format(new Date(timeStamp));
-	        		
-	        		if (utcOffsetStr.length() == 5)
-	        		{
-	        			if (utcOffsetStr.charAt(0)=='+' || utcOffsetStr.charAt(0)=='-')
-	        			{
-	        				int negate = utcOffsetStr.charAt(0)=='-' ? -1 : 1;
-	        				
-	        				String hrsStr = utcOffsetStr.substring(1,3);
-	        				String minsStr = utcOffsetStr.substring(3);
-	        				
-	        				int hrs = Integer.parseInt(hrsStr);
-	        				int mins = Integer.parseInt(minsStr);
-	        				
-	        				utcOffset = (((hrs * 3600) + (mins * 60)) * 1000) * negate;
-	        			}
-	        		}
+        			utcOffset = Utilities.getUTCOffset(timeStamp);
         		}
         		catch (Throwable t)
         		{

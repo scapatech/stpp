@@ -11,6 +11,7 @@
 
 package com.scapatech.ui.widgets.table;
 
+import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
@@ -19,6 +20,9 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.CheckboxCellEditor;
 import org.eclipse.jface.viewers.ColorCellEditor;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationListener;
+import org.eclipse.jface.viewers.ColumnViewerEditorDeactivationEvent;
 import org.eclipse.jface.viewers.ComboBoxCellEditor;
 import org.eclipse.jface.viewers.ICellModifier;
 import org.eclipse.jface.viewers.ILabelProviderListener;
@@ -27,6 +31,7 @@ import org.eclipse.jface.viewers.ITableLabelProvider;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ControlAdapter;
 import org.eclipse.swt.events.ControlEvent;
@@ -42,6 +47,13 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
+
+import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
+import com.scapatech.controller.testeditmodel.TEMUseageException;
+import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.utils.Utilities;
 
 public abstract class TableAdapter extends Composite implements IStructuredContentProvider, ITableLabelProvider, ICellModifier
 {
@@ -70,7 +82,11 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	
 	boolean resized = false;
 	
+	boolean showDecrypted = false;
+	
 	TableAdapterControlListener controlListener = new TableAdapterControlListener();
+	
+	TableAdapterEditorActivationListener activationListener = new TableAdapterEditorActivationListener();
 	
 	protected MenuManager popupMenuManager;
 	
@@ -95,6 +111,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		viewer.setContentProvider(this);
 		viewer.setLabelProvider(this);
 		viewer.setCellModifier(this);
+		
+		viewer.getColumnViewerEditor().addEditorActivationListener(activationListener);
 		
 		addControlListener(controlListener);
 	}
@@ -123,8 +141,16 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	public void fillContributionManager(IContributionManager manager)
 	{
 		manager.add(new ExportAction(this));
+		
+		CellEditor[] ces = viewer.getCellEditors();
+		
+		for (int i=0; i<ces.length; i++)
+			if (ces[i] instanceof PwdCellEditor)
+			{
+				manager.add(new ShowAction());
+				break;
+			}
 	}
-	
 	
 	public TableViewer getViewer()
 	{
@@ -312,14 +338,14 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 					editors[i] = new ColorCellEditor(viewer.getTable());
 					break;
 				case ENC:
-					//editors[i] = new TextCellEditor(viewer.getTable(), SWT.PASSWORD);
-					editors[i] = new TextCellEditor(viewer.getTable());
+					editors[i] = new PwdCellEditor(viewer.getTable(), showDecrypted);
 					break;
 			}
 		}
 
 		viewer.setCellEditors(editors);
 	}
+	
 	
 	public String [] getComboChoices(Object element, int columnIndex)
 	{
@@ -347,7 +373,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		}
 		return -1;
 	}
-		
+	
 	public void inputChanged(Viewer viewer, Object oldInput, Object newInput){}
 		
 	public Image getColumnImage(Object element, int columnIndex)
@@ -398,6 +424,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			case LABEL:
 			case TEXT:
 			case INTEGER:
+			case ENC:
 				return getColumnText(element, column);
 			case FLOAT:
 			case DOUBLE:
@@ -416,8 +443,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				return new Boolean(viewer.getTable().getItem(getRow(element)).getChecked());
 			case COLOR:
 				return getColumnRGB(element,column);
-			case ENC:
-				return scapaDecrypt(getColumnText(element, column));
 			case CUSTOM:
 				return element;
 			default:
@@ -478,6 +503,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			{
 				case LABEL:
 				case TEXT:
+				case ENC:
 					valueChanged(((TableItem)element).getData(), column, (String)value);
 					break;
 				case INTEGER:
@@ -502,10 +528,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 					if (value != null)
 						valueChanged(((TableItem)element).getData(),column, (RGB)value);
 					break;
-				case ENC:
-					if (value != null)
-						valueChanged(((TableItem)element).getData(),column, scapaEncrypt((String)value));
-					break;
 				case CUSTOM:
 					if (value != null)
 						valueChanged(((TableItem)element).getData(),column);
@@ -518,18 +540,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		{
 			MessageDialog.openError(getShell(), "Cannot Update Value", "Could not change " + property + " value.\n\n" + e.getClass().getName() + "\n" + e.getMessage());
 		}
-	}
-	
-	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
-	
-	protected String scapaEncrypt(String plainText)
-	{
-		return plainText;
-	}
-	
-	protected String scapaDecrypt(String encrypted)
-	{
-		return encrypted;
 	}
 	
 	public void valueChanged(Object element, int column, String newValue) throws InvalidTableValueException
@@ -636,4 +646,207 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			}
 		}
 	}	
+	
+	class ShowAction extends Action
+	{
+		public ShowAction()
+		{
+			super("Show plaintext when editing", Action.AS_CHECK_BOX);
+			
+			setChecked(getShowDecrypted());
+		}
+		
+		public void run()
+		{
+			setShowDecrypted(isChecked());
+		}
+	}
+	
+	class PwdCellEditor extends TextCellEditor implements VerifyListener
+	{
+		boolean valueValid = true;
+		
+		public PwdCellEditor(Composite parent, boolean show)
+		{
+			super(parent, show ? SWT.NONE : SWT.PASSWORD);
+		}
+		
+		public void doSetValue(Object value)
+		{
+			try
+			{
+				if (value != null && value instanceof String)
+				{
+					if (((String)value).equals(""))
+						super.doSetValue(value);
+					else
+						super.doSetValue(scapaDecrypt((String)value));
+					
+					valueValid = true;
+					
+					((Text)getControl()).removeVerifyListener(this);
+				}
+			}
+			catch (Exception e)
+			{
+				super.doSetValue("");
+				
+				valueValid = false;
+				
+				((Text)getControl()).addVerifyListener(this);
+			}
+		}
+		
+		public boolean isValueValid()
+		{
+			return valueValid;
+		}
+		
+		public Object doGetValue()
+		{
+			try
+			{
+				String value = (String)super.doGetValue();
+
+				return value.equals("") ? value : scapaEncrypt(value);
+			}
+			catch (Exception e)
+			{
+				return "";
+			}
+		}
+
+		public void verifyText(VerifyEvent e)
+		{
+			if (!(e.doit = valueValid))
+				MessageDialog.openError(getShell(), "Cannot Decrypt Value", "Encrypted value could not be decrypted");
+		}
+	}
+	
+	public boolean getShowDecrypted()
+	{
+		return showDecrypted;
+	}
+
+	public void setShowDecrypted(boolean showDecrypted)
+	{
+		CellEditor[] cellEditors = viewer.getCellEditors();
+		
+		for (int i=0; i<cellEditors.length; i++)
+			if (cellEditors[i] instanceof PwdCellEditor)
+				cellEditors[i] = new PwdCellEditor(viewer.getTable(), showDecrypted);
+		
+		this.showDecrypted = showDecrypted;
+	}
+	
+	class TableAdapterEditorActivationListener extends ColumnViewerEditorActivationListener
+	{
+		// Just before a cell editor is activated, we can block it (or otherwise handle it) here, if there's some decryption issue 
+		public void beforeEditorActivated(ColumnViewerEditorActivationEvent event)
+		{
+			Object src = event.getSource();
+
+			if (src instanceof ViewerCell)
+			{
+				ViewerCell cell = (ViewerCell)src;
+				Object element = cell.getElement();
+				int columnIndex = cell.getColumnIndex();
+				
+				if (getColumnType(element, columnIndex) == ENC)
+				{
+					boolean decryptionFailed = false;
+					String decryptionFailureMsg = "";
+					
+					try
+					{
+						String enc = (String)getValue(element, viewer.getColumnProperties()[columnIndex].toString());
+						
+						if (!Utilities.isBlank(scapaDecrypt(enc)) || Utilities.isBlank(enc))	// Note: we still call scapaDecrypt even if enc is the empty-string - just to invoke the appropriate Exceptions
+						{
+							// Success
+						}
+						else
+						{
+							decryptionFailed = true;
+							decryptionFailureMsg = "Decrypted text is empty-string";
+						}
+					}
+					catch (ScapaJapiException e)	// Only the ScapaJapiException here indicates an actual decryption failure.
+					{
+						decryptionFailed = true; 
+						decryptionFailureMsg = e.getClass().getSimpleName() + " - " + e.getMessage();
+					}
+					catch (Exception e)	// Other exceptions mean that cryptographic functions are not available for whatever reason.
+					{
+						MessageDialog.openError(getShell(), "Cell Editor Activation", "Cryptography Function Unavailable\n\n" + e.getClass().getSimpleName() + " - " + e.getMessage());
+						event.cancel = true;
+					}
+					
+					if (decryptionFailed)
+					{
+						// With an actual decryption failure, we offer to overwrite the un-decryptable (i.e. invalid) value with the empty-string
+						if (MessageDialog.openConfirm(getShell(), "Cell Editor Activation", "Decryption Failed\n\n" + decryptionFailureMsg + "\n\nContinue with empty-string value?"))
+						{
+							try
+							{
+								cell.setText("");
+								valueChanged(element, columnIndex, "");
+							}
+							catch (Exception ee)
+							{
+								MessageDialog.openError(getShell(), "Cell Editor Activation", "Cryptography Function Unavailable\n\n" + ee.getClass().getSimpleName() + " - " + ee.getMessage());
+								event.cancel = true;
+							}
+						}
+						else
+							event.cancel = true;
+					}
+				}
+			}
+		}
+
+		// No need for us to do anything at the other stages of cell-editor-activation
+		public void afterEditorActivated(ColumnViewerEditorActivationEvent event){}
+		public void beforeEditorDeactivated(ColumnViewerEditorDeactivationEvent event){}
+		public void afterEditorDeactivated(ColumnViewerEditorDeactivationEvent event){}
+	}
+	
+	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
+	// Those sub-classes essentially need to provide a ScapaJapiController and TEMTestComponent objects, so they 
+	// can then use the generic crypt function below.
+	protected String scapaEncrypt(String plainText) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	{
+		return plainText;
+	}
+	
+	protected String scapaDecrypt(String encrypted) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	{
+		return encrypted;
+	}
+	
+	// This function can be used by sub-classes to perform the actual cryptography. It performs both encryption and decryption.
+	protected String crypt(String input, ScapaJapiController cntrlr, TEMTestComponent usecase, boolean encrypt) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	{
+		if (usecase != null)
+		{
+			String key = usecase.getEncryptor();
+			
+			if (!Utilities.isBlank(key))
+			{
+				if (cntrlr != null)
+				{
+					if (cntrlr.getSecurityStatus() == 2)
+						return encrypt ? cntrlr.encrypt(key, input) : cntrlr.decrypt(key, input);
+					else
+						throw new TEMUseageException("Scapa Controller is locked.");
+				}
+				else
+					throw new TEMUseageException("Component is not currently being managed by a Scapa Controller.");
+			}
+			else
+				throw new TEMUseageException("Component has no Encryption Key set.");
+		}
+		else
+			throw new TEMInvalidTestException("No Component object found.");
+	}
 }

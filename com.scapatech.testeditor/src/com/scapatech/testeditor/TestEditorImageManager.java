@@ -58,11 +58,14 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_FOLDER_BLUE				= "folder_blue.png";
 	public static final String IMG_FOLDER_BLUE_RUNNING		= "folder_blue_running.png";
 	
-	public static final String IMG_IMPORT	= "import.gif";
-	public static final String IMG_EXPORT	= "export.gif";
-	public static final String IMG_RELOAD	= "reload.gif";
-	public static final String IMG_REFRESH	= "refresh.png";
-	public static final String IMG_LINK		= "link.gif";
+	public static final String IMG_IMPORT		= "import.gif";
+	public static final String IMG_EXPORT		= "export.gif";
+	public static final String IMG_RELOAD		= "reload.gif";
+	public static final String IMG_REFRESH		= "refresh.png";
+	public static final String IMG_LINK			= "link.gif";
+	public static final String IMG_LOCK_OPEN	= "lock_open.png";
+	public static final String IMG_LOCK_CLOSED	= "lock_closed.png";
+	public static final String IMG_KEY			= "key.png";
 	
 	public static final String IMG_DATABASE			= "database.png";
 	public static final String IMG_FILE				= "file.gif";
@@ -437,6 +440,10 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_RELOAD);
 		add(FOLDER_CORE, IMG_REFRESH);
 		add(FOLDER_CORE, IMG_LINK);
+		add(FOLDER_CORE, IMG_LOCK_OPEN);
+		add(FOLDER_CORE, IMG_LOCK_CLOSED);
+		add(FOLDER_CORE, IMG_KEY);
+		
 
 		add(FOLDER_CORE, IMG_FILE);
 		add(FOLDER_CORE, IMG_CUT);

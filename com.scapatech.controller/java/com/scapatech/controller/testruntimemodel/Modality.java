@@ -191,6 +191,10 @@ public abstract class Modality implements Logger
      * The current think time (wait time)
      */
     protected int thinkTime;
+    
+    protected String encryptor;
+    
+    protected boolean needsDecrypted = false;
 
     /**
      * Whether or not the main GUI component (ModalityPanel) associated with this modality is
@@ -3013,6 +3017,10 @@ public abstract class Modality implements Logger
         }
 
         applicationImage = ((XMLHolder)h).getApplicationImage();
+        
+        encryptor = ((XMLHolder)h).getEncryptor();
+        
+        needsDecrypted = ((XMLHolder)h).needsDecrypted();
     }
 
     /**

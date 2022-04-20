@@ -36,7 +36,9 @@ import java.net.URLEncoder;
 import java.nio.channels.FileChannel;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Hashtable;
 import java.util.SimpleTimeZone;
 import java.util.StringTokenizer;
@@ -1340,6 +1342,33 @@ import sun.management.VMManagement;
 		zipStream.finish();
 		
 		return bos.toByteArray();
+	}
+	
+	public static int getUTCOffset(long timeStamp)
+	{
+		int utcOffset = 0;
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("Z");
+		
+		String utcOffsetStr = sdf.format(new Date(timeStamp));
+		
+		if (utcOffsetStr.length() == 5)
+		{
+			if (utcOffsetStr.charAt(0)=='+' || utcOffsetStr.charAt(0)=='-')
+			{
+				int negate = utcOffsetStr.charAt(0)=='-' ? -1 : 1;
+				
+				String hrsStr = utcOffsetStr.substring(1,3);
+				String minsStr = utcOffsetStr.substring(3);
+				
+				int hrs = Integer.parseInt(hrsStr);
+				int mins = Integer.parseInt(minsStr);
+				
+				utcOffset = (((hrs * 3600) + (mins * 60)) * 1000) * negate;
+			}
+		}
+		
+		return utcOffset;
 	}
 	
 	// DataInput/OutputStream utility functions................................................

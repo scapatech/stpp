@@ -44,6 +44,7 @@ public class TEMTestComponent extends TEMTestComponentElement
 	protected String connectorVersion = "2.0";
 	protected int editorHint = 0;
 	protected int runtimeHint = 0;
+	protected String encryptor = "";
 	
 	boolean readOnly;
 	
@@ -86,6 +87,7 @@ public class TEMTestComponent extends TEMTestComponentElement
 		setApplicationName(element.getAttribute("application"));
 		setBaseVersion(element.getAttribute("baseVersion"));
 		setConnectorVersion(element.getAttribute("connectorVersion"));
+		setEncryptor(element.getAttribute("encryptor"));
 		//setConfiguration(element.getAttribute("configuration"));
 		
 		NodeList describes = element.getElementsByTagName("describe");
@@ -122,6 +124,7 @@ public class TEMTestComponent extends TEMTestComponentElement
 		element.setAttribute("application", application);
 		element.setAttribute("baseVersion", baseVersion);
 		element.setAttribute("connectorVersion", connectorVersion);
+		element.setAttribute("encryptor", encryptor);
 		//element.setAttribute("configuration", getConfigurationAsString());
 		
 		if (editorHint > 0)
@@ -130,6 +133,9 @@ public class TEMTestComponent extends TEMTestComponentElement
 		if (runtimeHint > 0)
 			element.setAttribute("runtimeHint", "" + runtimeHint);
 
+		if (!Utilities.isBlank(encryptor))
+			element.setAttribute("encryptor", encryptor);
+		
 		if (!Utilities.isBlank(description))
 		{
 			Element desc = document.createElement("describe");
@@ -228,6 +234,11 @@ public class TEMTestComponent extends TEMTestComponentElement
 		else
 			throw new TEMInvalidTestException("Application property not set");
 	}
+	
+	public String getEncryptor()
+	{
+		return encryptor;
+	}
 
 	public TEMDeclareSection getDeclare() throws TEMInvalidTestException
 	{
@@ -305,6 +316,11 @@ public class TEMTestComponent extends TEMTestComponentElement
 	{
 		getTest().putApplication(application);
 		this.application = application;
+	}
+	
+	public void setEncryptor(String encryptor)
+	{
+		this.encryptor = Utilities.isBlank(encryptor) ? "" : encryptor;
 	}
 	
 	public void setBaseVersion(String baseVersion)

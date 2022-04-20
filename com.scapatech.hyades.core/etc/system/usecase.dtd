@@ -17,7 +17,8 @@
 				       	        rampPeriod CDATA "1000"
 				       	        configurationURI CDATA #IMPLIED
                         editorHint CDATA "0"
-                        runtimeHint CDATA "0">
+                        runtimeHint CDATA "0"
+                        encryptor CDATA #IMPLIED >
 
 <!ELEMENT declare     	( parameter | group )* >
 <!ELEMENT execute     	(call | wait | timer | mark | embed)* >

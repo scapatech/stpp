@@ -155,33 +155,147 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__NEEDS_UPGRADE, NEEDS_UPGRADE_DESC, "");
 }
 
+// ControllerGetSecurityStatus
+extern "C" __declspec(dllexport) int __cdecl ControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_SECURITY_STATUS, SECURITY_STATUS_DESC, (unsigned int*)securityStatus, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen)
+{
+	return ControllerGetSecurityStatus(id, securityStatus, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetSecurityStatus(JNIEnv* env, jobject caller)
+{
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_SECURITY_STATUS, SECURITY_STATUS_DESC, "");
+}
+
+// ControllerLock
+extern "C" __declspec(dllexport) int __cdecl ControllerLock(int id, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__LOCK, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerLock(int id, int* errId, int* errMsgLen)
+{
+	return ControllerLock(id, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerLock(JNIEnv* env, jobject caller)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__LOCK, "");
+}
+
+// ControllerUnlock
+extern "C" __declspec(dllexport) int __cdecl ControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__UNLOCK, "Z", PASSWORD_DESC, pwd);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen)
+{
+	return ControllerUnlock(id, pwd, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerUnlock(JNIEnv* env, jobject caller, jstring jPassword)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__UNLOCK, "Z", PASSWORD_DESC, jPassword);
+}
+
+// ControllerCreateKey
+extern "C" __declspec(dllexport) int __cdecl ControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__CREATE_KEY, KEY_DESC, key, keyCapacity, "Z", DESC_DESC, desc);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerCreateKey(id, desc, key, keyCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerCreateKey(JNIEnv* env, jobject caller, jstring jDesc)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__CREATE_KEY, KEY_DESC, 48, "Z", DESC_DESC, jDesc);
+}
+
+// ControllerGetKeys
+extern "C" __declspec(dllexport) int __cdecl ControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_KEYS, KEYS_DESC, keysList, keysListCapacity, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetKeys(id, keysList, keysListCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetKeys(JNIEnv* env, jobject caller)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_KEYS, KEYS_DESC, 1024, "");
+}
+
+// ControllerSetKeyDescription
+extern "C" __declspec(dllexport) int __cdecl ControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__SET_KEY_DESCRIPTION, "ZZ", KEY_DESC, key, DESC_DESC, desc);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen)
+{
+	return ControllerSetKeyDescription(id, key, desc, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerSetKeyDescription(JNIEnv* env, jobject caller, jstring jKey, jstring jDesc)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__SET_KEY_DESCRIPTION, "ZZ", KEY_DESC, jKey, DESC_DESC, jDesc);
+}
+
+// ControllerGetKeyDescription
+extern "C" __declspec(dllexport) int __cdecl ControllerGetKeyDescription(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_KEY_DESCRIPTION, DESC_DESC, desc, descCapacity, "Z", KEY_DESC, key);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetKeyDescription(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetKeyDescription(id, key, desc, descCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetKeyDescription(JNIEnv* env, jobject caller, jstring jKey)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_KEY_DESCRIPTION, DESC_DESC, 256, "Z", KEY_DESC, jKey);
+}
+
+// ControllerDeleteKey
+extern "C" __declspec(dllexport) int __cdecl ControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__DELETE_KEY, "Z", KEY_DESC, key);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen)
+{
+	return ControllerDeleteKey(id, key, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerDeleteKey(JNIEnv* env, jobject caller, jstring jKey)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__DELETE_KEY, "Z", KEY_DESC, jKey);
+}
+
 // ControllerEncrypt
-extern "C" __declspec(dllexport) int __cdecl ControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __cdecl ControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
 {
-	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__ENCRYPT, ENCRYPTED_DESC, encrypted, encryptedCapacity, "Z", PLAINTEXT_DESC, plainText);
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__ENCRYPT, ENCRYPTED_DESC, encrypted, encryptedCapacity, "ZZ", KEY_DESC, key, PLAINTEXT_DESC, plainText);
 }
-extern "C" __declspec(dllexport) int __stdcall StdControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __stdcall StdControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
 {
-	return ControllerEncrypt(id, plainText, encrypted, encryptedCapacity, errId, errMsgLen);
+	return ControllerEncrypt(id, key, plainText, encrypted, encryptedCapacity, errId, errMsgLen);
 }
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerEncrypt(JNIEnv* env, jobject caller, jstring jPlainText)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerEncrypt(JNIEnv* env, jobject caller, jstring jKey, jstring jPlainText)
 {
-	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__ENCRYPT, ENCRYPTED_DESC, 256, "Z", PLAINTEXT_DESC, jPlainText);
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__ENCRYPT, ENCRYPTED_DESC, 256, "ZZ", KEY_DESC, jKey, PLAINTEXT_DESC, jPlainText);
 }
 
 // ControllerDecrypt
-extern "C" __declspec(dllexport) int __cdecl ControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __cdecl ControllerDecrypt(int id, char* key, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
 {
-	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__DECRYPT, DECRYPTED_DESC, decrypted, decryptedCapacity, "Z", ENCRYPTED_DESC, encrypted);
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__DECRYPT, DECRYPTED_DESC, decrypted, decryptedCapacity, "ZZ", KEY_DESC, key, ENCRYPTED_DESC, encrypted);
 }
-extern "C" __declspec(dllexport) int __stdcall StdControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __stdcall StdControllerDecrypt(int id, char* key, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen)
 {
-	return ControllerDecrypt(id, encrypted, decrypted, decryptedCapacity, errId, errMsgLen);
+	return ControllerDecrypt(id, key, encrypted, decrypted, decryptedCapacity, errId, errMsgLen);
 }
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerDecrypt(JNIEnv* env, jobject caller, jstring jEncrypted)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerDecrypt(JNIEnv* env, jobject caller, jstring jKey, jstring jEncrypted)
 {
-	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__DECRYPT, DECRYPTED_DESC, 256, "Z", ENCRYPTED_DESC, jEncrypted);
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__DECRYPT, DECRYPTED_DESC, 256, "ZZ", KEY_DESC, jKey, ENCRYPTED_DESC, jEncrypted);
 }
+
+
 
 // ControllerGetTestControllerPorts
 extern "C" __declspec(dllexport) int __cdecl ControllerGetTestControllerPorts(int id, char* testControllerPortsList, unsigned int* testControllerPortsListCapacity, int* errId, int* errMsgLen)

@@ -215,7 +215,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		sql.append("\tWHERE\n");
 		sql.append("\t\tRunGuid=" + getRunGuid() + "\n");
 		sql.append("\t\tAND\n");
-		//sql.append("\t\tTimers.Name=\"Total\"\n");
+		//sql.append("\t\tTimers.Name='Total'\n");
 		sql.append("\t\tTimers.IsSubSequence=0\n");
 		if (unfinishedSegmentsOnly)
 		{

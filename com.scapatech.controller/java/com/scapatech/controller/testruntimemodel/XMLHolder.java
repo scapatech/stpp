@@ -156,6 +156,9 @@ public class XMLHolder extends Holder
     private StringBuffer buffy = null;
 
     private String complexParent = "";
+    
+    private String encryptor = "";
+    private boolean containsEncryptedParameters = false;
 
 
     /**
@@ -315,6 +318,7 @@ public class XMLHolder extends Holder
         this.appxml = Application.getAttributeValue( rootElement, "appxml" );
         this.baseVersion = Application.getAttributeValue( rootElement, "baseVersion" );
         this.connectorVersion = Application.getAttributeValue( rootElement, "connectorVersion" );
+        this.encryptor = Application.getAttributeValue( rootElement, "encryptor" );
 
 
     	//
@@ -1100,6 +1104,9 @@ public class XMLHolder extends Holder
 	            //get the parameter type.
 	            //
             	String ttpp = Application.getAttributeValue(element,"type");
+            	
+            	if (ttpp.equals("SCAPA_ENCRYPTED"))
+            		containsEncryptedParameters = true;
 
             	//
 				//map type if it is complex and has a "string" base.
@@ -7469,6 +7476,16 @@ public class XMLHolder extends Holder
     public String getApplicationImage()
     {
         return applicationImage;
+    }
+    
+    public String getEncryptor()
+    {
+    	return encryptor;
+    }
+
+    public boolean needsDecrypted()
+    {
+    	return containsEncryptedParameters;
     }
 
     /**

@@ -1,8 +1,11 @@
 #include "scapaapi.hpp"
+#include "winerror.h"
 
 static CRITICAL_SECTION criticalSection;
 
 #define SCAPA_LOGGING_REGKEY	"SOFTWARE\\Scapa\\Logging"
+
+HMODULE ntdlllib = NULL;
 
 Logger::Logger(void)
 {
@@ -50,6 +53,8 @@ Logger::Logger(void)
 	}
 
 	errorIndex = 0;
+
+	ntdlllib = LoadLibrary("NTDLL.DLL");
 }
 
 Logger::~Logger(void)
@@ -571,6 +576,50 @@ int Logger::Log(ScapaAPIClient* client, int type, int lastError, int errType, in
 
 	return rtn;
 }
+
+char* Logger::GetNTStatusMsg(ULONG ntStatus)
+{
+	char* msg = NULL;
+
+	LPTSTR lpMsgBuf;
+	size_t sysErrMsgLen = 0;
+
+	if (ntdlllib && (sysErrMsgLen = FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_FROM_HMODULE, ntdlllib, ntStatus, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&lpMsgBuf, 0, NULL)) > 0)
+	{
+		char sysErrIntro[48];
+		char *trimmedErrorMsg = NULL;
+		size_t msgLen = 0;
+		size_t sysErrIntroLen = 0;
+
+		Trim(lpMsgBuf, &trimmedErrorMsg);
+
+		sysErrMsgLen = strlen(trimmedErrorMsg);
+
+		sprintf(sysErrIntro, "System Error:0x%x - \0", ntStatus);
+		sysErrIntroLen = strlen(sysErrIntro);
+
+		msg = (char*)malloc(sysErrIntroLen + sysErrMsgLen + 1);
+
+		memcpy(msg + msgLen, sysErrIntro, sysErrIntroLen);
+		msgLen += sysErrIntroLen;
+
+		memcpy(msg + msgLen, trimmedErrorMsg, sysErrMsgLen);
+		msgLen += sysErrMsgLen;
+
+		memcpy(msg + msgLen, "\0", 1);
+
+		free(trimmedErrorMsg);
+		LocalFree(lpMsgBuf);
+	}
+	else
+	{
+		msg = (char*)malloc(64);
+		sprintf(msg, "System Error:0x%x - No error message found", ntStatus);
+	}
+	
+	return msg;
+}
+
 
 void Logger::Trim(char *str, char **trm)
 {

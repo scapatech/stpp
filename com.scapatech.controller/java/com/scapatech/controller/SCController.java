@@ -14,26 +14,37 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.ServerSocket;
 import java.net.SocketTimeoutException;
+import java.security.NoSuchAlgorithmException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
+import org.sqlite.mc.SQLiteMCChacha20Config;
+
+import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.projects.SCLegacyProject;
 import com.scapatech.controller.projects.SCProject;
 import com.scapatech.controller.projects.SCProjectsHelper;
 import com.scapatech.japi.ScapaJapi;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.utils.ScapaBoost;
+import com.scapatech.utils.ScapaBoostException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.application.Application;
 import com.scapatech.utils.logger.FileLogger;
 import com.scapatech.utils.logger.Logger;
+
 /**
  * @author Neil Sanderson
  */
 public class SCController implements Runnable
 {
-	public static final boolean ALWAYS_RUN_TESTCONTROLLERS_IN_PROCESS = false;
+	public static final boolean ALWAYS_RUN_TESTCONTROLLERS_IN_PROCESS = true;
 	
 	public static final String SCAPA_CONTROLLER_NAME 	= "ScapaController";
 	
@@ -62,6 +73,11 @@ public class SCController implements Runnable
 	public static final String CUSTOM_TEMPLATES_PROJECT_ID	= "%%%__CUSTOM_TEMPLATES__%%%";
 	public static final String CUSTOM_TEMPLATES_PROJECT_FILENAME	= "custmpl.prj";
 	
+	public static final String	SECURITY_DB_FILENAME = "sec.db";
+	public static final int		SECURITY_STATUS_NONE = 0;
+	public static final int		SECURITY_STATUS_LOCKED = 1;
+	public static final int		SECURITY_STATUS_UNLOCKED = 2;
+	
 	static ThreadGroup threadGroup = new ThreadGroup(SCAPA_CONTROLLER_NAME);
 	
 	public ScapaJapi scapi;
@@ -85,6 +101,8 @@ public class SCController implements Runnable
 	boolean paused = false;
 	
 	Hashtable<String, Application> applications = new Hashtable<String, Application>();
+	
+	Connection enccon = null;
 	
 	public static void main(String[] args)
     {
@@ -383,6 +401,9 @@ public class SCController implements Runnable
     	
     	if (janitorThread != null)
     		try{janitorThread.join(1000);}catch(Exception ignore){}
+    	
+    	if (enccon != null)
+    		try{enccon.close();}catch (Exception ignore){}
     	
     	logger.log(methodDesc, "Completed");
     	
@@ -837,28 +858,247 @@ public class SCController implements Runnable
 		return port;
 	}
 	
-	public String encrypt(String plainText) throws SCException
+	public String createKey(String description) throws SCException
 	{
+		String key = null;
+		
 		try
 		{
-			return getScapi().shIn("password", plainText);
+			key = getScapi().shNewKey();
 		}
 		catch (ScapaJapiException e)
 		{
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to encrypt '" + plainText + "'", e);
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create key '" + description + "'", e);
 		}
+			
+		if (!Utilities.isBlank(key))
+		{
+			try
+			{
+				String digest = Utilities.getDigest(key);
+				
+				if (enccon != null)
+				{
+					Statement stmnt = null;
+					
+					try
+					{
+						long timestamp = System.currentTimeMillis();
+						
+						stmnt = enccon.createStatement();
+						stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + key + "','" + description + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
+						stmnt.close();
+						
+						return digest;
+					}
+					catch (SQLException e)
+					{
+						if (stmnt != null)
+							try{stmnt.close();}catch(Exception ignore){}
+						
+						throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to store key '" + description + "'", e);
+					}
+				}
+				else
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to store key '" + description + "' - Controller is locked");
+			}
+			catch (NoSuchAlgorithmException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to hash key '" + description + "'", e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create key '" + description + "'");
 	}
 	
-	public String decrypt(String encrypted) throws SCException
+	public String getKeys() throws SCException
 	{
-		try
+		if (enccon != null)
 		{
-			return getScapi().shOut("password", encrypted);
+			try
+			{
+				StringBuffer buffer = new StringBuffer();
+				
+				StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Description, Created, UTCOffset FROM Keys ORDER BY Created");
+				
+				for (int i=0; i<keys.getRowCount(); i++)
+					buffer.append((i>0?",":"") + keys.getCell(i, 0) + ":" + ScapaBoost.base64Encode(keys.getCell(i, 1).getBytes()) + ":" + keys.getCell(i, 2) + ":" + keys.getCell(i, 3));
+				
+				keys.close();
+				
+				return buffer.toString();
+			}
+			catch (ScapaBoostException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get keys", e);
+			}
 		}
-		catch (ScapaJapiException e)
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get keys - Controller is locked");
+	}
+	
+	public void setKeyDescription(String key, String description) throws SCException
+	{
+		if (enccon != null)
 		{
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to decrypt '" + encrypted + "'", e);
+			Statement stmnt = null;
+			
+			try
+			{
+				stmnt = enccon.createStatement();
+				stmnt.executeUpdate("UPDATE Keys SET Description='" + description + "' WHERE Id='" + key + "'");
+				stmnt.close();
+			}
+			catch (SQLException e)
+			{
+				if (stmnt != null)
+					try{stmnt.close();}catch(Exception ignore){}
+				
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to describe key '" + key + "'", e);
+			}
 		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to describe key " + key + " - Controller is locked");
+	}
+	
+	public String getKeyDescription(String key) throws SCException
+	{
+		if (enccon != null)
+		{
+			String desc = null;
+				
+			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Description FROM Keys WHERE Id='" + key + "'");
+			
+			if (keys.getRowCount() > 0)
+				desc = keys.getCell(0, 0);
+			
+			keys.close();
+
+			if (desc != null)
+				return desc;
+			else
+				throw new SCException(SCProtocol.USEAGE_ERR, "Failed to get description for key '" + key + "' - Key not found");
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get description for key '" + key + "' - Controller is locked");
+	}
+
+	public void deleteKey(String key) throws SCException
+	{
+		if (enccon != null)
+		{
+			Statement stmnt = null;
+			
+			try
+			{
+				stmnt = enccon.createStatement();
+				stmnt.executeUpdate("DELETE FROM Keys WHERE Id='" + key + "'");
+				stmnt.close();
+			}
+			catch (SQLException e)
+			{
+				if (stmnt != null)
+					try{stmnt.close();}catch(Exception ignore){}
+				
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to delete key '" + key + "'", e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to delete key " + key + " - Controller is locked");
+	}
+
+	// Does both encryption and decryption
+	public String crypt(String key, String input, boolean encrypt) throws SCException
+	{
+		String failTitle = "Failed to " + (encrypt ? "encrypt plain-text" : "decrypt encrypted-text");
+		
+		if (enccon != null)
+		{
+			String keyVal = null;
+			
+			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
+			
+			if (keys.getRowCount() > 0)
+				keyVal = keys.getCell(0, 0);
+			
+			keys.close();
+			
+			if (!Utilities.isBlank(keyVal))
+			{		
+				try
+				{
+					return encrypt ? getScapi().shIn(keyVal, input) : getScapi().shOut(keyVal, input);
+				}
+				catch (ScapaJapiException e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+				}
+			}
+			else
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key '" + key + "' not found");
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked");
+	}
+	
+	public int getSecurityStatus() throws SCException
+	{
+		return enccon != null ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
+	}
+	
+	public void lock() throws SCException
+	{
+		if (enccon != null)
+		{
+			try
+			{
+				enccon.close();
+				enccon = null;
+			}
+			catch (SQLException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to terminate connection to security database - Controller remains unlocked.", e);
+			}
+		}
+	}
+
+	public void unlock(String k) throws SCException
+	{
+		if (enccon == null)
+		{
+			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
+			
+			try
+			{
+				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
+			
+				enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+				
+				try
+				{
+					Statement statement = enccon.createStatement();
+					statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
+					statement.close();
+				}
+				catch (SQLException e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Initialisation of security database failed - Controller remains locked.", e);
+				}
+			}
+			catch (ClassNotFoundException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Initialisation of JDBC failed - Controller remains locked.", e);
+			}
+			catch (SQLException e)
+			{
+				if (f.exists())
+					throw new SCException(SCProtocol.DATA_ERR, "Connection to security database failed (possible incorrect password) - Controller remains locked.", e);
+				else
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked.", e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.USEAGE_ERR, "Connection to security database already established - Controller is already unlocked.");
 	}
 
 	public Application getApplication(String id) throws SCException

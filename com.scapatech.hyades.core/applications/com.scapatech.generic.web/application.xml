@@ -40,6 +40,8 @@
 	<complex alias="WebQuery" base="string">
 		<describe>Web Query</describe>
 	</complex>
+	
+	<complex alias="SCAPA_ENCRYPTED" base="string" />
 
 	<category id="web" name="Generic Web">
 		<describe>API calls supporting generic, Web (HTTP) interaction with any standard Web server.</describe>
@@ -156,6 +158,7 @@
 		<parameter>WebPort</parameter>
 		<parameter>WebVersion</parameter>
 		<parameter>WebSecure</parameter>
+		<parameter>SCAPA_ENCRYPTED</parameter>
 	</mediator>
 	
 	<mediator name="Remove Headers" id="com.scapatech.web.mediator.remove_headers" class="com.scapatech.web.mediator.WebHeaderTerminatorMediatorInvoker">			

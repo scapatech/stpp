@@ -385,6 +385,11 @@ public class STCEventCoordinator extends EventCoordinator
 		}
     }
 
+    public STCTestController getTestController()
+    {
+    	return stcTestController;
+    }
+
     public Logger getLogger()
     {
     	return stcTestController;

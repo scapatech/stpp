@@ -177,14 +177,50 @@ public class SCConnection implements Runnable
 	        				SCController.returnString(out, getTestControllerPorts(methodDesc));
 	        				break;
 	        				
+	        			case SCProtocol.SC__GET_SECURITY_STATUS:
+	        				SCController.returnInt(out, controller.getSecurityStatus());
+	        				break;
+	        				
+	        			case SCProtocol.SC__LOCK:
+	        				controller.lock();
+	        				SCController.writeSuccess(out);
+	        				break;
+
+	        			case SCProtocol.SC__UNLOCK:
+	        				controller.unlock(SCController.receiveString(in));
+	        				SCController.writeSuccess(out);
+	        				break;
+	        				
+	        			case SCProtocol.SC__CREATE_KEY:
+	        				SCController.returnString(out, controller.createKey(SCController.receiveString(in)));
+	        				break;
+	        				
+	        			case SCProtocol.SC__GET_KEYS:
+	        				SCController.returnString(out, controller.getKeys());
+	        				break;
+
+	        			case SCProtocol.SC__SET_KEY_DESCRIPTION:
+	        				controller.setKeyDescription(SCController.receiveString(in), SCController.receiveString(in));
+	        				SCController.writeSuccess(out);
+	        				break;
+
+	        			case SCProtocol.SC__GET_KEY_DESCRIPTION:
+	        				SCController.returnString(out, controller.getKeyDescription(SCController.receiveString(in)));
+	        				break;
+
+	        			case SCProtocol.SC__DELETE_KEY:
+	        				controller.deleteKey(SCController.receiveString(in));
+	        				SCController.writeSuccess(out);
+	        				break;
+
 	        			case SCProtocol.SC__ENCRYPT:
-	        				SCController.returnString(out, controller.encrypt(SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.crypt(SCController.receiveString(in), SCController.receiveString(in), true));
 	        				break;
 
 	        			case SCProtocol.SC__DECRYPT:
-	        				SCController.returnString(out, controller.decrypt(SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.crypt(SCController.receiveString(in), SCController.receiveString(in), false));
 	        				break;
-
+	        				
 	        			case SCProtocol.SC__GET_CONNECTORS:
 	        				SCController.returnString(out, getConnectors(methodDesc));
 	        				break;

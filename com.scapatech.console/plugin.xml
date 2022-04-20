@@ -53,6 +53,7 @@
 			<command id="com.scapatech.console.menuitem.debugAPI"		commandId="com.scapatech.console.commands.debugAPI" />
 			<command id="com.scapatech.console.menuitem.importProject"	commandId="com.scapatech.console.commands.importProject" />
 			<command id="com.scapatech.console.menuitem.upgrade"		commandId="com.scapatech.console.commands.upgrade" />
+			<command id="com.scapatech.console.menuitem.setSecSts"		commandId="com.scapatech.console.commands.setSecSts" />
 		</menuContribution>
 
 		<!--
@@ -102,6 +103,7 @@
 			<command commandId="com.scapatech.console.commands.move"><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.importProject" ><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.upgrade" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
 			<!--<command commandId="com.scapatech.console.commands.import"><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.export"><visibleWhen checkEnabled="true"/></command>-->
 		</menuContribution>

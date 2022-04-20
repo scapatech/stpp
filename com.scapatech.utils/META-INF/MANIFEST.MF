@@ -14,7 +14,7 @@ Bundle-ClassPath: runtime/utils.jar,
  runtime/scapajapi.jar,
  runtime/b2j.jar,
  runtime/scapa_dataservice.jar,
- runtime/sqlite-jdbc-3.23.1.jar,
+ runtime/sqlite-jdbc-3.37.2.jar,
  external:$SCAPA_ROOT$runtime/commons-codec-1.4.jar,
  external:$SCAPA_ROOT$runtime/commons-logging-1.1.1.jar,
  external:$SCAPA_ROOT$runtime/httpclient-4.1.2.jar,
@@ -55,6 +55,7 @@ Export-Package: com.scapatech,
  com.scapatech.utils.vi,
  com.scapatech.utils.xentool,
  org.eclipse.stp.b2j.core.jengine.internal.core.bpel,
- org.sqlite
+ org.sqlite,
+ org.sqlite.mc
 Import-Package: com.scapatech.japi
 

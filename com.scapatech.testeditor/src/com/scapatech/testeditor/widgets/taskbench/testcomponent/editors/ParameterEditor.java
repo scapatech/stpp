@@ -18,6 +18,7 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.tables.VariantsTable;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Combo;
@@ -155,6 +156,7 @@ public class ParameterEditor extends ElementEditor
 		{
 			ArrayList parameters = new ArrayList();
 			parameters.add(element);
+			
 			VariantsTable table = new VariantsTable(new GrabbingTitlePanel(centerPanel, TestEditorPlugin.getString("PARAMETER_EDITOR_VARIANTS_TABLE")), parameter, parameters, section);
 			table.setLayoutData(new GridData(GridData.FILL_BOTH));
 			

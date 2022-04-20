@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="java"/>
-	<classpathentry exported="true" kind="lib" path="runtime/sqlite-jdbc-3.23.1.jar"/>
+	<classpathentry exported="true" kind="lib" path="runtime/sqlite-jdbc-3.37.2.jar"/>
 	<classpathentry exported="true" kind="lib" path="runtime/scapa_dataservice.jar"/>
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>

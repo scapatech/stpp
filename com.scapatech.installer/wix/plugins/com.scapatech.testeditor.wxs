@@ -358,6 +358,9 @@
             <Component Id="cmp865AC4A8398FD9B6C4C97677AF1CABD7" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="ADC9CC5C-2A9F-4CD6-9CCB-3C3FC9514EA0">
                 <File Id="filEBE1F514A16C8289003687B648D733B5" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\jp.gif" />
             </Component>
+            <Component Id="CMP_TESTEDITOR_KEY_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C0C75ADB-1758-4DB9-8902-6A643FFCF925">
+                <File Id="FILE_TESTEDITOR_KEY_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\key.png" />
+            </Component>
             <Component Id="cmp3172274CF102C3997FB69017D1D930B5" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="06447056-5165-4A20-AE77-894162BFEFEA">
                 <File Id="filF7A9E2B046F475BC45C7BFE240208E7A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lassie.GIF" />
             </Component>
@@ -369,6 +372,12 @@
             </Component>
             <Component Id="cmpE18E06D89A756D424BA28CC5926E2F39" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="EF6E3402-9525-4EBC-B322-B6DA9C2AD22D">
                 <File Id="filE21D2928FE1A32DCBB91A823634D9016" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock.gif" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_LOCK_CLOSED_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FE77D310-CC04-453F-AA24-01C4BC764F0B">
+                <File Id="FILE_TESTEDITOR_LOCK_CLOSED_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_closed.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_LOCK_OPEN_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F3A142C6-7BE3-43C2-9660-A1774145703D">
+                <File Id="FILE_TESTEDITOR_LOCK_OPEN_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_open.png" />
             </Component>
             <Component Id="cmpDED35A82CF13999E9A3E56EB291A5000" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="49BBD98C-530D-4088-BD4D-387C63113087">
                 <File Id="fil1FF69D6AA36603FF6BECD0F78C470629" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_blue.gif" />

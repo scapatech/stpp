@@ -13,9 +13,6 @@
 #include <ctime>
 #include "jni.h"
 #include <pdh.h>
-#include <nss.h>
-#include <pk11pub.h>
-#include <prerror.h>
 extern "C"
 {
 	#include "engineutils.h"
@@ -69,6 +66,7 @@ const static unsigned short SCAPAAPI__GET_LOG_ARG_MAX_LEN	= 107;
 const static unsigned short SCAPAAPI__SLEEP					= 108;
 const static unsigned short SCAPAAPI__SHIN					= 109;
 const static unsigned short SCAPAAPI__SHOUT					= 110;
+const static unsigned short SCAPAAPI__SHNEWKEY				= 111;
 
 const static unsigned short SCAPAAPI__INT_TO_STRING		= 151;
 const static unsigned short SCAPAAPI__STRING_TO_INT		= 152;
@@ -140,9 +138,16 @@ const static unsigned short SC__RUN_RESULTSDB_SNAPSHOT				= 2016;
 const static unsigned short SC__UPGRADE								= 2017;
 const static unsigned short SC__NEEDS_UPGRADE						= 2018;
 const static unsigned short SC__GET_TESTCONTROLLER_PORTS			= 2019;
-const static unsigned short SC__ENCRYPT								= 2020;
-const static unsigned short SC__DECRYPT								= 2021;
-
+const static unsigned short SC__GET_SECURITY_STATUS					= 2020;
+const static unsigned short SC__LOCK								= 2021;
+const static unsigned short SC__UNLOCK								= 2022;
+const static unsigned short SC__CREATE_KEY							= 2023;
+const static unsigned short SC__GET_KEYS							= 2024;
+const static unsigned short SC__SET_KEY_DESCRIPTION					= 2025;
+const static unsigned short SC__GET_KEY_DESCRIPTION					= 2026;
+const static unsigned short SC__DELETE_KEY							= 2027;
+const static unsigned short SC__ENCRYPT								= 2028;
+const static unsigned short SC__DECRYPT								= 2029;
 
 
 const static unsigned short SC__GET_CONNECTORS				= 2101;
@@ -775,8 +780,10 @@ class Logger
 		int		GetLogLevel();
 		int		GetLogArgMaxLen();
 		char*	GetHostName();
+		char*	GetNTStatusMsg(ULONG ntStatus);
 		BOOL	doLog(ScapaAPIClient *client, int type, short mode);
 		int		Log(struct ScapaAPIClient *client, int type, int error, int errType, int* errId, int* errMsgLen, const char *component, char *msg, ...);
+
 		void	Trim(char *str, char **trm);
 
 		int NewID();
@@ -989,6 +996,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define LOG_TYPE_DESC							("LogType")
 #define LOG_MSG_DESC							("LogMessage")
 #define LOG_ARG_MAX_LEN_DESC					("LogArgMaxLen")
+#define NULL_DESC								("NULL")
 
 #define FOLDER_DESC								("Folder")
 #define FOLDER_PATH_DESC						("FolderPath")
@@ -1238,6 +1246,11 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define PLAINTEXT_DESC							("PlainText")
 #define ENCRYPTED_DESC							("Encrypted")
 #define DECRYPTED_DESC							("Decrypted")
+#define SECURITY_STATUS_DESC					("SecurityStatus")
+#define PASSWORD_DESC							("Password")
+#define PASSWORD_MASK							("********")
+#define KEY_DESC								("Key")
+#define KEYS_DESC								("Keys")
 
 int NewID();
 
@@ -1485,6 +1498,8 @@ int destroyPdhQuery(ScapaAPIClient *client, int* errId, int* errMsgLen, char* me
 char** splitString(const char* str, const char* sepStr, BOOL trim, int* count);
 char* bytesToHex(char* bytesdata, int fsize);
 char* hexToBytes(char* hexdata, int hexsize);
+char* base64Encode(const unsigned char *input, size_t inlen);
+size_t base64Decode(const char *input, unsigned char **output);
 
 #endif
 

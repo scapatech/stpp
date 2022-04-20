@@ -1099,7 +1099,7 @@ class UsecaseTemplate_2_0 extends UsecaseTemplate_1_0 {
         super();
         
         // attribute validation information
-        validAttributes     = new String[14];
+        validAttributes     = new String[15];
         validAttributes[0]  = "name";
         validAttributes[1]  = "application";
         validAttributes[2]  = "appxml";
@@ -1114,9 +1114,10 @@ class UsecaseTemplate_2_0 extends UsecaseTemplate_1_0 {
 		validAttributes[11]	= "configurationURI";
 		validAttributes[12]	= "editorHint";
 		validAttributes[13]	= "runtimeHint";
+		validAttributes[14] = "encryptor";
         
 
-        mandatory           = new boolean[14];
+        mandatory           = new boolean[15];
         mandatory[0]        = false;
         mandatory[1]        = true;
         mandatory[2]        = false;
@@ -1131,6 +1132,7 @@ class UsecaseTemplate_2_0 extends UsecaseTemplate_1_0 {
 		mandatory[11]       = false;
 		mandatory[12]       = false;
 		mandatory[13]       = false;
+		mandatory[14]       = false;
     }
 }
  

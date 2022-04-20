@@ -3,14 +3,16 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 import java.util.ArrayList;
 import java.util.Vector;
 
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
+import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElement;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
-import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -192,13 +194,24 @@ public class VariantsTable extends TableAdapter
 			String value = ((TEMParameterChild)((TEMParameter)parameters.get(column - 1)).getVariants().get(((Integer)element).intValue())).getValue();
 			if (value == null)
 				return "";
-			return columnTypes[column] == ENC ? scapaDecrypt(value): value;
+
+			return value;
 		}
 		catch (IndexOutOfBoundsException e)
 		{
 			TestEditorPlugin.DBG.error("Variants Table column index out of bounds");			
 			return "";
 		}
+	}
+		
+	protected String scapaEncrypt(String plainText) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	{
+		return crypt(plainText, section != null ? section.getController() : null, element.getUsecase(), true);
+	}
+	
+	protected String scapaDecrypt(String encrypted) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	{
+		return crypt(encrypted, section != null ? section.getController() : null, element.getUsecase(), false);
 	}
 	
 	public void valueChanged(Object element, int column, String newValue) throws InvalidTableValueException
@@ -221,50 +234,5 @@ public class VariantsTable extends TableAdapter
 			}
 		}
 	}
-	
-	protected String scapaEncrypt(String plainText)
-	{
-		if (section != null)
-		{
-			ScapaJapiController cntrlr = section.getController();
-
-			if (cntrlr != null)
-			{
-				try
-				{
-					return cntrlr.encrypt(plainText);
-				}
-				catch (ScapaJapiException e)
-				{
-					
-				}
-			}
-		}
-
-		return plainText;
-	}
-	
-	protected String scapaDecrypt(String encrypted)
-	{
-		if (section != null)
-		{
-			ScapaJapiController cntrlr = section.getController();
-			
-			if (cntrlr != null)
-			{
-				try
-				{
-					return cntrlr.decrypt(encrypted);
-				}
-				catch (ScapaJapiException e)
-				{
-					
-				}
-			}
-		}
-
-		return encrypted;
-	}
-
 }
 

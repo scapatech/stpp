@@ -6,15 +6,14 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 
-import com.scapatech.utils.Utilities;
-
 public class GrabbingTitlePanel extends TitlePanel 
 {
 	public GrabbingTitlePanel(Composite parent, String title)
 	{
 		super(parent, title);
 		
-		label.dispose();
+		if (label != null && !label.isDisposed())
+			label.dispose();
 		
 		setBackground(parent.getBackground());
 

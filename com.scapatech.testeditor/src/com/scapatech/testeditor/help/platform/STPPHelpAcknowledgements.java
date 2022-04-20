@@ -28,6 +28,7 @@ public class STPPHelpAcknowledgements extends TestEditorHelp
 			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p>VMWare, Inc (<a href=\"http://www.vmware.com/\">http://www.vmware.com/</a>).</p>"));
 			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p>Citrix Systems, Inc (<a href=\"http://www.citrix.com/\">http://www.citrix.com/</a>).</p>"));
 			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p>Microsoft Corporation (<a href=\"http://www.microsoft.com/\">http://www.microsoft.com/</a>).</p>"));
+			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p>Xerial (<a href=\"http://www.xerial.org/\">http://www.xerial.org/</a>).</p>"));
 		}
 		
 		return helpObjects;

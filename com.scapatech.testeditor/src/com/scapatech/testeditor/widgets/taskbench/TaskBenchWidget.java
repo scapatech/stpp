@@ -125,7 +125,7 @@ import com.scapatech.utils.document.DocumentHelperException;
  * To change the template for this generated type comment go to
  * Window>Preferences>Java>Code Generation>Code and Comments
  */
-public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISelectionChangedListener, IEdit, IContributionProvider
+public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISelectionChangedListener, IEdit, IContributionProvider, IEditorFrame
 {
 	IEditorFrame parentEditor;
 	
@@ -290,6 +290,11 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 		}
 	}
 	
+	public IEditorFrame getEditorFrame()
+	{
+		return parentEditor;
+	}
+	
 	public TreeViewer getViewer()
 	{
 		return tree.getTreeViewer();
@@ -384,6 +389,9 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 	public void setController(ScapaJapiController cntrlr)
 	{
 		this.cntrlr = cntrlr;
+
+		if (editor != null)
+			editor.cntrlrSet();
 	}
 	
 	public ScapaJapiController getController()
@@ -1238,6 +1246,22 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 	{
 		if (exportAction != null)
 			exportAction.run();
+	}
+
+	public void clearDirty() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public boolean isDirty() {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+	public void updateFrame(String selectedType, String selectedDescription) 
+	{
+		if (parentEditor != null)
+			parentEditor.updateFrame(selectedType, selectedDescription);
 	}
 }
 

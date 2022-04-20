@@ -270,6 +270,8 @@ public class ElementEditor extends Composite
 		scrolledComposite.setContent(content);
 	}
 	
+	public void cntrlrSet(){}
+	
 	class EEControlAdapter extends ControlAdapter 
     { 
         public void controlResized (ControlEvent e) 

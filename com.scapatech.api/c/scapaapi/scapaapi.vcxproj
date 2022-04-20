@@ -104,7 +104,7 @@
       <SubSystem>Console</SubSystem>
       <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
       <AdditionalLibraryDirectories>..\..\..\com.scapatech.engine\C\lib;..\..\..\..\3rdParty\nss-3.45\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>odbc32.lib;odbccp32.lib;statcomp.lib;statsys.lib;ws2_32.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>odbc32.lib;odbccp32.lib;statcomp.lib;statsys.lib;ws2_32.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -153,7 +153,7 @@
       <SubSystem>Console</SubSystem>
       <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
       <AdditionalLibraryDirectories>..\..\..\com.scapatech.engine\C\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>odbc32.lib;odbccp32.lib;system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>odbc32.lib;odbccp32.lib;system.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ModuleDefinitionFile>.\scapaapi.def</ModuleDefinitionFile>
       <ProgramDatabaseFile>../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
@@ -179,6 +179,7 @@
     <ClCompile Include="ControllerWorkspace.cpp" />
     <ClCompile Include="ControllerSynchExecCommand.cpp" />
     <ClCompile Include="Logger.cpp" />
+    <ClCompile Include="NSS_Encryption.cpp" />
     <ClCompile Include="PdhQueryMarshalling.cpp" />
     <ClCompile Include="DatabaseConnectionMarshalling.cpp" />
     <ClCompile Include="scapaapi.cpp" />

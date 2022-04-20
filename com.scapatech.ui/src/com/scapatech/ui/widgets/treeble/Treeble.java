@@ -45,7 +45,6 @@ import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.events.VerifyEvent;
 import org.eclipse.swt.events.VerifyListener;
 import org.eclipse.swt.graphics.FontMetrics;
@@ -1002,7 +1001,6 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 		try
 		{
 			getViewer().getControl().addControlListener(this);
-			
 			//getViewer().getControl().addListener(SWT.MouseHover, new ToolTipMouseListener(this));
 		}
 		catch (Exception e){}
@@ -1013,7 +1011,6 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 		try
 		{
 			getViewer().getControl().removeControlListener(this);
-			
 			//getViewer().getControl().removeListener(SWT.MouseHover, new ToolTipMouseListener(this));
 		}
 		catch (Exception e){}

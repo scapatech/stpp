@@ -56,8 +56,16 @@ public class SCProtocol
 	public static final short SC__UPGRADE								= 2017;
 	public static final short SC__NEEDS_UPGRADE							= 2018;
 	public static final short SC__GET_TESTCONTROLLER_PORTS				= 2019;
-	public static final short SC__ENCRYPT								= 2020;
-	public static final short SC__DECRYPT								= 2021;
+	public static final short SC__GET_SECURITY_STATUS					= 2020;
+	public static final short SC__LOCK									= 2021;
+	public static final short SC__UNLOCK								= 2022;
+	public static final short SC__CREATE_KEY							= 2023;
+	public static final short SC__GET_KEYS								= 2024;
+	public static final short SC__SET_KEY_DESCRIPTION					= 2025;
+	public static final short SC__GET_KEY_DESCRIPTION					= 2026;
+	public static final short SC__DELETE_KEY							= 2027;
+	public static final short SC__ENCRYPT								= 2028;
+	public static final short SC__DECRYPT								= 2029;
 	
 	
 	public static final short SC__GET_CONNECTORS			= 2101;

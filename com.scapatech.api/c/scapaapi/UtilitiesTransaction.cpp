@@ -60,27 +60,36 @@ void DescribeArgs(JNIEnv* env, char* methodDesc, char* fmt, va_list args, char**
 					if (env == NULL || (Java2NativeString(&errId, &errMsgLen, methodDesc, env, va_arg(args, jstring), &argVal)) == SUCCESS)
 					{
 						int truncLim = logArgMaxLen;
+						BOOL isPwd = strcmp(argName, PASSWORD_DESC) == 0;
 
-						if (argVal != NULL)
+						if (argVal == NULL)
+							argDescLen += strlen(NULL_DESC);
+						else
 						{
-							if (truncLim > 0)
+							if (isPwd)
+								argDescLen += strlen(PASSWORD_MASK);
+							else
 							{
-								int len = strlen(argVal);
+								if (truncLim > 0)
+								{
+									int len = strlen(argVal);
 
-								if (truncLim < 128)
-									truncLim = 128;
+									if (truncLim < 128)
+										truncLim = 128;
 
-								if (len > truncLim)
-									sprintf(argVal + (sizeof(char) * (truncLim - 64)), "...truncated by %u characters for logging.\0", len - (truncLim - 64));
+									if (len > truncLim)
+										sprintf(argVal + (sizeof(char) * (truncLim - 64)), "...truncated by %u characters for logging.\0", len - (truncLim - 64));
+								}
+
+								argDescLen += strlen(argVal);
 							}
-
-							argDescLen += strlen(argVal);
-
-							//logger->Log(NULL, LOG_LOG, 0, 0, &errId, &errMsgLen, methodDesc, "Arg[%d]_STRING:[%s] - Value:[%s] - Len:[%d]", i, argName, argVal, argDescLen);
-
-							argsDesc = (char*)realloc(argsDesc, sizeof(char) * (argsDescLen + argDescLen + 1));
 						}
-						sprintf(argsDesc + (sizeof(char) * argsDescLen), "%s%s:[%s]\0", i == 0 ? "" : ",", argName, argVal==NULL ? "" : argVal);
+
+						//logger->Log(NULL, LOG_LOG, 0, 0, &errId, &errMsgLen, methodDesc, "Arg[%d]_STRING:[%s] - Value:[%s] - Len:[%d]", i, argName, argVal, argDescLen);
+						
+						argsDesc = (char*)realloc(argsDesc, sizeof(char) * (argsDescLen + argDescLen + 1));
+						
+						sprintf(argsDesc + (sizeof(char) * argsDescLen), "%s%s:[%s]\0", i == 0 ? "" : ",", argName, argVal==NULL ? NULL_DESC : (isPwd ? PASSWORD_MASK : argVal));
 					}
 
 					if (env != NULL && argVal != NULL)

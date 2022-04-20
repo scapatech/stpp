@@ -73,11 +73,35 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerEncrypt(int id, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
-	
-	__declspec(dllimport) int ControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerDecrypt(int id, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerLock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerLock(int id, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerGetKeyDescription(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetKeyDescription(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen);
+		
+	__declspec(dllimport) int ControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerDecrypt(int id, char* key, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerDecrypt(int id, char* key, char* encrypted, char* decrypted, unsigned int* decryptedCapacity, int* errId, int* errMsgLen);
 
 	// Mediators
 	__declspec(dllimport) int ControllerGetConnectors(int id, char* connectorIdsList, unsigned int* connectorIdsListCapacity, int* errId, int* errMsgLen);

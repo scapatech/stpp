@@ -1780,7 +1780,7 @@ public class STPPDB
 		sql.append("\tWHERE\n");
 		sql.append("\t\tSegment=" + segmentId + "\n");
 		sql.append("\t\tAND\n");
-		sql.append("\t\tTimers.Name=\"Total\"\n");
+		sql.append("\t\tTimers.Name='Total'\n");
 		sql.append("\tGROUP BY\n");
 		sql.append("\t\tSegment\n");
 		sql.append(") USING (Segment)\n");
