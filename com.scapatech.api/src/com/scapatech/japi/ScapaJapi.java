@@ -78,17 +78,17 @@ public class ScapaJapi
 	}
 	private native String jniShNewKey() throws ScapaJapiException;
 
-	public String shIn(String pw, String pl) throws ScapaJapiException
+	public String shIn(String key, String pl) throws ScapaJapiException
 	{
-		return jniShIn(pw, pl);
+		return jniShIn(key, pl);
 	}
-	private native String jniShIn(String pw, String pl) throws ScapaJapiException;
+	private native String jniShIn(String key, String pl) throws ScapaJapiException;
 	
-	public String shOut(String pw, String en) throws ScapaJapiException
+	public String shOut(String key, String en) throws ScapaJapiException
 	{
-		return jniShOut(pw, en);
+		return jniShOut(key, en);
 	}
-	private native String jniShOut(String pw, String en) throws ScapaJapiException;
+	private native String jniShOut(String key, String en) throws ScapaJapiException;
 
 	
 	public static String[] string2StringArray(String str)

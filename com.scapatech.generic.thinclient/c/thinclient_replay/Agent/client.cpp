@@ -965,15 +965,18 @@ int MetaFrameAgent::Decrypt(char* callingMethod, Message* message)
 	int sts = MESSAGE_ERROR;
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
 	char* decrypted = NULL;
+	char* errorMsg = NULL;
 
 	sprintf(methodDesc, "%s%s\0", callingMethod, strstr(callingMethod, "ScapaDecrypt") ? "" : "::ScapaDecrypt");
 
-	if ((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "Z", &decrypted)) == MESSAGE_SUCCESS)
-		if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_DECRYPT, "Z", decrypted) == MESSAGE_SUCCESS)
+	if ((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZ", &decrypted, &errorMsg)) == MESSAGE_SUCCESS)
+		if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_DECRYPT, "ZZ", decrypted, errorMsg) == MESSAGE_SUCCESS)
 			logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded");
 
 	SetEvent(clientDecryptRespondedEvent);
 
+	free(errorMsg);
+	free(decrypted);
 	free(methodDesc);
 
 	return sts;

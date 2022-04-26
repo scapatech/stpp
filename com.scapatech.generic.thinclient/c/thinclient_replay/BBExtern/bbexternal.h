@@ -149,8 +149,8 @@ extern "C" {
 	__declspec(dllimport) int ScapaStopTransportAgent(int id);
 	__declspec(dllimport) int StdScapaStopTransportAgent(int id);
 
-	__declspec(dllimport) int ScapaDecrypt(char* encrypted, char* decrypted, int sz);
-	__declspec(dllimport) int StdScapaDecrypt(char* encrypted, char* decrypted, int sz);
+	__declspec(dllimport) int ScapaDecrypt(char* key, char* encrypted, char* decrypted, int sz);
+	__declspec(dllimport) int StdScapaDecrypt(char* key, char* encrypted, char* decrypted, int sz);
 
 #ifdef __cplusplus  
 }

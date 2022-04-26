@@ -185,3 +185,28 @@ int Replayer::ThinClientSetScriptNames(char *methodDesc, SE_HANDLE *handle, char
 	return status;
 	*/
 }
+
+int Replayer::ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, const signed int argsCount, const SE_REFER* args)
+{
+	if (argsCount > 1)
+	{
+		signed char**	pp_args = (signed char**)malloc((argsCount - 1) * sizeof(signed char*));
+		signed int*		p_sizes = (signed int*)malloc((argsCount - 1) * sizeof(signed int));
+
+		for (int i = 0; i < (argsCount - 1); i++)
+		{
+			pp_args[i] = ((SE_STRING*)(args[1 + i].pvalue))->data;
+			p_sizes[i] = (((SE_STRING*)(args[1 + i].pvalue))->size) - 1;
+
+			keysCount = i + 1;
+			keys = (char**)realloc(keys, sizeof(char*) * keysCount);	// Extend our keys list size by one (add a new char* slot)
+			keys[i] = (char*)malloc(p_sizes[i] + 1);					// Allocate memory to the slot
+			sprintf(keys[i], "%s\0", pp_args[i]);						// Write the key into the slot
+		}
+
+		free((void*)pp_args);
+		free((void*)p_sizes);
+	}
+
+	return REPLAYER_SUCCESS;
+}

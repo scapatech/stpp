@@ -1504,6 +1504,8 @@ char* GetMethodName(unsigned short method)
 			return "ControllerCreateKey";
 		case SC__GET_KEYS:
 			return "ControllerGetKeys";
+		case SC__GET_KEY_VALUE:
+			return "ControllerGetKeyValue";
 		case SC__SET_KEY_DESCRIPTION:
 			return "ControllerSetKeyDescription";
 		case SC__GET_KEY_DESCRIPTION:

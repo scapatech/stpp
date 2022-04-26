@@ -161,7 +161,7 @@ public class STCModality extends Modality
     {
     	String methodDesc = STCModality.this.getClass().getSimpleName() + ".getRunnableBehaviour";
     	
-    	if (getEnvironment().equals("com.scapatech.scapapapi") || needsDecrypted)
+    	if (getEnvironment().equalsIgnoreCase("com.scapatech.scapapapi") || getEnvironment().equalsIgnoreCase("com.scapatech.generic.ThinClient") || needsDecrypted)
     	{
 			ScapaJapiController cntrlr = null;
 			
@@ -178,12 +178,15 @@ public class STCModality extends Modality
     				
     				if (encParams.size() > 0)
     				{
-						STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
     					TEMParameter p;
 						ArrayList vs;
         				TEMParameterChild c;
 						
-						cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+        				if (cntrlr == null)
+        				{
+        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
+        					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+        				}
 						
 	    				for (int i=0; i<encParams.size(); i++)
 	    				{
@@ -200,13 +203,11 @@ public class STCModality extends Modality
 	    					
 	    					p.setType("string");
 	    				}
-	    				
-	    				if (cntrlr != null)
-	    					try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
+    				
     				}
     			}
     			
-    			if (getEnvironment().equals("com.scapatech.scapapapi"))
+    			if (getEnvironment().equalsIgnoreCase("com.scapatech.scapapapi"))
     			{
 	    			TEMExecuteSection [] sections = editable.getExecute().getSections();
 	
@@ -398,6 +399,57 @@ public class STCModality extends Modality
 	    				}
 	    			}
     			}
+    			else if (getEnvironment().equalsIgnoreCase("com.scapatech.generic.ThinClient"))
+    			{
+	    			TEMExecuteSection [] sections = editable.getExecute().getSections();
+	
+	    			TEMExecuteSection section;
+	    			Object child;
+	    			TEMApiCall call;
+	    			int j = 0;
+	    			
+	    			for (int i=0; i<sections.length; i++)
+	    			{
+	    				section = sections[i];
+	    				j=0;
+	    				
+	    				while (j < section.getExecuteChildren().size())
+	    				{
+	    					if ((child = section.getExecuteChildren().get(j)) instanceof TEMApiCall)
+	        				{
+	        					call = (TEMApiCall)child;
+	        					
+	        					if (call.getProcedure().equals("ThinClientSetScriptCryptKeys"))
+	        					{
+	        						ArrayList datas = call.getDatas();
+	        						
+	        						if (datas.size() > 1)
+	        						{
+	        	        				if (cntrlr == null)
+	        	        				{
+	        	        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
+	        	        					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+	        	        				}
+
+	        	        				for (int k=1; k<datas.size(); k++)
+		        						{
+		        							String value = ((TEMData)datas.get(k)).getIn().getValue();
+		        							
+		        							String keyValue = cntrlr.getKeyValue(value);
+		        							
+		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + keyValue);
+		        						}
+	        						}
+	        					}
+	        				}
+	    					
+	    					j++;
+	    				}
+	    			}
+    			}
+    			
+    			if (cntrlr != null)
+    				try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
 	    			
     			return new DocumentHelper().convertDocumentToStringNoDTD(editable.getDomElement().getOwnerDocument());
     		}

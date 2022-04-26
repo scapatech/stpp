@@ -199,6 +199,10 @@ public class SCConnection implements Runnable
 	        				SCController.returnString(out, controller.getKeys());
 	        				break;
 
+	        			case SCProtocol.SC__GET_KEY_VALUE:
+	        				SCController.returnString(out, controller.getKeyValue(SCController.receiveString(in)));
+	        				break;
+
 	        			case SCProtocol.SC__SET_KEY_DESCRIPTION:
 	        				controller.setKeyDescription(SCController.receiveString(in), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);

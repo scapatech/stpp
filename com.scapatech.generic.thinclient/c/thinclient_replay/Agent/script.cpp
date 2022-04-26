@@ -1535,14 +1535,16 @@ int MetaFrameAgent::ScapaDecrypt(char* callingMethod, Message* req)
 {
 	int sts = MESSAGE_ERROR;
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 16));
+	char* key = NULL;
 	char* encrypted = NULL;
 
 	sprintf(methodDesc, "%s::ScapaDecrypt\0", callingMethod);
 
-	if ((sts = req->UnpackMessage(NULL, logger, logData, methodDesc, req->GetType(), "Z", &encrypted)) == MESSAGE_SUCCESS)
-		sts = ClientTransact(methodDesc, METAFRAME_CLIENT_RS_DECRYPT, clientDecryptRespondedEvent, TRANSACTION_TIMEOUT(vChannel.channelTimeout), TRANSACTION_TIMEOUT_DESC, NULL, METAFRAME_AGENT_RQ_DECRYPT, "Z", encrypted);
+	if ((sts = req->UnpackMessage(NULL, logger, logData, methodDesc, req->GetType(), "ZZ", &key, &encrypted)) == MESSAGE_SUCCESS)
+		sts = ClientTransact(methodDesc, METAFRAME_CLIENT_RS_DECRYPT, clientDecryptRespondedEvent, TRANSACTION_TIMEOUT(vChannel.channelTimeout), TRANSACTION_TIMEOUT_DESC, NULL, METAFRAME_AGENT_RQ_DECRYPT, "ZZ", key, encrypted);
 
 	free(encrypted);
+	free(key);
 	free(methodDesc);
 
 	return sts;

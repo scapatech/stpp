@@ -56,7 +56,7 @@ JNIEXPORT jint JNICALL Java_com_scapatech_mediator_ThinClient_ThinClientWrapper_
 	int nvres = atoi(vres);
 	int ndelay = atoi(delay);
 
-	gReplayer = new Replayer();
+	gReplayer = new Replayer(0);	// NB - not sure what value to pass in here - what are those 4 extra args all about???
 
 	sts = gReplayer->ThinClientStartup("JThinClientStartup", handle, protocol, username, password, address, ntype, domain, keystrokes, nkeystrokesdelay, nhres, nvres, workdir, objectini, approg, ndelay, &engineutils);
 	

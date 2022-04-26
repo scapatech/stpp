@@ -178,6 +178,12 @@ public class ScapaJapiController
 	}
 	private native String jniControllerGetKeyDescription(String key) throws ScapaJapiException;
 	
+	public String getKeyValue(String key) throws ScapaJapiException
+	{
+		return jniControllerGetKeyValue(key);
+	}
+	private native String jniControllerGetKeyValue(String key) throws ScapaJapiException;
+
 	public int deleteKey(String key) throws ScapaJapiException
 	{
 		return jniControllerDeleteKey(key);

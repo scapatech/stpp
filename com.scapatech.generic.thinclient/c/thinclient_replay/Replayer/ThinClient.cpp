@@ -132,7 +132,7 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		{	
 			if ((sts = validateArgs(methodDesc, handle, &nullData, 13, n_argument, arguments, tcStartupTypes)) == REPLAYER_SUCCESS)
 			{
-				*(Replayer **)arguments[0].pvalue = new Replayer();
+				*(Replayer **)arguments[0].pvalue = new Replayer(n_argument - 13);
 
 				sts = (*(Replayer **)arguments[0].pvalue)->ThinClientStartup(	methodDesc,
 																				handle,
@@ -158,7 +158,7 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		{
 			if ((sts = validateArgs(methodDesc, handle, &nullData, 15, n_argument, arguments, tcStartupExTypes)) == REPLAYER_SUCCESS)
 			{
-				*(Replayer **)arguments[0].pvalue = new Replayer();
+				*(Replayer **)arguments[0].pvalue = new Replayer(n_argument - 15);
 
 				sts = (*(Replayer **)arguments[0].pvalue)->ThinClientStartup(	methodDesc,
 																				handle,
@@ -269,6 +269,18 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 				sts = (*(Replayer **)arguments[0].pvalue)->ThinClientSetScriptNames(methodDesc,
 																					handle,
 																					(char*)SE_STRING_CHARS(arguments[1].pvalue));
+		}
+		break;
+		case REPLAYER_METHOD_SCRIPT_KEYS:
+		{
+			if ((sts = validateArgs(methodDesc, handle, &nullData, 1, n_argument, arguments, stdHandleTypes)) == REPLAYER_SUCCESS)
+			{
+				Replayer* rep = *(Replayer **)arguments[0].pvalue;
+
+				sts = (rep->ThinClientSetScriptCryptKeys(	methodDesc,
+															handle,
+															n_argument - rep->GetExtrargs(), arguments));
+			}
 		}
 		break;
 		case REPLAYER_METHOD_INITIALIZE:
@@ -548,7 +560,7 @@ static int validateArgs(char* methodDesc, SE_HANDLE *handle, LoggerUser *logData
 {
 	BOOL valid = FALSE;
 
-	if (nArgsActual == nArgsRequired || nArgsActual == (nArgsRequired + 4)) // there may be 4 'extra-args' for some reason (jni???)
+	if (nArgsActual >= nArgsRequired || nArgsActual >= (nArgsRequired + 4)) // there may be 4 'extra-args' for some reason (jni???)
 	{
 		int i=0;
 		valid = TRUE;
@@ -764,6 +776,10 @@ void GetMethodName(int method, char *name)
 			sprintf(name, "ThinClientSetScriptNames\0");
 			break;
 	
+		case REPLAYER_METHOD_SCRIPT_KEYS:
+			sprintf(name, "ThinClientSetScriptCryptKeys\0");
+			break;
+
 		case REPLAYER_METHOD_START:
 			sprintf(name, "ThinClientStart\0");
 			break;

@@ -66,7 +66,7 @@ public class BBexternal
     private static native int StartTransportAgent(int agentId, int port);
     private static native int StopTransportAgent(int agentId);
     
-    private static native String Decrypt(String encrypted);
+    private static native String Decrypt(String key, String encrypted);
     
     public static int ScapaStart()
     {
@@ -317,7 +317,6 @@ public class BBexternal
     	return SetNamedStateStr(stateName, stateValue);
     }
     
-    
     public static int ScapaWinPerfCreateCounter(String perfobj, String counter, int type)
     {
     	return WinPerfCreateCounter(perfobj, counter, type);
@@ -348,7 +347,6 @@ public class BBexternal
     	return WinPerfSampleValues();
     }
 
-
     public static int ScapaCreateTransportAgent()
     {
     	return CreateTransportAgent();
@@ -369,8 +367,8 @@ public class BBexternal
     	return StopTransportAgent(agentId);
     }
     
-    public static String ScapaDecrypt(String encrypted)
+    public static String ScapaDecrypt(String key, String encrypted)
     {
-    	return Decrypt(encrypted);
+    	return Decrypt(key, encrypted);
     }
 }

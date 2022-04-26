@@ -262,6 +262,7 @@ int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_
 			else
 				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
+			free(pbBlob);
 			free(ntStatusMsg);
 		}
 		else
@@ -303,7 +304,7 @@ extern "C" __declspec(dllexport) int __cdecl ShOut(char* key, char* en, char* pl
 			{
 				NTSTATUS status = 0;
 				char* ntStatusMsg = NULL;
-				PBYTE decryptedText = NULL;
+				
 				DWORD decryptedTextSize = 0;
 				PBYTE cipherText = NULL;
 				DWORD cipherTextSize = 0;
@@ -315,6 +316,8 @@ extern "C" __declspec(dllexport) int __cdecl ShOut(char* key, char* en, char* pl
 				// Get the output buffer size.
 				if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &decryptedTextSize, BCRYPT_BLOCK_PADDING)) == 0)
 				{
+					PBYTE decryptedText = NULL;
+
 					if ((decryptedText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, decryptedTextSize)) != NULL)
 					{
 						DWORD cbData = 0;
@@ -358,78 +361,17 @@ extern "C" __declspec(dllexport) int __cdecl ShOut(char* key, char* en, char* pl
 
 		if (freeMethod)
 			free(myMethodDesc);
-
-		//reverse(en, pl, plCap);
 	}
 
-	return rtn;
-}
-
-extern "C" __declspec(dllexport) int __cdecl ShOut_OLD(char* key, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
-{
-	int rtn = FAILURE;
-	BCRYPT_ALG_HANDLE   hAesAlg = NULL;
-	NTSTATUS status = 0;
-	char* ntStatusMsg = NULL;
-
-	char* myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
-
-	// Open an algorithm handle.
-	if ((status = BCryptOpenAlgorithmProvider(&hAesAlg, BCRYPT_AES_ALGORITHM, NULL, 0)) == 0)
+	if (rtn != SUCCESS)
 	{
-		BCRYPT_KEY_HANDLE	hKey = NULL;
-		DWORD				cbData = 0;
-		DWORD				cbKeyObject = 0;
-		PBYTE				pbKeyObject = NULL;
-
-		// Calculate the size of the buffer to hold the KeyObject.
-		if ((status = BCryptGetProperty(hAesAlg, BCRYPT_OBJECT_LENGTH, (PBYTE)&cbKeyObject, sizeof(DWORD), &cbData, 0)) == 0)
-		{
-			// Allocate the key object on the heap.
-			if ((pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject)) != NULL)
-			{
-				PBYTE pbBlob = NULL;
-				DWORD cbBlob = 0;
-
-				cbBlob = base64Decode(key, &pbBlob);
-
-				if ((status = BCryptImportKey(hAesAlg, NULL, BCRYPT_OPAQUE_KEY_BLOB, &hKey, pbKeyObject, cbKeyObject, pbBlob, cbBlob, 0)) == 0)
-				{
-					BCryptDestroyKey(hKey);
-
-					HeapFree(GetProcessHeap(), 0, pbBlob);
-					
-					logger->Log(NULL, LOG_WARNING, 0, 0, errId, errMsgLen, myMethodDesc, "Success!");
-
-					rtn = SUCCESS;
-				}
-				else
-					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-				HeapFree(GetProcessHeap(), 0, pbKeyObject);
-			}
-			else
-				rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
-		}
-		else
-			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptGetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-		BCryptCloseAlgorithmProvider(hAesAlg, 0);
+		memset(pl, 0, *plCap);
+		*plCap = 1;
 	}
-	else
-		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptOpenAlgorithmProvider Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-	if (ntStatusMsg)
-		free(ntStatusMsg);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	reverse(en, pl, plCap);
 
 	return rtn;
 }
+
 extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(JNIEnv* env, jobject caller, jstring jKey, jstring jEn)
 {
 	int rtn = FAILURE;
@@ -437,7 +379,6 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(
 	int errMsgLen = 0;
 	char* key = NULL;
 	jstring jPl;
-
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
 
@@ -449,14 +390,6 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(
 		{
 			unsigned int sz = strlen(en) + 1;
 			char* pl = (char*)malloc(sz);
-
-			/*
-			while ((rtn = reverse(en, pl, &sz) == 2))
-			{
-				sz *= 2;
-				pl = (char*)realloc(pl, sz);
-			}
-			*/
 
 			if ((rtn = ShOut(key, en, pl, &sz, &errId, &errMsgLen)) == SUCCESS)
 				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, pl, &jPl);
@@ -553,17 +486,11 @@ extern "C" __declspec(dllexport) int __cdecl ShIn(char* key, char* pl, char* en,
 
 		if (freeMethod)
 			free(myMethodDesc);
-
-		//reverse(pl, en, enCap);
 	}
 
 	return rtn;
 }
 
-extern "C" __declspec(dllexport) int __cdecl ShInOLD(char* pw, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
-{
-	return reverse(pl, en, enCap);
-}
 extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(JNIEnv* env, jobject caller, jstring jKey, jstring jPl)
 {
 	int rtn = FAILURE;

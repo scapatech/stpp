@@ -143,11 +143,12 @@ const static unsigned short SC__LOCK								= 2021;
 const static unsigned short SC__UNLOCK								= 2022;
 const static unsigned short SC__CREATE_KEY							= 2023;
 const static unsigned short SC__GET_KEYS							= 2024;
-const static unsigned short SC__SET_KEY_DESCRIPTION					= 2025;
-const static unsigned short SC__GET_KEY_DESCRIPTION					= 2026;
-const static unsigned short SC__DELETE_KEY							= 2027;
-const static unsigned short SC__ENCRYPT								= 2028;
-const static unsigned short SC__DECRYPT								= 2029;
+const static unsigned short SC__GET_KEY_VALUE						= 2025;
+const static unsigned short SC__SET_KEY_DESCRIPTION					= 2026;
+const static unsigned short SC__GET_KEY_DESCRIPTION					= 2027;
+const static unsigned short SC__DELETE_KEY							= 2028;
+const static unsigned short SC__ENCRYPT								= 2029;
+const static unsigned short SC__DECRYPT								= 2030;
 
 
 const static unsigned short SC__GET_CONNECTORS				= 2101;
@@ -989,6 +990,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 
 #define NAME_DESC								("Name")
 #define DESC_DESC								("Description")
+#define VALUE_DESC								("Value")
 #define WORKSPACE_DESC							("Workspace")
 #define COMMAND_DESC							("Command")
 #define LOG_LEVEL_DESC							("LogLevel")

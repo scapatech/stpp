@@ -44,7 +44,7 @@ import com.scapatech.utils.logger.Logger;
  */
 public class SCController implements Runnable
 {
-	public static final boolean ALWAYS_RUN_TESTCONTROLLERS_IN_PROCESS = true;
+	public static final boolean ALWAYS_RUN_TESTCONTROLLERS_IN_PROCESS = false;
 	
 	public static final String SCAPA_CONTROLLER_NAME 	= "ScapaController";
 	
@@ -937,6 +937,28 @@ public class SCController implements Runnable
 			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get keys - Controller is locked");
 	}
 	
+	public String getKeyValue(String key) throws SCException
+	{
+		if (enccon != null)
+		{
+			String keyVal = null;
+				
+			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
+			
+			if (keys.getRowCount() > 0)
+				keyVal = keys.getCell(0, 0);
+			
+			keys.close();
+
+			if (keyVal != null)
+				return keyVal;
+			else
+				throw new SCException(SCProtocol.USEAGE_ERR, "Failed to get value for key '" + key + "' - Key not found");
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get value for key '" + key + "' - Controller is locked");
+	}
+
 	public void setKeyDescription(String key, String description) throws SCException
 	{
 		if (enccon != null)

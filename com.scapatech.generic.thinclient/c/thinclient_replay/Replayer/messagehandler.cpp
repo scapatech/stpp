@@ -1887,26 +1887,69 @@ int Replayer::SetRuntimeVars(char *callingMethod, SE_HANDLE *handle, int autores
 int Replayer::ScapaDecrypt(char *callingMethod, Message *message, SE_HANDLE *handle)
 {
 	int sts = REPLAYER_ERROR;
+	char* key = NULL;
 	char* encrypted = NULL;
 	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
 
 	sprintf(methodDesc, "%s::ScapaDecrypt\0", callingMethod);
 
-	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, message->UnpackMessage(handle, logger, logData, methodDesc, message->GetType(), "Z", &encrypted))) == REPLAYER_SUCCESS)
+	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, message->UnpackMessage(handle, logger, logData, methodDesc, message->GetType(), "ZZ", &key, &encrypted))) == REPLAYER_SUCCESS)
 	{
 		unsigned int sz = strlen(encrypted) + 1;
 		char* decrypted = (char*)malloc(sz);
-		int errId = 0;
-		int errMsgLen = 0;
+		char* errMsg = NULL;
 
-		ShOut("password", encrypted, decrypted, &sz, &errId, &errMsgLen);
+		memset(decrypted, 0, sz);
 
-		sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, 0, NULL, LOG_ERROR, METAFRAME_CLIENT_RS_DECRYPT, "Z", decrypted));
+		if (sz > 1)
+		{
+			char* keyVal = NULL;
+			
+			int errId = 0;
+			int errMsgLen = 0;
+
+			for (int i = 0; i < keysCount; i++)
+				if (strstr(keys[i], key) == keys[i])
+					keyVal = keys[i] + strlen(key) + 1;
+
+			if (keyVal)
+			{
+				if (ShOut(keyVal, encrypted, decrypted, &sz, &errId, &errMsgLen) == 0)
+				{
+					if (strlen(decrypted) > 0)
+					{
+						// Success;
+					}
+					else
+					{
+						errMsg = (char*)malloc(40);
+						sprintf(errMsg, "Decrypted value is empty-string");
+					}
+				}
+				else
+				{
+					errMsg = (char*)malloc(errMsgLen + 1);
+					GetErrorMessage(errId, errMsg, (unsigned int*)&errMsgLen);
+				}
+			}
+			else
+			{
+				errMsg = (char*)malloc(strlen(key) + 48);
+				sprintf(errMsg, "Cryptographic Key '%s' not found", key);
+			}
+
+			if (errMsg)
+				logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Decryption Failed - %s", errMsg);
+		}
+
+		sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, 0, NULL, LOG_ERROR, METAFRAME_CLIENT_RS_DECRYPT, "ZZ", decrypted, errMsg ==NULL?"": errMsg));
 
 		free(decrypted);
+		free(errMsg);
 	}
 
 	free(encrypted);
+	free(key);
 	free(methodDesc);
 	
 	return sts;

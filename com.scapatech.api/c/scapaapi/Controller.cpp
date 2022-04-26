@@ -225,6 +225,20 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController
 	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_KEYS, KEYS_DESC, 1024, "");
 }
 
+// ControllerGetKeyValue
+extern "C" __declspec(dllexport) int __cdecl ControllerGetKeyValue(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_KEY_VALUE, VALUE_DESC, desc, descCapacity, "Z", KEY_DESC, key);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetKeyValue(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerGetKeyValue(id, key, desc, descCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetKeyValue(JNIEnv* env, jobject caller, jstring jKey)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__GET_KEY_VALUE, VALUE_DESC, 1024, "Z", KEY_DESC, jKey);
+}
+
 // ControllerSetKeyDescription
 extern "C" __declspec(dllexport) int __cdecl ControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen)
 {

@@ -33,8 +33,8 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int DumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdDumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ShOut(char* pw, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
-	__declspec(dllimport) int ShIn(char* pw, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShOut(char* key, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShIn(char* key, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
 
 	// Controller
 	__declspec(dllimport) int ControllerConnect(int* id, char* host, int port, int* errId, int* errMsgLen);
@@ -87,6 +87,9 @@ extern "C" {  // only need to export C interface if used by C++ source code
 
 	__declspec(dllimport) int ControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerGetKeys(int id, char* keysList, unsigned int* keysListCapacity, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerGetKeyValue(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetKeyValue(int id, char* key, char* desc, unsigned int* descCapacity, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerSetKeyDescription(int id, char* key, char* desc, int* errId, int* errMsgLen);

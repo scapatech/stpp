@@ -7,11 +7,12 @@ t_SetStppdbTimer setStppdbTimer;
 t_Gunzip Gunzip;
 CRITICAL_SECTION keystrokesCS;
 
-Replayer::Replayer(void)
+Replayer::Replayer(int extrargs)
 {
 	char tmp[64];
 	DWORD pid = GetCurrentProcessId();
 
+	extraArgs = extrargs;
 	replayerEngineUtilsLoaded = FALSE;
 
 	keystrokeDelay = 0;
@@ -164,6 +165,9 @@ Replayer::Replayer(void)
 	transportAgentsCount = 0;
 	transportAgentRegistereds = NULL;
 
+	keys = NULL;
+	keysCount = 0;
+
 	logData = new LoggerUser;
 
 	logData->user = -1;
@@ -262,7 +266,16 @@ Replayer::~Replayer(void)
 	free(transportAgents);
 	free(transportAgentRegistereds);
 
+	for (int i = 0; i < keysCount; i++)
+		free(keys[i]);
+	free(keys);
+
 	delete logData;
+}
+
+int Replayer::GetExtrargs()
+{
+	return extraArgs;
 }
 
 BOOL Replayer::IsConnected(char* methodDesc, SE_HANDLE *handle, int onNotConnected)

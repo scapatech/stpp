@@ -192,6 +192,13 @@ int Replayer::FinishSession(char* methodDesc, SE_HANDLE *handle, int onNotConnec
 	transportAgentRegistereds = NULL;
 	transportAgentsCount = 0;
 
+	for (int i = 0; i < keysCount; i++)
+		if (keys[i])
+			free(keys[i]);
+	free(keys);
+	keys = NULL;
+	keysCount = 0;
+
 	return sts;
 }
 

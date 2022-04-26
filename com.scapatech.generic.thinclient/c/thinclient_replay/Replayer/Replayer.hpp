@@ -133,6 +133,11 @@ class Replayer
 		
 		LoggerUser *logData;
 
+		// There are sometimes (usually?) 4 extra args on all ThinClient calls (not sure why - something to do with jni perhaps?).
+		// We can usually ignore them, but we do need to take them into acccount when processing ThinClient pseudo-api calls that have
+		// a variable args list.
+		int extraArgs;
+
 		// Config - Note: a few important config properties, like username, servername, domain, are stored in the logData struct
 		char *password;
 		char *preConnectionCommand;
@@ -317,6 +322,9 @@ class Replayer
 		int transportAgentsCount;
 		BOOL* transportAgentRegistereds;
 
+		char** keys;
+		int keysCount;
+
 		int SetEngineUtils(char *methodDesc, SE_HANDLE *handle, SE_XLibrary *engineutils);
 
 		void StartKeepAlive(char *methodDesc, SE_HANDLE *handle);
@@ -498,7 +506,7 @@ class Replayer
 
 	public: 
 
-		Replayer(void);
+		Replayer(int extraArgs);
 		~Replayer(void);
 
 		//
@@ -515,6 +523,7 @@ class Replayer
 		int ThinClientGetSysInfo(char *methodDesc, SE_HANDLE *handle, char *params);
 		int ThinClientSetScript(char *methodDesc, SE_HANDLE *handle, char *execute, char *script, char *initialize, char *genFiles, int type, BOOL bList, int listStartIndex);
 		int ThinClientSetScriptNames(char *methodDesc, SE_HANDLE *handle, char *scriptNames);
+		int ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, const signed int argsCount, const SE_REFER* args);
 		int ThinClientStartSession(char *methodDesc, SE_HANDLE *handle, char *initialize, char *finalize);
 		int ThinClientStartScript(char *methodDesc, SE_HANDLE *handle, int autoresonate, int bandwidth, int waitMultiplier, int picker);
 		int ThinClientListener(char *methodDesc, SE_HANDLE *handle, int autoresonate, int bandwidth, int waitMultiplier, int picker);
@@ -537,6 +546,7 @@ class Replayer
 		BOOL CheckWindow(HWND hwnd);
 		BOOL CheckWindowClassName(char* methodDesc, HWND hwnd);
 		BOOL CheckWindow_Working(HWND hwnd);
+		int GetExtrargs(void);
 };
 
 static int validateArgs(char* methodDesc, SE_HANDLE *handle, LoggerUser *logData, int nArgsRequired, int nArgsActual, SE_REFER* args, int* types);

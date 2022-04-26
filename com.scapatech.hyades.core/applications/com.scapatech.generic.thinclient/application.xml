@@ -1152,6 +1152,15 @@
 	</argument>
 </procedure>
 
+<procedure name="ThinClientSetScriptCryptKeys" method="30" detail="standard" argLength="variable">
+	<describe>Configures the specified ThinClient Client object with the Cryptographic Keys known to be used by the Script(s).</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object (test-user) whose cryptographic keys are to be configured.</describe>
+	</argument>
+</procedure>
+
 <procedure name="ThinClientLogging" method="25" detail="standard">
 	<describe>Initialises various logging control properties of the supplied ThinClient client object.</describe>
 	<member category="thinclientLogging"/>
