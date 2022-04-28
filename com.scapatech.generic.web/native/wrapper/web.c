@@ -1336,19 +1336,13 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 			for (iArg=0; iArg<1 && argsValid; iArg++)
 				argsValid = arguments[iArg].type == SE_STRING_T;
 
-			//printf("STRING_PRINT: [%s]\n", (unsigned char*)SE_STRING_CHARS(arguments[0].pvalue));
-
 			if (argsValid)
 			{
-				int sz = SE_STRING_SIZE(arguments[0].pvalue);
+				int sz = strlen((char*)SE_STRING_CHARS(arguments[0].pvalue));
 				char *percentEncodedString = escapePercent((char*)SE_STRING_CHARS(arguments[0].pvalue), &sz);
-				
-				// Log type LOG_LOG_SE means always log, but only to the engine, not to file.
-				
-				Log(handle, LOG_LOG_SE, 0, 0, pseudoApiCall, logData, percentEncodedString);
-				
+				Log(handle, LOG_LOG_SE, 0, 0, pseudoApiCall, logData, percentEncodedString);	// Log type LOG_LOG_SE means always log, but only to the engine, not to file.
 				free(percentEncodedString);
-				
+					
 				status = SUCCESS;
 			}
 
@@ -1364,17 +1358,10 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 
 			if (argsValid)
 			{
-				/*{
-					stepThruMBCS((char*)SE_STRING_CHARS(arguments[1].pvalue));
-				}*/
-
-				int sz = SE_STRING_SIZE(arguments[1].pvalue);
+				int sz = strlen((char*)SE_STRING_CHARS(arguments[1].pvalue));
 				char *percentEncodedString = escapePercent((char*)SE_STRING_CHARS(arguments[1].pvalue), &sz);
-
 				logData.client = *(HttpClient**)arguments[0].pvalue;
-
 				Log(handle, LOG_LOG, 0, 0, pseudoApiCall, logData, percentEncodedString);
-				
 				free(percentEncodedString);
 				
 				status = SUCCESS;
@@ -1394,13 +1381,10 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 
 			if (argsValid)
 			{
-				int sz = SE_STRING_SIZE(arguments[2].pvalue);
+				int sz = strlen((char*)SE_STRING_CHARS(arguments[2].pvalue));
 				char *percentEncodedString = escapePercent((char*)SE_STRING_CHARS(arguments[2].pvalue), &sz);
-
 				logData.client = *(HttpClient**)arguments[0].pvalue;
-
 				Log(handle, *((int*)arguments[1].pvalue), 0, 0, pseudoApiCall, logData, percentEncodedString);
-
 				free(percentEncodedString);
 
 				status = SUCCESS;
