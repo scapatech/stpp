@@ -174,7 +174,7 @@ public class STCModality extends Modality
     			
     			if (needsDecrypted)
     			{
-    				ArrayList encParams = editable.getDeclare().getAllParameters("SCAPA_ENCRYPTED");
+    				ArrayList encParams = editable.getDeclare().getAllParameters("SCAPA_ENCRYPTED");	// Note the resulting ArrayList will also contain other string-based Parameters because their types are all 'equivalent'.
     				
     				if (encParams.size() > 0)
     				{
@@ -182,26 +182,31 @@ public class STCModality extends Modality
 						ArrayList vs;
         				TEMParameterChild c;
 						
-        				if (cntrlr == null)
-        				{
-        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
-        					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
-        				}
-						
 	    				for (int i=0; i<encParams.size(); i++)
 	    				{
 	    					p = (TEMParameter)encParams.get(i);
 	    					
-	    					vs = p.getVariants();
-	    					
-	    					for (int j=0; j<vs.size(); j++)
+	    					if (p.getType().equals("SCAPA_ENCRYPTED"))
 	    					{
-	    						c = (TEMParameterChild)vs.get(j);
-	    						
-	    						c.setValue(cntrlr.decrypt(encryptor, c.getValue()));
+		    					vs = p.getVariants();
+		    					
+		    					if (vs.size() > 0)
+		    					{
+		            				if (cntrlr == null)
+		            				{
+		            					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
+		            					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+		            				}
+
+			    					for (int j=0; j<vs.size(); j++)
+			    					{
+			    						c = (TEMParameterChild)vs.get(j);
+			    						c.setValue(cntrlr.decrypt(encryptor, c.getValue()));
+			    					}
+		    					}
+		    					
+		    					p.setType("string");
 	    					}
-	    					
-	    					p.setType("string");
 	    				}
     				
     				}

@@ -1,5 +1,6 @@
 package com.scapatech.testeditor.widgets.controllers.actions;
 
+import java.net.InetAddress;
 import java.util.Map;
 
 import org.eclipse.core.commands.ExecutionEvent;
@@ -76,11 +77,13 @@ public class SecurityStatusAction extends ControllersTreeAction
 				ScapaJapiController cntrlr= controller.getScapaJapiController();
 				int secSts = cntrlr.getSecurityStatus();
 				
+				InetAddress ia = InetAddress.getLocalHost();
+				
 				if (secSts == 2)
 				{
 					title = "Lock Controller";
 					
-					String info = "Lock Controller - " + controller.getHost() + ":" + controller.getPort() + "\n\nLocking a controller means disabling its cryptographic capabilities.\nTo re-enable them, the Controller will have to be unlocked with the Controller Password.\n\nAre you sure you want to lock the Controller?";
+					String info = "Lock Controller at " + controller.getHost() + ":" + controller.getPort() + " for this host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ")\n\nLocking a Controller for a particular host means disabling that host's access to the Controller's cryptographic capabilities.\nTo re-enable them, the Controller will have to be unlocked with the Controller Password.\n\nAre you sure you want to lock the Controller for this host?";
 					
 					if (MessageDialog.openConfirm(controllersTree.getShell(), title, info))
 					{
@@ -88,7 +91,7 @@ public class SecurityStatusAction extends ControllersTreeAction
 						
 						getControllersView().refreshActions();
 						
-						MessageDialog.openInformation(controllersTree.getShell(), title, "Controller is now 'locked' - Cryptography is DISABLED.");
+						MessageDialog.openInformation(controllersTree.getShell(), title, "Controller is now 'locked' (Cryptography is DISABLED)\nfor this host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ")");
 					}
 				}
 				else
@@ -110,7 +113,7 @@ public class SecurityStatusAction extends ControllersTreeAction
 								
 								getControllersView().refreshActions();
 								
-								MessageDialog.openInformation(controllersTree.getShell(), title, "Controller is now 'unlocked' - Cryptography is ENABLED.");
+								MessageDialog.openInformation(controllersTree.getShell(), title, "Controller is now 'unlocked' (Cryptography is ENABLED)\nfor this host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ")");
 							}
 							catch (ScapaJapiException ex)
 							{

@@ -11,6 +11,9 @@
 
 package com.scapatech.ui.widgets.table;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuListener;
@@ -838,7 +841,17 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 					if (cntrlr.getSecurityStatus() == 2)
 						return encrypt ? cntrlr.encrypt(key, input) : cntrlr.decrypt(key, input);
 					else
-						throw new TEMUseageException("Scapa Controller is locked.");
+					{
+						try
+						{
+							InetAddress ia = InetAddress.getLocalHost();
+							throw new TEMUseageException("Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").");
+						}
+						catch (UnknownHostException e)
+						{
+							throw new TEMUseageException("Controller is locked.");
+						}
+					}
 				}
 				else
 					throw new TEMUseageException("Component is not currently being managed by a Scapa Controller.");

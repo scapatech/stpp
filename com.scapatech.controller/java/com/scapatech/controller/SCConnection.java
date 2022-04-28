@@ -7,8 +7,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -178,51 +180,51 @@ public class SCConnection implements Runnable
 	        				break;
 	        				
 	        			case SCProtocol.SC__GET_SECURITY_STATUS:
-	        				SCController.returnInt(out, controller.getSecurityStatus());
+	        				SCController.returnInt(out, controller.getSecurityStatus(socket.getInetAddress()));
 	        				break;
 	        				
 	        			case SCProtocol.SC__LOCK:
-	        				controller.lock();
+	        				controller.lock(socket.getInetAddress());
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__UNLOCK:
-	        				controller.unlock(SCController.receiveString(in));
+	        				controller.unlock(socket.getInetAddress(), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				
 	        			case SCProtocol.SC__CREATE_KEY:
-	        				SCController.returnString(out, controller.createKey(SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.createKey(socket.getInetAddress(), SCController.receiveString(in)));
 	        				break;
 	        				
 	        			case SCProtocol.SC__GET_KEYS:
-	        				SCController.returnString(out, controller.getKeys());
+	        				SCController.returnString(out, controller.getKeys(socket.getInetAddress()));
 	        				break;
 
 	        			case SCProtocol.SC__GET_KEY_VALUE:
-	        				SCController.returnString(out, controller.getKeyValue(SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.getKeyValue(socket.getInetAddress(), SCController.receiveString(in)));
 	        				break;
 
 	        			case SCProtocol.SC__SET_KEY_DESCRIPTION:
-	        				controller.setKeyDescription(SCController.receiveString(in), SCController.receiveString(in));
+	        				controller.setKeyDescription(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__GET_KEY_DESCRIPTION:
-	        				SCController.returnString(out, controller.getKeyDescription(SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.getKeyDescription(socket.getInetAddress(), SCController.receiveString(in)));
 	        				break;
 
 	        			case SCProtocol.SC__DELETE_KEY:
-	        				controller.deleteKey(SCController.receiveString(in));
+	        				controller.deleteKey(socket.getInetAddress(), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__ENCRYPT:
-	        				SCController.returnString(out, controller.crypt(SCController.receiveString(in), SCController.receiveString(in), true));
+	        				SCController.returnString(out, controller.crypt(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), true));
 	        				break;
 
 	        			case SCProtocol.SC__DECRYPT:
-	        				SCController.returnString(out, controller.crypt(SCController.receiveString(in), SCController.receiveString(in), false));
+	        				SCController.returnString(out, controller.crypt(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), false));
 	        				break;
 	        				
 	        			case SCProtocol.SC__GET_CONNECTORS:

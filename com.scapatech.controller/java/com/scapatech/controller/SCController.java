@@ -12,6 +12,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.SocketTimeoutException;
 import java.security.NoSuchAlgorithmException;
@@ -103,6 +104,7 @@ public class SCController implements Runnable
 	Hashtable<String, Application> applications = new Hashtable<String, Application>();
 	
 	Connection enccon = null;
+	ArrayList<InetAddress> unlckdClnts = new ArrayList<InetAddress>();
 	
 	public static void main(String[] args)
     {
@@ -413,7 +415,7 @@ public class SCController implements Runnable
     	}
     	catch (Exception e){}
 	}
-	
+    
 	private boolean createWorkspace(String workspace)
 	{
 		//String methodDesc = SCAPA_CONTROLLER_NAME + " - createWorkspace";
@@ -858,33 +860,34 @@ public class SCController implements Runnable
 		return port;
 	}
 	
-	public String createKey(String description) throws SCException
+	public String createKey(InetAddress client, String description) throws SCException
 	{
-		String key = null;
+		String failTitle = "Failed to create new key '" + description + "'";
 		
-		try
+		if (enccon != null && unlckdClnts.contains(client))
 		{
-			key = getScapi().shNewKey();
-		}
-		catch (ScapaJapiException e)
-		{
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create key '" + description + "'", e);
-		}
+			String key = null;
 			
-		if (!Utilities.isBlank(key))
-		{
 			try
 			{
-				String digest = Utilities.getDigest(key);
-				
-				if (enccon != null)
+				key = getScapi().shNewKey();
+			}
+			catch (ScapaJapiException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+			}
+			
+			if (!Utilities.isBlank(key))
+			{
+				try
 				{
 					Statement stmnt = null;
 					
+					String digest = Utilities.getDigest(key);
+					long timestamp = System.currentTimeMillis();
+					
 					try
 					{
-						long timestamp = System.currentTimeMillis();
-						
 						stmnt = enccon.createStatement();
 						stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + key + "','" + description + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
 						stmnt.close();
@@ -896,24 +899,26 @@ public class SCController implements Runnable
 						if (stmnt != null)
 							try{stmnt.close();}catch(Exception ignore){}
 						
-						throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to store key '" + description + "'", e);
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key storeage failed", e);
 					}
 				}
-				else
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to store key '" + description + "' - Controller is locked");
+				catch (NoSuchAlgorithmException e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key hashing failed", e);
+				}
 			}
-			catch (NoSuchAlgorithmException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to hash key '" + description + "'", e);
-			}
+			else
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle);
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create key '" + description + "'");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 	
-	public String getKeys() throws SCException
+	public String getKeys(InetAddress client) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to get keys";
+
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			try
 			{
@@ -930,16 +935,18 @@ public class SCController implements Runnable
 			}
 			catch (ScapaBoostException e)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get keys", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
 			}
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get keys - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 	
-	public String getKeyValue(String key) throws SCException
+	public String getKeyValue(InetAddress client, String key) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to get value for key '" + key + "'";
+		
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			String keyVal = null;
 				
@@ -953,39 +960,47 @@ public class SCController implements Runnable
 			if (keyVal != null)
 				return keyVal;
 			else
-				throw new SCException(SCProtocol.USEAGE_ERR, "Failed to get value for key '" + key + "' - Key not found");
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get value for key '" + key + "' - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 
-	public void setKeyDescription(String key, String description) throws SCException
+	public void setKeyDescription(InetAddress client, String key, String description) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to set description for key '" + key + "'";
+		
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			Statement stmnt = null;
 			
 			try
 			{
+				int affectedRows = 0;
 				stmnt = enccon.createStatement();
-				stmnt.executeUpdate("UPDATE Keys SET Description='" + description + "' WHERE Id='" + key + "'");
+				affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + description + "' WHERE Id='" + key + "'");
 				stmnt.close();
+				
+				if (affectedRows == 0)
+					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");		
 			}
 			catch (SQLException e)
 			{
 				if (stmnt != null)
 					try{stmnt.close();}catch(Exception ignore){}
 				
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to describe key '" + key + "'", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
 			}
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to describe key " + key + " - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 	
-	public String getKeyDescription(String key) throws SCException
+	public String getKeyDescription(InetAddress client, String key) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to get description for key '" + key + "'";
+		
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			String desc = null;
 				
@@ -999,15 +1014,17 @@ public class SCController implements Runnable
 			if (desc != null)
 				return desc;
 			else
-				throw new SCException(SCProtocol.USEAGE_ERR, "Failed to get description for key '" + key + "' - Key not found");
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to get description for key '" + key + "' - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 
-	public void deleteKey(String key) throws SCException
+	public void deleteKey(InetAddress client, String key) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to delete key '" + key + "'";
+		
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			Statement stmnt = null;
 			
@@ -1022,19 +1039,19 @@ public class SCController implements Runnable
 				if (stmnt != null)
 					try{stmnt.close();}catch(Exception ignore){}
 				
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to delete key '" + key + "'", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
 			}
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to delete key " + key + " - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 
 	// Does both encryption and decryption
-	public String crypt(String key, String input, boolean encrypt) throws SCException
+	public String crypt(InetAddress client, String key, String input, boolean encrypt) throws SCException
 	{
-		String failTitle = "Failed to " + (encrypt ? "encrypt plain-text" : "decrypt encrypted-text");
+		String failTitle = "Failed to " + (encrypt ? "encrypt plain-text" : "decrypt cipher-text") + " '" + input + "'";
 		
-		if (enccon != null)
+		if (enccon != null && unlckdClnts.contains(client))
 		{
 			String keyVal = null;
 			
@@ -1060,33 +1077,42 @@ public class SCController implements Runnable
 				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key '" + key + "' not found");
 		}
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 	
-	public int getSecurityStatus() throws SCException
+	public int getSecurityStatus(InetAddress client) throws SCException
 	{
-		return enccon != null ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
+		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
 	}
 	
-	public void lock() throws SCException
+	public void lock(InetAddress client) throws SCException
 	{
-		if (enccon != null)
+		String failTitle = "Failed to lock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		
+		if (unlckdClnts.contains(client))
 		{
-			try
+			if (unlckdClnts.size() == 1 && enccon != null)
 			{
-				enccon.close();
-				enccon = null;
+				try
+				{
+					enccon.close();
+					enccon = null;
+				}
+				catch (SQLException e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to terminate connection to security database - Controller remains unlocked for host.", e);
+				}
 			}
-			catch (SQLException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to terminate connection to security database - Controller remains unlocked.", e);
-			}
+			
+			unlckdClnts.remove(client);
 		}
 	}
 
-	public void unlock(String k) throws SCException
+	public void unlock(InetAddress client, String k) throws SCException
 	{
-		if (enccon == null)
+		String failTitle = "Failed to unlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		
+		if (enccon == null || !unlckdClnts.contains(client))
 		{
 			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
 			
@@ -1094,33 +1120,48 @@ public class SCController implements Runnable
 			{
 				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
 			
-				enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+				if (enccon == null)
+				{
+					enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
 				
-				try
-				{
-					Statement statement = enccon.createStatement();
-					statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
-					statement.close();
+					try
+					{
+						Statement statement = enccon.createStatement();
+						statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
+						statement.close();
+					}
+					catch (SQLException e)
+					{
+						try{enccon.close();enccon=null;}catch(Exception ignore){}
+						
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
+					}
 				}
-				catch (SQLException e)
+				else
 				{
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Initialisation of security database failed - Controller remains locked.", e);
+					// enccon already exists, so this must be a request from a client other than the one that created it. 
+					// In which case we just need to verify the pwd with a quick connect/disconnect.
+					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+					try{tmp.close();}catch(Exception ignore){}
 				}
+				
+				if (!unlckdClnts.contains(client))
+					unlckdClnts.add(client);
 			}
 			catch (ClassNotFoundException e)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Initialisation of JDBC failed - Controller remains locked.", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked for all hosts.", e);
 			}
 			catch (SQLException e)
 			{
 				if (f.exists())
-					throw new SCException(SCProtocol.DATA_ERR, "Connection to security database failed (possible incorrect password) - Controller remains locked.", e);
+					throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (possible incorrect password) - Controller remains locked for host.", e);
 				else
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked.", e);
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked for all hosts.", e);
 			}
 		}
 		else
-			throw new SCException(SCProtocol.USEAGE_ERR, "Connection to security database already established - Controller is already unlocked.");
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
 	}
 
 	public Application getApplication(String id) throws SCException
