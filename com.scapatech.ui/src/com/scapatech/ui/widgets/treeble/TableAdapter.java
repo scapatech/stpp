@@ -14,6 +14,9 @@ package com.scapatech.ui.widgets.treeble;
 
 import java.util.Enumeration;
 
+import org.eclipse.jface.action.IMenuListener;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.IStructuredContentProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -24,6 +27,7 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Item;
+import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
@@ -75,6 +79,8 @@ public abstract class TableAdapter extends Treeble implements IStructuredContent
 		viewer.setLabelProvider(this);
 		viewer.setCellModifier(this);
 		//viewer.addSelectionChangedListener(this);
+		
+		viewer.getColumnViewerEditor().addEditorActivationListener(activationListener);
 	}
 	
 	public void applySettings()

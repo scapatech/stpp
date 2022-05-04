@@ -111,7 +111,17 @@
     <CustomBuildStep>
       <Command>
       </Command>
+      <Message>
+      </Message>
+      <Outputs>
+      </Outputs>
     </CustomBuildStep>
+    <PostBuildEvent>
+      <Command>copy /Y ..\..\runtime\scapaapi.dll C:\Windows\SysWOW64\scapaapi.dll</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Copy Scapa API to Window system directory</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>

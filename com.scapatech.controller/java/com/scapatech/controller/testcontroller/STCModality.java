@@ -174,7 +174,7 @@ public class STCModality extends Modality
     			
     			if (needsDecrypted)
     			{
-    				ArrayList encParams = editable.getDeclare().getAllParameters("SCAPA_ENCRYPTED");	// Note the resulting ArrayList will also contain other string-based Parameters because their types are all 'equivalent'.
+    				ArrayList encParams = editable.getDeclare().getAllParameters(XMLHolder.SCAPA_ENC_TYPE);	// Note the resulting ArrayList will also contain other string-based Parameters because their types are all 'equivalent'.
     				
     				if (encParams.size() > 0)
     				{
@@ -186,7 +186,7 @@ public class STCModality extends Modality
 	    				{
 	    					p = (TEMParameter)encParams.get(i);
 	    					
-	    					if (p.getType().equals("SCAPA_ENCRYPTED"))
+	    					if (p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
 	    					{
 		    					vs = p.getVariants();
 		    					

@@ -3,8 +3,6 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 import java.util.ArrayList;
 import java.util.Vector;
 
-import org.eclipse.jface.action.Action;
-import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -13,6 +11,7 @@ import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElement;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -48,7 +47,7 @@ public class VariantsTable extends TableAdapter
 		for (int i=1; i<names.length; i++)
 		{
 			names[i] = ((TEMParameter)parameters.get(i-1)).getName();
-			types[i] = ((TEMParameter)parameters.get(i-1)).getType().equalsIgnoreCase("SCAPA_ENCRYPTED") ? ENC : TEXT;
+			types[i] = ((TEMParameter)parameters.get(i-1)).getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE) ? ENC : TEXT;
 		} 
 		setColumnNames(names);			
 		setColumnTypes(types);
@@ -204,14 +203,28 @@ public class VariantsTable extends TableAdapter
 		}
 	}
 		
-	protected String scapaEncrypt(String plainText) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
-		return crypt(plainText, section != null ? section.getController() : null, element.getUsecase(), true);
+		try
+		{
+			return TestEditorPlugin.crypt(plainText, section != null ? section.getController() : null, element.getUsecase(), true);
+		}
+		catch (TEMInvalidTestException e)
+		{
+			throw new TEMUseageException("No Usecase object found.");
+		}
 	}
 	
-	protected String scapaDecrypt(String encrypted) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
 	{
-		return crypt(encrypted, section != null ? section.getController() : null, element.getUsecase(), false);
+		try
+		{
+			return TestEditorPlugin.crypt(encrypted, section != null ? section.getController() : null, element.getUsecase(), false);
+		}
+		catch (TEMInvalidTestException e)
+		{
+			throw new TEMUseageException("No Usecase object found.");
+		}
 	}
 	
 	public void valueChanged(Object element, int column, String newValue) throws InvalidTableValueException

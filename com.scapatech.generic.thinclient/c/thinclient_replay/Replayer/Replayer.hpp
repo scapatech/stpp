@@ -322,9 +322,6 @@ class Replayer
 		int transportAgentsCount;
 		BOOL* transportAgentRegistereds;
 
-		char** keys;
-		int keysCount;
-
 		int SetEngineUtils(char *methodDesc, SE_HANDLE *handle, SE_XLibrary *engineutils);
 
 		void StartKeepAlive(char *methodDesc, SE_HANDLE *handle);

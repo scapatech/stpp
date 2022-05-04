@@ -165,9 +165,6 @@ Replayer::Replayer(int extrargs)
 	transportAgentsCount = 0;
 	transportAgentRegistereds = NULL;
 
-	keys = NULL;
-	keysCount = 0;
-
 	logData = new LoggerUser;
 
 	logData->user = -1;
@@ -265,10 +262,6 @@ Replayer::~Replayer(void)
 
 	free(transportAgents);
 	free(transportAgentRegistereds);
-
-	for (int i = 0; i < keysCount; i++)
-		free(keys[i]);
-	free(keys);
 
 	delete logData;
 }

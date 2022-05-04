@@ -1903,39 +1903,34 @@ int Replayer::ScapaDecrypt(char *callingMethod, Message *message, SE_HANDLE *han
 
 		if (sz > 1)
 		{
-			char* keyVal = NULL;
-			
 			int errId = 0;
 			int errMsgLen = 0;
+			int iKey = 0;
 
-			for (int i = 0; i < keysCount; i++)
-				if (strstr(keys[i], key) == keys[i])
-					keyVal = keys[i] + strlen(key) + 1;
-
-			if (keyVal)
+			if (ShCacheKey(key, NULL, &iKey, &errId, &errMsgLen) == 0)	// We expect/require the keys to be have already been cached (by ThinClientSetScriptCryptKeys)
 			{
-				if (ShOut(keyVal, encrypted, decrypted, &sz, &errId, &errMsgLen) == 0)
+				if (iKey >= 0)
 				{
-					if (strlen(decrypted) > 0)
+					if (ShOut(iKey, encrypted, decrypted, &sz, &errId, &errMsgLen) == 0)
 					{
-						// Success;
+						// Success
 					}
 					else
 					{
-						errMsg = (char*)malloc(40);
-						sprintf(errMsg, "Decrypted value is empty-string");
+						errMsg = (char*)malloc(errMsgLen + 1);
+						GetErrorMessage(errId, errMsg, (unsigned int*)&errMsgLen);
 					}
 				}
 				else
 				{
-					errMsg = (char*)malloc(errMsgLen + 1);
-					GetErrorMessage(errId, errMsg, (unsigned int*)&errMsgLen);
+					errMsg = (char*)malloc(strlen(key) + 24);
+					sprintf(errMsg, "Key '%s' not found", key);
 				}
 			}
 			else
 			{
-				errMsg = (char*)malloc(strlen(key) + 48);
-				sprintf(errMsg, "Cryptographic Key '%s' not found", key);
+				errMsg = (char*)malloc(errMsgLen + 1);
+				GetErrorMessage(errId, errMsg, (unsigned int*)&errMsgLen);
 			}
 
 			if (errMsg)

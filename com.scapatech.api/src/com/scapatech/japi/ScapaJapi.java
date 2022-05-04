@@ -72,23 +72,41 @@ public class ScapaJapi
 		return null;
 	}
 	
+	public int shIni() throws ScapaJapiException
+	{
+		return jniShIni();
+	}
+	private native int jniShIni() throws ScapaJapiException;
+
+	public int shFin() throws ScapaJapiException
+	{
+		return jniShFin();
+	}
+	private native int jniShFin() throws ScapaJapiException;
+
 	public String shNewKey() throws ScapaJapiException
 	{
 		return jniShNewKey();
 	}
 	private native String jniShNewKey() throws ScapaJapiException;
 
-	public String shIn(String key, String pl) throws ScapaJapiException
+	public int shCacheKey(String key, String val) throws ScapaJapiException
+	{
+		return jniShCacheKey(key, val);
+	}
+	private native int jniShCacheKey(String key, String val) throws ScapaJapiException;
+
+	public String shIn(int key, String pl) throws ScapaJapiException
 	{
 		return jniShIn(key, pl);
 	}
-	private native String jniShIn(String key, String pl) throws ScapaJapiException;
+	private native String jniShIn(int key, String pl) throws ScapaJapiException;
 	
-	public String shOut(String key, String en) throws ScapaJapiException
+	public String shOut(int key, String en) throws ScapaJapiException
 	{
 		return jniShOut(key, en);
 	}
-	private native String jniShOut(String key, String en) throws ScapaJapiException;
+	private native String jniShOut(int key, String en) throws ScapaJapiException;
 
 	
 	public static String[] string2StringArray(String str)

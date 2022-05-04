@@ -860,6 +860,108 @@ public class SCController implements Runnable
 		return port;
 	}
 	
+	public int getSecurityStatus(InetAddress client) throws SCException
+	{
+		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
+	}
+	
+	public void lock(InetAddress client) throws SCException
+	{
+		String failTitle = "Failed to lock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		
+		if (unlckdClnts.contains(client))
+		{
+			if (unlckdClnts.size() == 1 && enccon != null)
+			{
+				try
+				{
+					enccon.close();
+					enccon = null;
+					
+					try
+					{
+						getScapi().shFin();
+					}
+					catch(ScapaJapiException e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Warning: failed to finalise security platform correctly - Controller has been locked though.", e);	
+					}
+				}
+				catch (SQLException e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to terminate connection to security database - Controller remains unlocked for host.", e);
+				}
+			}
+			
+			unlckdClnts.remove(client);
+		}
+	}
+
+	public void unlock(InetAddress client, String k) throws SCException
+	{
+		String failTitle = "Failed to unlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		
+		if (enccon == null || !unlckdClnts.contains(client))
+		{
+			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
+			
+			try
+			{
+				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
+			
+				if (enccon == null)
+				{
+					try
+					{
+						getScapi().shIni();
+
+						try
+						{
+							enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+							
+							Statement statement = enccon.createStatement();
+							statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
+							statement.close();
+						}
+						catch (SQLException e)
+						{
+							try{enccon.close();enccon=null;}catch(Exception ignore){}
+							
+							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
+						}
+					}
+					catch (ScapaJapiException e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security platform failed - Controller remains locked for all hosts.", e);
+					}
+				}
+				else
+				{
+					// enccon already exists, so this must be a request from a client other than the one that created it. 
+					// In which case we just need to verify the pwd with a quick connect/disconnect.
+					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+					try{tmp.close();}catch(Exception ignore){}
+				}
+				
+				if (!unlckdClnts.contains(client))
+					unlckdClnts.add(client);
+			}
+			catch (ClassNotFoundException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked for all hosts.", e);
+			}
+			catch (SQLException e)
+			{
+				if (f.exists())
+					throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (possible incorrect password) - Controller remains locked for host.", e);
+				else
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked for all hosts.", e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
+	}
+
 	public String createKey(InetAddress client, String description) throws SCException
 	{
 		String failTitle = "Failed to create new key '" + description + "'";
@@ -1053,117 +1155,38 @@ public class SCController implements Runnable
 		
 		if (enccon != null && unlckdClnts.contains(client))
 		{
-			String keyVal = null;
+			try
+			{
+				int iKey = getScapi().shCacheKey(key, "");
 			
-			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
-			
-			if (keys.getRowCount() > 0)
-				keyVal = keys.getCell(0, 0);
-			
-			keys.close();
-			
-			if (!Utilities.isBlank(keyVal))
-			{		
-				try
+				if (iKey < 0) // Key not cached yet, so we do so, using the serialised version in the database
 				{
-					return encrypt ? getScapi().shIn(keyVal, input) : getScapi().shOut(keyVal, input);
+					String keyVal = null;
+					StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
+					
+					if (keys.getRowCount() > 0)
+						keyVal = keys.getCell(0, 0);
+					
+					keys.close();
+					
+					if (!Utilities.isBlank(keyVal))
+						iKey = getScapi().shCacheKey(key, keyVal);
 				}
-				catch (ScapaJapiException e)
-				{
-					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-				}
+				
+				if (iKey >= 0)
+					return encrypt ? getScapi().shIn(iKey, input) : getScapi().shOut(iKey, input);
+				else
+					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key #" + iKey + " not found");
 			}
-			else
-				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key '" + key + "' not found");
+			catch (ScapaJapiException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+			}
 		}
 		else
 			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
 	}
 	
-	public int getSecurityStatus(InetAddress client) throws SCException
-	{
-		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
-	}
-	
-	public void lock(InetAddress client) throws SCException
-	{
-		String failTitle = "Failed to lock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
-		
-		if (unlckdClnts.contains(client))
-		{
-			if (unlckdClnts.size() == 1 && enccon != null)
-			{
-				try
-				{
-					enccon.close();
-					enccon = null;
-				}
-				catch (SQLException e)
-				{
-					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to terminate connection to security database - Controller remains unlocked for host.", e);
-				}
-			}
-			
-			unlckdClnts.remove(client);
-		}
-	}
-
-	public void unlock(InetAddress client, String k) throws SCException
-	{
-		String failTitle = "Failed to unlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
-		
-		if (enccon == null || !unlckdClnts.contains(client))
-		{
-			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
-			
-			try
-			{
-				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
-			
-				if (enccon == null)
-				{
-					enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
-				
-					try
-					{
-						Statement statement = enccon.createStatement();
-						statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
-						statement.close();
-					}
-					catch (SQLException e)
-					{
-						try{enccon.close();enccon=null;}catch(Exception ignore){}
-						
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
-					}
-				}
-				else
-				{
-					// enccon already exists, so this must be a request from a client other than the one that created it. 
-					// In which case we just need to verify the pwd with a quick connect/disconnect.
-					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
-					try{tmp.close();}catch(Exception ignore){}
-				}
-				
-				if (!unlckdClnts.contains(client))
-					unlckdClnts.add(client);
-			}
-			catch (ClassNotFoundException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked for all hosts.", e);
-			}
-			catch (SQLException e)
-			{
-				if (f.exists())
-					throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (possible incorrect password) - Controller remains locked for host.", e);
-				else
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked for all hosts.", e);
-			}
-		}
-		else
-			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
-	}
-
 	public Application getApplication(String id) throws SCException
 	{
 		Application application = applications.get(id);

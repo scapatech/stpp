@@ -18,7 +18,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIn;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIntent;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
-import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -28,7 +28,6 @@ import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
 import com.scapatech.ui.widgets.table.TableAdapter;
-import com.scapatech.utils.Utilities;
 
 public class IntentsTable extends TableAdapter implements DeclareDisplayer
 {
@@ -293,10 +292,10 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					{
 						TEMParameter p;
 						
-						if (((TEMIn)intent).getData().getType().equalsIgnoreCase("SCAPA_ENCRYPTED"))
+						if (((TEMIn)intent).getData().getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
 							return ENC;
 						
-						if ((p = intent.getParameter()) != null && p.getType().equalsIgnoreCase("SCAPA_ENCRYPTED"))
+						if ((p = intent.getParameter()) != null && p.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
 							return ENC;
 					}
 					return TEXT;
@@ -326,14 +325,14 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		}
 	}
 	
-	protected String scapaEncrypt(String plainText) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
-		return crypt(plainText, editor != null && editor.getScapaTreeSection() != null ? editor.getScapaTreeSection().getController() : null, usecase, true);
+		return TestEditorPlugin.crypt(plainText, editor != null && editor.getScapaTreeSection() != null ? editor.getScapaTreeSection().getController() : null, usecase, true);
 	}
 	
-	protected String scapaDecrypt(String encrypted) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
 	{
-		return crypt(encrypted, editor != null && editor.getScapaTreeSection() != null ? editor.getScapaTreeSection().getController() : null, usecase, false);
+		return TestEditorPlugin.crypt(encrypted, editor != null && editor.getScapaTreeSection() != null ? editor.getScapaTreeSection().getController() : null, usecase, false);
 	}
 	
 	public void valueChanged(Object element, int column, String newValue)

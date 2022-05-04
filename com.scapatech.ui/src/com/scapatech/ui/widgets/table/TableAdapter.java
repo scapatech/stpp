@@ -11,9 +11,6 @@
 
 package com.scapatech.ui.widgets.table;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuListener;
@@ -51,14 +48,12 @@ import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 
-import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.TEMUseageException;
-import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
-import com.scapatech.japi.ScapaJapiController;
-import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.ui.widgets.treeble.ICrypt;
+import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 import com.scapatech.utils.Utilities;
 
-public abstract class TableAdapter extends Composite implements IStructuredContentProvider, ITableLabelProvider, ICellModifier
+public abstract class TableAdapter extends Composite implements IStructuredContentProvider, ITableLabelProvider, ICellModifier, ICrypt
 {
 	public static final int LABEL = 0;
 	public static final int TEXT = 1;
@@ -341,7 +336,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 					editors[i] = new ColorCellEditor(viewer.getTable());
 					break;
 				case ENC:
-					editors[i] = new PwdCellEditor(viewer.getTable(), showDecrypted);
+					editors[i] = new PwdCellEditor(viewer.getTable(), this, showDecrypted);
 					break;
 			}
 		}
@@ -665,67 +660,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		}
 	}
 	
-	class PwdCellEditor extends TextCellEditor implements VerifyListener
-	{
-		boolean valueValid = true;
-		
-		public PwdCellEditor(Composite parent, boolean show)
-		{
-			super(parent, show ? SWT.NONE : SWT.PASSWORD);
-		}
-		
-		public void doSetValue(Object value)
-		{
-			try
-			{
-				if (value != null && value instanceof String)
-				{
-					if (((String)value).equals(""))
-						super.doSetValue(value);
-					else
-						super.doSetValue(scapaDecrypt((String)value));
-					
-					valueValid = true;
-					
-					((Text)getControl()).removeVerifyListener(this);
-				}
-			}
-			catch (Exception e)
-			{
-				super.doSetValue("");
-				
-				valueValid = false;
-				
-				((Text)getControl()).addVerifyListener(this);
-			}
-		}
-		
-		public boolean isValueValid()
-		{
-			return valueValid;
-		}
-		
-		public Object doGetValue()
-		{
-			try
-			{
-				String value = (String)super.doGetValue();
-
-				return value.equals("") ? value : scapaEncrypt(value);
-			}
-			catch (Exception e)
-			{
-				return "";
-			}
-		}
-
-		public void verifyText(VerifyEvent e)
-		{
-			if (!(e.doit = valueValid))
-				MessageDialog.openError(getShell(), "Cannot Decrypt Value", "Encrypted value could not be decrypted");
-		}
-	}
-	
 	public boolean getShowDecrypted()
 	{
 		return showDecrypted;
@@ -737,7 +671,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		
 		for (int i=0; i<cellEditors.length; i++)
 			if (cellEditors[i] instanceof PwdCellEditor)
-				cellEditors[i] = new PwdCellEditor(viewer.getTable(), showDecrypted);
+				cellEditors[i] = new PwdCellEditor(viewer.getTable(), this, showDecrypted);
 		
 		this.showDecrypted = showDecrypted;
 	}
@@ -774,14 +708,9 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 							decryptionFailureMsg = "Decrypted text is empty-string";
 						}
 					}
-					catch (ScapaJapiException e)	// Only the ScapaJapiException here indicates an actual decryption failure.
-					{
-						decryptionFailed = true; 
-						decryptionFailureMsg = e.getClass().getSimpleName() + " - " + e.getMessage();
-					}
 					catch (Exception e)	// Other exceptions mean that cryptographic functions are not available for whatever reason.
 					{
-						MessageDialog.openError(getShell(), "Cell Editor Activation", "Cryptography Function Unavailable\n\n" + e.getClass().getSimpleName() + " - " + e.getMessage());
+						MessageDialog.openError(getShell(), "Cell Editor Activation Blocked", e.getMessage());
 						event.cancel = true;
 					}
 					
@@ -817,49 +746,13 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
 	// Those sub-classes essentially need to provide a ScapaJapiController and TEMTestComponent objects, so they 
 	// can then use the generic crypt function below.
-	protected String scapaEncrypt(String plainText) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
 		return plainText;
 	}
 	
-	protected String scapaDecrypt(String encrypted) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
 	{
 		return encrypted;
-	}
-	
-	// This function can be used by sub-classes to perform the actual cryptography. It performs both encryption and decryption.
-	protected String crypt(String input, ScapaJapiController cntrlr, TEMTestComponent usecase, boolean encrypt) throws ScapaJapiException, TEMUseageException, TEMInvalidTestException
-	{
-		if (usecase != null)
-		{
-			String key = usecase.getEncryptor();
-			
-			if (!Utilities.isBlank(key))
-			{
-				if (cntrlr != null)
-				{
-					if (cntrlr.getSecurityStatus() == 2)
-						return encrypt ? cntrlr.encrypt(key, input) : cntrlr.decrypt(key, input);
-					else
-					{
-						try
-						{
-							InetAddress ia = InetAddress.getLocalHost();
-							throw new TEMUseageException("Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").");
-						}
-						catch (UnknownHostException e)
-						{
-							throw new TEMUseageException("Controller is locked.");
-						}
-					}
-				}
-				else
-					throw new TEMUseageException("Component is not currently being managed by a Scapa Controller.");
-			}
-			else
-				throw new TEMUseageException("Component has no Encryption Key set.");
-		}
-		else
-			throw new TEMInvalidTestException("No Component object found.");
 	}
 }

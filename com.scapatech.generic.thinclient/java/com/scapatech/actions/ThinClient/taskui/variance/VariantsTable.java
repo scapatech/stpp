@@ -2,22 +2,29 @@ package com.scapatech.actions.ThinClient.taskui.variance;
 
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.actions.ThinClient.model.ThinClientTask;
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
+import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMGroup;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataEnumerationProperty;
+import com.scapatech.testeditor.models.testcomponent.taskproperties.DataTextProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.ITaskProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.TaskProperty;
 import com.scapatech.ui.ScapaUIImageManager;
 import com.scapatech.ui.widgets.iui.UIElementTable2;
+import com.scapatech.ui.widgets.treeble.ShowPTAction;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
+import com.scapatech.ui.widgets.treeble.Treeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.iui.properties.IUIProperty;
 import com.scapatech.utils.iui.properties.UICheckProperty;
@@ -31,6 +38,8 @@ public class VariantsTable extends TableAdapter
 	
 	ArrayList<IUIProperty> parameterisedProperties = new ArrayList<IUIProperty>();
 	
+	boolean encryptedParamExists = false;
+	
 	public VariantsTable(Composite parent, ThinClientTask tct, String uniqueSettingsId)
 	{
 		super(parent, SWT.FULL_SELECTION | SWT.MULTI, false, uniqueSettingsId);
@@ -41,10 +50,13 @@ public class VariantsTable extends TableAdapter
 		
 		getSettings().open();
 		configure();
+		
+		enablePopupMenu();
 	}
 	
 	public void setSource(Object src)
 	{
+		encryptedParamExists = false;
 		source = src;
 		
 		if (source instanceof TEMGroup)
@@ -221,7 +233,22 @@ public class VariantsTable extends TableAdapter
 		if (v == null)
 			return LABEL;
 		else
-			return UIElementTable2.getUIPropertyTreebleType(parameterisedProperties.get(column - 1));
+		{
+			IUIProperty p = parameterisedProperties.get(column - 1);
+			
+			if (p instanceof DataTextProperty)
+			{
+				TEMParameter param = ((DataTextProperty)p).getTaskProperty().getParameter();
+				
+				if (param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				{
+					encryptedParamExists = true;
+					return Treeble.ENC;
+				}
+			}
+			
+			return UIElementTable2.getUIPropertyTreebleType(p);
+		}
 	}
 	
 	public String getStringValue(Object element, int column)
@@ -344,6 +371,22 @@ public class VariantsTable extends TableAdapter
 			}
 		}
 		return null;
+	}
+	
+	public void fillContributionManager(IContributionManager manager)
+	{
+		if (encryptedParamExists)
+			manager.add(new ShowPTAction(this));
+	}
+	
+	public String scapaEncrypt(String plainText) throws TEMUseageException
+	{
+		return TestEditorPlugin.crypt(plainText, task.getController(), task.getTC(), true);
+	}
+	
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
+	{
+		return TestEditorPlugin.crypt(encrypted, task.getController(), task.getTC(), false);
 	}
 }
 

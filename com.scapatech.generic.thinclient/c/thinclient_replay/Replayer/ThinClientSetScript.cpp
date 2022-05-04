@@ -188,25 +188,84 @@ int Replayer::ThinClientSetScriptNames(char *methodDesc, SE_HANDLE *handle, char
 
 int Replayer::ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, const signed int argsCount, const SE_REFER* args)
 {
+	int status = REPLAYER_SUCCESS;
+	char* desc = NULL;
+
 	if (argsCount > 1)
 	{
 		signed char**	pp_args = (signed char**)malloc((argsCount - 1) * sizeof(signed char*));
 		signed int*		p_sizes = (signed int*)malloc((argsCount - 1) * sizeof(signed int));
 
-		for (int i = 0; i < (argsCount - 1); i++)
+		char* arg = NULL;
+		char* colon = NULL;
+		char* keyId = NULL;
+		char* keyVal = NULL;
+		int keyIndex = 0;
+		int idLen = 0;
+		int errId = 0;
+		int errMsgLen = 0;
+
+		for (int i = 0; i < (argsCount - 1) && status == REPLAYER_SUCCESS; i++)
 		{
 			pp_args[i] = ((SE_STRING*)(args[1 + i].pvalue))->data;
 			p_sizes[i] = (((SE_STRING*)(args[1 + i].pvalue))->size) - 1;
 
-			keysCount = i + 1;
-			keys = (char**)realloc(keys, sizeof(char*) * keysCount);	// Extend our keys list size by one (add a new char* slot)
-			keys[i] = (char*)malloc(p_sizes[i] + 1);					// Allocate memory to the slot
-			sprintf(keys[i], "%s\0", pp_args[i]);						// Write the key into the slot
+			arg = (char*)realloc(arg, p_sizes[i] + 1);
+			sprintf(arg, "%s\0", pp_args[i]);
+
+			if (strcmp(arg, "") != 0)	// We'll quietly ignore empty args
+			{
+				// We want to split the arg into a key-id and key-value. They should be separated by a single colon character
+
+				if (colon = strstr(arg, ":"))
+				{
+					idLen = colon - arg;
+
+					if (idLen > 0)
+					{
+						keyId = (char*)realloc(keyId, idLen + 1);
+						memcpy(keyId, arg, idLen);
+						memset(keyId + idLen, 0, 1);
+
+						keyVal = arg + idLen + 1;
+
+						if (ShCacheKey(keyId, keyVal, &keyIndex, &errId, &errMsgLen) == 0)
+						{
+							// Success
+							logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Cached Cryptographic-Key#%d:[%s]", keyIndex + 1, keyId);
+						}
+						else
+						{
+							desc = (char*)malloc(errMsgLen + 1);
+							GetErrorMessage(errId, desc, (unsigned int*)&errMsgLen);
+							status = REPLAYER_ERROR;
+						}
+					}
+					else
+					{
+						desc = (char*)malloc(128);
+						sprintf(desc, "Invalid Key Structure Detected - Colon separator character found at start");
+						status = REPLAYER_ERROR;
+					}
+				}
+				else
+				{
+					desc = (char*)malloc(128);
+					sprintf(desc, "Invalid Key Structure Detected - Colon separator character not found");
+					status = REPLAYER_ERROR;
+				}
+			}
 		}
 
+		free(arg);
 		free((void*)pp_args);
 		free((void*)p_sizes);
+		free(keyId);
 	}
 
-	return REPLAYER_SUCCESS;
+	LogStatus(methodDesc, handle, status, desc);
+
+	free(desc);
+
+	return status;
 }

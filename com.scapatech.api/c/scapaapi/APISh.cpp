@@ -2,6 +2,13 @@
 #include "bcrypt.h"
 #include <chrono>
 
+typedef struct
+{
+	char* id;
+	BCRYPT_KEY_HANDLE hKey;
+	PBYTE keyObj;
+} ShKey;
+
 static const BYTE rgbIV[] =
 {
 	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,	0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F
@@ -20,184 +27,14 @@ BCRYPT_ALG_HANDLE hAesAlg = NULL;
 DWORD AesObjectSize = 0;
 DWORD AesBlockLen = 0;
 
-extern "C" __declspec(dllexport) int __cdecl ShNewKey(char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
-{
-	int rtn	= FAILURE;
-	NTSTATUS status = 0;
-	BCRYPT_ALG_HANDLE hAesAlg = NULL;
-	LPCWSTR algId = BCRYPT_AES_ALGORITHM;	// L"WIBBLE"
-	char* ntStatusMsg = NULL;
+ShKey* cachedKeys = NULL;
+int cachedKeysCount = 0;
 
-	char* myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
-
-	memset(key, 0, *keyCap);
-
-	// Open an algorithm handle.
-	if ((status = BCryptOpenAlgorithmProvider(&hAesAlg, algId, NULL, 0)) == 0)
-	{
-		DWORD	cbData = 0;
-		DWORD	cbKeyObject = 0;
-
-		// Calculate the size of the buffer to hold the KeyObject.
-		if ((status = BCryptGetProperty(hAesAlg, BCRYPT_OBJECT_LENGTH, (PBYTE)&cbKeyObject, sizeof(DWORD), &cbData, 0)) == 0)
-		{
-			PBYTE pbKeyObject = NULL;
-
-			// Allocate the key object on the heap.
-			if ((pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject)) != NULL)
-			{
-				DWORD cbBlockLen = 0;
-
-				// Calculate the block length for the IV.
-				if ((status = BCryptGetProperty(hAesAlg, BCRYPT_BLOCK_LENGTH, (PBYTE)&cbBlockLen, sizeof(DWORD), &cbData, 0)) == 0)
-				{
-					// Determine whether the cbBlockLen is not longer than the IV length.
-					if (!(cbBlockLen > sizeof(rgbIV)))
-					{
-						PBYTE pbIV = NULL;
-
-						// Allocate a buffer for the IV. The buffer is consumed during the encrypt/decrypt process.
-						if ((pbIV = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbBlockLen)) != NULL)
-						{
-							memcpy(pbIV, rgbIV, cbBlockLen);
-
-							if ((status = BCryptSetProperty(hAesAlg, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0)) == 0)
-							{
-								BCRYPT_KEY_HANDLE hKey = NULL;
-
-								BYTE seedKey[] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
-								char tsStr[16];
-								size_t tsLen = 0;
-
-								// Modify the seed key using the current unix timestamp in millis
-								sprintf(tsStr, "%llu", duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count());
-								tsLen = strlen(tsStr);
-								for (size_t i = 0; i < tsLen; i++)
-									seedKey[i] = tsStr[(tsLen - 1) - i];
-
-								// Generate the key from supplied seed key bytes.
-								if ((status = BCryptGenerateSymmetricKey(hAesAlg, &hKey, pbKeyObject, cbKeyObject, (PBYTE)seedKey, sizeof(seedKey), 0)) == 0)
-								{
-									DWORD keyBlobSize = 0;
-
-									// Save another copy of the key for later.
-									if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, NULL, 0, &keyBlobSize, 0)) == 0)
-									{
-										PBYTE keyBlob = NULL;
-
-										// Allocate the buffer to hold the BLOB.
-										if ((keyBlob = (PBYTE)HeapAlloc(GetProcessHeap(), 0, keyBlobSize)) != NULL)
-										{
-											if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, keyBlob, keyBlobSize, &keyBlobSize, 0)) == 0)
-											{
-												char* b64Encoded = base64Encode(keyBlob, keyBlobSize);
-												size_t sz = strlen(b64Encoded) + 1;
-
-												if (sz <= *keyCap)
-												{
-													*keyCap = sz;
-
-													sprintf(key, "%s\0", b64Encoded);
-
-													logger->Log(NULL, LOG_WARNING, 0, 0, errId, errMsgLen, myMethodDesc, "New Key : %s", key);
-
-													rtn = SUCCESS;
-												}
-
-												free(b64Encoded);
-											}
-											else
-												rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptExportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-											HeapFree(GetProcessHeap(), 0, keyBlob);
-										}
-										else
-											rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
-									}
-									else
-										rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptExportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-									BCryptDestroyKey(hKey);
-								}
-								else
-									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptGenerateSymmetricKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-							}
-							else
-								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptSetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-							HeapFree(GetProcessHeap(), 0, pbIV);
-						}
-						else
-							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
-					}
-					else
-						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "Block length is longer than the provided IV length");
-				}
-				else
-					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptGetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-				HeapFree(GetProcessHeap(), 0, pbKeyObject);
-			}
-			else
-				rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
-		}
-		else
-			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptGetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-		BCryptCloseAlgorithmProvider(hAesAlg, 0);
-	}
-	else
-		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptOpenAlgorithmProvider Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-	if (ntStatusMsg)
-		free(ntStatusMsg);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return rtn;
-}
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewKey(JNIEnv* env, jobject caller)
-{
-	int rtn = FAILURE;
-	int errId = 0;
-	int errMsgLen = 0;
-	unsigned int keyCap = 1024;
-	char* key = (char*)malloc(keyCap);
-	jstring jK;
-	char *myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
-
-	if ((rtn = ShNewKey(key, &keyCap, &errId, &errMsgLen)) == SUCCESS)
-		rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, key, &jK);
-
-	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
-
-	free(key);
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return jK;
-}
-
-int reverse(char* in, char* out, unsigned int* sz)
-{
-	unsigned int len = strlen(in);
-
-	memset(out, 0, *sz);
-
-	for (unsigned int i = 0; i < *sz && len > 0; i++)
-		out[i] = in[len-- - 1];
-
-	*sz = strlen(out) + 1;
-
-	return len > 0 ? 2 : 0;
-}
-
-int shinit(char* methodDesc, int* errId, int* errMsgLen)
+int shIni(char* methodDesc, int* errId, int* errMsgLen)
 {
 	int rtn = SUCCESS;
+
+	EnterCriticalSection(&shSerialiser);
 
 	if (hAesAlg == NULL)
 	{
@@ -217,38 +54,151 @@ int shinit(char* methodDesc, int* errId, int* errMsgLen)
 					// Determine whether the cbBlockLen is not longer than the IV length.
 					if (!(AesBlockLen > sizeof(rgbIV)))
 					{
-						rtn = SUCCESS;
+						if ((status = BCryptSetProperty(hAesAlg, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0)) == 0)
+						{
+							rtn = SUCCESS;
+						}
+						else
+							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.SetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 					}
 					else
 						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Block length is longer than the provided IV length");
 				}
 				else
-					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptGetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.GetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 			}
 			else
-				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptGetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.GetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
 			if (!rtn == SUCCESS)
 			{
 				BCryptCloseAlgorithmProvider(hAesAlg, 0);
 				hAesAlg = NULL;
 			}
-
 		}
 		else
-			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptOpenAlgorithmProvider Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Initialize Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
 		free(ntStatusMsg);
 	}
 
+	LeaveCriticalSection(&shSerialiser);
+
 	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShIni(int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHINI, "");
+
+	rtn = shIni(myMethodDesc, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIni(JNIEnv* env, jobject caller)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHINI, "");
+
+	rtn = shIni(myMethodDesc, &errId, &errMsgLen);
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return (jint)rtn;
+}
+
+int shFin(char* methodDesc, int* errId, int* errMsgLen)
+{
+	int rtn = SUCCESS;
+
+	EnterCriticalSection(&shSerialiser);
+	
+	if (cachedKeys)
+	{
+		ShKey k;
+
+		for (int i = 0; i < cachedKeysCount; i++)
+		{
+			k = cachedKeys[i];
+
+			if (k.id)
+				free(k.id);
+
+			if (k.hKey)
+				BCryptDestroyKey(k.hKey);
+
+			if (k.keyObj)
+				free(k.keyObj);
+		}
+
+		free(cachedKeys);
+		cachedKeys = NULL;
+		cachedKeysCount = 0;
+	}
+
+	if (hAesAlg == NULL || BCryptCloseAlgorithmProvider(hAesAlg, 0) == 0)
+	{
+		AesObjectSize = 0;
+		AesBlockLen = 0;
+		hAesAlg = NULL;
+	}
+	else
+		rtn = FAILURE;
+
+	LeaveCriticalSection(&shSerialiser);
+
+	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShFin(int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHFIN, "");
+
+	rtn = shFin(myMethodDesc, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapi_jniShFin(JNIEnv* env, jobject caller)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHFIN, "");
+
+	rtn = shFin(myMethodDesc, &errId, &errMsgLen);
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return (jint)rtn;
 }
 
 int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_KEY_HANDLE* hKey, PBYTE* keyObj)
 {
 	int rtn = FAILURE;
 
-	if (shinit(methodDesc, errId, errMsgLen) == SUCCESS)
+	if (hAesAlg != NULL)
 	{
 		if ((*keyObj = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesObjectSize)) != NULL)
 		{
@@ -260,7 +210,7 @@ int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_
 			if ((status = BCryptImportKey(hAesAlg, NULL, BCRYPT_OPAQUE_KEY_BLOB, hKey, *keyObj, AesObjectSize, pbBlob, cbBlob, 0)) == 0)
 				rtn = SUCCESS;
 			else
-				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.ImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
 			free(pbBlob);
 			free(ntStatusMsg);
@@ -268,34 +218,114 @@ int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_
 		else
 			rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 	}
+	else
+		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
 
 	return rtn;
 }
 
-int shfinit()
-{
-	return hAesAlg == NULL ? SUCCESS : (BCryptCloseAlgorithmProvider(&hAesAlg, 0) == 0 ? SUCCESS : FAILURE);
-}
-
-
-extern "C" __declspec(dllexport) int __cdecl ShOut(char* key, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
+int shCacheKey(char* methodDesc, int* errId, int* errMsgLen, char* id, char* key, int* iKey)
 {
 	int rtn = FAILURE;
-	BCRYPT_KEY_HANDLE hKey = NULL;
-	PBYTE keyObj = NULL;
 
-	if (strcmp(en, "") == 0)
+	*iKey = -1;
+
+	EnterCriticalSection(&shSerialiser);
+
+	for (int i=0; i < cachedKeysCount && rtn != SUCCESS; i++)
+		if (strcmp(id, cachedKeys[i].id) == 0)
+		{
+			*iKey = i;
+			rtn = SUCCESS;
+		}
+
+	if (rtn != SUCCESS)
 	{
-		memset(pl, 0, *plCap);
-		*plCap = 1;
-		rtn = SUCCESS;
+		if (key != NULL && strcmp(key, "") != 0)
+		{
+			BCRYPT_KEY_HANDLE hKey = NULL;
+			PBYTE keyObj = (PBYTE)malloc(AesObjectSize);
+
+			if ((rtn = shImportKey(methodDesc, errId, errMsgLen, key, &hKey, &keyObj)) == SUCCESS)
+			{
+				cachedKeys = (ShKey*)realloc(cachedKeys, sizeof(ShKey) * (++cachedKeysCount));
+
+				*iKey = cachedKeysCount - 1;
+
+				cachedKeys[*iKey].id = (char*)malloc(strlen(id) + 1);
+				sprintf(cachedKeys[*iKey].id, "%s", id);
+				cachedKeys[*iKey].hKey = hKey;
+				cachedKeys[*iKey].keyObj = keyObj;
+			}
+			else
+				free(keyObj);
+		}
+		else
+			rtn = SUCCESS;	// We didn't find it, or create it, but we successfully determined its index, i.e. -1
 	}
-	else
-	{
-		char* myMethodDesc = NULL;
-		BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
 
-		if (shImportKey(myMethodDesc, errId, errMsgLen, key, &hKey, &keyObj) == SUCCESS)
+	LeaveCriticalSection(&shSerialiser);
+
+	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShCacheKey(char* id, char* key, int* iKey, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHCACHEKEY, "");
+
+	rtn = shCacheKey(myMethodDesc, errId, errMsgLen, id, key, iKey);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT int JNICALL Java_com_scapatech_japi_ScapaJapi_jniShCacheKey(JNIEnv* env, jobject caller, jstring jId, jstring jKey)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char* id = NULL;
+	int iKey = -1;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHCACHEKEY, "");
+
+	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jId, &id)) == SUCCESS)
+	{
+		char* key = NULL;
+
+		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jKey, &key)) == SUCCESS)
+		{
+			rtn = shCacheKey(myMethodDesc, &errId, &errMsgLen, id, key, &iKey);
+			free(key);
+		}
+
+		free(id);
+	}
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return iKey;
+}
+
+int shNewKey(char* methodDesc, char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+
+	memset(key, 0, *keyCap);
+
+	if (hAesAlg)
+	{
+		PBYTE pbKeyObject = NULL;
+
+		// Allocate the key object on the heap.
+		if ((pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesObjectSize)) != NULL)
 		{
 			PBYTE pbIV = NULL;
 
@@ -304,116 +334,129 @@ extern "C" __declspec(dllexport) int __cdecl ShOut(char* key, char* en, char* pl
 			{
 				NTSTATUS status = 0;
 				char* ntStatusMsg = NULL;
-				
-				DWORD decryptedTextSize = 0;
-				PBYTE cipherText = NULL;
-				DWORD cipherTextSize = 0;
 
 				memcpy(pbIV, rgbIV, AesBlockLen);
 
-				cipherTextSize = base64Decode(en, &cipherText);
+				BCRYPT_KEY_HANDLE hKey = NULL;
 
-				// Get the output buffer size.
-				if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &decryptedTextSize, BCRYPT_BLOCK_PADDING)) == 0)
+				BYTE seedKey[] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
+				char tsStr[16];
+				size_t tsLen = 0;
+
+				EnterCriticalSection(&shSerialiser);
+
+				// Randomise the seed key using the current unix timestamp in millis
+				sprintf(tsStr, "%llu", duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count());
+				tsLen = strlen(tsStr);
+				for (size_t i = 0; i < tsLen; i++)
+					seedKey[i] = tsStr[(tsLen - 1) - i];
+
+				// Generate the key from supplied seed key bytes.
+				if ((status = BCryptGenerateSymmetricKey(hAesAlg, &hKey, pbKeyObject, AesObjectSize, (PBYTE)seedKey, sizeof(seedKey), 0)) == 0)
 				{
-					PBYTE decryptedText = NULL;
+					DWORD keyBlobSize = 0;
 
-					if ((decryptedText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, decryptedTextSize)) != NULL)
+					// Save another copy of the key for later.
+					if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, NULL, 0, &keyBlobSize, 0)) == 0)
 					{
-						DWORD cbData = 0;
+						PBYTE keyBlob = NULL;
 
-						if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, decryptedText, decryptedTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
+						// Allocate the buffer to hold the BLOB.
+						if ((keyBlob = (PBYTE)HeapAlloc(GetProcessHeap(), 0, keyBlobSize)) != NULL)
 						{
-							if (decryptedTextSize <= *plCap)
+							if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, keyBlob, keyBlobSize, &keyBlobSize, 0)) == 0)
 							{
-								memset(pl, 0, *plCap);
-								memcpy(pl, decryptedText, decryptedTextSize);
+								char* b64Encoded = base64Encode(keyBlob, keyBlobSize);
+								size_t sz = strlen(b64Encoded) + 1;
 
-								*plCap = decryptedTextSize + 1;
+								if (sz <= *keyCap)
+								{
+									*keyCap = sz;
 
-								rtn = SUCCESS;
+									sprintf(key, "%s\0", b64Encoded);
+
+									rtn = SUCCESS;
+								}
+
+								free(b64Encoded);
 							}
 							else
-								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "Supplied buffer is too small");
+								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.ExportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
-							rtn = SUCCESS;
+							HeapFree(GetProcessHeap(), 0, keyBlob);
 						}
 						else
-							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptDecrypt#2 Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-						HeapFree(GetProcessHeap(), 0, decryptedText);
+							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 					}
 					else
-						rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
+						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.ExportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+					BCryptDestroyKey(hKey);
 				}
 				else
-					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptDecrypt#1 Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.GenerateSymKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
-				free(cipherText);
+				LeaveCriticalSection(&shSerialiser);
 
 				HeapFree(GetProcessHeap(), 0, pbIV);
-				free(ntStatusMsg);
+
+				if (ntStatusMsg)
+					free(ntStatusMsg);
 			}
+			else
+				rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 
-			BCryptDestroyKey(hKey);
-			HeapFree(GetProcessHeap(), 0, keyObj);
+			HeapFree(GetProcessHeap(), 0, pbKeyObject);
 		}
-
-		if (freeMethod)
-			free(myMethodDesc);
+		else
+			rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 	}
-
-	if (rtn != SUCCESS)
-	{
-		memset(pl, 0, *plCap);
-		*plCap = 1;
-	}
+	else
+		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
 
 	return rtn;
 }
 
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(JNIEnv* env, jobject caller, jstring jKey, jstring jEn)
+extern "C" __declspec(dllexport) int __cdecl ShNewKey(char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
 {
 	int rtn = FAILURE;
-	int errId = 0;
-	int errMsgLen = 0;
-	char* key = NULL;
-	jstring jPl;
-	char *myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
 
-	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jKey, &key)) == SUCCESS)
-	{
-		char* en = NULL;
-
-		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jEn, &en)) == SUCCESS)
-		{
-			unsigned int sz = strlen(en) + 1;
-			char* pl = (char*)malloc(sz);
-
-			if ((rtn = ShOut(key, en, pl, &sz, &errId, &errMsgLen)) == SUCCESS)
-				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, pl, &jPl);
-
-			free(pl);
-			free(en);
-		}
-
-		free(key);
-	}
-
-	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+	rtn = shNewKey(myMethodDesc, key, keyCap, errId, errMsgLen);
 
 	if (freeMethod)
 		free(myMethodDesc);
 
-	return jPl;
+	return rtn;
 }
 
-extern "C" __declspec(dllexport) int __cdecl ShIn(char* key, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewKey(JNIEnv* env, jobject caller)
 {
 	int rtn = FAILURE;
-	BCRYPT_KEY_HANDLE hKey = NULL;
-	PBYTE keyObj = NULL;
+	int errId = 0;
+	int errMsgLen = 0;
+	unsigned int keyCap = 1024;
+	char* key = (char*)malloc(keyCap);
+	jstring jK;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
+
+	if ((rtn = shNewKey(myMethodDesc, key, &keyCap, &errId, &errMsgLen)) == SUCCESS)
+		rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, key, &jK);
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	free(key);
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return jK;
+}
+
+int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
 
 	if (strcmp(pl, "") == 0)
 	{
@@ -423,102 +466,131 @@ extern "C" __declspec(dllexport) int __cdecl ShIn(char* key, char* pl, char* en,
 	}
 	else
 	{
-		char* myMethodDesc = NULL;
-		BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN, "");
-
-		if (shImportKey(myMethodDesc, errId, errMsgLen, key, &hKey, &keyObj) == SUCCESS)
+		if (hAesAlg)
 		{
-			PBYTE pbIV = NULL;
-
-			// Allocate a buffer for the IV. The buffer is consumed during the encrypt/decrypt process.
-			if ((pbIV = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesBlockLen)) != NULL)
+			//if (shImportKey(myMethodDesc, errId, errMsgLen, key, &hKey, &keyObj) == SUCCESS)
+			if (iKey < cachedKeysCount)
 			{
-				NTSTATUS status = 0;
-				char* ntStatusMsg = NULL;
-				PBYTE cipherText = NULL;
-				DWORD cipherTextSize = 0;
-				DWORD plainTextSize = strlen(pl) + 1;
+				BCRYPT_KEY_HANDLE hKey = cachedKeys[iKey].hKey;
+				PBYTE keyObj = cachedKeys[iKey].keyObj;
+				PBYTE pbIV = NULL;
 
-				memcpy(pbIV, rgbIV, AesBlockLen);
-
-				// Get the output buffer size.
-				if ((status = BCryptEncrypt(hKey, (PBYTE)pl, plainTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &cipherTextSize, BCRYPT_BLOCK_PADDING)) == 0)
+				// Allocate a buffer for the IV. The buffer is consumed during the encrypt/decrypt process.
+				if ((pbIV = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesBlockLen)) != NULL)
 				{
-					if ((cipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cipherTextSize)) != NULL)
+					NTSTATUS status = 0;
+					char* ntStatusMsg = NULL;
+					PBYTE cipherText = NULL;
+					DWORD cipherTextSize = 0;
+					DWORD plainTextSize = strlen(pl) + 1;
+
+					memcpy(pbIV, rgbIV, AesBlockLen);
+
+					// Get the output buffer size.
+					if ((status = BCryptEncrypt(hKey, (PBYTE)pl, plainTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &cipherTextSize, BCRYPT_BLOCK_PADDING)) == 0)
 					{
-						DWORD cbData = 0;
-
-						if ((status = BCryptEncrypt(hKey, (PBYTE)pl, plainTextSize, NULL, pbIV, AesBlockLen, cipherText, cipherTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
+						if ((cipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cipherTextSize)) != NULL)
 						{
-							char* base64Encoded = base64Encode(cipherText, cipherTextSize);
-							size_t base64EncodedLen = strlen(base64Encoded);
+							DWORD cbData = 0;
 
-							if (base64EncodedLen < *enCap)
+							if ((status = BCryptEncrypt(hKey, (PBYTE)pl, plainTextSize, NULL, pbIV, AesBlockLen, cipherText, cipherTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
 							{
-								memset(en, 0, *enCap);
-								memcpy(en, base64Encoded, base64EncodedLen);
+								char* base64Encoded = base64Encode(cipherText, cipherTextSize);
+								size_t base64EncodedSz = strlen(base64Encoded) + 1;
 
-								*enCap = base64EncodedLen + 1;
+								if (base64EncodedSz <= *enCap)
+								{
+									memset(en, 0, *enCap);
+									memcpy(en, base64Encoded, base64EncodedSz);
 
-								rtn = SUCCESS;
+									rtn = SUCCESS;
+								}
+								else
+									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_CAPACITY, errId, errMsgLen, methodDesc, "Supplied buffer (size %d) is too small. Required buffer size is %d chars", *enCap, base64EncodedSz);
+
+								*enCap = base64EncodedSz;
+
+								free(base64Encoded);
 							}
 							else
-								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "Supplied buffer is too small");
-
-							free(base64Encoded);
+								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Encrypt Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 						}
 						else
-							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptDecrypt#2 Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 					}
 					else
-						rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "HeapAlloc Failed");
+						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.EncryptSizer Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+					HeapFree(GetProcessHeap(), 0, pbIV);
+					free(ntStatusMsg);
 				}
-				else
-					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, myMethodDesc, "BCryptDecrypt#1 Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-				HeapFree(GetProcessHeap(), 0, pbIV);
-				free(ntStatusMsg);
 			}
-
-			BCryptDestroyKey(hKey);
-			HeapFree(GetProcessHeap(), 0, keyObj);
 		}
-
-		if (freeMethod)
-			free(myMethodDesc);
+		else
+			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
 	}
 
 	return rtn;
 }
 
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(JNIEnv* env, jobject caller, jstring jKey, jstring jPl)
+extern "C" __declspec(dllexport) int __cdecl ShIn(int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN, "");
+
+	rtn = shIn(myMethodDesc, iKey, pl, en, enCap, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(JNIEnv* env, jobject caller, jint jKey, jstring jPl)
 {
 	int rtn = FAILURE;
 	int errId = 0;
 	int errMsgLen = 0;
-	char* key = NULL;
+	char* pl = NULL;
 	jstring jEn;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN, "");
 
-	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jKey, &key)) == SUCCESS)
+	if (hAesAlg != NULL && AesBlockLen > 0)
 	{
-		char* pl = NULL;
-
 		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jPl, &pl)) == SUCCESS)
 		{
-			unsigned int sz = 256;
-			char* en = (char*)malloc(sz);
+			unsigned int plSz = strlen(pl) + 1;
 
-			if ((rtn = ShIn(key, pl, en, &sz, &errId, &errMsgLen)) == SUCCESS)
-				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, en, &jEn);
+			if (plSz > 1)
+			{
+				int i = 0;
+				char* en = NULL;
+				unsigned int ctSz = plSz + (AesBlockLen - (plSz % AesBlockLen));
+				unsigned int sz = ((ctSz * 4) / 3) + 1;
 
-			free(en);
+				if ((ctSz % 3) > 0) /* got to pad for base64 */
+					sz += 4 - (ctSz % 3);
+
+				en = (char*)malloc(sz); // The buffer-size should be initialised accurately having calculated ciphertext-size and then base64-encoded-size. 
+
+				while ((rtn = shIn(myMethodDesc, (int)jKey, pl, en, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
+					en = (char*)realloc(en, sz);
+
+				if (rtn == SUCCESS)
+					rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, en, &jEn);
+
+				free(en);
+			}
+			else
+				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, "", &jEn);
+			
 			free(pl);
 		}
-
-		free(key);
 	}
+	else
+		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, &errId, &errMsgLen, myMethodDesc, "Security Platform is not initialised");
 
 	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
 
@@ -526,4 +598,148 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(J
 		free(myMethodDesc);
 
 	return jEn;
+}
+
+int shOut(char* methodDesc, int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+
+	if (strcmp(en, "") == 0)
+	{
+		memset(pl, 0, *plCap);
+		*plCap = 1;
+		rtn = SUCCESS;
+	}
+	else
+	{
+		if (hAesAlg)
+		{
+			if (iKey < cachedKeysCount)
+			{
+				BCRYPT_KEY_HANDLE hKey = cachedKeys[iKey].hKey;
+				PBYTE keyObj = cachedKeys[iKey].keyObj;
+				PBYTE pbIV = NULL;
+
+				// Allocate a buffer for the IV. The buffer is consumed during the encrypt/decrypt process.
+				if ((pbIV = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesBlockLen)) != NULL)
+				{
+					NTSTATUS status = 0;
+					char* ntStatusMsg = NULL;
+
+					DWORD decryptedTextSize = 0;
+					PBYTE cipherText = NULL;
+					DWORD cipherTextSize = 0;
+
+					memcpy(pbIV, rgbIV, AesBlockLen);
+
+					cipherTextSize = base64Decode(en, &cipherText);
+
+					// Get the output buffer size.
+					if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &decryptedTextSize, BCRYPT_BLOCK_PADDING)) == 0)
+					{
+						PBYTE decryptedText = NULL;
+
+						if ((decryptedText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, decryptedTextSize)) != NULL)
+						{
+							DWORD cbData = 0;
+
+							if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, decryptedText, decryptedTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
+							{
+								// decryptedTextSize will be a multiple of the crypt alg's blocksize at this point
+								// But we're expecting the decrypted text to be plaintext (not binary) 
+								// so we consider only the decrypted text's string-length from this point on...
+								// I.e. we assume the decryptedText is a null-terminated ansii string.
+
+								decryptedTextSize = strlen((char*)decryptedText) + 1;
+
+								if (decryptedTextSize <= *plCap)
+								{
+									memset(pl, 0, *plCap);
+									memcpy(pl, decryptedText, decryptedTextSize);
+
+									rtn = SUCCESS;
+								}
+								else
+									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_CAPACITY, errId, errMsgLen, methodDesc, "Supplied buffer (size %d) is too small. Required buffer size is %d chars", *plCap, decryptedTextSize);
+
+								*plCap = decryptedTextSize;
+							}
+							else
+								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Decrypt Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+							HeapFree(GetProcessHeap(), 0, decryptedText);
+						}
+						else
+							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
+					}
+					else
+						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.DecryptSizer Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+					free(cipherText);
+
+					HeapFree(GetProcessHeap(), 0, pbIV);
+					free(ntStatusMsg);
+				}
+			}
+		}
+		else
+			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
+	}
+
+	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShOut(int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
+
+	rtn = shOut(myMethodDesc, iKey, en, pl, plCap, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(JNIEnv* env, jobject caller, jint jKey, jstring jEn)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char* en = NULL;
+	jstring jPl;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
+
+	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jEn, &en)) == SUCCESS)
+	{
+		unsigned int sz = strlen(en) + 1;	// Buffer-size for output-string should always be less than length of input-string
+
+		if (sz > 1)
+		{
+			int i = 0;
+			char* pl = (char*)malloc(sz);
+
+			while ((rtn = shOut(myMethodDesc, (int)jKey, en, pl, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
+				pl = (char*)realloc(pl, sz);
+
+			if (rtn == SUCCESS)
+				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, pl, &jPl);
+
+			free(pl);
+		}
+		else
+			rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, "", &jPl);
+
+		free(en);
+	}
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return jPl;
 }

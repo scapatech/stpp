@@ -33,18 +33,7 @@ public abstract class RunQueryTable extends TableAdapter implements IRunQueryTre
 		
 		//getTableViewer().getTable().setBackground(getShell().getDisplay().getSystemColor(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND));
 		
-		popupMenuManager = new MenuManager();
-		IMenuListener listener = new IMenuListener()
-		{
-			public void menuAboutToShow(IMenuManager menuManager)
-			{
-				fillContextMenu(menuManager);
-			}
-		};
-		popupMenuManager.addMenuListener(listener);
-		popupMenuManager.setRemoveAllWhenShown(true);
-		Menu menu = popupMenuManager.createContextMenu(getTableViewer().getTable());
-		getTableViewer().getTable().setMenu(menu);
+		enablePopupMenu();
 	}
 	
 	public void setRun(CtmRun run)

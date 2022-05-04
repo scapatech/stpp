@@ -30,6 +30,8 @@ import com.scapatech.utils.application.Application;
  */
 public class XMLHolder extends Holder
 {
+	public static final String SCAPA_ENC_TYPE = "SCAPA_ENCRYPTED";
+	
 	//private static boolean TRACE_EXECUTION_HISTORY = false;
 	//private static boolean TRACE_EXECUTION_HISTORY_API_CALLS = false;
 
@@ -1105,7 +1107,7 @@ public class XMLHolder extends Holder
 	            //
             	String ttpp = Application.getAttributeValue(element,"type");
             	
-            	if (ttpp.equals("SCAPA_ENCRYPTED"))
+            	if (ttpp.equals(SCAPA_ENC_TYPE))
             		containsEncryptedParameters = true;
 
             	//

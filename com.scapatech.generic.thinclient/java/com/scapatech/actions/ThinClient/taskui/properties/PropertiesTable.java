@@ -2,18 +2,25 @@ package com.scapatech.actions.ThinClient.taskui.properties;
 
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.actions.ThinClient.model.ThinClientTask;
 import com.scapatech.actions.ThinClient.taskui.ThinClientTaskUI;
+import com.scapatech.controller.testeditmodel.TEMUseageException;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataCheckProperty;
+import com.scapatech.testeditor.models.testcomponent.taskproperties.DataTextProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.ITaskProperty;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
 import com.scapatech.ui.widgets.iui.UIElementTable2;
 import com.scapatech.ui.widgets.treeble.InvalidTreeTableValueException;
+import com.scapatech.ui.widgets.treeble.ShowPTAction;
+import com.scapatech.ui.widgets.treeble.Treeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.iui.element.IUIElement;
 import com.scapatech.utils.iui.properties.IUIProperty;
@@ -24,6 +31,8 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 	
 	ThinClientTaskUI taskUI;
 	
+	boolean encryptedPropertyExists = false;
+	
 	public PropertiesTable(ThinClientTaskUI taskUI, Composite parent, int section)
 	{
 		super(parent);
@@ -32,6 +41,8 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 		this.section = section;
 		
 		getTableViewer().getTable().setHeaderVisible(false);
+		
+		enablePopupMenu();
 	}
 	
 	public void setUIElement(IUIElement element)
@@ -53,15 +64,27 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 	
 	public Object[] getElements(Object object)
 	{
+		encryptedPropertyExists = false;
+		
 		try
 		{
 			ArrayList<IUIProperty> allProps = ((ThinClientTask)element).getProperties(section);
 			ArrayList<ITaskProperty> visibleProps = new ArrayList<ITaskProperty>();
+			TEMParameter param;
 			
 			for (int i=0; i<allProps.size(); i++)
 				if (!((ITaskProperty)allProps.get(i)).getTaskProperty().isCustomUI())
 					if (((IUIProperty)allProps.get(i)).getVisible())
+					{
 						visibleProps.add((ITaskProperty)allProps.get(i));
+						
+						if (!encryptedPropertyExists)
+						{
+							param = ((ITaskProperty)allProps.get(i)).getTaskProperty().getParameter();
+							
+							encryptedPropertyExists = param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE);
+						}
+					}
 			
 			return visibleProps.toArray(); 
 		}
@@ -70,7 +93,6 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 			return new Object[0];
 		}
 	}
-	
 	
 	public Image getColumnImage(Object object, int column)
 	{
@@ -104,6 +126,14 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 		{
 			try
 			{
+				if (object instanceof DataTextProperty)
+				{
+					TEMParameter param = ((DataTextProperty)object).getTaskProperty().getParameter();
+					
+					if (param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+						return Treeble.ENC;
+				}
+				
 				return ((ITaskProperty)object).getTreebleColumnType();
 			}
 			catch (Exception e){e.printStackTrace();}
@@ -176,5 +206,21 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 			catch (Exception e){e.printStackTrace();}
 		}
     }
+
+	public void fillContributionManager(IContributionManager manager)
+	{
+		if (encryptedPropertyExists)
+			manager.add(new ShowPTAction(this));
+	}
+    
+	public String scapaEncrypt(String plainText) throws TEMUseageException
+	{
+		return TestEditorPlugin.crypt(plainText, taskUI.thinClientTask().getController(), taskUI.thinClientTask().getTC(), true);
+	}
+	
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
+	{
+		return TestEditorPlugin.crypt(encrypted, taskUI.thinClientTask().getController(), taskUI.thinClientTask().getTC(), false);
+	}
 }
 

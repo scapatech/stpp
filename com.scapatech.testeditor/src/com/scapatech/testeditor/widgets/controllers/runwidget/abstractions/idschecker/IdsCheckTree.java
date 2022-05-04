@@ -51,18 +51,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		getTreeViewer().getTree().setHeaderVisible(false);
 		getTreeViewer().getTree().setLinesVisible(false);
 		
-		popupMenuManager = new MenuManager();
-		IMenuListener listener = new IMenuListener()
-		{
-			public void menuAboutToShow(IMenuManager menuManager)
-			{
-				fillContextMenu(menuManager);
-			}
-		};
-		popupMenuManager.addMenuListener(listener);
-		popupMenuManager.setRemoveAllWhenShown(true);
-		Menu menu = popupMenuManager.createContextMenu(getTreeViewer().getTree());
-		getTreeViewer().getTree().setMenu(menu);
+		enablePopupMenu();
 		
 		getTreeViewer().getTree().addSelectionListener(this);
 	}

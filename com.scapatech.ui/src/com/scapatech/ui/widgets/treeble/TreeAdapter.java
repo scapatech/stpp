@@ -106,6 +106,8 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 		viewer.setContentProvider(this);
 		viewer.setLabelProvider(this);
 		viewer.setCellModifier(this);
+		
+		viewer.getColumnViewerEditor().addEditorActivationListener(activationListener);
 	}
 	
 	public void applySettings(boolean setSelection)

@@ -42,6 +42,7 @@ CRITICAL_SECTION pdhQueryMngmntSerialiser;
 CRITICAL_SECTION databaseConnectionMngmntSerialiser;
 CRITICAL_SECTION databaseQueryMngmntSerialiser;
 CRITICAL_SECTION telegrafWriterMngmntSerialiser;
+CRITICAL_SECTION shSerialiser;
 
 SE_XLibrary engineutils;
 BOOL engineUtilsLoaded = FALSE;
@@ -84,6 +85,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 			InitializeCriticalSection(&databaseConnectionMngmntSerialiser);
 			InitializeCriticalSection(&databaseQueryMngmntSerialiser);
 			InitializeCriticalSection(&telegrafWriterMngmntSerialiser);
+			InitializeCriticalSection(&shSerialiser);
 
 			for (i = 0; i < MAX_CONTROLLERS; i++)
 			{
@@ -221,6 +223,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 			DeleteCriticalSection(&databaseConnectionMngmntSerialiser);
 			DeleteCriticalSection(&databaseQueryMngmntSerialiser);
 			DeleteCriticalSection(&telegrafWriterMngmntSerialiser);
+			DeleteCriticalSection(&shSerialiser);
 
 			logger->Log(NULL, LOG_VERBOSE, 0, 0, &errId, &errMsgLen, methodDesc, "Unloaded");
 		}
@@ -1359,12 +1362,18 @@ char* GetMethodName(unsigned short method)
 			return "GetLogArgMaxLen";
 		case SCAPAAPI__SLEEP:
 			return "Sleep";
+		case SCAPAAPI__SHINI:
+			return "ShIni";
+		case SCAPAAPI__SHFIN:
+			return "ShFin";
 		case SCAPAAPI__SHIN:
 			return "ShIn";
 		case SCAPAAPI__SHOUT:
 			return "ShOut";
 		case SCAPAAPI__SHNEWKEY:
-				return "ShNewKey";
+			return "ShNewKey";
+		case SCAPAAPI__SHCACHEKEY:
+			return "ShCacheKey";
 
 		case SCAPAAPI__INT_TO_STRING:
 			return "IntegerToString";

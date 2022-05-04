@@ -290,7 +290,7 @@ public class TestComponentMultiWidget extends Composite implements IDialogSettin
 						break;
 
 					case THINCLIENT_EDITOR:
-						ThinClientTask tct = new ThinClientTask(testComponent, getEditorHint() >> 12);
+						ThinClientTask tct = new ThinClientTask(testComponent, getEditorHint() >> 12, cntrlr);
 						tct.setDirtiable(this);
 						control = new ThinClientTaskUI(this, tct, editorSettingsUniqueId);
 						control.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));

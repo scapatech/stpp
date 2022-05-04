@@ -18,6 +18,7 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.List;
 
+import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
@@ -27,6 +28,9 @@ import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.CheckboxCellEditor;
 import org.eclipse.jface.viewers.ColorCellEditor;
 import org.eclipse.jface.viewers.ColumnViewer;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationListener;
+import org.eclipse.jface.viewers.ColumnViewerEditorDeactivationEvent;
 import org.eclipse.jface.viewers.ComboBoxCellEditor;
 import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.jface.viewers.ICellModifier;
@@ -39,6 +43,7 @@ import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CCombo;
 import org.eclipse.swt.events.ControlEvent;
@@ -64,6 +69,7 @@ import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Text;
 
+import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.ui.ScapaUIImageManager;
 import com.scapatech.ui.ScapaUIPlugin;
 import com.scapatech.ui.help.IHelp;
@@ -73,8 +79,9 @@ import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.file.FileSelection;
 import com.scapatech.ui.widgets.verifylisteners.DoubleVerifyListener;
 import com.scapatech.ui.widgets.verifylisteners.FloatVerifyListener;
+import com.scapatech.utils.Utilities;
 
-public abstract class Treeble extends Composite implements ITableLabelProvider, ICellModifier, ControlListener, ISelectionChangedListener, IDialogSettingsProvider
+public abstract class Treeble extends Composite implements ITableLabelProvider, ICellModifier, ControlListener, ISelectionChangedListener, IDialogSettingsProvider, ICrypt
 {
 	//	NB - a Treeble should be explicitly disposed when it reaches the end of its scope, otherwise it will leak Colour object handles (if it is used to present/edit Colours).
 	
@@ -90,6 +97,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	public static final int COLOR_RGB = 9;
 	public static final int CUSTOM = 10;
 	public static final int FILE = 11;
+	public static final int ENC = 12;
 	
 	protected boolean DEBUG = false;
 	
@@ -118,6 +126,10 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	Hashtable<Object, Hashtable<Integer, Image>> cachedImages = new Hashtable<Object, Hashtable<Integer, Image>>();
 	
 	CellEditor cellEditor;
+	
+	boolean showDecrypted = false;
+	
+	protected TableAdapterEditorActivationListener activationListener = new TableAdapterEditorActivationListener();
 	
 	public Treeble(Composite parent, boolean openSettings, String uniqueSettingsId)
 	{
@@ -428,6 +440,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 					break;
 				
 				case TEXT:
+					
 					editors[i] = new TextCellEditor((Composite)viewer.getControl());
 					break;
 				
@@ -500,6 +513,10 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 				case SECURE_TEXT:
 					editors[i] = new TextCellEditor((Composite)viewer.getControl());
 					((Text) editors[i].getControl()).setEchoChar('*'); 
+					break;
+				
+				case ENC:
+					editors[i] = new PwdCellEditor((Composite)viewer.getControl(), this, showDecrypted);
 					break;
 			}
 		}
@@ -652,6 +669,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			case LABEL:
 			case TEXT:
 			case FILE:
+			case ENC:
 			{
 				String str = getStringValue(element, columnIndex);
 				if (str != null)
@@ -768,6 +786,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			case TEXT:
 			case FILE:
 			case SECURE_TEXT:
+			case ENC:	
 				return getStringValue(element, column);
 			case CHOICE:
 				return getIntegerValue(element, column);
@@ -826,6 +845,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			case TEXT:
 			case FILE:
 			case SECURE_TEXT:
+			case ENC:
 				return getStringValue(element, column) != null;
 			case INTEGER:
 			case CHOICE:
@@ -867,6 +887,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 					case TEXT:
 					case FILE:
 					case SECURE_TEXT:
+					case ENC:
 						setStringValue(modelElement, column, (String)value);
 						break;
 					case INTEGER:
@@ -1096,7 +1117,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
         return data;
     }
     
-	public void enableExport()
+	public void enablePopupMenu()
 	{	
 		popupMenuManager = new MenuManager();
 		IMenuListener listener = new IMenuListener()
@@ -1119,12 +1140,43 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	
 	public void fillContributionManager(IContributionManager manager)
 	{
-		manager.add(new ExportAction(this));
+		//manager.add(new ExportAction(this));
 	}
 	
 	public void exportCellContentsToFile()
 	{
 		(new ExportAction(this)).run();
+	}
+
+	class ShowAction extends Action
+	{
+		public ShowAction()
+		{
+			super("Show plaintext when editing", Action.AS_CHECK_BOX);
+			
+			setChecked(getShowDecrypted());
+		}
+		
+		public void run()
+		{
+			setShowDecrypted(isChecked());
+		}
+	}
+	
+	public boolean getShowDecrypted()
+	{
+		return showDecrypted;
+	}
+
+	public void setShowDecrypted(boolean showDecrypted)
+	{
+		CellEditor[] cellEditors = viewer.getCellEditors();
+		
+		for (int i=0; i<cellEditors.length; i++)
+			if (cellEditors[i] instanceof PwdCellEditor)
+				cellEditors[i] = new PwdCellEditor((Composite)viewer.getControl(), this, showDecrypted);
+		
+		this.showDecrypted = showDecrypted;
 	}
 	
 	public void selectionChanged(SelectionChangedEvent event)
@@ -1191,6 +1243,88 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 		
 		return null;
 	}
+	
+	class TableAdapterEditorActivationListener extends ColumnViewerEditorActivationListener
+	{
+		// Just before a cell editor is activated, we can block it (or otherwise handle it) here, if there's some decryption issue 
+		public void beforeEditorActivated(ColumnViewerEditorActivationEvent event)
+		{
+			Object src = event.getSource();
+
+			if (src instanceof ViewerCell)
+			{
+				ViewerCell cell = (ViewerCell)src;
+				Object element = cell.getElement();
+				int columnIndex = cell.getColumnIndex();
+				
+				if (getColumnType(element, columnIndex) == ENC)
+				{
+					boolean decryptionFailed = false;
+					String decryptionFailureMsg = "";
+					
+					try
+					{
+						String enc = (String)getValue(element, viewer.getColumnProperties()[columnIndex].toString());
+						
+						if (!Utilities.isBlank(scapaDecrypt(enc)) || Utilities.isBlank(enc))	// Note: we still call scapaDecrypt even if enc is the empty-string - just to invoke the appropriate Exceptions
+						{
+							// Success
+						}
+						else
+						{
+							decryptionFailed = true;
+							decryptionFailureMsg = "Decrypted text is empty-string";
+						}
+					}
+					catch (Exception e)	// Other exceptions mean that cryptographic functions are not available for whatever reason.
+					{
+						MessageDialog.openError(getShell(), "Cell Editor Activation Blocked", e.getMessage());
+						event.cancel = true;
+					}
+					
+					if (decryptionFailed)
+					{
+						// With an actual decryption failure, we offer to overwrite the un-decryptable (i.e. invalid) value with the empty-string
+						if (MessageDialog.openConfirm(getShell(), "Cell Editor Activation", "Decryption Failed\n\n" + decryptionFailureMsg + "\n\nContinue with empty-string value?"))
+						{
+							try
+							{
+								cell.setText("");
+								setStringValue(element, columnIndex, "");
+							}
+							catch (Exception ee)
+							{
+								MessageDialog.openError(getShell(), "Cell Editor Activation", "Cryptography Function Unavailable\n\n" + ee.getClass().getSimpleName() + " - " + ee.getMessage());
+								event.cancel = true;
+							}
+						}
+						else
+							event.cancel = true;
+					}
+				}
+			}
+		}
+
+		// No need for us to do anything at the other stages of cell-editor-activation
+		public void afterEditorActivated(ColumnViewerEditorActivationEvent event){}
+		public void beforeEditorDeactivated(ColumnViewerEditorDeactivationEvent event){}
+		public void afterEditorDeactivated(ColumnViewerEditorDeactivationEvent event){}
+	}
+
+	
+	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
+	// Those sub-classes essentially need to provide a ScapaJapiController and TEMTestComponent objects, so they 
+	// can then use the generic crypt function below.
+	public String scapaEncrypt(String plainText) throws TEMUseageException
+	{
+		return plainText;
+	}
+	
+	public String scapaDecrypt(String encrypted) throws TEMUseageException
+	{
+		return encrypted;
+	}
+
 	
 	void disposeCellEditors()
 	{

@@ -77,6 +77,8 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDL
 	InitializeCriticalSection(&sendKeyCS);
 	InitializeCriticalSection(&keystrokesCS);
 
+	
+
 	if(initialiseSessionClientStaticData(methodDesc, NULL))
 	{
 		loadLibraries(methodDesc);
@@ -89,6 +91,21 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDL
 			if (commandlinelib_loaded)
 				if ((status = (*pfCommandLineWrapper_SE_ComponentInitialiseProcedure)(handle, (method - 200), special, n_argument, arguments)) != REPLAYER_SUCCESS)
 					logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to call SE_ComponentInitialiseProcedure in Scapa Command-Line Library. Return Code:%d", status);
+	}
+
+	if (status == REPLAYER_SUCCESS)
+	{
+		int errId = 0;
+		int errMsgLen = 0;
+
+		if (ShIni(&errId, &errMsgLen) != 0)
+		{
+			char* desc = (char*)malloc(errMsgLen + 1);
+			GetErrorMessage(errId, desc, (unsigned int*)&errMsgLen);
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to initialish");
+			free(desc);
+			status = REPLAYER_ERROR;
+		}
 	}
 
 	logger->Log(NULL, status==REPLAYER_SUCCESS?LOG_INFO:LOG_ERROR, 0, methodDesc, &nullData, "%s", status==REPLAYER_SUCCESS?"Succeeded.":"Failed!");
@@ -509,6 +526,8 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentFinaliseProcedure(SE_HANDLE 
 {
 	int status = REPLAYER_SUCCESS;
 	char methodDesc[128];
+	int errId = 0;
+	int errMsgLen = 0;
 	
 	if (method > 0)
 	{
@@ -520,6 +539,8 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentFinaliseProcedure(SE_HANDLE 
 		sprintf(methodDesc, "SE_ComponentFinaliseProcedure()\0");
 
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, &nullData, "Started");
+
+	ShFin(&errId, &errMsgLen);
 
 	if(http_1_1_lib_loaded)
 		if((status = (*pfHttp_1_1_Wrapper_SE_ComponentFinaliseProcedure)(handle, (method - 300), special, n_argument, arguments)) != REPLAYER_SUCCESS)

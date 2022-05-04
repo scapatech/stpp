@@ -15,7 +15,6 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 
 import com.scapatech.actions.ThinClient.model.ThinClientTask;
-import com.scapatech.actions.ThinClient.model.VDIS;
 import com.scapatech.actions.ThinClient.model.properties.ConnectionTypeTaskProperty;
 import com.scapatech.actions.ThinClient.taskui.properties.DataBigTextPropertyEditor;
 import com.scapatech.actions.ThinClient.taskui.properties.ListTextPropertyEditor;
@@ -604,7 +603,7 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		
 		DirtiableImpl dirtiable = new DirtiableImpl();
 		
-		ThinClientTask tmp = new ThinClientTask(tmpTC);
+		ThinClientTask tmp = new ThinClientTask(tmpTC, task.getController());
 		tmp.setDirtiable(dirtiable);
 		
 		VariantsUIDialog dialog = new VariantsUIDialog(getShell(), tmp, uniqueSettingsId == null ? null : (uniqueSettingsId + "__" + VariantsUIDialog.class.getSimpleName()));
@@ -615,7 +614,7 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			if  (dirtiable.isDirty())
 			{
 				task.getTC().setDomElement(tmp.getTC().getDomElement());
-				task.initialise();
+				task.initialise(task.getController());
 				
 				refreshVDI();
 				
@@ -653,5 +652,10 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 					refreshVDI();
 			}
 		}
+	}
+	
+	public ThinClientTask thinClientTask()
+	{
+		return task;
 	}
 }

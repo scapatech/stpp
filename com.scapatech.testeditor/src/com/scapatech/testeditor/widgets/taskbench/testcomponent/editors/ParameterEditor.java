@@ -1,12 +1,31 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.editors;
 
 
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.ModifyEvent;
+import org.eclipse.swt.events.ModifyListener;
+import org.eclipse.swt.events.SelectionAdapter;
+import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Text;
+
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.search.TEMSearchProperty;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElement;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMGroup;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMSampled;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteLabels;
@@ -16,26 +35,9 @@ import com.scapatech.testeditor.widgets.taskbench.generic.widgets.GrabbingTitleP
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.tables.VariantsTable;
-
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Text;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Combo;
-import org.eclipse.swt.widgets.Button;
-
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
-
-import org.eclipse.swt.events.ModifyEvent;
-import org.eclipse.swt.events.ModifyListener;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-
-import org.eclipse.jface.dialogs.MessageDialog;
-
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
+import com.scapatech.ui.widgets.dialogs.YesNoCancel;
+import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.utils.Utilities;
 
 public class ParameterEditor extends ElementEditor
 {
@@ -44,6 +46,7 @@ public class ParameterEditor extends ElementEditor
 	Combo typeCombo;
 	Button variableButton, lengthButton;
 	Combo groupCombo;
+	VariantsTable table;
 	
 	ParameterEditorModifyListener modifyListener;
 	ParameterEditorSelectionListener selectionListener;
@@ -52,15 +55,27 @@ public class ParameterEditor extends ElementEditor
 	
 	boolean readOnly;
 	
+	ScapaJapiController cntrlr;
+	
 	public ParameterEditor(Composite parent, TEMParameter parameter, ScapaTreeSection section) throws TEMInvalidTestException
 	{
 		this(parent, parameter, section, true);
 	}
+	
+	public ParameterEditor(Composite parent, TEMParameter parameter, ScapaJapiController cntrlr, boolean showVariants) throws TEMInvalidTestException
+	{
+		this(parent, parameter, (ScapaTreeSection)null, showVariants);
+		this.cntrlr = cntrlr;
+	}
+	
     public ParameterEditor(Composite parent, TEMParameter parameter, ScapaTreeSection section, boolean showVariants) throws TEMInvalidTestException
     {
         super(parent, parameter, section);
         
 		TestEditorPlugin.DBG.info("Parameter Editor constructor - assigning widgets");
+		
+		if (section != null)
+			cntrlr = section.getController();
 		
 		readOnly = parameter.getUsecase().isReadOnly();
 
@@ -157,7 +172,7 @@ public class ParameterEditor extends ElementEditor
 			ArrayList parameters = new ArrayList();
 			parameters.add(element);
 			
-			VariantsTable table = new VariantsTable(new GrabbingTitlePanel(centerPanel, TestEditorPlugin.getString("PARAMETER_EDITOR_VARIANTS_TABLE")), parameter, parameters, section);
+			table = new VariantsTable(new GrabbingTitlePanel(centerPanel, TestEditorPlugin.getString("PARAMETER_EDITOR_VARIANTS_TABLE")), parameter, parameters, section);
 			table.setLayoutData(new GridData(GridData.FILL_BOTH));
 			
 			setMinHeight(250);
@@ -266,13 +281,93 @@ public class ParameterEditor extends ElementEditor
 					{
 						try
 						{
-							((TEMParameter)element).setType(newType);
-							configureLengthWidgets(true);
-							markDirty();
+							boolean modify = false;
+							boolean encrypt = true;
+							boolean cancelled = false;
+							
+							if (newType.equals(XMLHolder.SCAPA_ENC_TYPE))
+							{
+								modify = true;
+								encrypt = true;
+							}
+							else if (((TEMParameter)element).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+							{
+								modify = true;
+								encrypt = false;
+							}
+							
+							if (modify)
+							{
+								ArrayList variants = ((TEMParameter)element).getVariants();
+								ArrayList<String> vals = new ArrayList<String>();
+								String val;
+								
+								modify = false;	// We only offer to modify the variants if there actually are any (with non empty-string values). 
+								
+								for (int i=0; i<variants.size(); i++)
+								{
+									val = ((TEMParameterChild)variants.get(i)).getValue();
+									
+									vals.add(val);
+									
+									if (!modify && !val.equals(""))
+										modify = true;
+								}
+
+								if (modify /*&& (modify = MessageDialog.openQuestion(getShell(), (encrypt?"En":"De") + "crypt Variants", "Press Yes to automatically " + (encrypt?"en":"de") + "crypt all child Variants as part of the Parameter's type-change."))*/)
+								{
+									switch (YesNoCancel.open(getShell(), (encrypt?"En":"De") + "crypt Parameter's Variants", "Press Yes to automatically " + (encrypt?"en":"de") + "crypt all child Variants as part of the Parameter's type-change.\n\nPressing No means the type-change will go ahead, but the Variant values will remain unchanged."))
+									{
+										case 0:	// Yes
+											
+											if (cntrlr == null && section != null)
+												 cntrlr = section.getController();
+
+											// Encrypt or decrypt all the strings before setting the new values on the Variants, so that if any one fails the whole operation is aborted and the Parameter and all its Variants remain unmodified
+											for (int i=0; i<vals.size(); i++)
+											{
+												val = vals.get(i);
+												vals.set(i, TestEditorPlugin.crypt(val, cntrlr, ((TEMParameter)element).getUsecase(), encrypt));
+											}
+											
+											for (int i=0; i<variants.size(); i++)
+												((TEMParameterChild)variants.get(i)).setValue(vals.get(i));
+											
+											if (table != null)
+											{
+												table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
+												table.getViewer().refresh();//configure();//.getViewer().refresh(true);
+											}
+
+											break;
+										
+										case 1:	// No
+											break;
+
+										case 2:	// Cancel
+										default:
+											cancelled = true;
+											break;
+									}
+								}
+								else if (table != null)
+								{
+									table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
+									//table.getViewer().refresh();//configure();//.getViewer().refresh(true);
+								}
+							}
+
+							if (!cancelled)
+							{
+								((TEMParameter)element).setType(newType);
+								configureLengthWidgets(true);
+								refreshTree(element);
+								markDirty();
+							}
 						}
-						catch (TEMInvalidTestException ex)
+						catch (Exception ex)
 						{
-							typeCombo.addSelectionListener(selectionListener);
+							typeCombo.removeSelectionListener(selectionListener);
 							for (int i=0; i<types.length; i++)
 							{
 								if (((TEMParameter)element).getType().equals(types[i]))
@@ -283,7 +378,7 @@ public class ParameterEditor extends ElementEditor
 							} 
 							typeCombo.addSelectionListener(selectionListener);
 							
-							MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), ex.getMessage());
+							MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), Utilities.isBlank(ex.getMessage()) ? "Unexpected " + ex.getClass().getSimpleName() : ex.getMessage());
 						}
 					}
 				}

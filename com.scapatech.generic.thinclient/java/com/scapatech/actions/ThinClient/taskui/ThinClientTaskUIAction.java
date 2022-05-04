@@ -133,7 +133,7 @@ public class ThinClientTaskUIAction extends Invoker2Action
 				
 				try
 				{
-					task = new ThinClientTask(editee);
+					task = new ThinClientTask(editee, section.getController());
 					
 					if (!task.recoveryConfigOk())
 						MessageDialog.openWarning(getShell(), "Invalid Recovery Config", "The 'Recovery Configuration File' argument of api call 'ThinClientSetRecoveryConfig' could not be parsed correctly and separated into a valid set of name-value pairs (properties), each with its own dedicated editing control within the diallog.\n\nThe dialog can still opened, but an extra 'Recovery Config' section will be available where the 'Recovery Configuration File' value must be edited directly.");
@@ -144,7 +144,7 @@ public class ThinClientTaskUIAction extends Invoker2Action
 					if (MessageDialog.openConfirm(getShell(), "Invalid ThinClient TestComponent Structure", "The existing TestComponent structure cannot be interpreted by the ThinClient Dialog.\n\nProblem: " + e.getMessage() + "\n\nNote: If you choose to continue a new ThinClient TestComponent will be created and presented for editing in the dialog. Your original TestComponent will be overwritten only if/when you press OK on that dialog.\n\nPress OK to continue."))
 					{
 						editee.clear();
-						task = new ThinClientTask(editee);
+						task = new ThinClientTask(editee, section.getController());
 					}
 				}
 					

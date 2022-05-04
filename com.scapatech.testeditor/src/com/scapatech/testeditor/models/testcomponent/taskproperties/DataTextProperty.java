@@ -5,6 +5,8 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.fragments.FragmentedCellEditor;
@@ -62,11 +64,16 @@ public class DataTextProperty extends UITextProperty implements ITaskProperty
 				s = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
 			else if (isSecure())
 			{
-				char [] secured = new char[s.length()];
-				for (int i=0; i<secured.length; i++)
-					secured[i] = '*';
+				TEMParameter p = getTaskProperty().getData().getParameter();
 				
-				s = String.valueOf(secured);
+				if (p == null || !p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				{
+					char [] secured = new char[s.length()];
+					for (int i=0; i<secured.length; i++)
+						secured[i] = '*';
+					
+					s = String.valueOf(secured);
+				}
 			}
 		}
 		catch (TEMInvalidTestException e)
@@ -86,8 +93,15 @@ public class DataTextProperty extends UITextProperty implements ITaskProperty
 	{
 		if (getTaskProperty().getData().hasChildren())
 			return Treeble.CUSTOM;
-		
-		return isSecure() ? Treeble.SECURE_TEXT : Treeble.TEXT;
+		else
+		{
+			TEMParameter p = getTaskProperty().getData().getParameter();
+			
+			if (p != null && p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				return Treeble.ENC;
+
+			return isSecure() ? Treeble.SECURE_TEXT : Treeble.TEXT;
+		}
 	}
 	
 	public CellEditor getTreebleCellEditor(Composite parent)

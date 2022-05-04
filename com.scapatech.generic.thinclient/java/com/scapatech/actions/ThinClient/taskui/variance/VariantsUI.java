@@ -1,5 +1,6 @@
 package com.scapatech.actions.ThinClient.taskui.variance;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -18,6 +19,7 @@ import com.scapatech.actions.ThinClient.model.ThinClientTask;
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMGroup;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
 import com.scapatech.mediator.ThinClient.ImportLoginsWizard;
 import com.scapatech.mediator.ThinClient.ImportLoginsWizardDialog;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -458,8 +460,12 @@ public class VariantsUI extends Composite
 					backup.setLength(parameter.getLength());
 					backup.setSampledIntent(parameter.getSampledIntent());
 					backup.setVariable(parameter.getVariable());
+					ArrayList<String> backupVariantValues = new ArrayList<String>();
+					ArrayList variants = parameter.getVariants();
+					for (int i=0; i<variants.size(); i++)
+						backupVariantValues.add(((TEMParameterChild)variants.get(i)).getValue());
 					
-					EditParameterDialog dialog = new EditParameterDialog(getShell(), parameter);
+					EditParameterDialog dialog = new EditParameterDialog(getShell(), parameter, task.getController());
 					dialog.open();
 					
 					if (dialog.getReturnCode() == EditGroupDialog.OK)
@@ -477,6 +483,9 @@ public class VariantsUI extends Composite
 						parameter.setLength(backup.getLength());
 						parameter.setSampledIntent(backup.getSampledIntent());
 						parameter.setVariable(backup.getVariable());
+						
+						for (int i=0; i<variants.size(); i++)
+							((TEMParameterChild)variants.get(i)).setValue(backupVariantValues.get(i));
 					}
 				}
 				catch (Exception x){x.printStackTrace();}

@@ -64,9 +64,13 @@ const static unsigned short SCAPAAPI__LOG					= 105;
 const static unsigned short SCAPAAPI__SET_LOG_ARG_MAX_LEN	= 106;
 const static unsigned short SCAPAAPI__GET_LOG_ARG_MAX_LEN	= 107;
 const static unsigned short SCAPAAPI__SLEEP					= 108;
-const static unsigned short SCAPAAPI__SHIN					= 109;
-const static unsigned short SCAPAAPI__SHOUT					= 110;
-const static unsigned short SCAPAAPI__SHNEWKEY				= 111;
+
+const static unsigned short SCAPAAPI__SHINI					= 131;
+const static unsigned short SCAPAAPI__SHFIN					= 132;
+const static unsigned short SCAPAAPI__SHIN					= 133;
+const static unsigned short SCAPAAPI__SHOUT					= 134;
+const static unsigned short SCAPAAPI__SHNEWKEY				= 135;
+const static unsigned short SCAPAAPI__SHCACHEKEY			= 136;
 
 const static unsigned short SCAPAAPI__INT_TO_STRING		= 151;
 const static unsigned short SCAPAAPI__STRING_TO_INT		= 152;
@@ -966,6 +970,7 @@ extern CRITICAL_SECTION pdhQueryMngmntSerialiser;
 extern CRITICAL_SECTION databaseConnectionMngmntSerialiser;
 extern CRITICAL_SECTION databaseQueryMngmntSerialiser;
 extern CRITICAL_SECTION telegrafWriterMngmntSerialiser;
+extern CRITICAL_SECTION shSerialiser;
 
 extern SE_XLibrary engineutils;
 extern BOOL engineUtilsLoaded;

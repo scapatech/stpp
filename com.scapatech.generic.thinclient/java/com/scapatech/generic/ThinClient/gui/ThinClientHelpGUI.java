@@ -24,7 +24,7 @@ public class ThinClientHelpGUI extends ThinClientHelp
 		
 		try
 		{
-			task = new ThinClientTask("MAN", "HelpGenerator");
+			task = new ThinClientTask("MAN", "HelpGenerator", null);
 			task.setUseExtraKeystrokes(true);
 		
 			loginSectionHelp = new ThinClientGUIHelpPropertiesSection(this, ThinClientTask.SECTION_NAMES[ThinClientTask.LOGIN_SECTION], getTask().getProperties(ThinClientTask.LOGIN_SECTION), null, null);

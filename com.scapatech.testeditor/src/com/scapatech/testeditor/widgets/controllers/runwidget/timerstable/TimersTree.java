@@ -75,18 +75,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		this.parentRunWidget = runWidget;
 		
-		popupMenuManager = new MenuManager();
-		IMenuListener listener = new IMenuListener()
-		{
-			public void menuAboutToShow(IMenuManager menuManager)
-			{
-				fillContextMenu(menuManager);
-			}
-		};
-		popupMenuManager.addMenuListener(listener);
-		popupMenuManager.setRemoveAllWhenShown(true);
-		Menu menu = popupMenuManager.createContextMenu(getTreeViewer().getTree());
-		getTreeViewer().getTree().setMenu(menu);
+		enablePopupMenu();
 	}
 	
 	public TreebleColumn[] getColumns()

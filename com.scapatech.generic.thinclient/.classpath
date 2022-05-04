@@ -18,5 +18,6 @@
 	<classpathentry kind="lib" path="C:/scapa/3rdParty/eclipse/plugins/org.eclipse.core.commands_3.6.0.I20110111-0800.jar"/>
 	<classpathentry kind="lib" path="C:/scapa/3rdParty/eclipse/plugins/org.eclipse.ui.ide_3.7.0.v20110809-1737.jar"/>
 	<classpathentry kind="lib" path="C:/scapa/3rdParty/eclipse_3ptools/plugins/org.eclipse.emf.common_2.0.1/runtime/common.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.api"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

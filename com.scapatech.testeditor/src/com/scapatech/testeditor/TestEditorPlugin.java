@@ -16,6 +16,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ResourceBundle;
 
 import org.eclipse.core.runtime.IProduct;
@@ -30,6 +32,11 @@ import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
+import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
+import com.scapatech.controller.testeditmodel.TEMUseageException;
+import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.properties.HTTPPropertyManager;
 import com.scapatech.testeditor.properties.WebPropertyManager;
 import com.scapatech.ui.widgets.Debugger;
@@ -563,5 +570,47 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			
 			cs.refreshElements("com.scapatech.console.commands.setSecSts", null);
 		}
+	}
+    
+	public static String crypt(String input, ScapaJapiController cntrlr, TEMTestComponent usecase, boolean encrypt) throws TEMUseageException
+	{
+		if (usecase != null)
+		{
+			String key = usecase.getEncryptor();
+			
+			if (!Utilities.isBlank(key))
+			{
+				if (cntrlr != null)
+				{
+					try
+					{
+						if (cntrlr.getSecurityStatus() == 2)
+							return encrypt ? cntrlr.encrypt(key, input) : cntrlr.decrypt(key, input);
+						else
+						{
+							try
+							{
+								InetAddress ia = InetAddress.getLocalHost();
+								throw new TEMUseageException("Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").");
+							}
+							catch (UnknownHostException e)
+							{
+								throw new TEMUseageException("Controller is locked.");
+							}
+						}
+					}
+					catch (ScapaJapiException e)
+					{
+						throw new TEMUseageException("Cryptography failed - " + e.getMessage());
+					}
+				}
+				else
+					throw new TEMUseageException("Component is not currently being managed by a Scapa Controller.");
+			}
+			else
+				throw new TEMUseageException("Component has no Encryption Key set.");
+		}
+		else
+			throw new TEMUseageException("No Component object found.");
 	}
 }

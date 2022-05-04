@@ -35,6 +35,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIntent;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
 import com.scapatech.generic.ThinClient.ThinClientHelp;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.dirtiable.IDirtiable;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataBigTextProperty;
@@ -216,6 +217,8 @@ public class ThinClientTask extends UIElementAdapter
 	
 	TEMTestComponent task;
 	
+	ScapaJapiController cntrlr;
+	
 	IDirtiable dirtiable;
 
 	int editorHint;
@@ -240,33 +243,40 @@ public class ThinClientTask extends UIElementAdapter
 	
 	String defaultVDI = "MRD";
 	
-	public ThinClientTask(TEMTestComponent task) throws TEMInvalidTestException
+	public ThinClientTask(TEMTestComponent task, ScapaJapiController cntrlr) throws TEMInvalidTestException
 	{
 		this.task = task;
 		
-		initialise();
+		initialise(cntrlr);
 	}
 	
-	public ThinClientTask(TEMTestComponent task, int editorHint) throws TEMInvalidTestException
+	public ThinClientTask(TEMTestComponent task, int editorHint, ScapaJapiController cntrlr) throws TEMInvalidTestException
 	{
 		this.task = task;
 		
 		this.editorHint = editorHint;
 		
-		initialise();
+		initialise(cntrlr);
 	}
 
-	public ThinClientTask(String vdi, String name) throws TEMInvalidTestException
+	public ThinClientTask(String vdi, String name, ScapaJapiController cntrlr) throws TEMInvalidTestException
 	{
 		this.defaultVDI = vdi;
 		
 		this.task = TEMTestComponent.emptyTask(ThinClientHelp.THINCLIENT, name);
 		
-		initialise();
+		initialise(cntrlr);
+	}
+	
+	public ScapaJapiController getController()
+	{
+		return cntrlr;
 	}
 
-	public void initialise() throws TEMInvalidTestException
+	public void initialise(ScapaJapiController cntrlr) throws TEMInvalidTestException
 	{
+		this.cntrlr = cntrlr;
+		
 		boolean emptyTask = false;
 		
 		calls = new Hashtable<String, TEMApiCall>();
