@@ -1,5 +1,6 @@
 package com.scapatech.testeditor.widgets.taskbench.testcase.tables;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
@@ -14,6 +15,7 @@ import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcase.editors.DistributionPollee;
 import com.scapatech.testeditor.widgets.taskbench.testcase.editors.IDistributionEditor;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
 public class HostsTable extends TableAdapter implements DistributionPollee
@@ -51,8 +53,14 @@ public class HostsTable extends TableAdapter implements DistributionPollee
 		
 		configure();
 		
-		enableExport();
+		enablePopupMenu();
 	}
+    
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new ExportToCSVAction(this));
+	}
+
     
     public TEMHosts getHosts()
     {

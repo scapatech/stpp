@@ -3,6 +3,8 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 import java.util.ArrayList;
 import java.util.Vector;
 
+import org.eclipse.jface.action.IContributionManager;
+import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -12,12 +14,14 @@ import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElem
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
+import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 
 public class VariantsTable extends TableAdapter
 {
@@ -77,8 +81,23 @@ public class VariantsTable extends TableAdapter
 			
 		configure();
 		
-		enableExport();
+		enablePopupMenu();
 	}
+    
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new ExportToCSVAction(this));
+		
+		CellEditor[] ces = viewer.getCellEditors();
+		
+		for (int i=0; i<ces.length; i++)
+			if (ces[i] instanceof PwdCellEditor)
+			{
+				manager.add(new ShowPTAction(this));
+				break;
+			}
+	}
+
     
     /*
     public void configure()

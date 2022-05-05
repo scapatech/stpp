@@ -115,7 +115,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		addControlListener(controlListener);
 	}
 	
-	public void enableExport()
+	public void enablePopupMenu()
 	{	
 		popupMenuManager = new MenuManager();
 		IMenuListener listener = new IMenuListener()
@@ -138,16 +138,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	
 	public void fillContributionManager(IContributionManager manager)
 	{
-		manager.add(new ExportAction(this));
-		
-		CellEditor[] ces = viewer.getCellEditors();
-		
-		for (int i=0; i<ces.length; i++)
-			if (ces[i] instanceof PwdCellEditor)
-			{
-				manager.add(new ShowAction());
-				break;
-			}
 	}
 	
 	public TableViewer getViewer()
@@ -644,21 +634,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			}
 		}
 	}	
-	
-	class ShowAction extends Action
-	{
-		public ShowAction()
-		{
-			super("Show plaintext when editing", Action.AS_CHECK_BOX);
-			
-			setChecked(getShowDecrypted());
-		}
-		
-		public void run()
-		{
-			setShowDecrypted(isChecked());
-		}
-	}
 	
 	public boolean getShowDecrypted()
 	{

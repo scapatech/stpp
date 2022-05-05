@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.wizard.WizardPage;
@@ -28,6 +29,7 @@ import com.scapatech.controller.testeditmodel.testcase.distribution.hosts.TEMHos
 import com.scapatech.controller.testeditmodel.testcase.distribution.hosts.TEMHosts;
 import com.scapatech.controller.testeditmodel.testcase.distribution.hosts.TEMMachineHost;
 import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
 public class HostsMappingPage extends WizardPage
@@ -182,7 +184,12 @@ public class HostsMappingPage extends WizardPage
 		{
 			super(parent);
 			
-			enableExport();
+			enablePopupMenu();
+		}
+		
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
 		}
 		
 		public boolean updateTestCase()

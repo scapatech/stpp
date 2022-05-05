@@ -8,6 +8,7 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.actions;
 
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -38,6 +39,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.testeditor.widgets.taskbench.generic.actions.TestSuiteElementAction;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
 /**
@@ -466,9 +468,13 @@ public class ImportGeneratedWaitTimeVariants extends TestSuiteElementAction {
     		
     		configure();
     		
-    		enableExport();
+    		enablePopupMenu();
     	}
     	
+    	public void fillContributionManager(IContributionManager manager)
+    	{
+    		manager.add(new ExportToCSVAction(this));
+    	}
 
     	public Object[] getElements(Object inputObject)
     	{

@@ -2,7 +2,9 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -19,7 +21,6 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMInte
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -27,7 +28,10 @@ import com.scapatech.testeditor.TestSuiteLabels;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
+import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 
 public class IntentsTable extends TableAdapter implements DeclareDisplayer
 {
@@ -133,7 +137,21 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		
 		configure();
 		
-		enableExport();
+		enablePopupMenu();
+	}
+    
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new ExportToCSVAction(this));
+		
+		CellEditor[] ces = viewer.getCellEditors();
+		
+		for (int i=0; i<ces.length; i++)
+			if (ces[i] instanceof PwdCellEditor)
+			{
+				manager.add(new ShowPTAction(this));
+				break;
+			}
 	}
 
 	public Object[] getElements(Object inputObject)

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.wizard.WizardPage;
 import org.eclipse.swt.SWT;
@@ -23,6 +24,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMVariant;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
@@ -113,9 +115,14 @@ public class VariantsMappingPage extends WizardPage
 		{
 			super(parent);
 			
-			enableExport();
+			enablePopupMenu();
 		}
 		
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
+		}
+
 		public ArrayList getVariantsColumn(TEMParameter parameter, int columnIndex) throws TEMInvalidTestException
 		{
 			ArrayList variantsColumn = new ArrayList();
@@ -303,9 +310,14 @@ public class VariantsMappingPage extends WizardPage
 			
 			configure();
 			
-			enableExport();
+			enablePopupMenu();
 		}
 		
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
+		}
+	
 		public Object [] getElements(Object element)
 		{
 			System.out.println("gettingElements - " + ((ImportVariantsWizard)getWizard()).getParameters().toArray().length);

@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.Vector;
 
 import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.ISelection;
@@ -54,6 +55,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMVariant;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 import com.scapatech.utils.ScapaProcess;
 import com.scapatech.utils.ScapaProcessException;
@@ -3307,8 +3309,13 @@ public class ThinClientTaskProcessorDialog extends Dialog implements RequiredFil
 
 	    	configure();
 	    	
-	    	enableExport();
+	    	enablePopupMenu();
 	    }
+	    
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
+		}
 	    
 	    public void showSDM(boolean b)
 	    {
@@ -3499,8 +3506,13 @@ public class ThinClientTaskProcessorDialog extends Dialog implements RequiredFil
 
 	    	configure();
 	    	
-	    	enableExport();
+	    	enablePopupMenu();
 	    }
+	    
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
+		}
 	    
 		public Object[] getElements(Object inputObject)
 		{

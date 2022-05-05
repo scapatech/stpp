@@ -2,6 +2,7 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.swt.SWT;
@@ -32,6 +33,7 @@ import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.TestSuiteLabels;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
 public class ExecuteTable extends TableAdapter implements DeclareDisplayer
@@ -138,7 +140,12 @@ public class ExecuteTable extends TableAdapter implements DeclareDisplayer
 		TestEditorPlugin.DBG.info("Configuring Execute Table");
 		configure();
 		
-		enableExport();
+		enablePopupMenu();
+	}
+
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new ExportToCSVAction(this));
 	}
 
 	public Object[] getElements(Object inputObject)

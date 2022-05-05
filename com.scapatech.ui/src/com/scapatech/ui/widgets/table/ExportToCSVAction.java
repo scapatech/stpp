@@ -19,13 +19,13 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 
-public class ExportAction extends Action
+public class ExportToCSVAction extends Action
 {
 	static char separator = ',';
 	
 	TableAdapter tableAdapter;
 		
-	public ExportAction(TableAdapter adapter)
+	public ExportToCSVAction(TableAdapter adapter)
 	{
 		super("Export table contents to CSV file...");
 		tableAdapter = adapter;

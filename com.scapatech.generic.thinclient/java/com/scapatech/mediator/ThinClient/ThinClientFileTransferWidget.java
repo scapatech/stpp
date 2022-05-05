@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.util.ArrayList;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.IInputValidator;
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -40,6 +41,7 @@ import org.eclipse.swt.widgets.Text;
 
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 import com.scapatech.utils.ScapaProcess;
 import com.scapatech.utils.ScapaProcessException;
@@ -772,9 +774,14 @@ public class ThinClientFileTransferWidget extends Composite
 			
 			configure();
 			
-			enableExport();
+			enablePopupMenu();
 		}
 		
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
+		}
+
 		public Object [] getElements(Object element)
 		{
 			return manager.getTransferFiles().toArray();
@@ -932,7 +939,12 @@ public class ThinClientFileTransferWidget extends Composite
 			
 			configure();
 			
-			enableExport();
+			enablePopupMenu();
+		}
+		
+		public void fillContributionManager(IContributionManager manager)
+		{
+			manager.add(new ExportToCSVAction(this));
 		}
 		
 		public Object [] getElements(Object element)

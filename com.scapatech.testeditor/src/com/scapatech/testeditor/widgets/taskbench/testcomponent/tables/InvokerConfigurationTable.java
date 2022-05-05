@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.TableItem;
@@ -10,6 +11,7 @@ import org.eclipse.swt.widgets.TableItem;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.invokerconfiguration.InvokerConfig;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.invokerconfiguration.InvokerConfigParam;
+import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
 
 /**
@@ -59,7 +61,12 @@ public class InvokerConfigurationTable extends TableAdapter {
 		
 		configure();
 		
-		enableExport();
+		enablePopupMenu();
+	}
+	
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new ExportToCSVAction(this));
 	}
 	
 	public void setEditable(boolean editable)
