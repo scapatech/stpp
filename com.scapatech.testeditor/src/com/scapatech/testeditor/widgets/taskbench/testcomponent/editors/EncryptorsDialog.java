@@ -108,7 +108,7 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 		super.createButtonsForButtonBar(parent);
 		
 		keysTable.refresh();
-		keysTable.select(initSel);
+		keysTable.select(Utilities.isBlank(initSel) ? "<none>" : initSel);
 		keySelected();
 	}
 	
@@ -135,12 +135,13 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 
 		selected = tmp != null ? (String)tmp : null;
 		
-		boolean selectionAvailable = !Utilities.isBlank(selected);
+		boolean selectionAvailable = selected != null;
+		boolean noneSelected = selectionAvailable && selected.equals("");
 
-		selectedText.setText(selectionAvailable ? getKeyId(selected) : "");
+		selectedText.setText(noneSelected || !selectionAvailable ? "" : getKeyId(selected));
 		getButton(IDialogConstants.OK_ID).setEnabled(selectionAvailable);
-		editKeyItem.setEnabled(selectionAvailable);
-		removeKeyItem.setEnabled(selectionAvailable);
+		editKeyItem.setEnabled(selectionAvailable && !noneSelected);
+		removeKeyItem.setEnabled(selectionAvailable && !noneSelected);
 	}
 	
 	private void addKey()
@@ -240,7 +241,14 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 			{
 				try
 				{
-					return (keys = cntrlr.getKeys());
+					String [] actualKeys = cntrlr.getKeys();
+					keys = new String[actualKeys.length + 1];
+					
+					keys[0] = new String();
+					for (int i=1; i<keys.length; i++)
+						keys[i] = actualKeys[i-1];
+					
+					return keys;
 				}
 				catch (ScapaJapiException e)
 				{
@@ -263,6 +271,11 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 				default:
 					return element.toString();
 			}
+		}
+		
+		public boolean canModify(Object element, String property)
+		{
+			return Utilities.isBlank((String)element) ? false : super.canModify(element, property);
 		}
 		
 		public void setStringValue(Object element, int columnIndex, String newValue)
@@ -309,14 +322,14 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	
 	static String getKeyId(String s)
 	{
-		return s.split(":")[0];
+		return Utilities.isBlank(s) ? "<none>" : s.split(":")[0];
 	}
 	
 	static String getKeyDesc(String s)
 	{
 		try
 		{
-			return new String(ScapaBoost.base64Decode(s.split(":")[1]));
+			return Utilities.isBlank(s) ? "" : new String(ScapaBoost.base64Decode(s.split(":")[1]));
 		}
 		catch (ScapaBoostException e)
 		{
@@ -328,7 +341,7 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	{
 		try
 		{
-			return formatTime(Long.parseLong(s.split(":")[2]));
+			return Utilities.isBlank(s) ? "" : formatTime(Long.parseLong(s.split(":")[2]));
 		}
 		catch (NumberFormatException e)
 		{
@@ -338,7 +351,7 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	
 	static String getKeyUTCOffset(String s)
 	{
-		return s.split(":")[3];
+		return Utilities.isBlank(s) ? "" : s.split(":")[3];
 	}
 
 	static String formatTime(long t)
@@ -363,6 +376,6 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	
 	public String getSelectedKey()
 	{
-		return selected == null ? null : getKeyId(selected);
+		return selected == null ? null : (selected.equals("") ? selected : getKeyId(selected));
 	}
 }
