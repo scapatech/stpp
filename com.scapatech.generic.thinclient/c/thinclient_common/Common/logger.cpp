@@ -178,7 +178,9 @@ int parseLogLevel(char *logLevelStr)
 			logLevel = LOG_ERROR;
 		else
 		{
-			if (strstr(logLevelStr, "DEBUG") || strstr(logLevelStr, "debug") || atoi(logLevelStr) >= LOG_DEBUG)
+			if (strstr(logLevelStr, "DEBUG_PLUS") || strstr(logLevelStr, "debug_plus") || atoi(logLevelStr) >= LOG_DEBUG_PLUS)
+				logLevel = LOG_DEBUG_PLUS;
+			else if (strstr(logLevelStr, "DEBUG") || strstr(logLevelStr, "debug") || atoi(logLevelStr) >= LOG_DEBUG)
 				logLevel = LOG_DEBUG;
 			else if (strstr(logLevelStr, "VERBOSE") || strstr(logLevelStr, "verbose") || atoi(logLevelStr) == LOG_VERBOSE)
 				logLevel = LOG_VERBOSE;

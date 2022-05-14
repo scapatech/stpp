@@ -24,7 +24,9 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.Collapse
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.DeleteTimersAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.DeleteWaitsAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.DiscoverTimedEventsAction;
+import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.DocumentationAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ExportTaskAction;
+import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ExportVariantsAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ImportGeneratedWaitTimeVariants;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ImportTaskAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ImportVariantsAction;
@@ -33,7 +35,6 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.ResetWai
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.RestoreAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.SetTimersFlatViewAction;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.SetTimersTreeViewAction;
-import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.DocumentationAction;
 
 public class TestSuiteCustomActions
 {
@@ -78,13 +79,17 @@ public class TestSuiteCustomActions
 			if (((TEMGroup)element).getParameters().size() > 0)
 			{
 				actions.add(new ImportVariantsAction((TEMGroup)element, section));
+				actions.add(new ExportVariantsAction((TEMGroup)element, section));
 				actions.add(new ImportGeneratedWaitTimeVariants((TEMGroup)element, section));
 			}
 		}
 		else if (element instanceof TEMParameter)
 		{
 			actions.add(new ImportVariantsAction((TEMParameter)element, section));
+			if (((TEMParameter)element).getGroup() != null)
+				actions.add(new ExportVariantsAction((TEMParameter)element, section));
 			actions.add(new ImportGeneratedWaitTimeVariants((TEMParameter)element, section));
+
 			/*
 			try
 			{

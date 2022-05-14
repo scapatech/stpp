@@ -314,7 +314,7 @@ extern "C" JNIEXPORT int JNICALL Java_com_scapatech_japi_ScapaJapi_jniShCacheKey
 	return iKey;
 }
 
-int shNewKey(char* methodDesc, char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
+int shNewKey(char* methodDesc, char* secret, char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
 {
 	int rtn = FAILURE;
 
@@ -340,16 +340,25 @@ int shNewKey(char* methodDesc, char* key, unsigned int* keyCap, int* errId, int*
 				BCRYPT_KEY_HANDLE hKey = NULL;
 
 				BYTE seedKey[] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
-				char tsStr[16];
-				size_t tsLen = 0;
+				size_t sz = 0;
 
 				EnterCriticalSection(&shSerialiser);
 
-				// Randomise the seed key using the current unix timestamp in millis
-				sprintf(tsStr, "%llu", duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count());
-				tsLen = strlen(tsStr);
-				for (size_t i = 0; i < tsLen; i++)
-					seedKey[i] = tsStr[(tsLen - 1) - i];
+				if (secret && strcmp(secret, "") != 0)
+				{
+					sz = strlen(secret);
+					for (size_t i = 0; i < sz && i< AesBlockLen; i++)
+						seedKey[i] = secret[(sz - 1) - i];
+				}
+				else
+				{
+					// Randomise the seed key using the current unix timestamp in millis
+					char tsStr[16];
+					sprintf(tsStr, "%llu", duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count());
+					sz = strlen(tsStr);
+					for (size_t i = 0; i < sz; i++)
+						seedKey[i] = tsStr[(sz - 1) - i];
+				}
 
 				// Generate the key from supplied seed key bytes.
 				if ((status = BCryptGenerateSymmetricKey(hAesAlg, &hKey, pbKeyObject, AesObjectSize, (PBYTE)seedKey, sizeof(seedKey), 0)) == 0)
@@ -367,7 +376,8 @@ int shNewKey(char* methodDesc, char* key, unsigned int* keyCap, int* errId, int*
 							if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, keyBlob, keyBlobSize, &keyBlobSize, 0)) == 0)
 							{
 								char* b64Encoded = base64Encode(keyBlob, keyBlobSize);
-								size_t sz = strlen(b64Encoded) + 1;
+								
+								sz = strlen(b64Encoded) + 1;
 
 								if (sz <= *keyCap)
 								{
@@ -417,13 +427,13 @@ int shNewKey(char* methodDesc, char* key, unsigned int* keyCap, int* errId, int*
 	return rtn;
 }
 
-extern "C" __declspec(dllexport) int __cdecl ShNewKey(char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __cdecl ShNewKey(char* sec, char* key, unsigned int* keyCap, int* errId, int* errMsgLen)
 {
 	int rtn = FAILURE;
 	char* myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
 
-	rtn = shNewKey(myMethodDesc, key, keyCap, errId, errMsgLen);
+	rtn = shNewKey(myMethodDesc, sec, key, keyCap, errId, errMsgLen);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -431,22 +441,25 @@ extern "C" __declspec(dllexport) int __cdecl ShNewKey(char* key, unsigned int* k
 	return rtn;
 }
 
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewKey(JNIEnv* env, jobject caller)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewKey(JNIEnv* env, jobject caller, jstring jSec)
 {
 	int rtn = FAILURE;
 	int errId = 0;
 	int errMsgLen = 0;
+	char* sec = NULL;
 	unsigned int keyCap = 1024;
 	char* key = (char*)malloc(keyCap);
 	jstring jK;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
 
-	if ((rtn = shNewKey(myMethodDesc, key, &keyCap, &errId, &errMsgLen)) == SUCCESS)
-		rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, key, &jK);
+	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jSec, &sec)) == SUCCESS)
+		if ((rtn = shNewKey(myMethodDesc, sec, key, &keyCap, &errId, &errMsgLen)) == SUCCESS)
+			rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, key, &jK);
 
 	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
 
+	free(sec);
 	free(key);
 	if (freeMethod)
 		free(myMethodDesc);

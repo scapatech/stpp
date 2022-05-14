@@ -34,6 +34,8 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 	logData->protocol = (char*)realloc(logData->protocol, sizeof(char) * (strlen(CONNECTION_TYPE_UNK_STR) + 1));
 	sprintf(logData->protocol, "%s\0", CONNECTION_TYPE_UNK_STR);
 
+	generalise = NULL;
+
 	pureHelp = FALSE;
 
 	metagentPersist = TRUE;
@@ -121,7 +123,7 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 
 	scriptCmdIndex = 0;
 
-	groupPickerVal = NULL;
+	groupPickerIndices = NULL;
 
 	for (i=0; i<MAX_SCRIPTS; i++)
 	{
@@ -184,6 +186,7 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 
 	InitializeCriticalSection(&scriptFailureCS);
 
+	/*
 	if ((hGenLib = LoadLibrary(GENERALISATION_DLL)))
 	{
 		pfLoadGenFiles = (LoadGenFiles)GetProcAddress(hGenLib, "LoadGenFiles");
@@ -194,12 +197,13 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 	}
 
 	logger->Log(NULL, hGenLib?LOG_DEBUG:LOG_ERROR, hGenLib?0:GetLastError(), methodDesc, logData, "LoadLibrary(%s) %s", GENERALISATION_DLL, hGenLib?"succeeded":"failed");
+	*/
 }
 
 MetaFrameAgent::~MetaFrameAgent(void)
 {
-	if (hGenLib)
-		FreeLibrary(hGenLib);
+	//if (hGenLib)
+	//	FreeLibrary(hGenLib);
 
 	free(enforcedProtocol);
 
@@ -215,7 +219,7 @@ MetaFrameAgent::~MetaFrameAgent(void)
 	free(windowClassValidator);
 	free(windowProcessNameValidator);
 
-	delete[] groupPickerVal;
+	delete[] groupPickerIndices;
 
 	for (int i=0; i<MAX_SCRIPTS; i++)
 	{
@@ -253,6 +257,12 @@ MetaFrameAgent::~MetaFrameAgent(void)
 
 	delete scriptChannel;
 	delete(timers);
+
+	if (generalise)
+	{
+		delete[] generalise;
+		generalise = NULL;
+	}
 
 	logger->finalise(logData);
 	delete logData;
@@ -641,46 +651,6 @@ void MetaFrameAgent::CreateUseage(char ** useage)
 	sprintf(*useage, "%s\n\n    Original Useage:\t\t%s\0", *useage, ORIGINAL_USEAGE);
 }
 
-int MetaFrameAgent::LoadGeneralisationData(char* callingMethod, char* genFiles)
-{
-	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
-	int sts = MESSAGE_SUCCESS;
-	char *genFilesEnv = NULL;
-
-	sprintf(methodDesc, "%s::LoadGeneralisationData\0", callingMethod);
-
-	FileUtil::replaceEnvironmentVars((const char *)genFiles, &genFilesEnv);
-
-	logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "GeneralisationFiles:[%s]", genFilesEnv);
-
-	if (hGenLib)
-	{
-		if (groupPickerVal)
-			delete[] groupPickerVal;
-
-		groupPickerVal = NULL;
-
-		if ((maxGenGroup = pfLoadGenFiles(genFilesEnv)) != -1)
-		{
-			groupPickerVal = new int[maxGenGroup];
-			for(int i=0; i<maxGenGroup; i++)
-				groupPickerVal[i] = -1;
-
-			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Succeeded.");
-		}
-		else
-		{
-			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Failed - No generalisation data found.");
-			sts = MESSAGE_ERROR;
-		}
-	}
-
-	free(genFilesEnv);
-	free(methodDesc);
-
-	return sts;
-}
-
 int MetaFrameAgent::CreateScriptPipe(char* callingMethod)
 {
 	int sts = MESSAGE_ERROR;
@@ -765,13 +735,11 @@ void MetaFrameAgent::ResetScriptIterationData()
 
 void MetaFrameAgent::InitialisePickers(void)
 {
-	int i;
-
-	for(i=0; i<maxGenGroup; i++)
-		groupPickerVal[i] = -1;
+	for(int i=0; i<maxGenGroup; i++)
+		groupPickerIndices[i] = -1;
 	
-	testSeqPickerValue = -1;
-	taskSeqPickerValue = -1;
+	testSeqPickerIndexIterationCache = -1;
+	taskSeqPickerIndexIterationCache = -1;
 }
 
 void MetaFrameAgent::InitialiseTimers(void)

@@ -290,12 +290,12 @@ static int GetString(char *methodDesc, char *sample, char *group, char *param, c
 	char *inputBuffer = NULL;
 
 	if (logData->logLevel >= LOG_INFO)
-		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Started - Sample:'%s', Group:'%s', Param:'%s', ResultBuffer:'%s', BufferSize:%d)", sample, group, param, buffer, bufsize);
+		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Started - Sample:'%s', Group:'%s', Param:'%s', ResultBuffer:'%s', BufferSize:%d", sample, group, param, buffer, bufsize);
 
 	inputBuffer = (char*)malloc(sizeof(char) * (strlen(buffer) + 1));
 	sprintf(inputBuffer, "%s\0", buffer);
 
-	if (strlen(buffer) < (unsigned)bufsize)
+	if (strlen(buffer) < ((unsigned)bufsize - 1))
 	{
 		logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Buffer size is specified as %d, but only the first %d characters of the buffer can be safely used, i.e. the string length of the buffer input value: '%s'.", bufsize, strlen(inputBuffer), inputBuffer);
 		bufsize = strlen(buffer);

@@ -445,6 +445,9 @@
             <Component Id="cmpE7EC243D5934D5FFB4EA15F9A3D7F74A" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="2C487055-CD54-4876-8706-6DE5C1DAFCEE">
                 <File Id="fil0581BF4C896BB4E6E34AEA3B9936F8BB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_add.png" />
             </Component>
+            <Component Id="CMP__VARIANTS_EXPORT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3BE68E08-EE94-4AEA-A9D5-426F8A0D41EB">
+                <File Id="FILE__VARIANTS_EXPORT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_export.png" />
+            </Component>
             <Component Id="cmp6C39512AE0B6394E66FE5287FFC8BCF8" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="607D24A1-E17C-4FB2-BF63-F639EAEAB094">
                 <File Id="fil5A7D56B0F87CAF8A594709F1EC70A3BF" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_import.png" />
             </Component>

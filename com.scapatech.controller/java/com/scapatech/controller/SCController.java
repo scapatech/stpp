@@ -972,7 +972,7 @@ public class SCController implements Runnable
 			
 			try
 			{
-				key = getScapi().shNewKey();
+				key = getScapi().shNewKey(null);
 			}
 			catch (ScapaJapiException e)
 			{

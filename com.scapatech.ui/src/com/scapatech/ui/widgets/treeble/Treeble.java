@@ -1259,47 +1259,59 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 				
 				if (getColumnType(element, columnIndex) == ENC)
 				{
-					boolean decryptionFailed = false;
-					String decryptionFailureMsg = "";
+					String blockingMsg = getEncryptionBlockingMsg();
 					
-					try
+					if (Utilities.isBlank(blockingMsg))
 					{
-						String enc = (String)getValue(element, viewer.getColumnProperties()[columnIndex].toString());
-						
-						if (!Utilities.isBlank(scapaDecrypt(enc)) || Utilities.isBlank(enc))	// Note: we still call scapaDecrypt even if enc is the empty-string - just to invoke the appropriate Exceptions
+						boolean decryptionFailed = false;
+						String decryptionFailureMsg = null;
+				
+						try
 						{
-							// Success
+							String enc = (String)getValue(element, viewer.getColumnProperties()[columnIndex].toString());
+							
+							if (!Utilities.isBlank(scapaDecrypt(enc)) || Utilities.isBlank(enc))	// Note: we still call scapaDecrypt even if enc is the empty-string - just to invoke the appropriate Exceptions
+							{
+								// Success
+								decryptionFailed = false;
+								decryptionFailureMsg = null;
+							}
+							else
+							{
+								decryptionFailed = true;
+								decryptionFailureMsg = "Decrypted text is empty-string";
+							}
 						}
-						else
+						catch (Exception e)	// Other exceptions mean that cryptographic functions are not available for whatever reason.
 						{
 							decryptionFailed = true;
-							decryptionFailureMsg = "Decrypted text is empty-string";
+							decryptionFailureMsg = e.getMessage();
 						}
-					}
-					catch (Exception e)	// Other exceptions mean that cryptographic functions are not available for whatever reason.
-					{
-						MessageDialog.openError(getShell(), "Cell Editor Activation Blocked", e.getMessage());
-						event.cancel = true;
-					}
-					
-					if (decryptionFailed)
-					{
-						// With an actual decryption failure, we offer to overwrite the un-decryptable (i.e. invalid) value with the empty-string
-						if (MessageDialog.openConfirm(getShell(), "Cell Editor Activation", "Decryption Failed\n\n" + decryptionFailureMsg + "\n\nContinue with empty-string value?"))
+						
+						if (decryptionFailed)
 						{
-							try
+							// With an actual decryption failure, we offer to overwrite the un-decryptable (i.e. invalid) value with the empty-string
+							if (MessageDialog.openConfirm(getShell(), "Cell Editor Activation", "Decryption Failed\n\n" + decryptionFailureMsg + "\n\nContinue with empty-string value?"))
 							{
-								cell.setText("");
-								setStringValue(element, columnIndex, "");
+								try
+								{
+									setStringValue(element, columnIndex, "");
+									cell.setText("");
+								}
+								catch (Exception ee)
+								{
+									MessageDialog.openError(getShell(), "Cell Editor Activation Blocked", "Unexpected " + ee.getClass().getSimpleName() + " setting value to empty-string on object: " + element.getClass().getSimpleName() + ".\n\n" + ee.getMessage());
+									event.cancel = true;
+								}
 							}
-							catch (Exception ee)
-							{
-								MessageDialog.openError(getShell(), "Cell Editor Activation", "Cryptography Function Unavailable\n\n" + ee.getClass().getSimpleName() + " - " + ee.getMessage());
+							else
 								event.cancel = true;
-							}
 						}
-						else
-							event.cancel = true;
+					}
+					else	
+					{
+						MessageDialog.openError(getShell(), "Cell Editor Activation Blocked", blockingMsg);
+						event.cancel = true;
 					}
 				}
 			}
@@ -1312,19 +1324,19 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	}
 
 	
-	// Subclasses that use the ENC column-type should override these two methods; scapaEncrypt and scapaDecrypt.
-	// Those sub-classes essentially need to provide a ScapaJapiController and TEMTestComponent objects, so they 
-	// can then use the generic crypt function below.
+	// Subclasses that use the ENC column-type should override these 3 methods; getEncryptionBlockingMsg, scapaEncrypt and scapaDecrypt.
+	public String getEncryptionBlockingMsg()	// Subclasses should return null to indicate that encryption services are available
+	{
+		return "Access to encryption services is not enabled for this object (" + getClass().getSimpleName() + ")";
+	}
 	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
 		return plainText;
 	}
-	
 	public String scapaDecrypt(String encrypted) throws TEMUseageException
 	{
 		return encrypted;
 	}
-
 	
 	void disposeCellEditors()
 	{

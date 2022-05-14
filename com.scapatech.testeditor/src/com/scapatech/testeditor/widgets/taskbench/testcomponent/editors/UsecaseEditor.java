@@ -1,5 +1,10 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.editors;
 
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Hashtable;
+
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
@@ -17,6 +22,9 @@ import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.search.TEMSearchProperty;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMFileBasedTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
+import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -28,6 +36,7 @@ import com.scapatech.testeditor.widgets.taskbench.generic.widgets.GrabbingTitleP
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
+import com.scapatech.ui.widgets.dialogs.YesNoCancel;
 import com.scapatech.utils.Utilities;
 
 public class UsecaseEditor extends ElementEditor 
@@ -264,12 +273,161 @@ public class UsecaseEditor extends ElementEditor
 								
 								if (!newKey.equalsIgnoreCase(oldKey))
 								{
-									((TEMTestComponent)element).setEncryptor(newKey);
-									encryptorText.setText(newKey);
+									boolean cancelled = false;
 									
-									cntrlrSet();
+									if (!Utilities.isBlank(oldKey))
+									{
+										ArrayList params = ((TEMTestComponent)element).getDeclare().getAllParameters(XMLHolder.SCAPA_ENC_TYPE);
+										TEMParameter param;
+										ArrayList variants;
+										TEMParameterChild variant;
+										int varsCount = 0;
+										boolean encVariantsExist = false;
+										boolean modVariants = true;
+										
+										Hashtable<TEMParameter, String[]> valuesCache = new Hashtable<TEMParameter, String[]>();
+	
+										// 1. See if any variants need to be re-encrypted...
+										
+										for (int i=0; i<params.size() && !encVariantsExist; i++)
+											if ((param = (TEMParameter)params.get(i)).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+												if ((varsCount = (variants = param.getVariants()).size()) > 0)
+													for (int j=0; j<varsCount && !encVariantsExist; j++)
+														encVariantsExist = !Utilities.isBlank(((TEMParameterChild)variants.get(j)).getValue());
+												
+										if (encVariantsExist)
+										{
+											// 2. Handle the existing, encrypted variant values, by first asking the user what they want to do...
+											
+											String dialogTitle = "Component - " + (Utilities.isBlank(newKey) ? "Remove":"Change") + " Encryption Key";
+											
+											StringBuffer question = new StringBuffer();
+											
+											if (Utilities.isBlank(newKey))
+												question.append("Decrypt Variants?\n\nPress Yes to automatically decrypt all '" + XMLHolder.SCAPA_ENC_TYPE + "' Variants, and set their Parameter types to 'string'.\n\nPress No to remove the Component's Encryption Key, but leave it's existing Variants and Parameters unmodified.");
+											else
+												question.append("Re-encrypt Variants?\n\nPress Yes to automatically re-encrypt all '" + XMLHolder.SCAPA_ENC_TYPE + "' Variants with the new key.\n\nPress No to change the Component's Encryption Key, but leave it's existing Variants unmodified.");
+											
+											switch (YesNoCancel.open(getShell(), dialogTitle, question.toString()))
+											{
+												case 0:	// Yes
+													modVariants = true;
+													break;
+												case 1:	// No
+													modVariants = false;
+													break;
+												case 2:	// Cancel
+												default:
+													cancelled = true;
+													break;
+											}
+											
+											if (modVariants)
+											{
+												// 3. User has chosen to process all existing encrypted Variant values.
+												
+												int totalCount = 0;
+												int failCount = 0;
+												String [] vals;
+	
+												// 3a. First decrypt all existing Variant values using the old key and store the results in a temporary cache
+												
+												for (int i=0; i<params.size(); i++)
+												{
+													if ((param = (TEMParameter)params.get(i)).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+													{
+														variants = param.getVariants();
+														varsCount = variants.size();
+														
+														if (varsCount > 0)
+														{
+															vals = new String[varsCount];
+															
+															totalCount += varsCount;
+															
+															for (int j=0; j<varsCount; j++)
+																try
+																{
+																	vals[j] = cntrlr.decrypt(oldKey, ((TEMParameterChild)variants.get(j)).getValue());
+																}
+																catch (ScapaJapiException ex)
+																{
+																	vals[j] = "";
+																	failCount++;
+																}
+															
+															valuesCache.put(param, vals);
+														}
+													}
+												}
+												
+												if (failCount > 0)
+												{
+													if (failCount == totalCount)
+														cancelled = !MessageDialog.openConfirm(getShell(), dialogTitle, "Decryption Failed!\n\nNone of the Component's " + totalCount + " encrypted Variant values could not be decrypted using the old key. These Variant values will be set to the empty-string.\n\nPress OK to proceed");
+													else
+														cancelled = !MessageDialog.openConfirm(getShell(), dialogTitle, "Decryption Failed!\n\n" + failCount + " of the Component's " + totalCount + " encrypted Variant values could not be decrypted using the old key. These Variant values will be set to the empty-string.\n\nPress OK to proceed");
+												}
+												
+												if (!cancelled)
+												{
+													if (!Utilities.isBlank(newKey))
+													{
+														// 3b. Encrypt all the plain-text values in the cache using the new key (abandoning if any fail).
+														
+														Enumeration<TEMParameter> enumParams = valuesCache.keys();
+														
+														while(enumParams.hasMoreElements() && !cancelled)
+														{
+															vals = valuesCache.get(param = enumParams.nextElement());
+															
+															for (int i=0; i<vals.length && !cancelled; i++)
+																try
+																{
+																	vals[i] = cntrlr.encrypt(newKey, vals[i]);
+																}
+																catch (ScapaJapiException ex)
+																{
+																	MessageDialog.openError(getShell(), dialogTitle, "Encryption Failed!\n\n" + ex.getMessage() + "\n\nEncryption-Key change abandoned! Component has not been modified.");
+																	cancelled = true;
+																}
+														}
+													}
+													
+													if (!cancelled)
+													{
+														// 3c. Overwrite all the Variant values with the corresponding values from the cache.
+														
+														for (int i=0; i<params.size(); i++)
+															if ((param = (TEMParameter)params.get(i)).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+															{
+																if ((vals = valuesCache.get(param)) != null)
+																{
+																	variants = param.getVariants();
+																	varsCount = variants.size();
+																	
+																	for (int j=0; j<varsCount && j<vals.length; j++)
+																		((TEMParameterChild)variants.get(j)).setValue(vals[j]);
+																}
+																
+																if (Utilities.isBlank(newKey))
+																	param.setType("string");
+															}
+													}
+												}
+											}
+										}
+									}
 									
-									markDirty();
+
+									if (!cancelled)
+									{
+										((TEMTestComponent)element).setEncryptor(newKey);
+										encryptorText.setText(newKey);
+										cntrlrSet();
+										refreshTree(element);
+										markDirty();
+									}
 								}
 							}
 						}

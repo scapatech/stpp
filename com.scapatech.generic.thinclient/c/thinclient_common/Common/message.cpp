@@ -1762,6 +1762,14 @@ void Message::GetMessageTypeName(int type, char *name)
 			sprintf(name, "METAFRAME_CLIENT_RS_DECRYPT");
 			break;
 
+		case METAFRAME_AGENT_RQ_DECRYPT_LOCALSTRING:
+			sprintf(name, "METAFRAME_AGENT_RQ_DECRYPT_LOCALSTRING");
+			break;
+
+		case METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING:
+			sprintf(name, "METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING");
+			break;
+
 		case BBEXTERN_NULL:
 			sprintf(name, "BBXTERN_NULL\0");
 			break;

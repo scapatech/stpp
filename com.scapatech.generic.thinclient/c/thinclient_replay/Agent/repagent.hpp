@@ -10,7 +10,6 @@
 #include "commonagent.hpp"
 #include "repagentif.hpp"
 #include "message.hpp"
-#include "generalize.h"
 #include "logger.hpp"
 #include "fileutil.hpp"
 #include "cmdutil.hpp"
@@ -20,6 +19,7 @@
 #include <tlhelp32.h>
 #include "Timers.hpp"
 #include "shared.hpp"
+#include "generalise.hpp"
 
 //using namespace std;
 
@@ -83,6 +83,8 @@ class MetaFrameAgent
 
 		Logger *logger;
 		LoggerUser *logData;
+
+		Generalize* generalise;
 
 		BOOL pureHelp;
 
@@ -153,9 +155,9 @@ class MetaFrameAgent
 		BOOL scriptStoppedItself;
 
 		int maxGenGroup;
-		int *groupPickerVal;
-		int testSeqPickerValue;
-		int taskSeqPickerValue;
+		int *groupPickerIndices;
+		int testSeqPickerIndexIterationCache;
+		int taskSeqPickerIndexIterationCache;
 
 		CommonAgent vChannel;
 		int tcpPort;
@@ -201,12 +203,14 @@ class MetaFrameAgent
 		HANDLE sessionInitialisationCmdRunnerThread;
 		HANDLE sessionFinalisationCmdRunnerThread;
 		
+		/*
 		HINSTANCE__ * hGenLib;
 		LoadGenFiles pfLoadGenFiles;
 		GetPickerType pfGetPickerType;
 		GetMaxVariants pfGetMaxVariants;
 		GetParamValue pfGetParamValue;
 		GetGroupIndex pfGetGroupIndex;
+		*/
 
 		CRITICAL_SECTION scriptTerminationCS;
 
@@ -274,6 +278,7 @@ class MetaFrameAgent
 		//int ClientFailScript(char* callingMethod, Message* message);
 		int CleanupScript(char* methodDesc);
 		int Decrypt(char* callingMethod, Message* message);
+		int DecryptLocalString(char* callingMethod, Message* message);
 
 		BOOL StartTestStopDetector(char* callingMethod);
 		void StopTestStopDetector(char* callingMethod);
@@ -287,7 +292,8 @@ class MetaFrameAgent
 		int ProcessScriptSettings(char* methodDesc, char *script, char *initialize, char *finalize, char *recover, char** errMsg);
 		void ProcessScriptComponent(char* component, char** componentOut);
 		int ParseVerdictOptions(char *options);
-		int LoadGeneralisationData(char* methodDesc, char* genFiles);
+		int LoadGeneralisationFiles(char* methodDesc, char* genFiles);
+		int GeneraliseLocalString(char* methodDesc, char* groupName, char* param, int pickedIndex, char** errMsg);
 		
 		int GetScriptProperty(char *script, char *property, char *value);
 		int GetStringValueFromReg(char* methodDesc, char *path, char *name, char **pvalue);
@@ -412,6 +418,12 @@ class MetaFrameAgent
 		BOOL MetaFrameAgent::SendDataToClient(char* methodDesc, TransportAgent* agent, int size, byte* data, int packetSize, int binary);
 
 		BOOL CheckWindow(HWND hwnd);
+		
+		//int LoadGeneralisationFiles(char* methodDesc, Logger *logger, LoggerUser *logData, char *genFiles);
+		int GetGeneralisationPickerType(int groupId, char **pickerType);
+		int GetGeneralisationMaxVariants(int groupId);
+		int GetGeneralisationParamValue(char* methodDesc, int groupId, char *param, int pickerValue, char **paramVal, char** enckey);
+		int GetGeneralisationGroupIndex(char *group);
 };
 
 #endif /* __METAFRAME_AGENT__ */

@@ -1,5 +1,7 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 import org.eclipse.jface.action.IContributionManager;
@@ -21,6 +23,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMInte
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -142,16 +145,13 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
     
 	public void fillContributionManager(IContributionManager manager)
 	{
+		boolean foundEnc = false;
+		
 		manager.add(new ExportToCSVAction(this));
 		
-		CellEditor[] ces = viewer.getCellEditors();
-		
-		for (int i=0; i<ces.length; i++)
-			if (ces[i] instanceof PwdCellEditor)
-			{
+		for (int i=0; i<intents.size() && !foundEnc; i++)
+			if (foundEnc = (getColumnType(intents.get(i), VALUE_COLUMN) == ENC))
 				manager.add(new ShowPTAction(this));
-				break;
-			}
 	}
 
 	public Object[] getElements(Object inputObject)
@@ -343,6 +343,40 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		}
 	}
 	
+	public String getEncryptionBlockingMsg()
+	{
+		String msg = null;	// Returning null indicates that encryption is available
+		
+		if (editor != null && editor.getScapaTreeSection() != null && editor.getScapaTreeSection().getController() != null)
+		{
+			try
+			{
+				int ss = editor.getScapaTreeSection().getController().getSecurityStatus();
+				
+				if (ss != 2)
+				{
+					try
+					{
+						InetAddress ia = InetAddress.getLocalHost();
+						msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
+					}
+					catch (UnknownHostException e)
+					{
+						msg = "Controller is locked.";
+					}
+				}
+			}
+			catch (ScapaJapiException e)
+			{
+				msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
+			}
+		}
+		else
+			msg = super.getEncryptionBlockingMsg();
+		
+		return msg;
+	}
+
 	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
 		return TestEditorPlugin.crypt(plainText, editor != null && editor.getScapaTreeSection() != null ? editor.getScapaTreeSection().getController() : null, usecase, true);
@@ -370,17 +404,18 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 
 								editor.refreshTree(((TEMIntent)element).getData());
 								editor.markDirty();
-								viewer.refresh(true);
 							}
 							break;
+							
 						case VALUE_COLUMN:
-							((TEMIntent)element).setVariantValue(test.getDeclareNavigationIndex(usecase), newValue);
-							if (((TEMIntent)element).getParameter() != null)
+							if (!((TEMIntent)element).getVariantValue(test.getDeclareNavigationIndex(usecase)).equals(newValue))
 							{
-								editor.refreshTree(((TEMIntent)element).getParameter());
+								((TEMIntent)element).setVariantValue(test.getDeclareNavigationIndex(usecase), newValue);
+								
+								if (((TEMIntent)element).getParameter() != null)
+									editor.refreshTree(((TEMIntent)element).getParameter());
+								editor.markDirty();
 							}
-							editor.markDirty();
-							viewer.refresh(true);
 							break;
 					}
 				}
@@ -405,19 +440,19 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					switch (column)
 					{
 						case TYPE_COLUMN:
-							//String newType = getComboChoices(element, column)[newValue.intValue()];
+						{
 							String newType = types[newValue.intValue()];
 							if (!((TEMIntent)element).getData().getType().equals(newType))
 							{
-								System.out.println(TestEditorPlugin.getString("GENERIC_SETTING_TYPE_TO") + newType);
-								
 								((TEMIntent)element).getData().setType(newType);
 								editor.markDirty();
-								//viewer.refresh();
 								editor.refreshTree(((TEMIntent)element).getData().getParent());
 							}
-							break;
+						}
+						break;
+
 						case PARAMETER_COLUMN:
+						{
 							TEMParameter newParameter = usecase.getDeclare().getParameter(getComboChoices(element, column)[newValue.intValue()]);
 							TEMParameter oldParameter = ((TEMIntent)element).getParameter();
 							
@@ -425,15 +460,15 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 							{
 								if ((oldParameter != null && newParameter == null) || (newParameter != null && oldParameter == null) || !oldParameter.getName().equals(newParameter.getName()))
 								{
-									System.out.println(TestEditorPlugin.getString("GENERIC_SETTING_PARAMETER_TO") + newParameter);
-									
 									((TEMIntent)element).setParameter(newParameter);
+						
 									editor.markDirty();
-									viewer.refresh();
+									viewer.refresh(element);
 									editor.refreshTree(((TEMIntent)element).getData().getParent());
 								}
 							}
-							break;
+						}
+						break;
 					}
 				}
 				catch (TEMInvalidTestException e)

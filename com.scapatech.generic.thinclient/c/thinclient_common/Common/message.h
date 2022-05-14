@@ -179,8 +179,10 @@
 #define BBEXTERN_RS_DECRYPT							0x0000010B
 #define METAFRAME_AGENT_RQ_DECRYPT					0x0000010C
 #define METAFRAME_CLIENT_RS_DECRYPT					0x0000010D
+#define METAFRAME_AGENT_RQ_DECRYPT_LOCALSTRING		0x0000010E
+#define METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING		0x0000010F
 
-#define BBEXTERN_NULL								0x0000010E	// BBEXTERN_NULL must be the largest code - it is used to specify the valid range of message type codes
+#define BBEXTERN_NULL								0x00001000	// BBEXTERN_NULL must be the largest code - it is used to specify the valid range of message type codes
 
 /************************************************************/
 

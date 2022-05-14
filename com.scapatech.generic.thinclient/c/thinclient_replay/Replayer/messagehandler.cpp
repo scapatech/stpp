@@ -479,6 +479,7 @@ int Replayer::ProcessMessage(char* callingMethod, Message* msg, SE_HANDLE *handl
 			break;
 
 		case METAFRAME_AGENT_RQ_DECRYPT:
+		case METAFRAME_AGENT_RQ_DECRYPT_LOCALSTRING:
 			status = ScapaDecrypt(methodDesc, msg, handle);
 			break;
 
@@ -1898,6 +1899,10 @@ int Replayer::ScapaDecrypt(char *callingMethod, Message *message, SE_HANDLE *han
 		unsigned int sz = strlen(encrypted) + 1;
 		char* decrypted = (char*)malloc(sz);
 		char* errMsg = NULL;
+		int responseType = METAFRAME_CLIENT_RS_DECRYPT;
+		
+		if (message->GetType() == METAFRAME_AGENT_RQ_DECRYPT_LOCALSTRING)
+			responseType = METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING;
 
 		memset(decrypted, 0, sz);
 
@@ -1937,7 +1942,7 @@ int Replayer::ScapaDecrypt(char *callingMethod, Message *message, SE_HANDLE *han
 				logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Decryption Failed - %s", errMsg);
 		}
 
-		sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, 0, NULL, LOG_ERROR, METAFRAME_CLIENT_RS_DECRYPT, "ZZ", decrypted, errMsg ==NULL?"": errMsg));
+		sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, 0, NULL, LOG_ERROR, responseType, "ZZ", decrypted, errMsg==NULL?"": errMsg));
 
 		free(decrypted);
 		free(errMsg);

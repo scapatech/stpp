@@ -206,6 +206,7 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_VARIANT				= "parameter_variant.png";
 	public static final String IMG_ADD_VARIANT			= "parameter_variant_add.png";
 	public static final String IMG_IMPORT_VARIANT		= "parameter_variant_import.png";
+	public static final String IMG_EXPORT_VARIANT		= "parameter_variant_export.png";
 	public static final String IMG_VARIANT_UNGROUPED	= "parameter_variant_ungrouped.png";
 	
 	public static final String IMG_IN						= "in.gif";
@@ -396,6 +397,7 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_VARIANT);
 		add(FOLDER_CORE, IMG_ADD_VARIANT);
 		add(FOLDER_CORE, IMG_IMPORT_VARIANT);
+		add(FOLDER_CORE, IMG_EXPORT_VARIANT);
 		add(FOLDER_CORE, IMG_VARIANT_UNGROUPED);
 	
 		add(FOLDER_CORE, IMG_IN);

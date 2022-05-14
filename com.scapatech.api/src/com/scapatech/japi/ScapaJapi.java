@@ -84,11 +84,11 @@ public class ScapaJapi
 	}
 	private native int jniShFin() throws ScapaJapiException;
 
-	public String shNewKey() throws ScapaJapiException
+	public String shNewKey(String secret) throws ScapaJapiException
 	{
-		return jniShNewKey();
+		return jniShNewKey(secret);
 	}
-	private native String jniShNewKey() throws ScapaJapiException;
+	private native String jniShNewKey(String secret) throws ScapaJapiException;
 
 	public int shCacheKey(String key, String val) throws ScapaJapiException
 	{

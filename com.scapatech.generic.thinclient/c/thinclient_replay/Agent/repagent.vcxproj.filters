@@ -74,6 +74,9 @@
     <ClCompile Include="..\..\..\..\..\3rdParty5\VMware\rdpvcbridge\include\vdp_rdpvcbridge_import.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="generalise.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\thinclient_common\Common\commonagent.hpp">
@@ -83,6 +86,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="scapaver_filedesc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="generalise.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

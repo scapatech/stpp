@@ -1,10 +1,11 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Vector;
 
 import org.eclipse.jface.action.IContributionManager;
-import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -14,6 +15,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElem
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
@@ -21,7 +23,6 @@ import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
 import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
-import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 
 public class VariantsTable extends TableAdapter
 {
@@ -86,30 +87,16 @@ public class VariantsTable extends TableAdapter
     
 	public void fillContributionManager(IContributionManager manager)
 	{
+		boolean encFound = false;
+		
 		manager.add(new ExportToCSVAction(this));
 		
-		CellEditor[] ces = viewer.getCellEditors();
-		
-		for (int i=0; i<ces.length; i++)
-			if (ces[i] instanceof PwdCellEditor)
-			{
+		for (int i=0; i<columnTypes.length && !encFound; i++)
+			if (encFound = (columnTypes[i] == ENC))
 				manager.add(new ShowPTAction(this));
-				break;
-			}
 	}
 
-    
-    /*
-    public void configure()
-    {
-		for (int i=1; i<viewer.getTable().getColumnCount(); i++)
-			viewer.getTable().getColumn(i).setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_PARAMETER));
-		
-    	super.configure();
-    }
-    */
-    
-    public Image getColumnHeaderImage(int columnIndex)
+	public Image getColumnHeaderImage(int columnIndex)
     {
     	return columnIndex == 0 ? super.getColumnHeaderImage(columnIndex) :	TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_PARAMETER);
     }
@@ -221,7 +208,41 @@ public class VariantsTable extends TableAdapter
 			return "";
 		}
 	}
+	
+	public String getEncryptionBlockingMsg()
+	{
+		String msg = null;	// Returning null indicates that encryption is available
 		
+		if (section != null && section.getController() != null)
+		{
+			try
+			{
+				int ss = section.getController().getSecurityStatus();
+				
+				if (ss != 2)
+				{
+					try
+					{
+						InetAddress ia = InetAddress.getLocalHost();
+						msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
+					}
+					catch (UnknownHostException e)
+					{
+						msg = "Controller is locked.";
+					}
+				}
+			}
+			catch (ScapaJapiException e)
+			{
+				msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
+			}
+		}
+		else
+			msg = super.getEncryptionBlockingMsg();
+		
+		return msg;
+	}
+
 	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
 		try

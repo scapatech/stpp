@@ -923,168 +923,89 @@ int MetaFrameAgent::ScapaGetLocalString(char *callingMethod, Message* req)
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
 	char *groupString = NULL;
 	char *paramString = NULL;
-	int paramSize;
+	int paramSize = 0;
+	char* errMsg = NULL;
 
-	sprintf(methodDesc, "%s::ScapaGetLocalString\0", callingMethod);
+	sprintf(methodDesc, "%s::ScapaGetLocalString", callingMethod);
 
-	if((sts = req->UnpackMessage(NULL, logger, logData, methodDesc, req->GetType(), "ZZI", &groupString, &paramString, &paramSize)) == MESSAGE_SUCCESS)
+	if ((sts = req->UnpackMessage(NULL, logger, logData, methodDesc, req->GetType(), "ZZI", &groupString, &paramString, &paramSize)) == MESSAGE_SUCCESS)
 	{
-		char msg[1024];
-		
-		if (groupPickerVal != NULL) // Check generalisation data was correctly loaded from the generalisation/support files 
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Group:[%s] - Param:[%s] - Capacity:[%d]", groupString, paramString, paramSize);
+
+		if (groupPickerIndices != NULL) // Check generalisation data was correctly loaded from the generalisation/support files 
 		{
-			int groupId;
-			
-			sprintf(msg, "\0");
+			int groupIndex;
 
-			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "pfGetGroupIndex:[%d]", pfGetGroupIndex);
-			
-			if ((groupId = pfGetGroupIndex(groupString)) != -1)
+			if ((groupIndex = GetGeneralisationGroupIndex(groupString)) != -1)
 			{
-				BOOL pickerFound = TRUE;
-				char* pickerType = NULL;
+				int maxVariants = -1;
 
-				logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "GroupId:[%d]", groupId);
+				logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Found Group:[%s] - GroupIndex:[%d]", groupString, groupIndex);
 
-				if (groupPickerVal[groupId] == -1) // If pickerValue not set, send request to wrapper
+				if ((maxVariants = GetGeneralisationMaxVariants(groupIndex)) > 0)
 				{
-					pickerFound = FALSE;
-					
-					if ((pickerType = (char*)malloc(32)) != NULL)
+					char* pickerType = (char*)malloc(32);
+
+					GetGeneralisationPickerType(groupIndex, &pickerType);
+
+					// Check if picker value has been cached (for this Script iteration)
+
+					if (groupPickerIndices[groupIndex] < 0)
 					{
-						pfGetPickerType(groupId, &pickerType);
+						if (_stricmp(pickerType, "test_sequential") == 0 && testSeqPickerIndexIterationCache >= 0)
+							groupPickerIndices[groupIndex] = testSeqPickerIndexIterationCache;
+						else if (_stricmp(pickerType, "task_sequential") == 0 && taskSeqPickerIndexIterationCache >= 0)
+							groupPickerIndices[groupIndex] = taskSeqPickerIndexIterationCache;
+					}
 
-						logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "PickerType:[%s]", pickerType);
+					if (groupPickerIndices[groupIndex] >= 0)
+					{
+						// Picker value has been cached
 
-						if(_stricmp(pickerType, "test_sequential") == 0)
-						{
-							if(testSeqPickerValue != -1) // Test sequential picker is global to all groups, if set already for different group, use that value
-							{
-								groupPickerVal[groupId] = testSeqPickerValue;
-								pickerFound = TRUE;
-							}
-						}
-						else if(_stricmp(pickerType, "task_sequential") == 0)
-						{
-							if (taskSeqPickerValue != -1) //task sequential picker is global to all groups, if set already for different group, use that value
-							{
-								groupPickerVal[groupId] = taskSeqPickerValue;
-								pickerFound = TRUE;
-							}
-						}
+						sts = GeneraliseLocalString(methodDesc, groupString, paramString, groupPickerIndices[groupIndex], &errMsg);
 					}
 					else
-						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Memory Allocation failure.");
-				}
-
-				logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "PickerFound:[%s]", pickerFound?"true":"false");
-
-				if (pickerFound) // picker value already set 
-				{
-					char *paramVal = NULL;
-
-					if((paramVal = (char *)malloc(1024)) != NULL)
 					{
-						int retVal = pfGetParamValue(groupId, paramString, groupPickerVal[groupId], &paramVal);
+						// Picker value has not been cached, so we need to ask the client for it...
 
-						logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Picked Value:[%s]", paramVal);
-
-						if (retVal == GEN_SUCCESS)
-						{
-							sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING, "Z", paramVal);
-						}
-						else
-						{
-							sprintf(paramVal, "\0");
-
-							if ((sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "Z", paramVal)) == MESSAGE_SUCCESS)
-							{
-								switch (retVal)
-								{
-									case GEN_NODATA:
-									{
-										sprintf(msg, "Generalization error: No data loaded\0");
-										break;
-									}
-									case GEN_GROUP_NOTFOUND:
-									{
-										sprintf(msg, "Generalization error: Could not find group '%s' in generalization file\0", groupString);
-										break;
-									}
-									case GEN_PARAM_NOTFOUND:
-									{
-										sprintf(msg, "Generalization error: Could not find parameter '%s' in generalization group '%s'\0", paramString, groupString);
-										break;
-									}
-									case GEN_EXCEEDED_MAXVAR:
-									{
-										//message already received
-										//sprintf(msg, "Generalization error: Group '%s', Picker exceeded number of available variants, default value used", groupString);
-										break;
-									}
-									default:
-									{
-										sprintf(msg, "Generalization error: Could not get generalization data\0");
-									}
-								}
-
-								logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, msg);
-								sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, msg, 0);
-							}
-						}
-					}
-					else
-						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Memory Allocation failure.");
-
-					free(paramVal);
-				}
-				else // picker value not set
-				{
-					int maxVariants = pfGetMaxVariants(groupId);
-
-					if (maxVariants == -1)
-					{	
-						if ((sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "Z", paramString)) == MESSAGE_SUCCESS)
-						{
-							sprintf(msg, "Generalization error: No Variants exist, default data used [%s]\0", groupString);
-							logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, msg);
-							sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, msg, 0);
-						}
-					}
-					else // We need to ask the client...
-					{
 						char* payloadDesc = (char*)malloc(sizeof(char) * (strlen(groupString) + strlen(paramString) + strlen(pickerType) + 64));
-
 						sprintf(payloadDesc, "Group:[%s], Parameter:[%s], Picker:[%s], MaxVariants:[%d]\0", groupString, paramString, pickerType, maxVariants);
-
 						sts = ClientTransact(methodDesc, METAFRAME_CLIENT_RQ_SETPICKER, clientGetPickerRespondedEvent, TRANSACTION_TIMEOUT(vChannel.channelTimeout), TRANSACTION_TIMEOUT_DESC, payloadDesc, METAFRAME_AGENT_RS_GETPICKER, "ZZZI", groupString, paramString, pickerType, maxVariants);
-
 						free(payloadDesc);
 					}
-				}
 
-				free(pickerType);
+					free(pickerType);
+				}
+				else
+				{
+					errMsg = (char*)malloc(strlen(groupString) + 64);
+					sprintf(errMsg, "Generalisation error: No Variants exist in Group: '%s'", groupString);
+				}
 			}
 			else
-			{	
-				if ((sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "Z", paramString)) == MESSAGE_SUCCESS)
-				{
-					sprintf(msg, "Generalization error: Could not find group: '%s'. Default data used.\0", groupString);
-					logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, msg);
-					sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, msg, 0);
-				}
+			{
+				errMsg = (char*)malloc(strlen(groupString) + 48);
+				sprintf(errMsg, "Generalisation error: No such Group: '%s'", groupString);
 			}
 		}
 		else
 		{
-			if ((sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "Z", paramString)) == MESSAGE_SUCCESS)
-			{
-				sprintf(msg, "Generalization error: Generalisation library is not loaded\0");
-				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, msg);
-				sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, msg, 0);
-			}
+			errMsg = (char*)malloc(64);
+			sprintf(errMsg, "Generalisation error: No generalisation data is loaded");
 		}
 	}
+
+	if (errMsg != NULL)
+	{
+		if ((sts = Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "")) == MESSAGE_SUCCESS)
+		{
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Responded - %s", errMsg);
+			sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, errMsg, 0);
+		}
+
+		free(errMsg);
+	}
+
 
 	free(groupString);
 	free(paramString);

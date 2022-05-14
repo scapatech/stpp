@@ -1,55 +1,55 @@
-#ifndef __GENERALISE__
-#define __GENERALISE__
+#ifndef __GENERALISE_HPP__
+#define __GENERALISE_HPP__
 
 #include <stdio.h>
 #include <windows.h>
 #include <stdlib.h>
+#include "logger.hpp"
 
-#define GEN_SUCCESS			0x00000000
-#define GEN_EOF				0x00000001
-#define GEN_NEWLINE			0x00000002
+#define GEN_SUCCESS							0x00000000
+#define GEN_ERR								0x00000001
+#define GEN_EOF								0x00000002
+#define GEN_NEWLINE							0x00000003
+#define GEN_NODATA							0x00000004
+#define GEN_GROUP_NOTFOUND					0x00000005
+#define	GEN_PARAM_NOTFOUND					0x00000006
+#define GEN_EXCEEDED_MAXVAR					0x00000007
 
-#define	GEN_NOTFOUND		0x00000003
-#define GEN_NODATA			0x00000004
-#define GEN_ERR				0x00000005
-#define GEN_EXCEEDED_MAXVAR	0x00000005
+#define isquote(ch) (ch == '\"')
+#define isnewline(ch) (ch == '\n') || (ch == '\r') 
+#define isdelim(ch) (ch == '\t') || (ch == ' ') || (ch == ';') || (ch == '|') || (ch == ',')
 
-class Generalise
+class Generalize
 {
-	private:
-		char ***paramArray;
-		
-		int isdelim;
-		char picker[32];
-		char wraps[32];
-		char delim;
-		char group[64];
-		int maxVariants;
-		int maxRow;
-		int maxCol;
-		int pickerValue;
-		int maxColSize[512];
-		BOOL bKeyValuePairs;
+private:
 
+	char ***paramArray;
 
-		int ReadHeaderInfo(FILE *f, char *s);
-		int PreRead(FILE *f);
-		int	ReadInParams(FILE *f, char *initParam);
+	int isdelim;
+	char wraps[32];
+	char delim;
+	char group[64];
+	int maxRow;
+	int maxCol;
+	int maxColSize[512];
+	BOOL bKeyValuePairs;
+	char key[48];
 
-		int ReadFromFile(FILE *f, char *s);
-		void createArray(const int paramRow, const int paramCol);
+	int ReadHeaderInfo(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *s);
+	int PreRead(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f);
+	int	ReadInParams(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *initParam);
 
-	public:
-		Generalise(void);
-		~Generalise(void);
-		int isGroup(char* groupName);
-		void setPickerValue(int pick);
-		int getPickerValue();
-		int getMaxVariants();
-		char* getPickerType();
-		int getParam(char *param, char **paramVal);
-  		int importFile(char* fileName);
+	int ReadToken(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *s);
 
+public:
+	char pickerType[32];
+	int maxVariants;
+
+	Generalize(void);
+	~Generalize(void);
+	int IsGroup(char* groupName);
+	int GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, char *param, int pickerValue, char **paramVal, char** enckey);
+	int ImportFile(char* methodDesc, Logger *logger, LoggerUser *logData, char* fileName);
 };
 
-#endif /* __GENERALISE__ */
+#endif /* __GENERALISE_HPP__ */

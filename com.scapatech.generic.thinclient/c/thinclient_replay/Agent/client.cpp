@@ -223,6 +223,9 @@ int MetaFrameAgent::ProcessClientMessage(char*methodDesc, int connType, Message 
 		case METAFRAME_CLIENT_RS_DECRYPT:
 			return Decrypt(methodDesc, message);
 
+		case METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING:
+			return DecryptLocalString(methodDesc, message);
+
 		default:
 			Message::LogUnexpectedMessageType(logger, logData, methodDesc, message->GetType());
 			return MESSAGE_ERROR;
@@ -361,7 +364,7 @@ int MetaFrameAgent::ThinClientSetScript(char* callingMethod, Message* message)
 			recoveryCommandTimeout			= sRecoveryCommandTimeout > 0 ? sRecoveryCommandTimeout : INFINITE;
 
 			if (!unModScript && genFiles != NULL && strcmp(genFiles, "") != 0)
-				if (LoadGeneralisationData(methodDesc, genFiles) != MESSAGE_SUCCESS)
+				if (LoadGeneralisationFiles(methodDesc, genFiles) != MESSAGE_SUCCESS)
 				{
 					errorMsg = (char*)realloc(errorMsg, sizeof(char) * (strlen(genFiles) + 64));
 					sprintf(errorMsg, "Could not load generalisation data from file(s):[%s]\0", genFiles);
@@ -769,102 +772,57 @@ int MetaFrameAgent::GetLocalString(char* callingMethod, Message* message)
 	char *param = NULL;
 	int pickerVal;
 
-	sprintf(methodDesc, "%s%s\0", callingMethod, strstr(callingMethod, "ScapaGetLocalString")?"":"::ScapaGetLocalString");
+	sprintf(methodDesc, "%s%s\0", callingMethod, strstr(callingMethod, "ScapaGetLocalString") ? "" : "::ScapaGetLocalString");
 
-	if((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZI", &group, &param, &pickerVal)) == MESSAGE_SUCCESS)
+	if ((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZI", &group, &param, &pickerVal)) == MESSAGE_SUCCESS)
 	{
-		BOOL error = FALSE;
-		char msg[1024];
-		int groupId;
+		char* errMsg = NULL;
 
-		if (pickerVal == -1)
-			error = TRUE;
+		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Group:[%s] - Param:[%s] - PickedIndex:[%d]", group, param, pickerVal);
 
-		if (!error)
+		if (pickerVal >= 0)
 		{
-			groupId = pfGetGroupIndex(group);
+			int groupId = GetGeneralisationGroupIndex(group);
 
-			if (groupId == -1)
+			if (groupId >= 0)
 			{
-				sprintf(msg, "Generalization error: Could not find group [%s], default data used\0", group);
-				error = TRUE;
-			}
-		}
+				char *pickerType = (char*)malloc(32);
 
-		if (!error)
-		{
-			char *pickerType, *paramVal;
+				groupPickerIndices[groupId] = pickerVal;
 
-			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Group Found - Param: \"%s\", PickerValue: %d", param, pickerVal);
+				GetGeneralisationPickerType(groupId, &pickerType);
 
-			groupPickerVal[groupId] = pickerVal;
-
-			if((pickerType = (char *)malloc(32)) != NULL)
-			{
-				pfGetPickerType(groupId, &pickerType);
-
-				if(_stricmp(pickerType, "test_sequential") == 0)
-					testSeqPickerValue = groupPickerVal[groupId]; // Test sequential picker is global to all groups, if set already for different group, use that value
-				else if(_stricmp(pickerType, "task_sequential") == 0)
-					taskSeqPickerValue = groupPickerVal[groupId]; // Task sequential picker is global to all groups, if set already for different group, use that value
+				// We cache these for each script iteration so that multiple calls to ScapaGetLocalString in the script all get the same sequential picker index (for that iteration).
+				if (_stricmp(pickerType, "test_sequential") == 0)
+					testSeqPickerIndexIterationCache = groupPickerIndices[groupId];
+				else if (_stricmp(pickerType, "task_sequential") == 0)
+					taskSeqPickerIndexIterationCache = groupPickerIndices[groupId];
 
 				free(pickerType);
 
-				if((paramVal = (char *)malloc(1024)) != NULL) 
-				{
-					int retval = pfGetParamValue(groupId, param, groupPickerVal[groupId], &paramVal);
-
-					if (retval == GEN_SUCCESS)
-					{
-						if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING, "Z", paramVal) == MESSAGE_SUCCESS)
-							logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded - PickedValue:[%s]", paramVal);
-					}
-					else
-					{
-						error = TRUE;
-
-						switch(retval)
-						{
-							case GEN_NODATA:
-							{
-								sprintf(msg, "Generalisation error: No data loaded\0");
-								break;
-							}
-							case GEN_NOTFOUND:
-							{
-								sprintf(msg, "Generalisation error: Could not find parameter '%s' in generalisation file '%s'\0", param, group);
-								break;
-							}
-							case GEN_EXCEEDED_MAXVAR:
-							{
-								sprintf(msg, "Generalisation error: Group '%s', Picker exceeded number of available variants, default values used\0", group);
-								break;
-							}
-							default:
-							{
-								sprintf(msg, "Generalisation error: Could not get generalisation data\0");
-							}
-						}
-					}
-
-					free(paramVal);
-
-				}
-				else
-					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Memory Allocation failure.");
+				sts = GeneraliseLocalString(methodDesc, group, param, groupPickerIndices[groupId], &errMsg);
 			}
 			else
-				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Memory Allocation failure.");
+			{
+				errMsg = (char*)malloc(strlen(group) + 48);
+				sprintf(errMsg, "Generalisation error: No such Group '%s'", group);
+			}
+		}
+		else
+		{
+			errMsg = (char*)malloc(96);
+			sprintf(errMsg, "Generalisation error:  Client returned invalid picker index (%d)", pickerVal);
 		}
 
-		if(error)
+		if (errMsg != NULL)
 		{
 			if (pickerVal != -1)
-				sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, denull(msg), 0);
+				sts = vChannel.SendToClient(methodDesc, vChannel.GetConnectionType(), LOG_ERROR, METAFRAME_AGENT_RQ_SCRIPTMSG, "SZI", CMD_FAIL, errMsg, 0);
 
 			if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "") == MESSAGE_SUCCESS)
-				logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Responded - Generalisation Failed - Reason:[%s]", denull(msg));
+				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Responded - %s", errMsg);
 
+			free(errMsg);
 		}
 	}
 
@@ -974,6 +932,33 @@ int MetaFrameAgent::Decrypt(char* callingMethod, Message* message)
 			logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded");
 
 	SetEvent(clientDecryptRespondedEvent);
+
+	free(errorMsg);
+	free(decrypted);
+	free(methodDesc);
+
+	return sts;
+}
+
+int MetaFrameAgent::DecryptLocalString(char* callingMethod, Message* message)
+{
+	int sts = MESSAGE_ERROR;
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	char* decrypted = NULL;
+	char* errorMsg = NULL;
+
+	sprintf(methodDesc, "%s%s\0", callingMethod, strstr(callingMethod, "ScapaDecryptLocalString") ? "" : "::ScapaDecryptLocalString");
+
+	if ((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZ", &decrypted, &errorMsg)) == MESSAGE_SUCCESS)
+	{
+		if (errorMsg == NULL || strcmp(errorMsg, "") == 0)
+		{
+			if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING, "Z", decrypted) == MESSAGE_SUCCESS)
+				logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded");
+		}
+		else if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "") == MESSAGE_SUCCESS)
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Responded - %s", errorMsg);
+	}
 
 	free(errorMsg);
 	free(decrypted);

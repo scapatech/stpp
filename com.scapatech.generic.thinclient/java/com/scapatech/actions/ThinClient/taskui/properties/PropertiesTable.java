@@ -1,5 +1,7 @@
 package com.scapatech.actions.ThinClient.taskui.properties;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 import org.eclipse.jface.action.IContributionManager;
@@ -12,6 +14,7 @@ import com.scapatech.actions.ThinClient.taskui.ThinClientTaskUI;
 import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataCheckProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataTextProperty;
@@ -213,6 +216,40 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 			manager.add(new ShowPTAction(this));
 	}
     
+	public String getEncryptionBlockingMsg()
+	{
+		String msg = null;	// Returning null indicates that encryption is available
+		
+		if (taskUI.thinClientTask().getController() != null)
+		{
+			try
+			{
+				int ss = taskUI.thinClientTask().getController().getSecurityStatus();
+				
+				if (ss != 2)
+				{
+					try
+					{
+						InetAddress ia = InetAddress.getLocalHost();
+						msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
+					}
+					catch (UnknownHostException e)
+					{
+						msg = "Controller is locked.";
+					}
+				}
+			}
+			catch (ScapaJapiException e)
+			{
+				msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
+			}
+		}
+		else
+			msg = super.getEncryptionBlockingMsg();
+		
+		return msg;
+	}
+
 	public String scapaEncrypt(String plainText) throws TEMUseageException
 	{
 		return TestEditorPlugin.crypt(plainText, taskUI.thinClientTask().getController(), taskUI.thinClientTask().getTC(), true);

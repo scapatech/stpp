@@ -73,8 +73,8 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>..\thinresonator;..\..\..\..\com.scapatech.engine\C\include;..\..\thinclient_common\common;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\shared\inc\citrix;..\..\..\..\..\3rdParty5\Citrix\WfApiSDK\include;..\..\thinclient_common\ICAChannel;..\Generalize;..\..\..\..\..\3rdParty5\VMware\rdpvcbridge\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NDEBUG;_WINDOWS;WIN32;SE_LOGGER_STANDALONE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\thinresonator;..\..\..\..\com.scapatech.engine\C\include;..\..\thinclient_common\common;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\shared\inc\citrix;..\..\..\..\..\3rdParty5\Citrix\WfApiSDK\include;..\..\thinclient_common\ICAChannel;..\..\..\..\..\3rdParty5\VMware\rdpvcbridge\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;WIN32;SE_LOGGER_STANDALONE;_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
       <PrecompiledHeaderOutputFile>.\Release\repagent.pch</PrecompiledHeaderOutputFile>
@@ -162,6 +162,7 @@
     <ClCompile Include="..\..\thinclient_common\Common\shared.cpp" />
     <ClCompile Include="..\..\thinclient_common\Common\Timers.cpp" />
     <ClCompile Include="client.cpp" />
+    <ClCompile Include="generalise.cpp" />
     <ClCompile Include="initialprogramrunner.cpp" />
     <ClCompile Include="keepalive.cpp" />
     <ClCompile Include="repagent.cpp" />
@@ -176,6 +177,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\thinclient_common\Common\commonagent.hpp" />
+    <ClInclude Include="generalise.hpp" />
     <ClInclude Include="repagent.hpp" />
     <ClInclude Include="scapaver_filedesc.h" />
   </ItemGroup>
