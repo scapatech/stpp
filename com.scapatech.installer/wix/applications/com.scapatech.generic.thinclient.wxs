@@ -35,9 +35,6 @@
       <!--<Component Id='ThinClientMetagentXP' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='E330A671-7254-42E7-8134-D1DE56EBC48F'>
         <File Id='THINCLIENT_METAGENT_XP_EXE' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/metagent_xp.exe' KeyPath='yes' />
       </Component>-->
-      <Component Id='ThinClientGeneralize' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='67EB5C65-FE04-41B3-8B56-A008B8F670A5'>
-        <File Id='THINCLIENT_GENERALIZE_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/generalize.dll' KeyPath='yes' />
-      </Component>
       <Component Id='ThinClientBBExternal' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='EDDEC887-28CA-478E-BBA2-724AD632C362'>
         <File Id='THINCLIENT_BBEXTERNAL_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/bbexternal.dll' KeyPath='yes' />
       </Component>

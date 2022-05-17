@@ -9,8 +9,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RDPChannel", "thinclient_co
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "bbextern", "thinclient_replay\BBExtern\bbextern.vcxproj", "{DA1870D4-FBF3-4446-9F18-8B4FC8C28FA8}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "generalize", "thinclient_replay\Generalize\generalize.vcxproj", "{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "repagent", "thinclient_replay\Agent\repagent.vcxproj", "{39D2F744-2BFB-429B-A232-684360C66BCB}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "replayer", "thinclient_replay\Replayer\replayer.vcxproj", "{68C69742-70F7-4351-AB45-057AC02DF7FD}"
@@ -116,29 +114,6 @@ Global
 		{DA1870D4-FBF3-4446-9F18-8B4FC8C28FA8}.Template|Win32.Build.0 = Template|Win32
 		{DA1870D4-FBF3-4446-9F18-8B4FC8C28FA8}.Template|x64.ActiveCfg = Template|x64
 		{DA1870D4-FBF3-4446-9F18-8B4FC8C28FA8}.Template|x64.Build.0 = Template|x64
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|Any CPU.ActiveCfg = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|Mixed Platforms.ActiveCfg = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|Mixed Platforms.Build.0 = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|Win32.ActiveCfg = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|Win32.Build.0 = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Debug|x64.ActiveCfg = Debug|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Install|Any CPU.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Install|Mixed Platforms.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Install|Mixed Platforms.Build.0 = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Install|Win32.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Install|x64.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|Any CPU.ActiveCfg = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|Mixed Platforms.ActiveCfg = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|Mixed Platforms.Build.0 = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|Win32.ActiveCfg = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|Win32.Build.0 = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Release|x64.ActiveCfg = Release|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|Any CPU.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|Mixed Platforms.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|Mixed Platforms.Build.0 = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|Win32.ActiveCfg = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|Win32.Build.0 = Template|Win32
-		{FDC0B84B-5A6F-46AB-8D10-0A59DDAF3CAF}.Template|x64.ActiveCfg = Template|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Debug|Any CPU.ActiveCfg = Debug|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Debug|Mixed Platforms.ActiveCfg = Debug|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Debug|Mixed Platforms.Build.0 = Debug|Win32
