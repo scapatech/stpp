@@ -1,3 +1,4 @@
+
 #include "repagent.hpp"
 #include <stdio.h>
 #include <windows.h>
@@ -47,17 +48,17 @@ int MetaFrameAgent::LoadGeneralisationFiles(char* callingMethod, char* genFiles)
 		p = 0;
 		i = 0;
 
-		while (ReadPath(genFilesEnv, path, &p))
+		while (ReadPath(genFilesEnv, path, &p) && sts == MESSAGE_SUCCESS)
+			sts = generalise[i++].ImportFile(methodDesc, logger, logData, path);
+
+		if (sts == MESSAGE_SUCCESS)
 		{
-			generalise[i].ImportFile(methodDesc, logger, logData, path);
-			i++;
+			groupPickerIndices = new int[maxGenGroup];
+			for (i = 0; i < maxGenGroup; i++)
+				groupPickerIndices[i] = -1;
+
+			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Succeeded - %d files/groups loaded", maxGenGroup);
 		}
-
-		groupPickerIndices = new int[maxGenGroup];
-		for (i = 0; i < maxGenGroup; i++)
-			groupPickerIndices[i] = -1;
-
-		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Succeeded - %d files/groups loaded", maxGenGroup);
 	}
 	else
 	{
@@ -138,19 +139,19 @@ int MetaFrameAgent::GeneraliseLocalString(char* methodDesc, char* groupName, cha
 
 int MetaFrameAgent::GetGeneralisationPickerType(int groupId, char **pickerType)
 {
-	strcpy(*pickerType, generalise[groupId].pickerType);
+	strcpy(*pickerType, generalise[groupId].picker ? generalise[groupId].picker : "index");
 
 	return GEN_SUCCESS;
 }
 
 int MetaFrameAgent::GetGeneralisationMaxVariants(int groupId)
 {
-	return generalise[groupId].maxVariants;
+	return generalise[groupId].rowCount - 1;
 }
 
 int MetaFrameAgent::GetGeneralisationParamValue(char* methodDesc, int groupId, char *param, int pickerValue, char **paramVal, char** enckey)
 {
-	return generalise[groupId].GetParam(methodDesc, logger, logData, param, pickerValue, paramVal, enckey);
+	return generalise[groupId].GetParameterValue(methodDesc, logger, logData, param, pickerValue, paramVal, enckey);
 }
 
 int MetaFrameAgent::GetGeneralisationGroupIndex(char *group)
@@ -162,69 +163,76 @@ int MetaFrameAgent::GetGeneralisationGroupIndex(char *group)
 	return -1;
 }
 
-//-------------------------------- GENERALIZE PUBLIC ------------------------------------------
-
 Generalize::Generalize(void)
 {
-	paramArray = NULL;
-	maxRow = 0;
-	maxCol = 0;
-	maxVariants = -1;
-	strcpy(pickerType, "index");
-	strcpy(wraps, "yes");
-	strcpy(group, "default");
-	strcpy(key, "");
+	group = NULL;
+	picker = NULL;
+	wraps = NULL;
+	key = NULL;
+	delimiter = NULL;
 	delim = '0';
 	bKeyValuePairs = FALSE;
-}
 
+	paramArray = NULL;
+	colCount = 0;
+	rowCount = 0;
+}
 
 Generalize::~Generalize(void)
 {
+	if (group)
+		free(group);
+	if (picker)
+		free(picker);
+	if (wraps)
+		free(wraps);
+	if (key)
+		free(key);
+	if (delimiter)
+		free(delimiter);
+
 	if (paramArray)
 	{
-		for (int i = 0; i < maxRow; i++)
+		for (int row = 0; row < rowCount; row++)
 		{
-			for (int j = 0; j < maxCol; j++)
-				delete[] paramArray[i][j];
+			for (int col = 0; col < colCount; col++)
+				free(paramArray[row][col]);
 
-			delete[] paramArray[i];
+			free(paramArray[row]);
 		}
 
-		delete[] paramArray;
-		paramArray = NULL;
+		free(paramArray);
 	}
 }
 
-
 int Generalize::IsGroup(char *groupName)
 {
-	return _stricmp(groupName, group) == 0 ? GEN_SUCCESS : GEN_ERR;
+	return _stricmp(groupName, group == NULL ? "default" : group) == 0 ? GEN_SUCCESS : GEN_ERR;
 }
 
-int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, char *param, int pickerIndex, char **paramVal, char **enckey)
+int Generalize::GetParameterValue(char* methodDesc, Logger *logger, LoggerUser *logData, char *param, int pickerIndex, char **paramVal, char **enckey)
 {
-	char * myMethodDesc = (char*)malloc(strlen(methodDesc) + strlen(param) + 48);
+	char * myMethodDesc = (char*)malloc(strlen(methodDesc) + strlen(param) + 56);
 	int rtn = GEN_SUCCESS;
 
-	sprintf(myMethodDesc, "%s::Generalize.getParam('%s' Idx:%d)", methodDesc, param, pickerIndex);
+	sprintf(myMethodDesc, "%s::Generalize.GetParameterValue('%s' Idx:%d)", methodDesc, param, pickerIndex);
 
-	if (maxVariants > 0)
+	if (rowCount > 1)
 	{
 		if (bKeyValuePairs == TRUE)
 		{
 			int row = 0;
 
-			for (row = 0; row < maxRow; row++)
+			for (row = 0; row < rowCount; row++)
 				if (_stricmp(paramArray[row][0], param) == 0)
 					break;
 
-			if (row < maxRow)
+			if (row < rowCount)
 				strcpy(*paramVal, paramArray[row][1]);
 			else
 				rtn = GEN_PARAM_NOTFOUND;
 		}
-		else
+		else if (colCount > 0)
 		{
 			int col = 0;
 
@@ -232,7 +240,7 @@ int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, 
 			size_t len = 0;
 			char* tmp = NULL;
 
-			for (col = 0; col < maxCol; col++)
+			for (col = 0; col < colCount; col++)
 			{
 				if (_stricmp(paramArray[0][col], param) == 0)
 					break;
@@ -244,7 +252,7 @@ int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, 
 						tmp = (char*)realloc(tmp, len + 1);
 					}
 
-					memset(tmp, 0, len+1);
+					memset(tmp, 0, len + 1);
 
 					if (sscanf(paramArray[0][col], "SCAPA_ENCRYPTED[%[^]]]", tmp) == 1 && _stricmp(tmp, param) == 0)
 					{
@@ -256,17 +264,17 @@ int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, 
 
 			free(tmp);
 
-			if (col < maxCol)
+			if (col < colCount)
 			{
-				if (pickerIndex > maxVariants - 1) // pickerIndex starts at 0
+				if (pickerIndex >= rowCount - 1) // pickerIndex starts at 0
 				{
-					if (_stricmp(wraps, "no") == 0)
+					if (wraps != NULL &&_stricmp(wraps, "no") == 0)
 						rtn = GEN_EXCEEDED_MAXVAR;
 					else
 					{
 						div_t div_result;
 
-						div_result = div(pickerIndex, maxVariants);
+						div_result = div(pickerIndex, rowCount - 1);
 						pickerIndex = div_result.rem;
 					}
 				}
@@ -282,6 +290,8 @@ int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, 
 			else
 				rtn = GEN_PARAM_NOTFOUND;
 		}
+		else
+			rtn = GEN_PARAM_NOTFOUND;
 	}
 	else
 		rtn = GEN_NODATA;
@@ -291,322 +301,6 @@ int Generalize::GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, 
 	return rtn;
 }
 
-int Generalize::ImportFile(char* methodDesc, Logger *logger, LoggerUser *logData, char *fileName)
-{
-	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(fileName) + 48));
-
-	int rtn = GEN_ERR;
-	FILE *stream;
-	fpos_t pos;
-	char initParam[1024];
-	wchar_t *wideCharFileName = NULL;
-
-	sprintf(myMethodDesc, "%s.ImportFile('%s')\0", methodDesc, fileName);
-
-	logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Started");
-
-	// Note: we are using the wide char version _wfopen and the long files names technique/hack (prepending filename with "\\?\") to handle individual file paths greater than MAX_PATH 
-
-	wideCharFileName = (wchar_t*)malloc(sizeof(wchar_t) * (strlen(fileName) + 16));
-
-	swprintf(wideCharFileName, L"%hs%hs\0", strlen(fileName) > MAX_PATH ? "\\\\?\\" : "", fileName);
-
-	//if ((stream = fopen(fileName, "r")) != NULL)
-	if ((stream = _wfopen(wideCharFileName, L"r")) != NULL)
-	{
-		// read information contained within the gen file
-		if (ReadHeaderInfo(myMethodDesc, logger, logData, stream, initParam) != -1)
-		{
-			// pre-read the rest of file to determine number of rows & cols (save position in file)
-			if (fgetpos(stream, &pos) == 0)
-			{
-				//initialse array for max col size
-				for (int i = 0; i < 512; i++)
-					maxColSize[i] = 0;
-
-				//size of initial param already read in
-				maxColSize[0] = strlen(initParam);
-
-				PreRead(myMethodDesc, logger, logData, stream);
-
-				logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Max-Rows:[%d], Max-Cols:[%d]", maxRow, maxCol);
-
-				// reposition pointer to start of parameters
-				if (fsetpos(stream, &pos) == 0)
-				{
-					// read in the paramaters from gen file
-					if (ReadInParams(myMethodDesc, logger, logData, stream, initParam) != -1)
-					{
-						if (logData->logLevel >= LOG_VERBOSE)
-						{
-							int col = 0;
-							int row = 0;
-							char* parameterName = NULL;
-
-							for (col = 0; col < maxCol; col++)
-								for (row = 0; row < maxRow; row++)
-								{
-									if (row == 0)
-										parameterName = paramArray[row][col];
-									else
-										logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Group:[%s], Parameter:[%s] - Variant#%d:[%s]", group, parameterName, row - 1, paramArray[row][col]);
-								}
-						}
-
-						logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Generalisation data loaded successfully - Parameters:[%d], %sVariants:[%d]", maxCol, maxCol > 1 ? "Max-" : "", maxRow - 1);
-
-						rtn = GEN_SUCCESS;
-					}
-				}
-				else
-					logger->Log(NULL, LOG_ERROR, errno, myMethodDesc, logData, "System.fsetpos() failed");
-			}
-			else
-				logger->Log(NULL, LOG_ERROR, errno, myMethodDesc, logData, "System.fgetpos() failed");
-		}
-
-		fclose(stream);
-	}
-	else
-		logger->Log(NULL, LOG_ERROR, errno, myMethodDesc, logData, "System._wfopen() failed");
-
-	if (rtn == GEN_ERR)
-		maxVariants = -1;
-
-	free(wideCharFileName);
-	free(myMethodDesc);
-
-	return rtn;
-}
-
-
-//-------------------------------- GENERALIZE PRIVATE ------------------------------------------
-
-int Generalize::ReadHeaderInfo(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *stream, char *param)
-{
-	int retVal = GEN_SUCCESS;
-	char *myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + 24));
-
-	sprintf(myMethodDesc, "%s::ReadHeaderInfo\0", methodDesc);
-
-	// read in the header info if exist else use default
-	for (;;)
-	{
-		retVal = ReadToken(myMethodDesc, logger, logData, stream, param);
-
-		if (retVal == GEN_EOF)
-		{
-			logger->Log(NULL, LOG_ERROR, 0, myMethodDesc, logData, "EOF reached unexpectedly");
-
-			retVal = -1;
-			break;
-		}
-
-		if (_stricmp(param, "delim") == 0)
-		{
-			if (ReadToken(myMethodDesc, logger, logData, stream, param) == GEN_SUCCESS)
-			{
-				delim = param[0];
-				//logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Delim:[%c] (1st char of '%s')", delim, tmp);
-			}
-		}
-		else if (_stricmp(param, "picker") == 0)
-		{
-			if (ReadToken(myMethodDesc, logger, logData, stream, pickerType) == GEN_SUCCESS)
-				logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Picker:[%s]", pickerType);
-		}
-		else if (_stricmp(param, "wraps") == 0)
-		{
-			if (ReadToken(myMethodDesc, logger, logData, stream, wraps) == GEN_SUCCESS)
-				logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Wraps:[%s]", wraps);
-		}
-		else if (_stricmp(param, "group") == 0)
-		{
-			if (ReadToken(myMethodDesc, logger, logData, stream, group) == GEN_SUCCESS)
-				logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Group:[%s]", group);
-		}
-		else if (_stricmp(param, "keyValuePairs") == 0)
-		{
-			bKeyValuePairs = TRUE;
-
-			if (ReadToken(myMethodDesc, logger, logData, stream, group) == GEN_SUCCESS)
-				logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "KeyValuePairs:[%s]", group);
-		}
-		else if (_stricmp(param, "encryptionKey") == 0)
-		{
-			if (ReadToken(myMethodDesc, logger, logData, stream, key) == GEN_SUCCESS)
-				logger->Log(NULL, LOG_VERBOSE, 0, myMethodDesc, logData, "Key:[%s]", key);
-		}
-		else
-		{
-			if (retVal == GEN_SUCCESS)
-			{
-				logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Non-header keyword:[%s] interpreted as end of header section", param);
-				break;
-			}
-		}
-	}
-
-	free(myMethodDesc);
-
-	return retVal;
-}
-
-
-int Generalize::PreRead(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *copyStream)
-{
-	char *myMethodDesc = (char*)malloc(sizeof(char) * strlen(methodDesc) + 16);
-	int retVal, col = 1;
-	BOOL newLine = FALSE;
-
-	sprintf(myMethodDesc, "%s::PreRead\0", methodDesc);
-
-	maxRow = 1;
-	maxCol = 0;
-
-	for (;;)
-	{
-		char param[1024];
-
-		retVal = ReadToken(myMethodDesc, logger, logData, copyStream, param);	// get next string 
-
-		if (retVal == GEN_EOF)			//EOF
-		{
-			if (maxCol == 0)
-				maxCol = col;
-
-			break;
-		}
-		else if (retVal == GEN_NEWLINE)	//EO line
-		{
-			if (maxCol == 0)
-				maxCol = col;
-
-			col = 0;
-			newLine = TRUE;
-
-		}
-		else if (retVal == GEN_SUCCESS)
-		{
-			if (col < 512)// don't want to overfow array
-				if ((unsigned)maxColSize[col] < strlen(param))
-					maxColSize[col] = strlen(param) + 1;
-
-			col++;				//another parameter
-
-			if (newLine)		//a newline WITH data
-			{
-				maxRow++;
-				newLine = FALSE;
-
-				logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "MaxRow:[%d] MaxCol:[%d]", maxRow, maxCol);
-			}
-		}
-	}
-
-	maxVariants = maxRow - 1;
-
-	free(myMethodDesc);
-
-	return 0;
-}
-
-
-int	 Generalize::ReadInParams(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *stream, char *initParam)
-{
-	char *myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(initParam) + 24));
-	int retVal = -1, row = 0, col = 0;
-	BOOL newLine = FALSE;
-	char param[1024];
-	int i, j;
-	char* paramName = (char*)malloc(strlen(initParam) + 1);
-
-	sprintf(myMethodDesc, "%s::ReadInParams(%s)\0", methodDesc, initParam);
-
-	// set up dynamic array
-	paramArray = new char**[maxRow];
-	for (i = 0; i < maxRow; i++)
-	{
-		paramArray[i] = new char*[maxCol];
-
-		for (j = 0; j < maxCol; j++)
-		{
-			if (j < 512)
-			{
-				// set array to max col size + 1 
-				paramArray[i][j] = new char[maxColSize[j] + 1];
-				memset(paramArray[i][j], 0, maxColSize[j] + 1);
-			}
-			else
-			{
-				// set default size for array
-				paramArray[i][j] = new char[1024];
-				memset(paramArray[i][j], 0, 1024);
-			}
-		}
-	}
-
-	// set the initial parameter (read in with header)
-
-	strcpy(paramArray[row][col], initParam);
-
-	/*
-	if ((sscanf(initParam, "SCAPA_ENCRYPTED[%s]", paramName)) == 1)
-	{
-		strcpy(paramArray[row][col], paramName);
-	}
-	else
-		strcpy(paramArray[row][col], initParam);
-	*/
-
-	col++;
-
-	for (;;)
-	{
-		retVal = ReadToken(myMethodDesc, logger, logData, stream, param);	// get next string 
-
-		if (retVal == GEN_EOF)						//EOF
-		{
-			break;
-		}
-		else if (retVal == GEN_SUCCESS)				//another parameter
-		{
-			logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Row:[%d], Col:[%d], Value:[%s]", row, col, param);
-
-			if (row >= maxRow || col >= maxCol)
-			{
-				logger->Log(NULL, LOG_ERROR, 0, myMethodDesc, logData, "Unexpected array overflow for Row:[%d], Col:[%d]", row, col);
-
-				free(myMethodDesc);
-
-				return -1;
-			}
-
-			sprintf(paramArray[row][col], "%s\0", param);
-			col++;
-			newLine = FALSE;
-		}
-		else if (retVal == GEN_NEWLINE)
-		{
-			if (!newLine)
-			{
-				row++;
-				col = 0;
-				newLine = TRUE;
-			}
-		}
-	}
-
-	free(paramName);
-	free(myMethodDesc);
-
-	return 0;
-}
-
-/**
- * Function: ReadString
- * used by LoadGenFiles function to get individual generalization file nanes
- */
 int ReadPath(char *f, char *s, int *p)
 {
 	int copying = 0;
@@ -647,158 +341,277 @@ int ReadPath(char *f, char *s, int *p)
 	return TRUE;
 }
 
+BOOL Generalize::IsDelim(char c)
+{
+	return c == EOF || isnewline(c) || (delim == '0' ? isdelim(c) : c == delim);
+}
 
-int Generalize::ReadToken(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *s)
+void expandBuffer(char* methodDesc, Logger* logger, LoggerUser* logData, char** buffer, int* bufferSize)
+{
+	int oldSize = *bufferSize;
+
+	*buffer = (char*)realloc(*buffer, (*bufferSize) + BUFFER_BLOCK_SZ);
+	memset(*buffer + (*bufferSize), 0, BUFFER_BLOCK_SZ);
+	*bufferSize += BUFFER_BLOCK_SZ;
+
+	logger->Log(NULL, LOG_DEBUG_PLUS, 0, methodDesc, logData, "Expanded buffer from %d to %d", oldSize, *bufferSize);
+}
+
+char Generalize::ReadToken(char* methodDesc, Logger* logger, LoggerUser* logData, FILE *f, char** token, int* tokenSize)
 {
 	char *myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + 16));
-	int copying, quoted;
-	int retval = GEN_EOF;
-	char* tmp = s;
+	int ch;
+	int len = 0;
 
-	sprintf(myMethodDesc, "%s::ReadToken\0", methodDesc);
+	sprintf(myMethodDesc, "%s::ReadToken", methodDesc);
 
-	logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "Started");
-
-	copying = 0;
-	quoted = 0;
-
-	for (;;)
+	// Initialise and/or empty the token buffer.
+	if (*token && *tokenSize > 0)
+		memset(*token, 0, *tokenSize);
+	else
 	{
-		int ch = getc(f);
+		*tokenSize = 0;
+		expandBuffer(myMethodDesc, logger, logData, token, tokenSize);
+	}
 
-		if (ch == EOF)
+	while (!IsDelim(ch = getc(f)))	// We might not enter this loop - token could be the empty-string
+	{
+		len++;
+
+		if (len >= *tokenSize)
+			expandBuffer(myMethodDesc, logger, logData, token, tokenSize);
+
+		if (len == 1 && isquote(ch))
 		{
-			if (copying)
+			// If the first character of a token is a double-quote then we assume the required value is between double-quotes.
+			// So, in this inner-loop, we just keep consuming and storing all chars until the next double-quote (not forgetting to expand the buffer if necessary).
+
+			len = 0;
+
+			while ((ch = getc(f)) != EOF && !isquote(ch))
 			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[EOF] - stop copying");
+				if (len >= *tokenSize)
+					expandBuffer(myMethodDesc, logger, logData, token, tokenSize);
 
-				ungetc(ch, f);
-				retval = GEN_SUCCESS;
-			}
-			else
-			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[EOF] - not yet copying");
+				(*token)[len++] = ch;
 
-				retval = GEN_EOF;
-			}
-			break;
-		}
-
-		if (copying)
-		{
-			if (quoted)
-			{
-				if (isquote(ch))
-				{
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - stop copying (quoted)", ch);
-
-					retval = GEN_SUCCESS;
-					break;
-				}
-				else
-				{
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - copy (quoted)", ch);
-
-					*s++ = (char)ch;
-				}
-			}
-			else
-			{
-				if (ch == delim && delim != '0')
-				{
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - stop copying (cust-delim)", ch);
-
-					retval = GEN_SUCCESS;
-					break;
-				}
-				else if ((delim == '0') && (isdelim(ch)))
-				{
-					if (ch == '\t')
-						logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[TAB] - stop copying (std-delim)");
-					else if (ch == ' ')
-						logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[SPACE] - stop copying (std-delim)");
-					else
-						logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - stop copying (std-delim)", ch);
-
-					retval = GEN_SUCCESS;
-					break;
-				}
-				else if (isnewline(ch))
-				{
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%s] - stop copying (newline)", ch == '\r' ? "CR" : "LF");
-
-					retval = GEN_SUCCESS;
-					ungetc(ch, f);
-					break;
-				}
-				else
-				{
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - copy", ch);
-
-					copying = 1;
-					*s++ = (char)ch;
-				}
+				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "Copied quoted char '%c'", ch);
 			}
 		}
 		else
 		{
-			if (ch == delim && delim != '0')
-			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - not yet copying (cust-delim)...", ch);
-				// do nowt
+			(*token)[len - 1] = ch;
 
-			}
-			else if (delim == '0' && isdelim(ch))
-			{
-				if (ch == '\t')
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[TAB] - not yet copying (std-delim)...");
-				else if (ch == ' ')
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[SPACE] - not yet copying (std-delim)...");
-				else
-					logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - not yet copying (std-delim)...", ch);
-
-				retval = GEN_SUCCESS;
-				break;
-
-				// do nowt
-			}
-			else if (isnewline(ch))
-			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%s] - not yet copying (newline)", ch == '\r' ? "CR" : "LF");
-
-				retval = GEN_NEWLINE;
-				break;
-			}
-			else if (isquote(ch) || ch == '\"')
-			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - start copying (quoted)", ch);
-
-				copying = 1;
-				quoted = 1;
-			}
-			else
-			{
-				logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "char:[%c] - start copying", ch);
-
-				copying = 1;
-				quoted = 0;
-				*s++ = ch;
-			}
+			logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "Copied char '%c'", ch);
 		}
 	}
 
-	*s++ = (char) '\0';
+	if (logData->logLevel >= LOG_DEBUG_PLUS)
+	{
+		char nextChar[6];
 
-	if (retval == GEN_SUCCESS)
-		logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Success - Token:[%s]", tmp);
-	else if (retval == GEN_NEWLINE)
-		logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Failed - ERR: GEN_NEWLINE");
-	else if (retval == GEN_EOF)
-		logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Failed - ERR: GEN_EOF");
-	else
-		logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Failed - ERR: %d", retval);
+		if (ch == ' ')
+			sprintf(nextChar, "SPACE");
+		else if (ch == '\t')
+			sprintf(nextChar, "TAB");
+		else if (ch == '\n')
+			sprintf(nextChar, "LF");
+		else if (ch == '\r')
+			sprintf(nextChar, "CR");
+		else if (ch == EOF)
+			sprintf(nextChar, "EOF");
+		else
+			sprintf(nextChar, "%c", ch);
+
+		logger->Log(NULL, LOG_DEBUG_PLUS, 0, myMethodDesc, logData, "Succeeded - Token:[%s] - FollowedBy:[%s]", *token, nextChar);
+	}
 
 	free(myMethodDesc);
 
-	return retval;
+	return ch;
+}
+
+int Generalize::ImportFile(char* methodDesc, Logger* logger, LoggerUser* logData, char *fileName)
+{
+	int sts = MESSAGE_SUCCESS;
+
+	char *myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(fileName) + 16));
+	wchar_t *wideCharFileName = NULL;
+	FILE* f;
+
+	sprintf(myMethodDesc, "%s::ImportFile(%s)", methodDesc, fileName);
+
+	rowCount = 0;
+	colCount = 0;
+
+	// Note: we are using the wide char version _wfopen and the long files names technique/hack (prepending filename with "\\?\") to handle individual file paths greater than MAX_PATH 
+	wideCharFileName = (wchar_t*)malloc(sizeof(wchar_t) * (strlen(fileName) + 16));
+	swprintf(wideCharFileName, L"%hs%hs\0", strlen(fileName) > MAX_PATH ? "\\\\?\\" : "", fileName);
+
+	if ((f = _wfopen(wideCharFileName, L"r")) != NULL)
+	{
+		char* token = NULL;
+		char ch;
+		int tokenSize = 0;
+		int tokenCount = 0;
+		BOOL inHeaders = TRUE;
+		int sz = 0;
+		char** prop = NULL;
+
+		while ((ch = ReadToken(myMethodDesc, logger, logData, f, &token, &tokenSize)) != EOF)
+		{
+			if (inHeaders)
+			{
+				if (_stricmp(token, "group") == 0)
+					prop = &group;
+				else if (_stricmp(token, "delim") == 0)
+					prop = &delimiter;
+				else if (_stricmp(token, "picker") == 0)
+					prop = &picker;
+				else if (_stricmp(token, "wraps") == 0)
+					prop = &wraps;
+				else if (_stricmp(token, "encryptionKey") == 0)
+					prop = &key;
+				else if (_stricmp(token, "keyValuePairs") == 0)
+					prop = &group;
+				else
+				{
+					inHeaders = FALSE;
+					
+					logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Non-header Token:[%s] marks end of headers, start of data.", token);
+
+					// Set default values for any properties not set in the file
+					if (group == NULL)
+					{
+						group = (char*)malloc(8);
+						sprintf(group, "default");
+					}
+					if (picker == NULL)
+					{
+						picker = (char*)malloc(6);
+						sprintf(picker, "index");
+					}
+					if (wraps == NULL)
+					{
+						wraps = (char*)malloc(4);
+						sprintf(wraps, "yes");
+					}
+				}
+
+				if (inHeaders)
+				{
+					if (!isnewline(ch))
+					{
+						sz = 0;
+
+						ch = ReadToken(myMethodDesc, logger, logData, f, prop, &sz);
+
+						logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Header - %s:[%s]", token, *prop);
+
+						if (*prop == delimiter)
+						{
+							delim = delimiter[0];
+							logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Custom delimiter character = '%c'", delim);
+						}
+
+						// We're done with the current header (we've got its value), but we keep consuming and ignoring any more tokens on the same line just in case, e.g. the user has accidently typed a space or tab character after the header value but before the newline)
+						while (ch != EOF && !isnewline(ch))
+							ch = ReadToken(myMethodDesc, logger, logData, f, &token, &tokenSize);
+					}
+				}
+			}
+
+			if (!inHeaders)
+			{
+				int myColCount = 1;
+
+				paramArray = (char***)realloc(paramArray, sizeof(char**) * (rowCount + 1));	// Expand our main array by 1 row
+
+				paramArray[rowCount] = (char**)malloc(sizeof(char*));						// Malloc our new row
+				paramArray[rowCount][0] = (char*)malloc(strlen(token) + 1);					// Malloc the first column in the new row
+				sprintf(paramArray[rowCount][0], "%s", token);								// Copy the token into the column
+
+				// Keep adding cells to the row as long as we find value tokens on the same line
+				while (!(ch == EOF || isnewline(ch)))
+				{
+					paramArray[rowCount] = (char**)realloc(paramArray[rowCount], sizeof(char*) * ++myColCount);
+					paramArray[rowCount][myColCount - 1] = NULL;
+					sz = 0;
+
+					ch = ReadToken(myMethodDesc, logger, logData, f, &paramArray[rowCount][myColCount - 1], &sz);
+				}
+
+				if (bKeyValuePairs)
+				{
+					colCount = 2;	// In kvp mode, there should be 2 columns (name and value)
+				}
+				else if (rowCount == 0)
+				{
+					colCount = myColCount;	// In 'normal' mode, the first row is Parameter names, which sets the minimum number of columns/cells each row should have.
+
+					logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Parameters Count:[%d]", colCount);
+				}
+
+				if (myColCount != colCount)
+				{
+					if (myColCount > colCount)	// Too-many tokens found in the row
+						logger->Log(NULL, LOG_WARNING, 0, myMethodDesc, logData, "Data-Row[%d] has %d columns (%d more than expected). The unexpected 'extra' columns are 'out-of-bounds'; their data not accessible at runtime.", rowCount, myColCount, myColCount - colCount);
+					else						// Too-few tokens found in the row
+					{	
+						logger->Log(NULL, LOG_WARNING, 0, myMethodDesc, logData, "Data-Row[%d] has %d columns (%d fewer than expected). The row will padded with empty-string columns to make up the shortfall.", rowCount, myColCount, colCount- myColCount);
+
+						// Add empty columns/cells to the row until it matches the minumum number required (ensures a nice square grid wrt the Parameter names)
+						while (myColCount < colCount)
+						{
+							paramArray[rowCount] = (char**)realloc(paramArray[rowCount], sizeof(char*) * ++myColCount);	// Expand the current row by 1 column
+							paramArray[rowCount][myColCount - 1] = (char*)malloc(1);									// Malloc the new column
+							memset(paramArray[rowCount][myColCount - 1], 0, 1);											// Copy empty-string into the column
+						}
+					}
+				}
+
+				if (logData->logLevel >= LOG_DEBUG)
+				{
+					for (int i = 0; i < myColCount; i++)
+						if (bKeyValuePairs)
+						{
+							if (i == 0)
+								logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Key:[%s]", paramArray[rowCount][i]);
+							else if (i == 1)
+								logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Value:[%s]", paramArray[rowCount][i]);
+							else
+								logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Unused-Value#%d:[%s]", i - 1, paramArray[rowCount][i]);
+						}
+						else
+						{
+							if (rowCount == 0)
+								logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Parameter#%d:[%s]", i+1, paramArray[rowCount][i]);
+							else
+								logger->Log(NULL, LOG_DEBUG, 0, myMethodDesc, logData, "Parameter#%d-Variant[%d]:[%s]", i+1, rowCount - 1, paramArray[rowCount][i]);
+						}
+				}
+
+				rowCount++;
+			}
+		}
+
+		fclose(f);
+
+		free(token);
+
+		if (bKeyValuePairs)
+			logger->Log(NULL, LOG_INFO, 0, myMethodDesc, logData, "Succeeded - Key-Value-Pairs-Count:[%d]", rowCount);
+		else
+			logger->Log(NULL, LOG_INFO, 0, myMethodDesc, logData, "Succeeded - Group:[%s] Picker:[%s] Wraps:[%s] - Parameters-Count:[%d] Variants-Count:[%d]", group, picker, wraps, colCount, rowCount - 1);
+	}
+	else
+	{
+		sts = MESSAGE_ERROR;
+		logger->Log(NULL, LOG_ERROR, errno, myMethodDesc, logData, "Failed to open file.");
+	}
+
+	free(wideCharFileName);
+	free(myMethodDesc);
+
+	return sts;
 }

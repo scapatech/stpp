@@ -15,6 +15,8 @@
 #define	GEN_PARAM_NOTFOUND					0x00000006
 #define GEN_EXCEEDED_MAXVAR					0x00000007
 
+#define BUFFER_BLOCK_SZ						32
+
 #define isquote(ch) (ch == '\"')
 #define isnewline(ch) (ch == '\n') || (ch == '\r') 
 #define isdelim(ch) (ch == '\t') || (ch == ' ') || (ch == ';') || (ch == '|') || (ch == ',')
@@ -23,32 +25,28 @@ class Generalize
 {
 private:
 
-	char ***paramArray;
-
-	int isdelim;
-	char wraps[32];
 	char delim;
-	char group[64];
-	int maxRow;
-	int maxCol;
-	int maxColSize[512];
 	BOOL bKeyValuePairs;
-	char key[48];
+	char* group;
+	char* wraps;
+	char* key;
+	char* delimiter;
+	
+	char*** paramArray;
 
-	int ReadHeaderInfo(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *s);
-	int PreRead(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f);
-	int	ReadInParams(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *initParam);
-
-	int ReadToken(char* methodDesc, Logger *logger, LoggerUser *logData, FILE *f, char *s);
+	char ReadToken(char* methodDesc, Logger* logger, LoggerUser* logData, FILE *f, char** token, int* tokenSize);
+	BOOL IsDelim(char c);
 
 public:
-	char pickerType[32];
-	int maxVariants;
+
+	char* picker;
+	int colCount;
+	int rowCount;
 
 	Generalize(void);
 	~Generalize(void);
 	int IsGroup(char* groupName);
-	int GetParam(char* methodDesc, Logger *logger, LoggerUser *logData, char *param, int pickerValue, char **paramVal, char** enckey);
+	int GetParameterValue(char* methodDesc, Logger *logger, LoggerUser *logData, char *param, int pickerValue, char **paramVal, char** enckey);
 	int ImportFile(char* methodDesc, Logger *logger, LoggerUser *logData, char* fileName);
 };
 

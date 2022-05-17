@@ -96,9 +96,9 @@ public class ExportVariantsAction extends TestSuiteElementAction
 					
 					for (int i=0; i<parameters.size(); i++)
 						if ((temparam = (TEMParameter)parameters.get(i)).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
-							writer.write((i==0?"":separator) + XMLHolder.SCAPA_ENC_TYPE + "[" + temparam.getName() + "]");
+							writer.write((i==0?"":separator) + enquote(XMLHolder.SCAPA_ENC_TYPE + "[" + temparam.getName() + "]"));
 						else
-							writer.write((i==0?"":separator) + temparam.getName());
+							writer.write((i==0?"":separator) + enquote(temparam.getName()));
 								
 					// Finally write the Variant values
 					
@@ -124,7 +124,7 @@ public class ExportVariantsAction extends TestSuiteElementAction
 							{
 								if (variants.get(variantIndex) instanceof TEMVariant)
 								{
-									line.append(((TEMVariant)variants.get(variantIndex)).getValue());
+									line.append(enquote(((TEMVariant)variants.get(variantIndex)).getValue()));
 									done = false;
 								}
 							}
@@ -147,5 +147,20 @@ public class ExportVariantsAction extends TestSuiteElementAction
 				try{if (writer != null) writer.close();}catch (Exception ignore){}
 			}
 		}
+	}
+	
+	String enquote(String str)
+	{
+		char c;
+		
+		for (int i=0; i<str.length(); i++)
+		{
+			c = str.charAt(i);
+			
+			if (c == ' ' || c == ',' || c == ';' || c == '|' || c == '\t' || c == '\n' || c == '\r')
+				return "\"" + str + "\"";
+		}
+		
+		return str;
 	}
 }
