@@ -2450,7 +2450,8 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
                     	ne = new VariableUpdateStringNotificationEvent(this, timeStamp, ident, message.getTailString(0));
                         break;
                     default:
-                   		logger.warning(methodDesc, "Unknown Variable-Type:" + type + " - no notification event will be sprayed to registered notification listeners");
+                    	if (logger.getLogLevel() > (Logger.DEBUG+1))
+                    		logger.debug(methodDesc, "Unknown Variable-Type:" + type + " - no notification event will be sprayed to registered notification listeners");
                 }
 
                 break;
