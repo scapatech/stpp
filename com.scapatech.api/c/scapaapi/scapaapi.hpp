@@ -1250,12 +1250,10 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 
 #define TELEGRAF_CONFIG_DESC					("TelegrafConfig")
 
-#define PLAINTEXT_DESC							("PlainText")
+#define SECRET_DESC								("Secret")
+#define SECRET_MASK								("********")
 #define ENCRYPTED_DESC							("Encrypted")
-#define DECRYPTED_DESC							("Decrypted")
 #define SECURITY_STATUS_DESC					("SecurityStatus")
-#define PASSWORD_DESC							("Password")
-#define PASSWORD_MASK							("********")
 #define KEY_DESC								("Key")
 #define KEYS_DESC								("Keys")
 

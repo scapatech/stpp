@@ -60,14 +60,14 @@ void DescribeArgs(JNIEnv* env, char* methodDesc, char* fmt, va_list args, char**
 					if (env == NULL || (Java2NativeString(&errId, &errMsgLen, methodDesc, env, va_arg(args, jstring), &argVal)) == SUCCESS)
 					{
 						int truncLim = logArgMaxLen;
-						BOOL isPwd = strcmp(argName, PASSWORD_DESC) == 0;
+						BOOL scrt = strcmp(argName, SECRET_DESC) == 0;
 
 						if (argVal == NULL)
 							argDescLen += strlen(NULL_DESC);
 						else
 						{
-							if (isPwd)
-								argDescLen += strlen(PASSWORD_MASK);
+							if (scrt)
+								argDescLen += strlen(SECRET_MASK);
 							else
 							{
 								if (truncLim > 0)
@@ -89,7 +89,7 @@ void DescribeArgs(JNIEnv* env, char* methodDesc, char* fmt, va_list args, char**
 						
 						argsDesc = (char*)realloc(argsDesc, sizeof(char) * (argsDescLen + argDescLen + 1));
 						
-						sprintf(argsDesc + (sizeof(char) * argsDescLen), "%s%s:[%s]\0", i == 0 ? "" : ",", argName, argVal==NULL ? NULL_DESC : (isPwd ? PASSWORD_MASK : argVal));
+						sprintf(argsDesc + (sizeof(char) * argsDescLen), "%s%s:[%s]\0", i == 0 ? "" : ",", argName, argVal==NULL ? NULL_DESC : (scrt ? SECRET_MASK : argVal));
 					}
 
 					if (env != NULL && argVal != NULL)
@@ -367,7 +367,9 @@ int TransactionResultString(ScapaAPIClient *client, JNIEnv* env, int* errId, int
 
 		DescribeArgs(env, methodDesc, fmt, args, &methodDescWithArgs, truncLim);
 
-		if (truncLim > 0)
+		if (strDesc && strcmp(strDesc, SECRET_DESC) == 0)
+			logStr = SECRET_MASK;
+		else if (truncLim > 0)
 		{
 			size_t len = strlen(str);
 
