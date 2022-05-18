@@ -51,9 +51,14 @@
 	
 		<menuContribution locationURI="menu:file?after=save_sep">
 			<command id="com.scapatech.console.menuitem.debugAPI"		commandId="com.scapatech.console.commands.debugAPI" />
-			<command id="com.scapatech.console.menuitem.importProject"	commandId="com.scapatech.console.commands.importProject" />
 			<command id="com.scapatech.console.menuitem.upgrade"		commandId="com.scapatech.console.commands.upgrade" />
-			<command id="com.scapatech.console.menuitem.setSecSts"		commandId="com.scapatech.console.commands.setSecSts" />
+			<command id="com.scapatech.console.menuitem.importProject"	commandId="com.scapatech.console.commands.importProject" />
+			<!--
+			<menu label="%CONTROLLER_MENU_NAME" >
+				<command id="com.scapatech.console.menuitem.setSecSts"		commandId="com.scapatech.console.commands.setSecSts" />
+				<command id="com.scapatech.console.menuitem.confSec"		commandId="com.scapatech.console.commands.confSec" />
+				<command id="com.scapatech.console.menuitem.debugCntrlr"	commandId="com.scapatech.console.commands.debug" />
+			</menu>-->
 		</menuContribution>
 
 		<!--
@@ -73,9 +78,6 @@
 			<command id="com.scapatech.console.menuitem.export" commandId="com.scapatech.console.commands.export" />-->
 		</menuContribution>
 		
-	      com.scapatech.console.commands.delete
-	      
-	      
 		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.new" >
 			<menu label="%GENERIC_NEW">
 				<command commandId="com.scapatech.console.commands.newProject" ><visibleWhen checkEnabled="true"/></command>
@@ -101,10 +103,9 @@
 			<command commandId="com.scapatech.console.commands.rename"><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.describe"><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.move"><visibleWhen checkEnabled="true"/></command>
-			<command commandId="com.scapatech.console.commands.importProject" ><visibleWhen checkEnabled="true"/></command>
+			<!--<command commandId="com.scapatech.console.commands.importProject" ><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.upgrade" ><visibleWhen checkEnabled="true"/></command>
-			<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
-			<!--<command commandId="com.scapatech.console.commands.import"><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.import"><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.export"><visibleWhen checkEnabled="true"/></command>-->
 		</menuContribution>
 		
@@ -123,9 +124,17 @@
 		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.view" >
 			<command commandId="com.scapatech.console.commands.info" ><visibleWhen checkEnabled="true"/></command>
 			<!--<command commandId="com.scapatech.console.commands.find" ><visibleWhen checkEnabled="true"/></command>-->
-			<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
+			<!--<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>-->
 		</menuContribution>
 
+		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.misc" >
+			<menu label="%CONTROLLER_MENU_NAME" >
+				<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.confSec" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
+			</menu>
+		</menuContribution>
+		
 		<menuContribution locationURI="menu:window?after=additions">
 			<command commandId="org.eclipse.ui.window.preferences"/>
 		</menuContribution>
@@ -196,6 +205,18 @@
 				<command	id="com.scapatech.console.menuitem.autoRefresh"		commandId="com.scapatech.console.commands.autoRefresh" 	style="toggle" />
 			</menu>
 	  	
+	  		<menu id="com.scapatech.console.menu.controller" label="%CONTROLLER_MENU_NAME" >
+	  			<command	id="com.scapatech.console.menuitem.setSecSts"			commandId="com.scapatech.console.commands.setSecSts" />
+	  			<command	id="com.scapatech.console.menuitem.confSec"				commandId="com.scapatech.console.commands.confSec" />
+	  			<command	id="com.scapatech.console.menuitem.dbgCntrlr"			commandId="com.scapatech.console.commands.debug" />
+	  			<menu label="Legacy" >
+	  				<command	commandId="com.scapatech.console.commands.upgrade" />
+	  				<command	commandId="com.scapatech.console.commands.importProject" />					
+	  			</menu>	
+	  		</menu>
+	  		
+	  		<menu id="com.scapatech.console.menu.component" label="%COMPONENT_MENU_NAME" />
+	  		
 	  		<menu id="com.scapatech.console.menu.test" label="%TEST_MENU_NAME">
 				<command	id="com.scapatech.console.menuitem.run"			commandId="com.scapatech.console.commands.runTest" />
 				<command	id="com.scapatech.console.menuitem.stop"		commandId="com.scapatech.console.commands.stopTest" />
@@ -204,7 +225,7 @@
 				<command	id="com.scapatech.console.menuitem.debugTest"	commandId="com.scapatech.console.commands.debugTest" />
 			</menu>
 			
-			<menu id="com.scapatech.console.menu.component" label="%COMPONENT_MENU_NAME" />
+			
 			
 		</menuContribution>
       

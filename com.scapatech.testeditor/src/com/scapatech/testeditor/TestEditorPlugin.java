@@ -569,6 +569,8 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.upgrade", null);
 			
 			cs.refreshElements("com.scapatech.console.commands.setSecSts", null);
+			cs.refreshElements("com.scapatech.console.commands.confSec", null);
+			cs.refreshElements("com.scapatech.console.commands.debug", null);
 		}
 	}
     

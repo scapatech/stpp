@@ -52,16 +52,22 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	String initSel = null;
 	String selected = null;
 	
-	public EncryptorsDialog(Shell shell, ScapaJapiController cntrlr, String selectedKey)
+	boolean selectMode = false;
+	
+	public EncryptorsDialog(Shell shell, ScapaJapiController cntrlr, String selectedKey, boolean selectMode)
 	{
 		super(shell);
 		this.cntrlr = cntrlr; 
-		this.initSel = selectedKey;
+		this.initSel = selectedKey;		
+		this.selectMode = selectMode;
 	}
 	
 	public Control createDialogArea(Composite parent)
 	{
-		getShell().setText(TestEditorPlugin.getString("SELECT") + " " + TestEditorPlugin.getString("ENCRYPTION_KEY"));
+		if (selectMode)
+			getShell().setText(TestEditorPlugin.getString("SELECT") + " " + TestEditorPlugin.getString("ENCRYPTION_KEY"));
+		else
+			getShell().setText(TestEditorPlugin.getString("MANAGE") + " " + TestEditorPlugin.getString("ENCRYPTION_KEYS"));
 		
 		Composite composite = (Composite)super.createDialogArea(parent);
 		composite.setLayout(new GridLayout(2, false));
@@ -105,8 +111,11 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	
 	protected void createButtonsForButtonBar(Composite parent)
 	{
-		super.createButtonsForButtonBar(parent);
-		
+		if (selectMode)
+			super.createButtonsForButtonBar(parent);
+		else
+			createButton(parent, IDialogConstants.CANCEL_ID, "Done", true);
+
 		keysTable.refresh();
 		keysTable.select(Utilities.isBlank(initSel) ? "<none>" : initSel);
 		keySelected();
@@ -139,7 +148,8 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 		boolean noneSelected = selectionAvailable && selected.equals("");
 
 		selectedText.setText(noneSelected || !selectionAvailable ? "" : getKeyId(selected));
-		getButton(IDialogConstants.OK_ID).setEnabled(selectionAvailable);
+		if (getButton(IDialogConstants.OK_ID) != null)
+			getButton(IDialogConstants.OK_ID).setEnabled(selectionAvailable);
 		editKeyItem.setEnabled(selectionAvailable && !noneSelected);
 		removeKeyItem.setEnabled(selectionAvailable && !noneSelected);
 	}
@@ -242,11 +252,17 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 				try
 				{
 					String [] actualKeys = cntrlr.getKeys();
-					keys = new String[actualKeys.length + 1];
 					
-					keys[0] = new String();
-					for (int i=1; i<keys.length; i++)
-						keys[i] = actualKeys[i-1];
+					if (selectMode)
+					{
+						keys = new String[actualKeys.length + 1];
+						
+						keys[0] = new String();
+						for (int i=1; i<keys.length; i++)
+							keys[i] = actualKeys[i-1];
+					}
+					else
+						keys = actualKeys;
 					
 					return keys;
 				}

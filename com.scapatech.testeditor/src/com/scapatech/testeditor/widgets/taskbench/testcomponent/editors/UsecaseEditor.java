@@ -263,7 +263,7 @@ public class UsecaseEditor extends ElementEditor
 						{
 							String oldKey = ((TEMTestComponent)element).getEncryptor();
 							
-							EncryptorsDialog dialog = new EncryptorsDialog(getShell(), cntrlr, oldKey);
+							EncryptorsDialog dialog = new EncryptorsDialog(getShell(), cntrlr, oldKey, true);
 							
 							dialog.open();
 							

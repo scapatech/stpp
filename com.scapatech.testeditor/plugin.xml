@@ -23,11 +23,12 @@
 		<command id="com.scapatech.console.commands.find"			name="%COMMAND_FIND_NAME"			description="%COMMAND_FIND_DESC"			categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.import"			name="%COMMAND_IMPORT_NAME"			description="%COMMAND_IMPORT_DESC"			categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.export"			name="%COMMAND_EXPORT_NAME"			description="%COMMAND_EXPORT_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.debug"			name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.licensing"		name="%COMMAND_LICENSING_NAME"		description="%COMMAND_LICENSING_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debug"			name="%COMMAND_SLL_CNTRLR_NAME"		description="%COMMAND_SLL_CNTRLR_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_SLL_API_NAME"		description="%COMMAND_SLL_API_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.licensing" 		name="%COMMAND_LICENSING_NAME"		description="%COMMAND_LICENSING_DESC"		categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.vacuum"			name="%COMMAND_VACUUM_NAME"			description="%COMMAND_VACUUM_DESC"			categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.setSecSts"		name="%COMMAND_SETSECSTS_NAME"		description="%COMMAND_SETSECSTS_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.confSec"		name="%COMMAND_CONFSEC_NAME"		description="%COMMAND_CONFSEC_DESC"			categoryId="com.scapatech.console.commands" />
 		
 	</extension>
 
@@ -78,7 +79,7 @@
 		<command id="com.scapatech.console.commands.runTest"		name="%COMMAND_RUN_TEST_NAME"		description="%COMMAND_RUN_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.stopTest"		name="%COMMAND_STOP_TEST_NAME"		description="%COMMAND_STOP_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.abortTest"		name="%COMMAND_ABORT_TEST_NAME"		description="%COMMAND_ABORT_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
-	    <command id="com.scapatech.console.commands.debugTest"		name="%COMMAND_DEBUG_NAME"			description="%COMMAND_DEBUG_DESC"			categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.debugTest"		name="%COMMAND_SLL_TEST_NAME"		description="%COMMAND_SLL_TEST_DESC"			categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.completeTest"	name="%COMMAND_COMPLETE_TEST_NAME"	description="%COMMAND_COMPLETE_TEST_DESC"	categoryId="com.scapatech.testeditor.test.execution.commands" />
 	</extension>
 	
@@ -104,6 +105,7 @@
 	    <image commandId="com.scapatech.console.commands.debug"			icon="icons/full/core/debug.png" />
 	    <image commandId="com.scapatech.console.commands.debugAPI"		icon="icons/full/core/debug.png" />
 	    <image commandId="com.scapatech.console.commands.licensing"		icon="icons/full/core/licensing.gif" />
+	    <image commandId="com.scapatech.console.commands.confSec"		icon="icons/full/core/key.png" />
 	</extension>
 	
 	<extension point="org.eclipse.ui.views">
@@ -882,6 +884,21 @@
  		<handler
   			commandId="com.scapatech.console.commands.setSecSts"
   			class="com.scapatech.testeditor.widgets.controllers.actions.SecurityStatusAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+
+ 		<handler
+  			commandId="com.scapatech.console.commands.confSec"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ConfigureSecurityAction">
           <activeWhen>
             <or>
   			  <with variable="activeWorkbenchWindow.activePerspective">
