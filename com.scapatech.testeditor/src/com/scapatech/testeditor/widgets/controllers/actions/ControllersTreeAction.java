@@ -36,6 +36,8 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectUserFolder;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDb;
+import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshot;
+import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshotRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
 import com.scapatech.ui.widgets.Debugger;
@@ -270,6 +272,10 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 				return ((CtmComponent)selected).getCtmProject();
 			else if (selected instanceof CtmResultsDb)
 				return ((CtmResultsDb)selected).getCtmProject();
+			else if (selected instanceof CtmResultsDbSnapshot)
+				return ((CtmResultsDbSnapshot)selected).getCtmProject();
+			else if (selected instanceof CtmResultsDbSnapshotRun)
+				return ((CtmResultsDbSnapshotRun)selected).getCtmProject();
 
 			//else if (selected instanceof CtmRun)
 			//	return ((CtmRun)selected).getCtmProject();
