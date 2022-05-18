@@ -953,7 +953,7 @@ int MetaFrameAgent::DecryptLocalString(char* callingMethod, Message* message)
 	{
 		if (errorMsg == NULL || strcmp(errorMsg, "") == 0)
 		{
-			if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING, "Z", decrypted) == MESSAGE_SUCCESS)
+			if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_DECRYPTED, "Z", decrypted) == MESSAGE_SUCCESS)
 				logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Responded");
 		}
 		else if (Message::Write(scriptChannel, NULL, logger, logData, methodDesc, vChannel.channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_WARNING, BBEXTERN_RS_GETLOCALSTRING_ERR, "") == MESSAGE_SUCCESS)

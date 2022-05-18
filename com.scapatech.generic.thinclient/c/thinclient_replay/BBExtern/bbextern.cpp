@@ -317,6 +317,7 @@ static int GetString(char *methodDesc, char *sample, char *group, char *param, c
 		if (okSoFar)
 		{
 			char *result = NULL;
+			char *stars = NULL;
 
 			if (local)
 			{
@@ -330,12 +331,24 @@ static int GetString(char *methodDesc, char *sample, char *group, char *param, c
 				{
 					if (Message::ReadMessage(metagentChannel, NULL, logger, logData, methodDesc, frameworkTimeout, BBEXTERN_FRMWRK_TIMEOUT_DESC, LOG_ERROR, &response) == MESSAGE_SUCCESS)
 					{
-						if(response.GetType() == BBEXTERN_RS_GETLOCALSTRING)
+						short msgType = response.GetType();
+
+						if(msgType == BBEXTERN_RS_GETLOCALSTRING || msgType == BBEXTERN_RS_GETLOCALSTRING_DECRYPTED)
 						{
+							int len = response.GetLength();
 							validResponse = TRUE;
 
-							if((result = (char *)malloc(sizeof(char) * (response.GetLength() + 1))) != NULL)
+							if ((result = (char *)malloc(len + 1)) != NULL)
+							{
 								okSoFar = response.Unpack("Z", result) == MESSAGE_SUCCESS;
+
+								if (msgType == BBEXTERN_RS_GETLOCALSTRING_DECRYPTED)
+								{
+									stars = (char*)malloc(len + 1);
+									memset(stars, '*', len);
+									memset(stars + len, 0, 1);
+								}
+							}
 							else
 								logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "System memory allocation failure. malloc() failed.");
 						}
@@ -383,7 +396,7 @@ static int GetString(char *methodDesc, char *sample, char *group, char *param, c
 					strcpy(buffer, result);
 				else
 				{
-					logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "The length of the returned value ('%s') is greater than the length of the buffer that can be safely used, which is %d, i.e. the string length of the buffer input value: '%s'. It will be truncated.", result, bufsize, inputBuffer);
+					logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "The length of the returned value ('%s') is greater than the length of the buffer that can be safely used, which is %d, i.e. the string length of the buffer input value: '%s'. It will be truncated.", stars == NULL ? result : stars, bufsize, inputBuffer);
 					strncpy(buffer, result, bufsize );
 				}
 
@@ -391,11 +404,14 @@ static int GetString(char *methodDesc, char *sample, char *group, char *param, c
 
 				useSampled = FALSE;
 
-				logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Completed successfully. Result string set to '%s'. Returning string length: %d", buffer, sts);
+				logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Completed successfully. Result string set to '%s'. Returning string length: %d", stars == NULL ? buffer : stars, sts);
 			}
 
 			if (result != NULL)
 				free(result);
+
+			if (stars != NULL)
+				free(stars);
 		}
 
 		LeaveCriticalSection(&serialisedGatewayCS);

@@ -437,22 +437,33 @@ int Message::UnpackMessage(void* se, Logger *logger, LoggerUser *logData, char *
 	return sts;
 }
 
+int getMsgTypeStarredIndex(short msgType)
+{
+	return msgType == METAFRAME_CLIENT_RS_DECRYPT || msgType == METAFRAME_CLIENT_RS_DECRYPT_LOCALSTRING || msgType == BBEXTERN_RS_DECRYPT || msgType == BBEXTERN_RS_GETLOCALSTRING_DECRYPTED ? 0 : -1;
+}
+
 int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *callingMethod, char *format, va_list list)
 {		
 	int sts = MESSAGE_SUCCESS;
 	int offset = 0;
 	int i = 0;
+	int starredIndex = -1;
 	char *methodDesc = NULL;
+	short msgType;
 	char typeName[64];
 	char* payloadDesc = (char*)malloc(sizeof(char));
 	int payloadDescLen = 0;
 	BOOL logPayload = logData->logLevel >= LOG_VERBOSE;
 
-	Message::GetMessageTypeName(GetType(), typeName);
+	msgType = GetType();
+
+	Message::GetMessageTypeName(msgType, typeName);
 	methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + strlen(typeName) + strlen(format) + 32));
 	sprintf(methodDesc, "%s::UnpackMsg(%s, Format:'%s')\0", callingMethod, typeName, format);
 
 	sprintf(payloadDesc, "\0");
+
+	starredIndex = getMsgTypeStarredIndex(msgType);
 
 	for (i=0; format[i] && sts == MESSAGE_SUCCESS; i++)
 	{
@@ -484,7 +495,10 @@ int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *ca
 							char postfix [] = "...(truncated)\0";
 							char *truncatedVal = (char*)malloc(sizeof(char) * (maxLen + 1));
 
-							memcpy(truncatedVal, *arg, maxLen - strlen(postfix));
+							if (i == starredIndex)
+								memset(truncatedVal, '*', maxLen - strlen(postfix));
+							else
+								memcpy(truncatedVal, *arg, maxLen - strlen(postfix));
 
 							sprintf(truncatedVal + (sizeof(char) * (maxLen - strlen(postfix))), postfix);
 
@@ -497,7 +511,17 @@ int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *ca
 						else
 						{
 							payloadDesc = (char*)realloc(payloadDesc, sizeof(char) * (payloadDescLen + len + 3));
-							sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", *arg);
+							if (i == starredIndex)
+							{
+								char* stars = (char*)malloc(len + 1);
+								memset(stars, '*', len);
+								memset(stars + len, 0, 1);
+								sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", stars);
+								free(stars);
+							}
+							else
+								sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", *arg);
+
 							payloadDescLen += (len + 2);
 						}
 					}
@@ -591,11 +615,13 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 	int sts = MESSAGE_SUCCESS;
 	char *methodDesc = NULL;
 	char typeName[64];
-	//BYTE* tmp = NULL;
+	int starredIndex = -1;
 
 	Message::GetMessageTypeName(msgType, typeName);
 	methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + strlen(typeName) + strlen(format) + 32));
 	sprintf(methodDesc, "%s::PackMsg(%s, Format:'%s')\0", callingMethod, typeName, format);
+
+	starredIndex = getMsgTypeStarredIndex(msgType);
 
 	if ((sts = SetType(msgType)) == MESSAGE_SUCCESS)
 	{
@@ -678,7 +704,10 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 								char postfix[] = "...(truncated)\0";
 								char *truncatedVal = (char*)malloc(sizeof(char) * (maxLen + 1));
 
-								memcpy(truncatedVal, val, maxLen - strlen(postfix));
+								if (i == starredIndex)
+									memset(truncatedVal, '*', maxLen - strlen(postfix));
+								else
+									memcpy(truncatedVal, val, maxLen - strlen(postfix));
 
 								sprintf(truncatedVal + (sizeof(char) * (maxLen - strlen(postfix))), postfix);
 
@@ -691,7 +720,18 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 							else
 							{
 								payloadDesc = (char*)realloc(payloadDesc, sizeof(char) * (payloadDescLen + len + 3));
-								sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", val);
+
+								if (i == starredIndex)
+								{
+									char* stars = (char*)malloc(len + 1);
+									memset(stars, '*', len);
+									memset(stars + len, 0, 1);
+									sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", stars);
+									free(stars);
+								}
+								else
+									sprintf(payloadDesc + (sizeof(char) * payloadDescLen), "\"%s\"\0", val);
+								
 								payloadDescLen += (len + 2);
 							}
 						}
@@ -1374,6 +1414,10 @@ void Message::GetMessageTypeName(int type, char *name)
 
 		case BBEXTERN_RS_GETLOCALSTRING_ERR:
 			sprintf(name, "SCRIPT_RS_GETLOCALSTRINGERR\0");
+			break;
+
+		case BBEXTERN_RS_GETLOCALSTRING_DECRYPTED:
+			sprintf(name, "SCRIPT_RS_GETLOCALSTRING_DECRYPTED\0");
 			break;
 
 		case BBEXTERN_RQ_ENDLOOP:
