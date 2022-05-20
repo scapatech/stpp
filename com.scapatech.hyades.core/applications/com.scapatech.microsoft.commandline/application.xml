@@ -29,6 +29,10 @@
 	<describe>"hClient"</describe>
 </complex>
 
+<complex alias="SCAPA_ENCRYPTED" base="string">
+	<describe>"Encrypted Data"</describe>
+</complex>
+
 <procedure name="Startup" method="1" prefer="ini" detail="standard">
 	<argument intent="out" type="COMMAND_CLIENT">
 		<describe>"hClient"</describe>

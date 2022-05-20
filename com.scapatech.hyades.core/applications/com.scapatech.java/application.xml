@@ -25,6 +25,10 @@
   <complex alias="jobject" base="opaque">
     <describe>"Any java object"</describe>
   </complex>
+  
+  <complex alias="SCAPA_ENCRYPTED" base="string">
+	<describe>"Encrypted Data"</describe>
+  </complex>
 
   <procedure name="getBooleanArrayElement" method="0" detail="expert">
 

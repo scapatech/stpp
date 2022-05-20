@@ -343,6 +343,10 @@ s
 	<describe>"Scapa Client Hosts"</describe>
 </complex>
 
+<complex alias="SCAPA_ENCRYPTED" base="string">
+	<describe>"Encrypted Data"</describe>
+</complex>
+
 
 <procedure name="ScapaAPIClientCreate" method="1001" detail="standard" prefer="ini">
 	<describe>Creates and returns a handle to, a new ScapaAPIClient object.</describe>

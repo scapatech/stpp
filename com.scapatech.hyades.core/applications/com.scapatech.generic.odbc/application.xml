@@ -44,6 +44,11 @@
     <complex alias="PASSWORD" base="string">
         <describe>"Pass word"</describe>
     </complex>
+	
+	<complex alias="SCAPA_ENCRYPTED" base="string">
+		<describe>"Encrypted Data"</describe>
+    </complex>
+
 
     <procedure name="SQLAllocEnv" method="0" prefer="ini">
 	<argument intent="out" type="HENV">
