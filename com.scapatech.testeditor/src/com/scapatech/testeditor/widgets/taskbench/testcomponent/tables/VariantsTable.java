@@ -1,7 +1,5 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Vector;
 
@@ -15,7 +13,6 @@ import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElem
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
@@ -211,36 +208,14 @@ public class VariantsTable extends TableAdapter
 	
 	public String getEncryptionBlockingMsg()
 	{
-		String msg = null;	// Returning null indicates that encryption is available
-		
-		if (section != null && section.getController() != null)
+		try
 		{
-			try
-			{
-				int ss = section.getController().getSecurityStatus();
-				
-				if (ss != 2)
-				{
-					try
-					{
-						InetAddress ia = InetAddress.getLocalHost();
-						msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
-					}
-					catch (UnknownHostException e)
-					{
-						msg = "Controller is locked.";
-					}
-				}
-			}
-			catch (ScapaJapiException e)
-			{
-				msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
-			}
+			return TestEditorPlugin.cryptBlock(section.getController(), element.getUsecase());
 		}
-		else
-			msg = super.getEncryptionBlockingMsg();
-		
-		return msg;
+		catch (Exception e)
+		{
+			return super.getEncryptionBlockingMsg();
+		}
 	}
 
 	public String scapaEncrypt(String plainText) throws TEMUseageException

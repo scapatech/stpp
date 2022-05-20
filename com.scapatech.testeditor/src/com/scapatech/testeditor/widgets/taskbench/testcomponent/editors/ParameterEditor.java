@@ -281,28 +281,29 @@ public class ParameterEditor extends ElementEditor
 					{
 						try
 						{
-							boolean modify = false;
+							boolean switchType = false; // Switch type between ENC or TEXT
+							boolean modifyVals = false;
 							boolean encrypt = true;
 							boolean cancelled = false;
 							
 							if (newType.equals(XMLHolder.SCAPA_ENC_TYPE))
 							{
-								modify = true;
+								switchType = true;
 								encrypt = true;
 							}
 							else if (((TEMParameter)element).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
 							{
-								modify = true;
+								switchType = true;
 								encrypt = false;
 							}
 							
-							if (modify)
+							if (switchType)
 							{
+								// We only offer to modify the variants if there actually are any (with non empty-string values).
+								
 								ArrayList variants = ((TEMParameter)element).getVariants();
 								ArrayList<String> vals = new ArrayList<String>();
 								String val;
-								
-								modify = false;	// We only offer to modify the variants if there actually are any (with non empty-string values). 
 								
 								for (int i=0; i<variants.size(); i++)
 								{
@@ -310,11 +311,11 @@ public class ParameterEditor extends ElementEditor
 									
 									vals.add(val);
 									
-									if (!modify && !val.equals(""))
-										modify = true;
+									if (!modifyVals && !val.equals(""))
+										modifyVals = true;
 								}
 
-								if (modify /*&& (modify = MessageDialog.openQuestion(getShell(), (encrypt?"En":"De") + "crypt Variants", "Press Yes to automatically " + (encrypt?"en":"de") + "crypt all child Variants as part of the Parameter's type-change."))*/)
+								if (modifyVals /*&& (modify = MessageDialog.openQuestion(getShell(), (encrypt?"En":"De") + "crypt Variants", "Press Yes to automatically " + (encrypt?"en":"de") + "crypt all child Variants as part of the Parameter's type-change."))*/)
 								{
 									switch (YesNoCancel.open(getShell(), (encrypt?"En":"De") + "crypt Parameter's Variants", "Press Yes to automatically " + (encrypt?"en":"de") + "crypt all child Variants as part of the Parameter's type-change.\n\nPressing No means the type-change will go ahead, but the Variant values will remain unchanged."))
 									{
@@ -333,12 +334,6 @@ public class ParameterEditor extends ElementEditor
 											for (int i=0; i<variants.size(); i++)
 												((TEMParameterChild)variants.get(i)).setValue(vals.get(i));
 											
-											if (table != null)
-											{
-												table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
-												table.getViewer().refresh();//configure();//.getViewer().refresh(true);
-											}
-
 											break;
 										
 										case 1:	// No
@@ -350,17 +345,19 @@ public class ParameterEditor extends ElementEditor
 											break;
 									}
 								}
-								else if (table != null)
-								{
-									table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
-									//table.getViewer().refresh();//configure();//.getViewer().refresh(true);
-								}
 							}
 
 							if (!cancelled)
 							{
 								((TEMParameter)element).setType(newType);
 								configureLengthWidgets(true);
+								
+								if (switchType && table != null)
+								{
+									table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
+									table.getViewer().refresh();
+								}
+
 								refreshTree(element);
 								markDirty();
 							}

@@ -1247,7 +1247,7 @@ public class SCController implements Runnable
 				if (iKey >= 0)
 					return encrypt ? getScapi().shIn(iKey, input) : getScapi().shOut(iKey, input);
 				else
-					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key #" + iKey + " not found");
+					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
 			}
 			catch (ScapaJapiException e)
 			{

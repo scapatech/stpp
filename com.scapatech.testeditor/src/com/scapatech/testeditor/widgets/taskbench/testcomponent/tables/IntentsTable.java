@@ -1,12 +1,9 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -23,7 +20,6 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMInte
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
 import com.scapatech.controller.testruntimemodel.XMLHolder;
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -34,7 +30,6 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareD
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
-import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 
 public class IntentsTable extends TableAdapter implements DeclareDisplayer
 {
@@ -345,36 +340,10 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 	
 	public String getEncryptionBlockingMsg()
 	{
-		String msg = null;	// Returning null indicates that encryption is available
-		
-		if (editor != null && editor.getScapaTreeSection() != null && editor.getScapaTreeSection().getController() != null)
-		{
-			try
-			{
-				int ss = editor.getScapaTreeSection().getController().getSecurityStatus();
-				
-				if (ss != 2)
-				{
-					try
-					{
-						InetAddress ia = InetAddress.getLocalHost();
-						msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
-					}
-					catch (UnknownHostException e)
-					{
-						msg = "Controller is locked.";
-					}
-				}
-			}
-			catch (ScapaJapiException e)
-			{
-				msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
-			}
-		}
+		if (editor != null && editor.getScapaTreeSection() != null)
+			return TestEditorPlugin.cryptBlock(editor.getScapaTreeSection().getController(), usecase);
 		else
-			msg = super.getEncryptionBlockingMsg();
-		
-		return msg;
+			return super.getEncryptionBlockingMsg();
 	}
 
 	public String scapaEncrypt(String plainText) throws TEMUseageException

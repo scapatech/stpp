@@ -574,6 +574,66 @@ public class TestEditorPlugin extends AbstractUIPlugin
 		}
 	}
     
+    public static String cryptBlock(ScapaJapiController cntrlr, TEMTestComponent usecase)
+    {
+		String msg = null;	// Returning null indicates that encryption is available
+		
+		if (usecase != null)
+		{
+			String key = usecase.getEncryptor();
+	
+			if (!Utilities.isBlank(key))
+			{
+				if (cntrlr != null)
+				{
+					try
+					{
+						int ss = cntrlr.getSecurityStatus();
+						
+						if (ss == 2)
+						{
+							try
+							{
+								cntrlr.getKeyDescription(key);
+							}
+							catch (ScapaJapiException e)
+							{
+								if (e.getType() == ScapaJapiException.ERRTYPE_USEAGE)
+									msg = "Component's Encryption Key not found on Controller";
+								else
+									msg = "Unexpected problem searching for Component's Encryption Key on Controller (" + e.getMessage() + ")";
+							}
+						}
+						else
+						{
+							try
+							{
+								InetAddress ia = InetAddress.getLocalHost();
+								msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
+							}
+							catch (UnknownHostException e)
+							{
+								msg = "Controller is locked.";
+							}
+						}
+					}
+					catch (ScapaJapiException e)
+					{
+						msg = "Unexpected problem querying Controller's security status (" + e.getMessage() + ")";
+					}
+				}
+				else
+					msg = "No Controller connection is available for this Component";
+			}
+			else
+				msg = "No Encryption Key is specified in this Component";
+		}
+		else
+			msg = "No Component specified";
+		
+		return msg;
+    }
+    
 	public static String crypt(String input, ScapaJapiController cntrlr, TEMTestComponent usecase, boolean encrypt) throws TEMUseageException
 	{
 		if (usecase != null)
