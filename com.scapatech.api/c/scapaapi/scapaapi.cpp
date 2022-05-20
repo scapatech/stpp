@@ -1363,17 +1363,17 @@ char* GetMethodName(unsigned short method)
 		case SCAPAAPI__SLEEP:
 			return "Sleep";
 		case SCAPAAPI__SHINI:
-			return "ShIni";
+			return "SecStartup";
 		case SCAPAAPI__SHFIN:
-			return "ShFin";
+			return "SecShutdown";
 		case SCAPAAPI__SHIN:
-			return "ShIn";
+			return "SecEnc";
 		case SCAPAAPI__SHOUT:
-			return "ShOut";
+			return "SecDec";
 		case SCAPAAPI__SHNEWKEY:
-			return "ShNewKey";
+			return "SecNew";
 		case SCAPAAPI__SHCACHEKEY:
-			return "ShCacheKey";
+			return "SecCache";
 
 		case SCAPAAPI__INT_TO_STRING:
 			return "IntegerToString";
