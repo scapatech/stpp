@@ -991,7 +991,7 @@ public class SCController implements Runnable
 					try
 					{
 						stmnt = enccon.createStatement();
-						stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + key + "','" + description + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
+						stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + key + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
 						stmnt.close();
 						
 						return digest;
@@ -1080,7 +1080,7 @@ public class SCController implements Runnable
 			{
 				int affectedRows = 0;
 				stmnt = enccon.createStatement();
-				affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + description + "' WHERE Id='" + key + "'");
+				affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + SCController.escapeSingleQuotes(description) + "' WHERE Id='" + key + "'");
 				stmnt.close();
 				
 				if (affectedRows == 0)
@@ -1142,6 +1142,77 @@ public class SCController implements Runnable
 					try{stmnt.close();}catch(Exception ignore){}
 				
 				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+	}
+
+	public String exportKey(InetAddress client, String key, String pwd) throws SCException
+	{
+		String failTitle = "Failed to export key '" + key + "'";
+		
+		if (enccon != null && unlckdClnts.contains(client))
+		{
+			String keyValue = getKeyValue(client, key);
+			
+			try
+			{
+				ScapaJapi scapi = getScapi();
+				
+				String keyKeyData = scapi.shNewKey(pwd);
+				String keyKeyDigest = Utilities.getDigest(keyKeyData);
+				int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
+				
+				return scapi.shIn(id, keyValue);
+			}
+			catch (Exception e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+	}
+
+	public String importKey(InetAddress client, String keyValue, String description, String pwd) throws SCException
+	{
+		String failTitle = "Failed to import key";
+		
+		if (enccon != null && unlckdClnts.contains(client))
+		{
+			Statement stmnt = null;
+		
+			try
+			{
+				ScapaJapi scapi = getScapi();
+				
+				String keyKeyData = scapi.shNewKey(pwd);
+				String keyKeyDigest = Utilities.getDigest(keyKeyData);
+				int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
+				
+				keyValue = scapi.shOut(id, keyValue);
+			}
+			catch (Exception e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
+			}
+			
+			try
+			{
+				String digest = Utilities.getDigest(keyValue);
+				long timestamp = System.currentTimeMillis();
+				
+				stmnt = enccon.createStatement();
+				stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + keyValue + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
+				stmnt.close();
+				
+				return digest;
+			}
+			catch (Exception e)
+			{
+				try{if (stmnt != null) stmnt.close();}catch(Exception ignore){}
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key storeage failed", e);
 			}
 		}
 		else
@@ -1422,15 +1493,6 @@ public class SCController implements Runnable
     	out.flush();
     }
     
-	public void writeFailure(String methodDesc, DataOutputStream out, int type, String failureMessage) throws IOException
-	{
-		failureMessage = failureMessage == null || failureMessage.trim().length() == 0 ? "No error message available" : failureMessage.trim();
-		
-		writeFailure(out, type, failureMessage);
-		
-		getLogger().error(methodDesc, failureMessage);
-	}
-
     public static void writeFailure(DataOutputStream out, int type, String failureMessage) throws IOException
 	{
 		failureMessage = failureMessage == null || failureMessage.trim().length() == 0 ? "No error message available" : failureMessage.trim();

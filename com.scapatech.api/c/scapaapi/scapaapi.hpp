@@ -151,8 +151,11 @@ const static unsigned short SC__GET_KEY_VALUE						= 2025;
 const static unsigned short SC__SET_KEY_DESCRIPTION					= 2026;
 const static unsigned short SC__GET_KEY_DESCRIPTION					= 2027;
 const static unsigned short SC__DELETE_KEY							= 2028;
-const static unsigned short SC__ENCRYPT								= 2029;
-const static unsigned short SC__DECRYPT								= 2030;
+const static unsigned short SC__EXPORT_KEY							= 2029;
+const static unsigned short SC__IMPORT_KEY							= 2030;
+const static unsigned short SC__ENCRYPT								= 2031;
+const static unsigned short SC__DECRYPT								= 2032;
+
 
 
 const static unsigned short SC__GET_CONNECTORS				= 2101;
@@ -1256,6 +1259,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define SECURITY_STATUS_DESC					("SecurityStatus")
 #define KEY_DESC								("Key")
 #define KEYS_DESC								("Keys")
+#define KEY_DATA_DESC							("KeyData")
 
 int NewID();
 

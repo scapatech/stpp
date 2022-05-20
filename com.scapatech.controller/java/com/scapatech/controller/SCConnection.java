@@ -7,10 +7,8 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -218,6 +216,14 @@ public class SCConnection implements Runnable
 	        				controller.deleteKey(socket.getInetAddress(), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
+	        				
+	        			case SCProtocol.SC__EXPORT_KEY:
+	        				SCController.returnString(out, controller.exportKey(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in)));
+	        				break;
+
+	        			case SCProtocol.SC__IMPORT_KEY:
+	        				SCController.returnString(out, controller.importKey(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), SCController.receiveString(in)));
+	        				break;
 
 	        			case SCProtocol.SC__ENCRYPT:
 	        				SCController.returnString(out, controller.crypt(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), true));
@@ -275,7 +281,7 @@ public class SCConnection implements Runnable
     	    	
     	    	try
     	    	{
-    	   			controller.writeFailure(methodDesc, out, e.getType(), methodDesc + " Failed - " + e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
+    	   			SCController.writeFailure(out, e.getType(), methodDesc + " Failed - " + e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
     	    	}
 	    		catch (IOException ioe)
 	    		{

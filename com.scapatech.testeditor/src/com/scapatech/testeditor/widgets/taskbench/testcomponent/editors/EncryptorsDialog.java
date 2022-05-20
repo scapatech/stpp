@@ -1,5 +1,6 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.editors;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -17,6 +18,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
@@ -29,6 +31,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.ui.ScapaUIPlugin;
 import com.scapatech.ui.widgets.dialogs.PersistedBoundsDialog;
+import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.ScapaBoost;
@@ -43,10 +46,12 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	static final String ADD_KEY_TOOLTIP 	= "Create a new Encryption Key and add it to the Controller's collection.";
 	static final String EDIT_KEY_TOOLTIP 	= "Edit the currently selected Encryption Key's description.";
 	static final String REMOVE_KEY_TOOLTIP 	= "Delete the currently selected Encryption Key(s) from the Controller's collection.";
+	static final String IMPORT_KEY_TOOLTIP	= "Import an Encryption Key from file and add it to the Controller's collection.";
+	static final String EXPORT_KEY_TOOLTIP	= "Export the currently selected Encryption Key to file.";
 
 	ScapaJapiController cntrlr;
 	KeysTable keysTable;
-	ToolItem addKeyItem, editKeyItem, removeKeyItem;
+	ToolItem addKeyItem, editKeyItem, importKeyItem, exportKeyItem, removeKeyItem;
 	Text selectedText;
 	
 	String initSel = null;
@@ -98,6 +103,16 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 	    editKeyItem.addSelectionListener(this);
 	    editKeyItem.setToolTipText(EDIT_KEY_TOOLTIP);
 
+	    importKeyItem = new ToolItem(toolbar, SWT.PUSH);
+	    importKeyItem.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_IMPORT));
+	    importKeyItem.addSelectionListener(this);
+	    importKeyItem.setToolTipText(IMPORT_KEY_TOOLTIP);
+
+	    exportKeyItem = new ToolItem(toolbar, SWT.PUSH);
+	    exportKeyItem.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_EXPORT));
+	    exportKeyItem.addSelectionListener(this);
+	    exportKeyItem.setToolTipText(EXPORT_KEY_TOOLTIP);
+
 	    removeKeyItem = new ToolItem(toolbar, SWT.PUSH);
 	    removeKeyItem.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_REMOVE));
 	    removeKeyItem.addSelectionListener(this);
@@ -128,6 +143,10 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 			addKey();
 		else if (e.getSource() == editKeyItem)
 			editKey();
+		else if (e.getSource() == importKeyItem)
+			importKey();
+		else if (e.getSource() == exportKeyItem)
+			exportKey();
 		else if (e.getSource() == removeKeyItem)
 			removeKey();
 	}
@@ -151,6 +170,7 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 		if (getButton(IDialogConstants.OK_ID) != null)
 			getButton(IDialogConstants.OK_ID).setEnabled(selectionAvailable);
 		editKeyItem.setEnabled(selectionAvailable && !noneSelected);
+		exportKeyItem.setEnabled(selectionAvailable && !noneSelected);
 		removeKeyItem.setEnabled(selectionAvailable && !noneSelected);
 	}
 	
@@ -169,6 +189,8 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 					cntrlr.createKey(dialog.getValue());
 				
 					keysTable.refresh();
+					keysTable.getTableViewer().getTable().select(keysTable.getTableViewer().getTable().getItemCount() - 1);
+					keySelected();
 				}
 			}
 			catch (ScapaJapiException e)
@@ -190,14 +212,98 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 				
 				if (dialog.getReturnCode() == InputDialog.OK)
 				{
+					int selectionIndex = keysTable.getTableViewer().getTable().getSelectionIndex();
+					
 					cntrlr.setKeyDescription(getKeyId(selected), dialog.getValue());
 				
 					keysTable.refresh();
+					keysTable.getTableViewer().getTable().select(selectionIndex);
+					keySelected();
 				}
 			}
 			catch (ScapaJapiException e)
 			{
 				MessageDialog.openError(getShell(), title + " Failed", e.getMessage());
+			}
+		}
+	}
+	
+	private void importKey()
+	{
+		if (cntrlr != null)
+		{
+			String title = "Import Encryption Key";
+			
+			FileDialog fileDialog = new FileDialog(getShell(), SWT.OPEN);
+			fileDialog.setText(title);
+			fileDialog.setFilterExtensions(new String [] {"*.key"});
+
+			String file = fileDialog.open();
+			
+			if (file != null)
+			{
+				String info = "Please enter the password for this encryption key file;\nthe one created when it was exported from it's Scapa Controller.";
+				PwdDialog pwdDialog = new PwdDialog(getShell(), title, info, "Key-File Password", false);
+				pwdDialog.open();
+	
+				if (pwdDialog.getReturnCode() == InputDialog.OK)
+				{
+					InputDialog descDialog = new InputDialog(getShell(), title, ScapaUIPlugin.getString("Key Description"), "", null);
+					descDialog.open();
+					
+					if (descDialog.getReturnCode() == InputDialog.OK)
+					{
+						try
+						{
+							cntrlr.importKey(Utilities.readFile(new File(file)).toString(), descDialog.getValue(), pwdDialog.getPwd());
+							
+							keysTable.refresh();
+							keysTable.getTableViewer().getTable().select(keysTable.getTableViewer().getTable().getItemCount() - 1);
+							keySelected();
+						}
+						catch (Exception ex)
+						{
+							MessageDialog.openError(getShell(), title, "Key import failed.\n\n" + ex.getMessage());
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void exportKey()
+	{
+		if (cntrlr != null && !Utilities.isBlank(selected))
+		{
+			String title = "Export Encryption Key";
+			
+			String info = "Create a secure password to encrypt the exported key.\nThe password will be specific to the exported key file,\nand will be required to import it into another Scapa Controller.";
+			
+			PwdDialog pwdDialog = new PwdDialog(getShell(), title, info, "Key-File Password", true);
+			pwdDialog.open();
+
+			if (pwdDialog.getReturnCode() == InputDialog.OK)
+			{
+				FileDialog fileDialog = new FileDialog(getShell(), SWT.SAVE);
+				fileDialog.setText(title);
+				fileDialog.setFilterExtensions(new String [] {"*.key"});
+
+				String file = fileDialog.open();
+				
+				if (file != null)
+				{
+					if (!(new File(file).exists()) || MessageDialog.openConfirm(getShell(), title, "File: '" + file + "' already exists.\n\nOverwrite existing file?"))
+						try
+						{
+							Utilities.stringToFile(file, cntrlr.exportKey(getKeyId(selected), pwdDialog.getPwd()));
+							
+							MessageDialog.openInformation(getShell(), title, "Encryption Key successfully exported to file\n'" + file + "'");
+						}
+						catch (Throwable t)
+						{
+							MessageDialog.openError(getShell(), title, "Key export failed.\n\n" + t.getMessage());
+						}
+				}
 			}
 		}
 	}
@@ -211,9 +317,21 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 			{
 				if (MessageDialog.openConfirm(getShell(), title, "Are you sure you want to delete the selected Encryption Key"))
 				{
+					int selectedIndex = keysTable.getTableViewer().getTable().getSelectionIndex();
+					
 					cntrlr.deleteKey(getKeyId(selected));
 					
 					keysTable.refresh();
+					
+					int maxIndex = keysTable.getTableViewer().getTable().getItemCount() - 1;
+					
+					if (maxIndex >= 0)
+					{
+						selectedIndex = selectedIndex > maxIndex ? maxIndex : selectedIndex;
+						
+						keysTable.getTableViewer().getTable().select(selectedIndex);
+						keySelected();
+					}
 				}
 			}
 			catch (ScapaJapiException e)
@@ -239,7 +357,7 @@ public class EncryptorsDialog extends PersistedBoundsDialog implements Selection
 		public TreebleColumn[] getColumns()
 		{
 			return new TreebleColumn []{
-			    	new TreebleColumn(TestEditorPlugin.getString("KEY"), TreebleColumn.EXPAND_NONE, true),
+			    	new TreebleColumn(TestEditorPlugin.getString("KEY_ID"), TreebleColumn.EXPAND_NONE, true),
 			    	new TreebleColumn(TestEditorPlugin.getString("CREATED"), TreebleColumn.EXPAND_NONE, true),
 			    	new TreebleColumn(TestEditorPlugin.getString("DESCRIPTION"), TreebleColumn.EXPAND_AUTO, false)
 			    };

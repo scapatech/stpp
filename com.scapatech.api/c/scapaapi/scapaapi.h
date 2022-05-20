@@ -104,6 +104,12 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerDeleteKey(int id, char* key, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int ControllerExportKey(int id, char* key, char* pwd, char* keyData, unsigned int* keyDataCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerExportKey(int id, char* key, char* pwd, char* keyData, unsigned int* keyDataCapacity, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerImportKey(int id, char* keyData, char* desc, char* pwd, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerImportKey(int id, char* keyData, char* desc, char* pwd, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
+
 	__declspec(dllimport) int ControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen);
 

@@ -281,6 +281,34 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__DELETE_KEY, "Z", KEY_DESC, jKey);
 }
 
+// ControllerExportKey
+extern "C" __declspec(dllexport) int __cdecl ControllerExportKey(int id, char* key, char* pwd, char* keyData, unsigned int* keyDataCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__EXPORT_KEY, KEY_DATA_DESC, keyData, keyDataCapacity, "ZZ", KEY_DESC, key, SECRET_DESC, pwd);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerExportKey(int id, char* key, char* pwd, char* keyData, unsigned int* keyDataCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerExportKey(id, key, pwd, keyData, keyDataCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerExportKey(JNIEnv* env, jobject caller, jstring jKey, jstring jPwd)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__EXPORT_KEY, KEY_DATA_DESC, 1024, "ZZ", KEY_DESC, jKey, SECRET_DESC, jPwd);
+}
+
+// ControllerImportKey
+extern "C" __declspec(dllexport) int __cdecl ControllerImportKey(int id, char* keyData, char* desc, char* pwd, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen)
+{
+	return StringTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__IMPORT_KEY, KEY_DESC, key, keyCapacity, "ZZZ", KEY_DATA_DESC, key, DESC_DESC, desc, SECRET_DESC, pwd);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerImportKey(int id, char* keyData, char* desc, char* pwd, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen)
+{
+	return ControllerImportKey(id, keyData, desc, pwd, key, keyCapacity, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerImportKey(JNIEnv* env, jobject caller, jstring jKeyData, jstring jDesc, jstring jPwd)
+{
+	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__IMPORT_KEY, KEY_DESC, 48, "ZZZ", KEY_DATA_DESC, jKeyData, DESC_DESC, jDesc, SECRET_DESC, jPwd);
+}
+
 // ControllerEncrypt
 extern "C" __declspec(dllexport) int __cdecl ControllerEncrypt(int id, char* key, char* plainText, char* encrypted, unsigned int* encryptedCapacity, int* errId, int* errMsgLen)
 {

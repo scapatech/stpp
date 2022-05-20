@@ -30,8 +30,6 @@ public class ConfigureSecurityAction extends ControllersTreeAction
 				ScapaJapiController cntrlr= controller.getScapaJapiController();
 				int secSts = cntrlr.getSecurityStatus();
 				
-				//InetAddress ia = InetAddress.getLocalHost();
-				
 				title = "Unlock Controller";
 				
 				while ((secSts = cntrlr.getSecurityStatus()) != 2)
@@ -48,8 +46,6 @@ public class ConfigureSecurityAction extends ControllersTreeAction
 							cntrlr.unlock(pwdDialog.getPwd());
 							
 							getControllersView().refreshActions();
-							
-							//MessageDialog.openInformation(controllersTree.getShell(), title, "Controller is now 'unlocked' (Cryptography is ENABLED)\nfor this host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ")");
 						}
 						catch (ScapaJapiException ex)
 						{

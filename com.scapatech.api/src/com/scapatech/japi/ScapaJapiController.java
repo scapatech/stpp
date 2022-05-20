@@ -201,6 +201,18 @@ public class ScapaJapiController
 		return jniControllerDecrypt(key, encrypted); 
 	}
 	private native String jniControllerDecrypt(String key, String encrypted) throws ScapaJapiException;
+	
+	public String exportKey(String key, String pwd) throws ScapaJapiException
+	{
+		return jniControllerExportKey(key, pwd);
+	}
+	private native String jniControllerExportKey(String key, String pwd) throws ScapaJapiException;
+
+	public String importKey(String key, String description, String pwd) throws ScapaJapiException
+	{
+		return jniControllerImportKey(key, description, pwd);
+	}
+	private native String jniControllerImportKey(String key, String description, String pwd) throws ScapaJapiException;
 
 	public String [] getConnectors() throws ScapaJapiException
 	{

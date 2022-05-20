@@ -3,11 +3,8 @@ package com.scapatech.testeditor.widgets.controllers.actions;
 import java.net.InetAddress;
 import java.util.Map;
 
-import org.eclipse.core.commands.ExecutionEvent;
-import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.menus.UIElement;
 
 import com.scapatech.japi.ScapaJapiController;

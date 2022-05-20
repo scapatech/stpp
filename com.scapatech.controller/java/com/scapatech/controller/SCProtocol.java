@@ -65,8 +65,10 @@ public class SCProtocol
 	public static final short SC__SET_KEY_DESCRIPTION					= 2026;
 	public static final short SC__GET_KEY_DESCRIPTION					= 2027;
 	public static final short SC__DELETE_KEY							= 2028;
-	public static final short SC__ENCRYPT								= 2029;
-	public static final short SC__DECRYPT								= 2030;
+	public static final short SC__EXPORT_KEY							= 2029;
+	public static final short SC__IMPORT_KEY							= 2030;
+	public static final short SC__ENCRYPT								= 2031;
+	public static final short SC__DECRYPT								= 2032;
 	
 	
 	public static final short SC__GET_CONNECTORS			= 2101;

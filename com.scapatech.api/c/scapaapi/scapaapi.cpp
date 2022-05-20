@@ -1521,6 +1521,10 @@ char* GetMethodName(unsigned short method)
 			return "ControllerGetKeyDescription";
 		case SC__DELETE_KEY:
 			return "ControllerDeleteKey";
+		case SC__EXPORT_KEY:
+			return "ControllerExportKey";
+		case SC__IMPORT_KEY:
+			return "ControllerImportKey";
 		case SC__ENCRYPT:
 			return "ControllerEncrypt";
 		case SC__DECRYPT:
