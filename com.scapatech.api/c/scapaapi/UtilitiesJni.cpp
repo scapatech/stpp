@@ -3,41 +3,34 @@
 char* GetInstanceClassName(JNIEnv* env, jobject obj)
 {
 	char* result = NULL;
-
+	jthrowable exc = NULL;
 	jclass clazz = env->GetObjectClass(obj);
-	jthrowable exc = env->ExceptionOccurred();
 
-	if (!exc && clazz)
+	if (!(exc = env->ExceptionOccurred()) && clazz)
 	{
 		jmethodID mid = env->GetMethodID(clazz, "getClass", "()Ljava/lang/Class;");
-		exc = env->ExceptionOccurred();
 
-		if (!exc && mid)
+		if (!(exc = env->ExceptionOccurred()) && mid)
 		{
 			jobject clsObj = env->CallObjectMethod(obj, mid);
-			exc = env->ExceptionOccurred();
 
-			if (!exc && clsObj)
+			if (!(exc = env->ExceptionOccurred()) && clsObj)
 			{
 				clazz = env->GetObjectClass(clsObj);
-				exc = env->ExceptionOccurred();
 
-				if (!exc && clazz)
+				if (!(exc = env->ExceptionOccurred()) && clazz)
 				{
 					mid = env->GetMethodID(clazz, "getName", "()Ljava/lang/String;");
-					exc = env->ExceptionOccurred();
 
-					if (!exc && mid)
+					if (!(exc = env->ExceptionOccurred()) && mid)
 					{
 						jstring jName = (jstring)env->CallObjectMethod(clsObj, mid);
-						exc = env->ExceptionOccurred();
 
-						if (!exc && jName)
+						if (!(exc = env->ExceptionOccurred()) && jName)
 						{
 							char* name = (char*)env->GetStringUTFChars(jName, 0);
-							exc = env->ExceptionOccurred();
 
-							if (!exc && name)
+							if (!(exc = env->ExceptionOccurred()) && name)
 							{
 								result = (char*)malloc(sizeof(char) * (strlen(name) + 1));
 								sprintf(result, "%s\0", name);
@@ -69,21 +62,18 @@ char* GetInstanceClassName(JNIEnv* env, jobject obj)
 char* GetStaticClassName(JNIEnv* env, jobject jobj)
 {
 	char* result = NULL;
-
+	jthrowable exc = NULL;
 	jclass clazz = env->GetObjectClass(jobj);
-	jthrowable exc = env->ExceptionOccurred();
 
-	if (!exc && clazz)
+	if (!(exc = env->ExceptionOccurred()) && clazz)
 	{
 		jmethodID getName = env->GetMethodID (clazz, "getName", "()Ljava/lang/String;");
-		exc = env->ExceptionOccurred();
 
-		if (!exc && getName)
+		if (!(exc = env->ExceptionOccurred()) && getName)
 		{
 			jstring jName = (jstring)env->CallObjectMethod(jobj, getName);
-			exc = env->ExceptionOccurred();
 
-			if (!exc && jName)
+			if (!(exc = env->ExceptionOccurred()) && jName)
 			{
 				char* name = (char*)env->GetStringUTFChars(jName, 0);
 
@@ -113,21 +103,18 @@ char* GetStaticClassName(JNIEnv* env, jobject jobj)
 char* GetThrowableToString(JNIEnv* env, jthrowable throwable)
 {
 	char* result = NULL;
-
+	jthrowable exc = NULL;
 	jclass clazz = env->FindClass("java/lang/Throwable");
-	jthrowable exc = env->ExceptionOccurred();
 
-	if (!exc && clazz)
+	if (!(exc = env->ExceptionOccurred()) && clazz)
 	{
 		jmethodID toString = env->GetMethodID(clazz, "toString", "()Ljava/lang/String;");
-		exc = env->ExceptionOccurred();
 
-		if (!exc && toString)
+		if (!(exc = env->ExceptionOccurred()) && toString)
 		{
 			jstring js = (jstring)env->CallObjectMethod(throwable, toString);
-			exc = env->ExceptionOccurred();
 
-			if (!exc && js)
+			if (!(exc = env->ExceptionOccurred()) && js)
 			{
 				char* str = (char*)env->GetStringUTFChars(js, 0);
 
@@ -184,7 +171,7 @@ int GetIntFromJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 	int result = FAILURE;
 	char signature [] = "()I";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + 16));
 	
 	sprintf(myMethodDesc, "%s - %s()\0", methodDesc, javaMethodName);
@@ -192,14 +179,12 @@ int GetIntFromJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 	*value = 0;
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		*value = env->CallIntMethod(object, mid);
-		exc = env->ExceptionOccurred();
 		
-		if (!exc)
+		if (!(exc = env->ExceptionOccurred()))
 			result = SUCCESS;
 		else
 			result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
@@ -217,20 +202,18 @@ int SetIntOnJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env, j
 	int result = FAILURE;
 	char signature[] = "(I)V";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + 32));
 
 	sprintf(myMethodDesc, "%s - %s(%d)\0", methodDesc, javaMethodName, value);
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		env->CallVoidMethod(object, mid, value);
-		exc = env->ExceptionOccurred();
 
-		if (!exc)
+		if (!(exc = env->ExceptionOccurred()))
 			result = SUCCESS;
 		else
 			result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
@@ -248,20 +231,18 @@ int SetFloatOnJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 	int result = FAILURE;
 	char signature[] = "(F)V";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + 32));
 
 	sprintf(myMethodDesc, "%s - %s(%f)\0", methodDesc, javaMethodName, value);
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		env->CallVoidMethod(object, mid, value);
-		exc = env->ExceptionOccurred();
 
-		if (!exc)
+		if (!(exc = env->ExceptionOccurred()))
 			result = SUCCESS;
 		else
 			result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
@@ -279,41 +260,19 @@ int GetStringFromJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* e
 	int result = FAILURE;
 	char signature [] = "()Ljava/lang/String;";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + 16));
 	
 	sprintf(myMethodDesc, "%s - %s()\0", methodDesc, javaMethodName);
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		jstring jValue = (jstring)env->CallObjectMethod(object, mid);
-		exc = env->ExceptionOccurred();
 
-		if (!exc && jValue)
-		{
+		if (!(exc = env->ExceptionOccurred()) && jValue)
 			result = Java2NativeString(errId, errMsgLen, myMethodDesc, env, jValue, value);
-
-			/*
-			char* tmpVal = (char*)env->GetStringUTFChars(jValue, 0);
-			exc = env->ExceptionOccurred();
-
-			if (!exc && tmpVal)
-			{
-				*value = (char*)realloc(*value, sizeof(char) * (strlen(tmpVal) + 1));
-				
-				sprintf(*value, "%s\0", tmpVal);
-
-				env->ReleaseStringUTFChars(jValue, tmpVal);
-
-				result = SUCCESS;
-			}
-			else
-				result = LogExceptionJNIFunction(errId, errMsgLen, myMethodDesc, env, "GetStringUTFChars", exc);
-			*/
-		}
 		else
 			result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
 	}
@@ -331,25 +290,22 @@ int SetStringOnJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env
 	int result = FAILURE;
 	char signature[] = "(Ljava/lang/String;)V";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + strlen(value) + 16));
 
 	sprintf(myMethodDesc, "%s - %s(\"%s\")\0", methodDesc, javaMethodName, value);
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		jstring jValue = env->NewStringUTF(value);
-		exc = env->ExceptionOccurred();
 
-		if (!exc)
+		if (!(exc = env->ExceptionOccurred()))
 		{
 			env->CallVoidMethod(object, mid, jValue);
-			exc = env->ExceptionOccurred();
 
-			if (!exc)
+			if (!(exc = env->ExceptionOccurred()))
 				result = SUCCESS;
 			else
 				result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
@@ -370,7 +326,7 @@ int GetLongFromJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env
 	int result = FAILURE;
 	char signature[] = "()J";
 	jmethodID mid;
-	jthrowable exc;
+	jthrowable exc = NULL;
 	char* myMethodDesc = (char*)malloc(sizeof(char) * (strlen(methodDesc) + strlen(javaMethodName) + 16));
 
 	sprintf(myMethodDesc, "%s - %s()\0", methodDesc, javaMethodName);
@@ -378,14 +334,12 @@ int GetLongFromJObject(int* errId, int* errMsgLen, char* methodDesc, JNIEnv* env
 	*value = 0;
 
 	mid = env->GetMethodID(env->GetObjectClass(object), javaMethodName, signature);
-	exc = env->ExceptionOccurred();
 
-	if (!exc && mid)
+	if (!(exc = env->ExceptionOccurred()) && mid)
 	{
 		*value = env->CallLongMethod(object, mid);
-		exc = env->ExceptionOccurred();
 
-		if (!exc)
+		if (!(exc = env->ExceptionOccurred()))
 			result = SUCCESS;
 		else
 			result = LogExceptionCallMethod(errId, errMsgLen, myMethodDesc, env, object, javaMethodName, signature, exc);
@@ -500,12 +454,12 @@ int LogExceptionJNIFunction(int* errId, int* errMsgLen, char* methodDesc, JNIEnv
 
 		throwableString = GetThrowableToString(env, exc);
 
-		result = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Unexpected exception on calling Jni function:[%s] - Exception:[%s]", function, throwableString);
+		result = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Unexpected exception on calling JNI function:[%s] - Exception:[%s]", function, throwableString);
 
 		free(throwableString);
 	}
 	else
-		result = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Unexpected problem on calling Jni function:[%s] - No exception thrown, but result is null", function);
+		result = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Unexpected problem on calling JNI function:[%s] - No exception thrown, but result is null", function);
 
 	return result;
 }
@@ -514,13 +468,15 @@ void ThrowException(char* methodDesc, JNIEnv* env, int errType, int errId, int e
 {
 	if (errType)
 	{
-		int tmp1, tmp2;
+		int tmpErrId = 0;
+		int tmpErrMsgLen = 0;
 		unsigned int capacity = errMsgLen + 1;
 
 		jclass scapaJAPIExceptionClass;
 		jmethodID constructor;
 		jobject scapaJAPIException;
-		jstring jMsg;
+		
+		jthrowable exc = NULL;
 
 		char* msg = (char*)malloc(sizeof(char) * (capacity));
 
@@ -529,18 +485,36 @@ void ThrowException(char* methodDesc, JNIEnv* env, int errType, int errId, int e
 		GetErrorMessageImpl(methodDesc, errId, msg, &capacity);
 
 		scapaJAPIExceptionClass = env->FindClass("com/scapatech/japi/ScapaJapiException");
-
-		constructor = env->GetMethodID(scapaJAPIExceptionClass, "<init>", "(ILjava/lang/String;)V");
-
-		jMsg = env->NewStringUTF(msg);
-
-		scapaJAPIException = env->NewObject(scapaJAPIExceptionClass, constructor, errType, jMsg);
-
-		if (scapaJAPIException)
+		
+		if (!(exc = env->ExceptionOccurred()) && scapaJAPIExceptionClass)
 		{
-			env->Throw((jthrowable)scapaJAPIException);
+			constructor = env->GetMethodID(scapaJAPIExceptionClass, "<init>", "(ILjava/lang/String;)V");
 
-			logger->Log(NULL, LOG_DEBUG, 0, 0, &tmp1, &tmp2, methodDesc, "Threw ScapaJapiException (Type:%d, Message:\"%s\")", errType, msg);
+			if (!(exc = env->ExceptionOccurred()) && constructor)
+			{
+				jstring jMsg = env->NewStringUTF(msg);
+
+				if (!(exc = env->ExceptionOccurred()) && jMsg)
+				{
+					scapaJAPIException = env->NewObject(scapaJAPIExceptionClass, constructor, errType, jMsg);
+
+					if (!(exc = env->ExceptionOccurred()) && scapaJAPIException)
+					{
+						env->Throw((jthrowable)scapaJAPIException);
+
+						logger->Log(NULL, LOG_DEBUG, 0, 0, &tmpErrId, &tmpErrMsgLen, methodDesc, "Threw ScapaJapiException (Type:%d, Message:\"%s\")", errType, msg);
+					}
+
+					if (!exc)
+						env->DeleteLocalRef(jMsg);
+				}
+			}
+		}
+
+		if (exc)
+		{
+			env->ExceptionDescribe();
+			env->ExceptionClear();
 		}
 
 		free(msg);
@@ -592,39 +566,45 @@ int Java2NativeString(int *errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 
 	if (j)
 	{
+		jthrowable exc = NULL;
 		jclass stringClass = env->GetObjectClass(j);
-		jthrowable exc = env->ExceptionOccurred();
 
-		if (!exc && stringClass)
+		if (!(exc = env->ExceptionOccurred()) && stringClass)
 		{
 			jmethodID getBytesMethod = env->GetMethodID(stringClass, "getBytes", "(Ljava/lang/String;)[B");
-			exc = env->ExceptionOccurred();
 
-			if (!exc && getBytesMethod)
+			if (!(exc = env->ExceptionOccurred()) && getBytesMethod)
 			{
 				jstring charsetName = env->NewStringUTF("UTF-8");
-				jbyteArray stringJBytes = (jbyteArray)env->CallObjectMethod(j, getBytesMethod, charsetName);
-				exc = env->ExceptionOccurred();
 
-				if (!exc && stringJBytes)
+				if (!(exc = env->ExceptionOccurred()) && charsetName)
 				{
-					jsize length = env->GetArrayLength(stringJBytes);
-					jbyte* pBytes = env->GetByteArrayElements(stringJBytes, NULL);
-					exc = env->ExceptionOccurred();
+					jbyteArray stringJBytes = (jbyteArray)env->CallObjectMethod(j, getBytesMethod, charsetName);
 
-					if (!exc && pBytes)
+					if (!(exc = env->ExceptionOccurred()) && stringJBytes)
 					{
-						*pn = (char*)realloc(*pn, sizeof(char) * (length + 1));
-						memset(*pn, '\0', length + 1);
+						jsize length = env->GetArrayLength(stringJBytes);
 
-						for (int i = 0; i < length; i++)
-							sprintf(*pn + (sizeof(char) * i), "%c", pBytes[i]);
+						if (!(exc = env->ExceptionOccurred()))
+						{
+							jbyte* pBytes = env->GetByteArrayElements(stringJBytes, NULL);
 
-						env->ReleaseByteArrayElements(stringJBytes, pBytes, JNI_ABORT);
+							if (!(exc = env->ExceptionOccurred()) && pBytes)
+							{
+								*pn = (char*)realloc(*pn, sizeof(char) * (length + 1));
+								memset(*pn, '\0', length + 1);
+
+								for (int i = 0; i < length; i++)
+									sprintf(*pn + (sizeof(char) * i), "%c", pBytes[i]);
+
+								env->ReleaseByteArrayElements(stringJBytes, pBytes, JNI_ABORT);
+							}
+						}
 					}
-				}
 
-				env->DeleteLocalRef(charsetName);
+					if (!exc)
+						env->DeleteLocalRef(charsetName);
+				}
 			}
 		}
 
@@ -641,36 +621,31 @@ int Native2JavaString(int *errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 
 	if (n)
 	{
+		jthrowable exc = NULL;
 		int len = strlen(n);
-
 		jbyteArray bArray = env->NewByteArray(len);
 
-		if (bArray)
+		if (!(exc = env->ExceptionOccurred()) && bArray)
 		{
 			env->SetByteArrayRegion(bArray, 0, len, (const jbyte *)n);
-			jthrowable exc = env->ExceptionOccurred();
 
-			if (!exc)
+			if (!(exc = env->ExceptionOccurred()))
 			{
 				jclass stringClass = env->FindClass("java/lang/String");
-				exc = env->ExceptionOccurred();
 
-				if (!exc && stringClass)
+				if (!(exc = env->ExceptionOccurred()) && stringClass)
 				{
 					jmethodID stringConstructor = env->GetMethodID(stringClass, "<init>", "([BLjava/lang/String;)V");
-					exc = env->ExceptionOccurred();
 
-					if (!exc && stringClass)
+					if (!(exc = env->ExceptionOccurred()) && stringClass)
 					{
 						jstring charsetName = env->NewStringUTF("UTF-8");
-						exc = env->ExceptionOccurred();
 
-						if (!exc && charsetName)
+						if (!(exc = env->ExceptionOccurred()) && charsetName)
 						{
 							*pj = (jstring)env->NewObject(stringClass, stringConstructor, bArray, charsetName);
-							exc = env->ExceptionOccurred();
 
-							if (!exc)
+							if (!(exc = env->ExceptionOccurred()))
 								env->DeleteLocalRef(charsetName);
 						}
 					}
@@ -679,6 +654,8 @@ int Native2JavaString(int *errId, int* errMsgLen, char* methodDesc, JNIEnv* env,
 
 			if (exc)
 				result = LogExceptionJNIFunction(errId, errMsgLen, methodDesc, env, "Scapa_Native2JavaString", exc);
+			
+			env->DeleteLocalRef(bArray);
 		}
 	}
 

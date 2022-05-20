@@ -449,7 +449,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewK
 	char* sec = NULL;
 	unsigned int keyCap = 1024;
 	char* key = (char*)malloc(keyCap);
-	jstring jK;
+	jstring jK = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHNEWKEY, "");
 
@@ -566,7 +566,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(J
 	int errId = 0;
 	int errMsgLen = 0;
 	char* pl = NULL;
-	jstring jEn;
+	jstring jEn = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN, "");
 
@@ -722,7 +722,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(
 	int errId = 0;
 	int errMsgLen = 0;
 	char* en = NULL;
-	jstring jPl;
+	jstring jPl = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT, "");
 

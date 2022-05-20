@@ -581,7 +581,7 @@ char* Logger::GetNTStatusMsg(ULONG ntStatus)
 {
 	char* msg = NULL;
 
-	LPTSTR lpMsgBuf;
+	LPTSTR lpMsgBuf = NULL;
 	size_t sysErrMsgLen = 0;
 
 	if (ntdlllib && (sysErrMsgLen = FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_FROM_HMODULE, ntdlllib, ntStatus, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&lpMsgBuf, 0, NULL)) > 0)

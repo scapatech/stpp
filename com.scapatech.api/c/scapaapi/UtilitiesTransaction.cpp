@@ -555,7 +555,7 @@ int StringTransaction(ScapaAPIClient* client, int* errId, int* errMsgLen, char *
 jstring JStringTransaction(JNIEnv* env, jobject caller, char *methodDesc, short objectType, short functionId, char* resultDesc, unsigned int initialCapacity, char* fmt, ...)
 {
 	int rtn = FAILURE;
-	jstring jResultString;
+	jstring jResultString = NULL;
 	int objectId = 0;
 	int errId = 0;
 	int errMsgLen = 0;

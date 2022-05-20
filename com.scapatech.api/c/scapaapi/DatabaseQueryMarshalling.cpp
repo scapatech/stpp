@@ -515,7 +515,7 @@ int	GetDatabaseQueryResultColumnName(ScapaAPIClient* client, int* errId, int* er
 jstring JGetDatabaseQueryResultColumnName(JNIEnv* env, jobject caller, char *methodDesc, int columnIndex)
 {
 	int rtn = FAILURE;
-	jstring jColumnName;
+	jstring jColumnName = NULL;
 	int errId = 0;
 	int errMsgLen = 0;
 	int queryID = 0;
@@ -594,7 +594,7 @@ int	GetDatabaseQueryResultCellValue(ScapaAPIClient* client, int* errId, int* err
 jstring JGetDatabaseQueryResultCellValue(JNIEnv* env, jobject caller, char *methodDesc, int rowIndex, int columnIndex)
 {
 	int rtn = FAILURE;
-	jstring jCellValue;
+	jstring jCellValue = NULL;
 	int errId = 0;
 	int errMsgLen = 0;
 	int queryID = 0;
@@ -672,7 +672,7 @@ int	GetDatabaseQueryResultCellValueWithDefault(ScapaAPIClient* client, int* errI
 jstring JGetDatabaseQueryResultCellValueWithDefault(JNIEnv* env, jobject caller, char *methodDesc, int rowIndex, int columnIndex, int indexOutOfBoundsTolerance, jstring jDefaultValue)
 {
 	int rtn = FAILURE;
-	jstring jCellValue;
+	jstring jCellValue = NULL;
 	int errId = 0;
 	int errMsgLen = 0;
 	int queryID = 0;
@@ -756,7 +756,7 @@ int	GetDatabaseQueryResultFormatted(ScapaAPIClient* client, int* errId, int* err
 jstring JGetDatabaseQueryResultFormatted(JNIEnv* env, jobject caller, char *methodDesc, jstring jFormat)
 {
 	int rtn = FAILURE;
-	jstring jResultSet;
+	jstring jResultSet = NULL;
 	int errId = 0;
 	int errMsgLen = 0;
 	int queryID = 0;

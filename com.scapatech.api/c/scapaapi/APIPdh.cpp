@@ -53,7 +53,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiDataCollec
 	int errMsgLen = 0;
 	char* myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, NULL, NULL, PDH__BROWSE, "");
-	jstring jCounters;
+	jstring jCounters = NULL;
 	char* counters = NULL;
 
 	if (rtn = browsePdhCounters(NULL, &errId, &errMsgLen, myMethodDesc, counters) == SUCCESS)

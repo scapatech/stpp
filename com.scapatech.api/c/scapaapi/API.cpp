@@ -230,7 +230,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniGetMet
 {
 	int errId = 0;
 	int errMsgLen = 0;
-	jstring jResultString;
+	jstring jResultString = NULL;
 
 	Native2JavaString(&errId, &errMsgLen, "GetMethodName", env, GetMethodName((short)jMethodId), &jResultString);
 

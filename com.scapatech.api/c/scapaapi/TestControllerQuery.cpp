@@ -183,7 +183,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiTestContro
 	int queryId = 0;
 	int errId = 0;
 	int errMsgLen = 0;
-	jstring jResultString;
+	jstring jResultString = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, QUERY, queryId, STC_QUERY__GET_SERIALISED_RESULTSET, "");
 
@@ -241,7 +241,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiTestContro
 	int queryId = 0;
 	int errId = 0;
 	int errMsgLen = 0;
-	jstring jResultString;
+	jstring jResultString = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, QUERY, queryId, STC_QUERY__GET_JSON_RESULTSET, "");
 
@@ -299,7 +299,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiTestContro
 	int queryId = 0;
 	int errId = 0;
 	int errMsgLen = 0;
-	jstring jResultString;
+	jstring jResultString = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, QUERY, queryId, STC_QUERY__GET_JSON_GRID_RESULTSET, "");
 
@@ -359,7 +359,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiTestContro
 	int queryId = 0;
 	int errId = 0;
 	int errMsgLen = 0;
-	jstring jResultString;
+	jstring jResultString = NULL;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, QUERY, queryId, STC_QUERY__GET_FORMATTED_RESULTSET, "");
 
