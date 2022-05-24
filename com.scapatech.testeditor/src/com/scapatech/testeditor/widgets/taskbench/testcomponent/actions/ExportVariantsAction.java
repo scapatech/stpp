@@ -1,5 +1,6 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.actions;
 
+import java.io.File;
 import java.io.FileWriter;
 import java.util.ArrayList;
 
@@ -46,15 +47,16 @@ public class ExportVariantsAction extends TestSuiteElementAction
 
 		if (group != null && parameters != null)
 		{
+			String title = "Export " + (testSuiteElement instanceof TEMGroup ? "Group" : "Parameter") + " to Scapa Generalisation File";
 			String separator = "\t"; //exportDialog.getSeparator();
 			
 			FileDialog fileDialog = new FileDialog(getShell(), SWT.SAVE);
-			fileDialog.setText("Export variants to Scapa ThinClient Generalisation file");
+			fileDialog.setText(title);
 			fileDialog.setFilterExtensions(new String [] {"*.txt"});
 
 			String file = fileDialog.open();
 			
-			if (file != null)
+			if (file != null && (!(new File(file).exists()) || MessageDialog.openConfirm(getShell(), title, "File: '" + file + "'\nalready exists.\n\nPress OK to overwrite.")))
 			{
 				FileWriter writer = null;
 			
@@ -138,6 +140,8 @@ public class ExportVariantsAction extends TestSuiteElementAction
 						
 						variantIndex++;
 					}
+					
+					MessageDialog.openInformation(getShell(), title, "Successfully exported " + (testSuiteElement instanceof TEMGroup ? "Group" : "Parameter") + " data to file:\n'" + file + "'"); 
 				}
 				catch (Exception e)
 				{
