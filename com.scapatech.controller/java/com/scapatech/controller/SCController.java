@@ -105,6 +105,7 @@ public class SCController implements Runnable
 	
 	Connection enccon = null;
 	ArrayList<InetAddress> unlckdClnts = new ArrayList<InetAddress>();
+	int kindex = -1;
 	
 	public static void main(String[] args)
     {
@@ -913,21 +914,31 @@ public class SCController implements Runnable
 				{
 					try
 					{
+						Statement statement = null;
+						
 						getScapi().shIni();
-
+						
 						try
 						{
+							String myKey = getScapi().shNewKey("Scapa-Storeage");
+							kindex = getScapi().shCacheKey(Utilities.getDigest(myKey), myKey);
+							
 							enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
 							
-							Statement statement = enccon.createStatement();
+							statement = enccon.createStatement();
 							statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
 							statement.close();
 						}
 						catch (SQLException e)
 						{
-							try{enccon.close();enccon=null;}catch(Exception ignore){}
+							try{if (statement != null) statement.close();}catch(Exception ignore){}
+							try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
 							
 							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
+						}
+						catch (Exception e)
+						{
+							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of storeage encryption key failed - Controller remains locked for all hosts.", e);
 						}
 					}
 					catch (ScapaJapiException e)
@@ -961,301 +972,278 @@ public class SCController implements Runnable
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
 	}
+	
+	private String storeKeyInDb(String key, String description, String failTitle) throws SCException
+	{
+		try
+		{
+			String digest = Utilities.getDigest(key);
+		
+			try
+			{
+				Statement stmnt = null;
+				
+				String encKey = getScapi().shIn(kindex, key);
+				
+				try
+				{
+					long timestamp = System.currentTimeMillis();
+					
+					stmnt = enccon.createStatement();
+					stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + encKey + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
+					stmnt.close();
+					
+					return digest;
+				}
+				catch (SQLException e)
+				{
+					if (stmnt != null)
+						try{stmnt.close();}catch(Exception ignore){}
+					
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key storeage failed", e);
+				}
+			}
+			catch (ScapaJapiException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key encryption failed", e);
+			}
+		}
+		catch (NoSuchAlgorithmException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key hashing failed", e);
+		}
+	}
+	
+	private String fetchKeyFromDb(String key, String failTitle) throws SCException
+	{
+		String keyVal = null;
+		
+		StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
+		
+		if (keys.getRowCount() > 0)
+			keyVal = keys.getCell(0, 0);
+		
+		keys.close();
+
+		if (keyVal != null)
+		{
+			try
+			{
+				return getScapi().shOut(kindex, keyVal);
+			}
+			catch (ScapaJapiException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
+			}
+		}
+		else
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
+	}
+	
+	private void controllerUnlocked(InetAddress client, String failTitle) throws SCException
+	{
+		if (enccon == null || !unlckdClnts.contains(client))
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+	}
 
 	public String createKey(InetAddress client, String description) throws SCException
 	{
 		String failTitle = "Failed to create new key '" + description + "'";
+		String key = null;
 		
-		if (enccon != null && unlckdClnts.contains(client))
+		controllerUnlocked(client, failTitle);
+		
+		try
 		{
-			String key = null;
-			
-			try
-			{
-				key = getScapi().shNewKey(null);
-			}
-			catch (ScapaJapiException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
-			
-			if (!Utilities.isBlank(key))
-			{
-				try
-				{
-					Statement stmnt = null;
-					
-					String digest = Utilities.getDigest(key);
-					long timestamp = System.currentTimeMillis();
-					
-					try
-					{
-						stmnt = enccon.createStatement();
-						stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + key + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
-						stmnt.close();
-						
-						return digest;
-					}
-					catch (SQLException e)
-					{
-						if (stmnt != null)
-							try{stmnt.close();}catch(Exception ignore){}
-						
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key storeage failed", e);
-					}
-				}
-				catch (NoSuchAlgorithmException e)
-				{
-					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key hashing failed", e);
-				}
-			}
-			else
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle);
+			key = getScapi().shNewKey(null);
 		}
+		catch (ScapaJapiException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
+		
+		if (!Utilities.isBlank(key))
+			return storeKeyInDb(key, description, failTitle);
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle);
 	}
 	
 	public String getKeys(InetAddress client) throws SCException
 	{
 		String failTitle = "Failed to get keys";
+		
+		controllerUnlocked(client, failTitle);
 
-		if (enccon != null && unlckdClnts.contains(client))
+		try
 		{
-			try
-			{
-				StringBuffer buffer = new StringBuffer();
-				
-				StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Description, Created, UTCOffset FROM Keys ORDER BY Created");
-				
-				for (int i=0; i<keys.getRowCount(); i++)
-					buffer.append((i>0?",":"") + keys.getCell(i, 0) + ":" + ScapaBoost.base64Encode(keys.getCell(i, 1).getBytes()) + ":" + keys.getCell(i, 2) + ":" + keys.getCell(i, 3));
-				
-				keys.close();
-				
-				return buffer.toString();
-			}
-			catch (ScapaBoostException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
+			StringBuffer buffer = new StringBuffer();
+			
+			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Description, Created, UTCOffset FROM Keys ORDER BY Created");
+			
+			for (int i=0; i<keys.getRowCount(); i++)
+				buffer.append((i>0?",":"") + keys.getCell(i, 0) + ":" + ScapaBoost.base64Encode(keys.getCell(i, 1).getBytes()) + ":" + keys.getCell(i, 2) + ":" + keys.getCell(i, 3));
+			
+			keys.close();
+			
+			return buffer.toString();
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (ScapaBoostException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
 	}
 	
 	public String getKeyValue(InetAddress client, String key) throws SCException
 	{
 		String failTitle = "Failed to get value for key '" + key + "'";
 		
-		if (enccon != null && unlckdClnts.contains(client))
-		{
-			String keyVal = null;
-				
-			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
-			
-			if (keys.getRowCount() > 0)
-				keyVal = keys.getCell(0, 0);
-			
-			keys.close();
-
-			if (keyVal != null)
-				return keyVal;
-			else
-				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
-		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		controllerUnlocked(client, failTitle);
+		
+		return fetchKeyFromDb(key, failTitle);
 	}
 
 	public void setKeyDescription(InetAddress client, String key, String description) throws SCException
 	{
 		String failTitle = "Failed to set description for key '" + key + "'";
-		
-		if (enccon != null && unlckdClnts.contains(client))
+		Statement stmnt = null;
+
+		controllerUnlocked(client, failTitle);
+
+		try
 		{
-			Statement stmnt = null;
+			int affectedRows = 0;
+			stmnt = enccon.createStatement();
+			affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + SCController.escapeSingleQuotes(description) + "' WHERE Id='" + key + "'");
+			stmnt.close();
 			
-			try
-			{
-				int affectedRows = 0;
-				stmnt = enccon.createStatement();
-				affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + SCController.escapeSingleQuotes(description) + "' WHERE Id='" + key + "'");
-				stmnt.close();
-				
-				if (affectedRows == 0)
-					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");		
-			}
-			catch (SQLException e)
-			{
-				if (stmnt != null)
-					try{stmnt.close();}catch(Exception ignore){}
-				
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
+			if (affectedRows == 0)
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");		
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (SQLException e)
+		{
+			if (stmnt != null)
+				try{stmnt.close();}catch(Exception ignore){}
+			
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
 	}
 	
 	public String getKeyDescription(InetAddress client, String key) throws SCException
 	{
 		String failTitle = "Failed to get description for key '" + key + "'";
+		String desc = null;
+		StppdbResultSet keys = null;
 		
-		if (enccon != null && unlckdClnts.contains(client))
-		{
-			String desc = null;
-				
-			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Description FROM Keys WHERE Id='" + key + "'");
-			
-			if (keys.getRowCount() > 0)
-				desc = keys.getCell(0, 0);
-			
-			keys.close();
+		controllerUnlocked(client, failTitle);
 
-			if (desc != null)
-				return desc;
-			else
-				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
-		}
+		keys = new StppdbResultSet(enccon, "SELECT Description FROM Keys WHERE Id='" + key + "'");
+		
+		if (keys.getRowCount() > 0)
+			desc = keys.getCell(0, 0);
+		
+		keys.close();
+
+		if (desc != null)
+			return desc;
 		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
 	}
 
 	public void deleteKey(InetAddress client, String key) throws SCException
 	{
 		String failTitle = "Failed to delete key '" + key + "'";
+		Statement stmnt = null;
 		
-		if (enccon != null && unlckdClnts.contains(client))
+		controllerUnlocked(client, failTitle);
+
+		try
 		{
-			Statement stmnt = null;
-			
-			try
-			{
-				stmnt = enccon.createStatement();
-				stmnt.executeUpdate("DELETE FROM Keys WHERE Id='" + key + "'");
-				stmnt.close();
-			}
-			catch (SQLException e)
-			{
-				if (stmnt != null)
-					try{stmnt.close();}catch(Exception ignore){}
-				
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
+			stmnt = enccon.createStatement();
+			stmnt.executeUpdate("DELETE FROM Keys WHERE Id='" + key + "'");
+			stmnt.close();
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (SQLException e)
+		{
+			try{if (stmnt != null) stmnt.close();}catch(Exception ignore){}
+		
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
 	}
 
 	public String exportKey(InetAddress client, String key, String pwd) throws SCException
 	{
 		String failTitle = "Failed to export key '" + key + "'";
+		String keyValue = null;
 		
-		if (enccon != null && unlckdClnts.contains(client))
-		{
-			String keyValue = getKeyValue(client, key);
+		controllerUnlocked(client, failTitle);
+
+		keyValue = getKeyValue(client, key);
 			
-			try
-			{
-				ScapaJapi scapi = getScapi();
-				
-				String keyKeyData = scapi.shNewKey(pwd);
-				String keyKeyDigest = Utilities.getDigest(keyKeyData);
-				int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
-				
-				return scapi.shIn(id, keyValue);
-			}
-			catch (Exception e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
+		try
+		{
+			ScapaJapi scapi = getScapi();
+			
+			String keyKeyData = scapi.shNewKey(pwd);
+			String keyKeyDigest = Utilities.getDigest(keyKeyData);
+			int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
+			
+			return scapi.shIn(id, keyValue);
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (Exception e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
 	}
 
 	public String importKey(InetAddress client, String keyValue, String description, String pwd) throws SCException
 	{
 		String failTitle = "Failed to import key";
 		
-		if (enccon != null && unlckdClnts.contains(client))
+		controllerUnlocked(client, failTitle);
+
+		try
 		{
-			Statement stmnt = null;
-		
-			try
-			{
-				ScapaJapi scapi = getScapi();
-				
-				String keyKeyData = scapi.shNewKey(pwd);
-				String keyKeyDigest = Utilities.getDigest(keyKeyData);
-				int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
-				
-				keyValue = scapi.shOut(id, keyValue);
-			}
-			catch (Exception e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
-			}
+			ScapaJapi scapi = getScapi();
 			
-			try
-			{
-				String digest = Utilities.getDigest(keyValue);
-				long timestamp = System.currentTimeMillis();
-				
-				stmnt = enccon.createStatement();
-				stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + keyValue + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
-				stmnt.close();
-				
-				return digest;
-			}
-			catch (Exception e)
-			{
-				try{if (stmnt != null) stmnt.close();}catch(Exception ignore){}
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key storeage failed", e);
-			}
+			String keyKeyData = scapi.shNewKey(pwd);
+			String keyKeyDigest = Utilities.getDigest(keyKeyData);
+			int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
+			
+			keyValue = scapi.shOut(id, keyValue);
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (Exception e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
+		}
+		
+		return storeKeyInDb(keyValue, description, failTitle);
 	}
 
 	// Does both encryption and decryption
 	public String crypt(InetAddress client, String key, String input, boolean encrypt) throws SCException
 	{
-		String failTitle = "Failed to " + (encrypt ? "encrypt plain-text" : "decrypt cipher-text") + " '" + input + "'";
+		String failTitle = "Failed to " + (encrypt ? "encrypt plain-text" : "decrypt cipher-text");
 		
-		if (enccon != null && unlckdClnts.contains(client))
+		controllerUnlocked(client, failTitle);
+		
+		try
 		{
-			try
-			{
-				int iKey = getScapi().shCacheKey(key, "");
+			// First, make sure the key exists in the database (its possible the key could still be in the Scapa API's cache, 
+			// even though its been deleted from the Controller's database. We should fail if its not in the database.
 			
-				if (iKey < 0) // Key not cached yet, so we do so, using the serialised version in the database
-				{
-					String keyVal = null;
-					StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
-					
-					if (keys.getRowCount() > 0)
-						keyVal = keys.getCell(0, 0);
-					
-					keys.close();
-					
-					if (!Utilities.isBlank(keyVal))
-						iKey = getScapi().shCacheKey(key, keyVal);
-				}
-				
-				if (iKey >= 0)
-					return encrypt ? getScapi().shIn(iKey, input) : getScapi().shOut(iKey, input);
-				else
-					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");
-			}
-			catch (ScapaJapiException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
-			}
+			String kv = fetchKeyFromDb(key, failTitle);	
+			
+			int iKey = getScapi().shCacheKey(key, "");
+		
+			if (iKey < 0) // Key not cached yet, so we cache it, using the serialised version in the database
+				iKey = getScapi().shCacheKey(key, kv);
+			
+			return encrypt ? getScapi().shIn(iKey, input) : getScapi().shOut(iKey, input);
 		}
-		else
-			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Controller is locked for host " + client.getHostName() + " (" + client.getHostAddress() + ")");
+		catch (ScapaJapiException e)
+		{
+			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
 	}
 	
 	public Application getApplication(String id) throws SCException

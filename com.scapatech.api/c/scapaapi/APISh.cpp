@@ -9,17 +9,9 @@ typedef struct
 	PBYTE keyObj;
 } ShKey;
 
-static const BYTE rgbIV[] =
-{
-	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,	0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F
-};
+static const BYTE iv[] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F};
 
-/*
-static const BYTE rgbAES128Key[] =
-{
-	0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07
-};
-*/
+static const short sqrl[] = {0x04, 0x18, 0x3A, 0x50, 0x78, 0x93, 0xB2, 0xEF};
 
 using namespace std::chrono;
 
@@ -52,7 +44,7 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 				if ((status = BCryptGetProperty(hAesAlg, BCRYPT_BLOCK_LENGTH, (PBYTE)&AesBlockLen, sizeof(DWORD), &cbData, 0)) == 0)
 				{
 					// Determine whether the cbBlockLen is not longer than the IV length.
-					if (!(AesBlockLen > sizeof(rgbIV)))
+					if (!(AesBlockLen > sizeof(iv)))
 					{
 						if ((status = BCryptSetProperty(hAesAlg, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0)) == 0)
 						{
@@ -206,6 +198,14 @@ int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_
 			char* ntStatusMsg = NULL;
 			PBYTE pbBlob = NULL;
 			DWORD cbBlob = base64Decode(key, &pbBlob);
+			BYTE b;
+
+			for (int i = 0; i < 8; i++)
+			{
+				b = pbBlob[cbBlob - sqrl[i]];
+				pbBlob[cbBlob - sqrl[i]] = sqrl[i];
+				pbBlob[sqrl[i]] = b;
+			}
 
 			if ((status = BCryptImportKey(hAesAlg, NULL, BCRYPT_OPAQUE_KEY_BLOB, hKey, *keyObj, AesObjectSize, pbBlob, cbBlob, 0)) == 0)
 				rtn = SUCCESS;
@@ -335,7 +335,7 @@ int shNewKey(char* methodDesc, char* secret, char* key, unsigned int* keyCap, in
 				NTSTATUS status = 0;
 				char* ntStatusMsg = NULL;
 
-				memcpy(pbIV, rgbIV, AesBlockLen);
+				memcpy(pbIV, iv, AesBlockLen);
 
 				BCRYPT_KEY_HANDLE hKey = NULL;
 
@@ -375,7 +375,17 @@ int shNewKey(char* methodDesc, char* secret, char* key, unsigned int* keyCap, in
 						{
 							if ((status = BCryptExportKey(hKey, NULL, BCRYPT_OPAQUE_KEY_BLOB, keyBlob, keyBlobSize, &keyBlobSize, 0)) == 0)
 							{
-								char* b64Encoded = base64Encode(keyBlob, keyBlobSize);
+								char* b64Encoded = NULL;
+								char c;
+
+								for (int i = 0; i < 8; i++)
+								{
+									c = keyBlob[keyBlobSize - sqrl[i]];
+									keyBlob[keyBlobSize - sqrl[i]] = keyBlob[sqrl[i]];
+									keyBlob[sqrl[i]] = c;
+								}
+
+								b64Encoded = base64Encode(keyBlob, keyBlobSize);
 								
 								sz = strlen(b64Encoded) + 1;
 
@@ -497,7 +507,7 @@ int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, in
 					DWORD cipherTextSize = 0;
 					DWORD plainTextSize = strlen(pl) + 1;
 
-					memcpy(pbIV, rgbIV, AesBlockLen);
+					memcpy(pbIV, iv, AesBlockLen);
 
 					// Get the output buffer size.
 					if ((status = BCryptEncrypt(hKey, (PBYTE)pl, plainTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &cipherTextSize, BCRYPT_BLOCK_PADDING)) == 0)
@@ -643,7 +653,7 @@ int shOut(char* methodDesc, int iKey, char* en, char* pl, unsigned int* plCap, i
 					PBYTE cipherText = NULL;
 					DWORD cipherTextSize = 0;
 
-					memcpy(pbIV, rgbIV, AesBlockLen);
+					memcpy(pbIV, iv, AesBlockLen);
 
 					cipherTextSize = base64Decode(en, &cipherText);
 

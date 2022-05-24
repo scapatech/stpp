@@ -193,74 +193,124 @@ int Replayer::ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, 
 
 	if (argsCount > 1)
 	{
-		signed char**	pp_args = (signed char**)malloc((argsCount - 1) * sizeof(signed char*));
-		signed int*		p_sizes = (signed int*)malloc((argsCount - 1) * sizeof(signed int));
-
-		char* arg = NULL;
-		char* colon = NULL;
-		char* keyId = NULL;
-		char* keyVal = NULL;
-		int keyIndex = 0;
-		int idLen = 0;
 		int errId = 0;
 		int errMsgLen = 0;
+		int iTransportKey = -1;
+		char* transportKeyId = "%%SCAPATRA%%";
+		char* transportKey = NULL;
 
-		for (int i = 0; i < (argsCount - 1) && status == REPLAYER_SUCCESS; i++)
+		unsigned int oldLL = 1;
+			
+		if (ShCacheKey(transportKeyId, NULL, &iTransportKey, &errId, &errMsgLen) == 0)
 		{
-			pp_args[i] = ((SE_STRING*)(args[1 + i].pvalue))->data;
-			p_sizes[i] = (((SE_STRING*)(args[1 + i].pvalue))->size) - 1;
-
-			arg = (char*)realloc(arg, p_sizes[i] + 1);
-			sprintf(arg, "%s\0", pp_args[i]);
-
-			if (strcmp(arg, "") != 0)	// We'll quietly ignore empty args
+			if (iTransportKey < 0)
 			{
-				// We want to split the arg into a key-id and key-value. They should be separated by a single colon character
+				unsigned int transportKeySize = 1024;
 
-				if (colon = strstr(arg, ":"))
+				transportKey = (char*)malloc(transportKeySize);
+
+				if (ShNewKey("Scapa-Transport", transportKey, &transportKeySize, &errId, &errMsgLen) == 0)	// NB: Hardcoded Transport-Encryption secret (can be changed between builds)
+					if (ShCacheKey(transportKeyId, transportKey, &iTransportKey, &errId, &errMsgLen) == 0)
+						logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Cached Scapa Transport Key");
+			}
+		}
+
+		if (iTransportKey >= 0)
+		{
+			signed char**	pp_args = (signed char**)malloc((argsCount - 1) * sizeof(signed char*));
+			signed int*		p_sizes = (signed int*)malloc((argsCount - 1) * sizeof(signed int));
+			char* arg = NULL;
+			char* colon = NULL;
+			char* keyId = NULL;
+			char* keyVal = NULL;
+			size_t keyValDecLen = 0;
+			char* keyValDec = NULL;
+			int keyIndex = 0;
+			int idLen = 0;
+
+			for (int i = 0; i < (argsCount - 1) && status == REPLAYER_SUCCESS; i++)
+			{
+				pp_args[i] = ((SE_STRING*)(args[1 + i].pvalue))->data;
+				p_sizes[i] = (((SE_STRING*)(args[1 + i].pvalue))->size) - 1;
+
+				arg = (char*)realloc(arg, p_sizes[i] + 1);
+				sprintf(arg, "%s\0", pp_args[i]);
+
+				if (strcmp(arg, "") != 0)	// We'll quietly ignore empty args
 				{
-					idLen = colon - arg;
+					// We want to split the arg into a key-id and key-value. They should be separated by a single colon character
 
-					if (idLen > 0)
+					if (colon = strstr(arg, ":"))
 					{
-						keyId = (char*)realloc(keyId, idLen + 1);
-						memcpy(keyId, arg, idLen);
-						memset(keyId + idLen, 0, 1);
+						idLen = colon - arg;
 
-						keyVal = arg + idLen + 1;
-
-						if (ShCacheKey(keyId, keyVal, &keyIndex, &errId, &errMsgLen) == 0)
+						if (idLen > 0)
 						{
-							// Success
-							logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Cached Cryptographic-Key#%d:[%s]", keyIndex + 1, keyId);
+							keyId = (char*)realloc(keyId, idLen + 1);
+							memcpy(keyId, arg, idLen);
+							memset(keyId + idLen, 0, 1);
+
+							keyVal = arg + idLen + 1;
+
+							keyValDecLen = p_sizes[i] - idLen;
+							keyValDec = (char*)realloc(keyValDec, keyValDecLen);
+							memset(keyValDec, 0, keyValDecLen);
+
+							if (ShOut(iTransportKey, keyVal, keyValDec, &keyValDecLen, &errId, &errMsgLen) == 0)	// The key value itself will have been encrypted (with the TRANSPORT key)
+							{
+								if (ShCacheKey(keyId, keyValDec, &keyIndex, &errId, &errMsgLen) == 0)
+								{
+									// Success
+									logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Cached Cryptographic-Key#%d:[%s]", keyIndex + 1, keyId);
+								}
+								else
+								{
+									desc = (char*)malloc(errMsgLen + 1);
+									GetErrorMessage(errId, desc, (unsigned int*)&errMsgLen);
+									status = REPLAYER_ERROR;
+								}
+							}
+							else
+							{
+								desc = (char*)malloc(errMsgLen + 48);
+								memset(desc, 0, errMsgLen + 48);
+								sprintf(desc, "Failed to decrypt with Transport-Key - ");
+								GetErrorMessage(errId, desc + strlen(desc), (unsigned int*)&errMsgLen);
+								status = REPLAYER_ERROR;
+							}
 						}
 						else
 						{
-							desc = (char*)malloc(errMsgLen + 1);
-							GetErrorMessage(errId, desc, (unsigned int*)&errMsgLen);
+							desc = (char*)malloc(128);
+							sprintf(desc, "Invalid Key Structure Detected - Colon separator character found at start");
 							status = REPLAYER_ERROR;
 						}
 					}
 					else
 					{
 						desc = (char*)malloc(128);
-						sprintf(desc, "Invalid Key Structure Detected - Colon separator character found at start");
+						sprintf(desc, "Invalid Key Structure Detected - Colon separator character not found");
 						status = REPLAYER_ERROR;
 					}
 				}
-				else
-				{
-					desc = (char*)malloc(128);
-					sprintf(desc, "Invalid Key Structure Detected - Colon separator character not found");
-					status = REPLAYER_ERROR;
-				}
 			}
+
+			free(arg);
+			free((void*)pp_args);
+			free((void*)p_sizes);
+			free(keyId);
+			free(keyValDec);
+		}
+		else
+		{
+			desc = (char*)malloc(errMsgLen + 48);
+			memset(desc, 0, errMsgLen + 48);
+			sprintf(desc, "Failed to create Transport Key - ");
+			GetErrorMessage(errId, desc + strlen(desc), (unsigned int*)&errMsgLen);
+			status = REPLAYER_ERROR;
 		}
 
-		free(arg);
-		free((void*)pp_args);
-		free((void*)p_sizes);
-		free(keyId);
+		free(transportKey);
 	}
 
 	LogStatus(methodDesc, handle, status, desc);

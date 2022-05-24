@@ -10,7 +10,6 @@ import org.w3c.dom.Element;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
-import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMVariant;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.TEMExecuteSection;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMApiCall;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
@@ -23,6 +22,7 @@ import com.scapatech.controller.testruntimemodel.exceptions.CompileException;
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectConfigurationException;
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectFileParseException;
 import com.scapatech.controller.testruntimemodel.timers.SSTimerManager;
+import com.scapatech.japi.ScapaJapi;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
@@ -30,7 +30,7 @@ import com.scapatech.utils.document.DocumentHelper;
 public class STCModality extends Modality
 {
     public static Object classLock = new Object();
-
+    
     public STCModality(STCTest test)
     {
         setTest(test);
@@ -163,7 +163,9 @@ public class STCModality extends Modality
     	
     	if (getEnvironment().equalsIgnoreCase("com.scapatech.scapapapi") || getEnvironment().equalsIgnoreCase("com.scapatech.generic.ThinClient") || needsDecrypted)
     	{
-			ScapaJapiController cntrlr = null;
+			ScapaJapi scapi = null;
+    		ScapaJapiController cntrlr = null;
+    		int iScapatra = -1;
 			
     		if (needsDecrypted && Utilities.isBlank(encryptor))
     			throw new CompileException("Component contains encrypted Parameters, but no Encryption Key");
@@ -430,19 +432,28 @@ public class STCModality extends Modality
 	        						
 	        						if (datas.size() > 1)
 	        						{
+	        							if (scapi == null)
+	        							{
+	        								scapi = ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController().getScapi();
+	        								scapi.shIni();
+	        								
+	        								String myKey = scapi.shNewKey("Scapa-Transport");	// NB: Transport-Encryption-Key secret (can be modified between builds)
+	        								iScapatra = scapi.shCacheKey(Utilities.getDigest(myKey), myKey);
+	        							}	        								
+	        								
 	        	        				if (cntrlr == null)
 	        	        				{
 	        	        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
-	        	        					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+	        	        					cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
 	        	        				}
-
+	        	        				
 	        	        				for (int k=1; k<datas.size(); k++)
 		        						{
 		        							String value = ((TEMData)datas.get(k)).getIn().getValue();
 		        							
 		        							String keyValue = cntrlr.getKeyValue(value);
 		        							
-		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + keyValue);
+		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + scapi.shIn(iScapatra, keyValue));
 		        						}
 	        						}
 	        					}
@@ -453,6 +464,9 @@ public class STCModality extends Modality
 	    			}
     			}
     			
+    			if (scapi != null)
+    				scapi.shFin();
+
     			if (cntrlr != null)
     				try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
 	    			
@@ -460,6 +474,9 @@ public class STCModality extends Modality
     		}
     		catch (Exception e)
     		{
+    			if (scapi != null)
+    				try{scapi.shFin();}catch(Exception ignore){}
+
     			if (cntrlr != null)
     				try{cntrlr.disconnect();}catch(Exception ignore){}
 
