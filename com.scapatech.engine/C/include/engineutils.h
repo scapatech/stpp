@@ -20,7 +20,7 @@ typedef SE_INT (* SE_TRACE_SLEEP_TIME)(SE_HANDLE *handle, SE_INT sleep_time_ms);
 typedef SE_INT (* SE_GET_PICKER_INDEX)(SE_HANDLE *handle, SE_INT *value);
 typedef SE_INT (* SE_GET_PICKER_UNIFORM)(SE_HANDLE *handle, SE_INT *value, SE_INT max);
 typedef SE_INT (* SE_GET_PICKER_SEQUENTIAL)(SE_HANDLE *handle, SE_INT *value, SE_INT picker_no);
-typedef SE_INT (* SE_TRACE_STATS)(SE_HANDLE *handle, char* report, SE_INT sample_time, char* dataCollectorType, SE_INT sampleIndex);
+typedef SE_INT (* SE_TRACE_STATS)(SE_HANDLE *handle, char* report, SE_INT sample_time, char* dataCollectorType, SE_INT sampleIndex, SE_INT scriptListIndex);
 typedef SE_INT (* SE_TRANSPORT)(SE_HANDLE *handle, int agentId, int size, unsigned char* data, int lastChunk, int binary);
 typedef SE_INT (*SE_MANAGE_AGENT)(SE_HANDLE *handle, int agentId, int mode, char* config);
 typedef SE_INT (*SE_TRACE_HOST)(SE_HANDLE *handle);

@@ -3,6 +3,7 @@ package com.scapatech.controller.dataservice.stppdb;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.testruntimemodel.Modality;
 import com.scapatech.controller.testruntimemodel.timers.SSTimer;
+import com.scapatech.utils.Utilities;
 
 public class StppdbModalityHarness
 {
@@ -43,9 +44,9 @@ public class StppdbModalityHarness
 	        	testHarness.addConnector(methodDesc, modality.getEnvironment());
 	        	
 	        	stppdbComponentId = testHarness.stppdb.getComponentId(methodDesc, testHarness.stppdbRunId, modality, testHarness.stppdb.getConnectorId(methodDesc, modality.getEnvironment()));
-	            stppdbInitialisationSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, testHarness.getInitialisationSectionTypeId());
-	            stppdbExecuteSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, testHarness.getExecuteSectionTypeId());
-	            stppdbFinalisationSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, testHarness.getFinalisationSectionTypeId());
+	            stppdbInitialisationSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, 0, testHarness.getInitialisationSectionTypeId(), null);
+	            stppdbExecuteSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, 0, testHarness.getExecuteSectionTypeId(), null);
+	            stppdbFinalisationSectionId = testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, 0, testHarness.getFinalisationSectionTypeId(), null);
 	            stppdbInitialisationTimerId = testHarness.stppdb.getTimerId(methodDesc, stppdbInitialisationSectionId, "", false, true);
 	            stppdbExecuteTimerId = testHarness.stppdb.getTimerId(methodDesc, stppdbExecuteSectionId, "", false, true);
 	            stppdbFinalisationTimerId = testHarness.stppdb.getTimerId(methodDesc, stppdbFinalisationSectionId, "", false, true);
@@ -244,7 +245,7 @@ public class StppdbModalityHarness
     	if (on())
         	try
 			{
-        		testHarness.stppdb.stdTimerProperty(getStppdbCurrentSectionId(), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, testHarness.getStdTimerPropertyId(methodDesc, modality.getEnvironment(), propertyName), propertyValue);
+        		testHarness.stppdb.stdTimerProperty(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, testHarness.getStdTimerPropertyId(methodDesc, modality.getEnvironment(), propertyName), propertyValue);
 			}
         	catch (Throwable t)
 			{
@@ -257,7 +258,7 @@ public class StppdbModalityHarness
     	if (on())
         	try
 			{
-        		testHarness.stppdb.timerProperty(getStppdbCurrentSectionId(), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, propertyName, propertyValue);
+        		testHarness.stppdb.timerProperty(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, propertyName, propertyValue);
 			}
         	catch (Throwable t)
 			{
@@ -296,7 +297,7 @@ public class StppdbModalityHarness
 		if (modality.getTest().createStppdb() && modality.getTest().storeTimersInControllerSTPPDB && (dataServiceId.length() == 0 || dataServiceId.toLowerCase().indexOf("stppdb") >= 0))
 			try
 			{
-				timer.setSqliteTimerId(testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(), timer.getName(), timer.isScriptBased(), timer.isEventBased()));
+				timer.setSqliteTimerId(testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(methodDesc, null/*timer.getScriptName()*/), timer.getName(), timer.isScriptBased(), timer.isEventBased()));
 			}
 			catch (Throwable t)
 			{
@@ -322,7 +323,7 @@ public class StppdbModalityHarness
     	if (on() && modality.getTest().storeCbeInStppdb())
     		try
 			{
-    			testHarness.stppdb.log(getStppdbCurrentSectionId(), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, timeStamp, logLevelId, s);
+    			testHarness.stppdb.log(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, timeStamp, logLevelId, s);
 			}
     		catch (Throwable t)
 			{
@@ -345,12 +346,12 @@ public class StppdbModalityHarness
         }
 	}
 	
-	public void emitterMetricsReport(String methodDesc, int agentId, int iteration, int timeStamp, String report, int duration, String dcType, int sampleIndex) throws SCException
+	public void emitterMetricsReport(String methodDesc, int agentId, int iteration, int timeStamp, String report, int duration, String dcType, int sampleIndex, String scriptName) throws SCException
 	{
 		if (on())
 			try
 			{
-				testHarness.stppdb.samples(dcType, report, getStppdbCurrentSectionId(), getStppdbComponentId(), agentId, iteration, sampleIndex, duration, timeStamp);
+				testHarness.stppdb.samples(dcType, report, getStppdbCurrentSectionId(methodDesc, null/*scriptName*/), getStppdbComponentId(), agentId, iteration, sampleIndex, duration, timeStamp);
 			}
         	catch (Throwable t)
 			{
@@ -446,18 +447,28 @@ public class StppdbModalityHarness
     	stppdbFinalisationTimerId = id;
     }
     
-    public int getStppdbCurrentSectionId()
+    public int getStppdbCurrentSectionId(String methodDesc, String scriptName) throws SCException
     {
+    	int mainSectionId = getStppdbInitialisationSectionId();
+    	
     	switch (modality.getStage())
 		{
     		case Modality.INITIALISE:
-    			return getStppdbInitialisationSectionId();
+    			mainSectionId = getStppdbInitialisationSectionId();
+    			break;
     		case Modality.EXECUTE:
-    			return getStppdbExecuteSectionId();
+    			mainSectionId = getStppdbExecuteSectionId();
+    			break;
     		case Modality.FINALISE:
-    			return getStppdbFinalisationSectionId();
+    			mainSectionId = getStppdbFinalisationSectionId();
+    			break;
     		default:
-    			return getStppdbInitialisationSectionId();
+    			mainSectionId = getStppdbInitialisationSectionId();
 		}
+    	
+    	if (Utilities.isBlank(scriptName))
+    		return mainSectionId;
+    	else
+    		return testHarness.stppdb.getSectionId(methodDesc, stppdbComponentId, mainSectionId, testHarness.getScriptSectionTypeId(), scriptName); 
     }
 }

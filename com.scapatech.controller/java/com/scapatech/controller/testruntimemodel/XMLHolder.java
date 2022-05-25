@@ -873,7 +873,7 @@ public class XMLHolder extends Holder
                         {
 	                    	// Create a Timer object and stick it in the timers Hashtable
 	                    	
-	                    	timer = modality.getTimerManager().createTimer(timerName, false, true, timerCount, modality, -1);
+	                    	timer = modality.getTimerManager().createTimer(timerName, false, true, timerCount, modality, -1, null);
 	                    	
 	                        //timer = new SubSequenceTimer(timerName, timerCount, modality);
 	                        //modality.getTimerManager().putTimer(timer);

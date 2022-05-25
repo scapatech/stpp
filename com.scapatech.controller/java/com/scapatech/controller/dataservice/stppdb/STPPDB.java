@@ -110,6 +110,8 @@ public class STPPDB
     
     boolean simpleSamplesMode = false;
     
+    boolean sectionsTableUpgraded = false;
+    
 	public STPPDB(Logger logger)
 	{
 		if (logger != null)
@@ -182,7 +184,7 @@ public class STPPDB
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ControlsLookup(ControlId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ControlChanges(ControlChangeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, ControlId INTEGER REFERENCES ControlsLookup(ControlId), Timestamp INTEGER NOT NULL, Value INTEGER NOT NULL)");
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS SectionTypesLookup(SectionTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");		
-				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Sections(SectionId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, SectionTypeId INTEGER REFERENCES SectionTypesLookup(SectionTypeId))");
+				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Sections(SectionId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ParentSectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, SectionTypeId INTEGER REFERENCES SectionTypesLookup(SectionTypeId), Name VARCHAR(255) NOT NULL DEFAULT '')");
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Timers(TimerId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255), IsSubSequence INTEGER, IsScriptBased INTEGER, IsEventBased INTEGER DEFAULT 1)");
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS TimerProperties(TimerPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, TimerId INTEGER REFERENCES Timers(TimerId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, Name VARCHAR(255) NOT NULL, Value VARCHAR(255) NOT NULL, UNIQUE (TimerId, AgentId, Iteration, Name))");
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS StdTimerProperties(StdTimerPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, TimerId INTEGER REFERENCES Timers(TimerId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, StdTimerPropertyLookupId INTEGER NOT NULL, Value VARCHAR(255) NOT NULL, UNIQUE (TimerId, AgentId, Iteration, StdTimerPropertyLookupId))");
@@ -1475,11 +1477,40 @@ public class STPPDB
 						"SectionTypeId");
 	}
 
+	/*
 	public int getSectionId(String methodDesc, int componentId, int sectionTypeId) throws SCException
 	{
 		return getId(	methodDesc,
 						"INSERT INTO Sections (SectionId, ComponentId, SectionTypeId) VALUES (NULL, " + componentId + ", " + sectionTypeId + ")",
 						"SELECT SectionId FROM Sections WHERE ComponentId=" + componentId + " AND SectionTypeId=" + sectionTypeId + "",
+						"SectionId");
+	}
+	*/
+
+	public int getSectionId(String methodDesc, int componentId, int parentSectionId, int sectionTypeId, String sectionName) throws SCException
+	{
+		if (!sectionsTableUpgraded)
+		{
+			try
+			{
+				singleCellQuery(methodDesc, "SELECT ParentSectionId, Name FROM Sections LIMIT 1");
+			}
+			catch (SCException e)
+			{
+				stppdbUpdate(methodDesc, "ALTER TABLE Sections ADD ParentSectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE");
+				stppdbUpdate(methodDesc, "ALTER TABLE Sections ADD Name VARCHAR(255) NOT NULL DEFAULT ''");
+				stppdbUpdate(methodDesc, "UPDATE Sections Set Name=(SELECT Name FROM SectionTypesLookup WHERE SectionTypeId=Sections.SectionTypeId)");
+			}
+			
+			sectionsTableUpgraded = true;
+		}
+		
+		if (Utilities.isBlank(sectionName))
+			sectionName = parentSectionId > 0 ? "Untitled" : singleCellQuery(methodDesc, "SELECT Name FROM SectionTypesLookup WHERE SectionTypeId=" + sectionTypeId);
+
+		return getId(	methodDesc,
+						"INSERT INTO Sections (SectionId, ParentSectionId, ComponentId, SectionTypeId, Name) VALUES (NULL, " + (parentSectionId > 0 ? parentSectionId : "NULL") + ", " + componentId + ", " + sectionTypeId + ", '" + sectionName + "')",
+						"SELECT SectionId FROM Sections WHERE ComponentId=" + componentId + " AND SectionTypeId=" + sectionTypeId + " AND ParentSectionId" + (parentSectionId > 0 ? ("='" + parentSectionId + "'") : " IS NULL") + " AND Name='" + sectionName + "'",
 						"SectionId");
 	}
 	
@@ -2675,7 +2706,7 @@ public class STPPDB
 			}
         }
         
-        public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex) throws SCException
+        public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex, String scriptName) throws SCException
         {
     		synchronized(pending[SAMPLED_VALUES])
     		{
@@ -2785,7 +2816,7 @@ public class STPPDB
 	    			pa.structureReport(methodDesc, report, duration);
 	    	}
 	    	else
-	    		pa.valuesReport(methodDesc, report, sectionId, agentId, iteration, timeStamp, duration, sampleIndex);
+	    		pa.valuesReport(methodDesc, report, sectionId, agentId, iteration, timeStamp, duration, sampleIndex, null);
     	}
 		catch (SCException e)
 		{

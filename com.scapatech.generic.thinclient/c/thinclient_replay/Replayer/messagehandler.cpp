@@ -1582,7 +1582,7 @@ int Replayer::ScapaTraceStats(char *callingMethod, Message *response, SE_HANDLE 
 						int i = 0;
 						BOOL found = FALSE;
 
-						SE_TraceStats(handle, report, duration, dcType, sampleIndex);	// Send the stats report back through the engine (to the TestController).
+						SE_TraceStats(handle, report, duration, dcType, sampleIndex, scriptListIndex - 1);	// Send the stats report back through the engine (to the TestController).
 
 						// Next, we keep our own little cache of all unique dcTypes we encounter, so, if the session/metagent fails, we can destroy their corresponding objects in the TestController.
 

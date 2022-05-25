@@ -37,19 +37,20 @@ public class TelegrafModalityHarness
 		modalityWriters = testHarness.test.getModalityTelegrafWriters(modality);
 	}
 	
-	public synchronized void timing(String methodDesc, String timerName, String timerType, String host, int agentId, int runCount, long started, long timeStamp, int thinks, int fails, int startConcurrency, int finishConcurrency)
+	public synchronized void timing(String methodDesc, String timerName, String scriptName, String timerType, String host, int agentId, int runCount, long started, long timeStamp, int thinks, int fails, int startConcurrency, int finishConcurrency)
 	{
     	for (int i=0; i<modalityWriters.size(); i++)
 			modalityWriters.get(i).timing(	methodDesc,
 											modality.getNiceName(), 
 											Modality.describeStage(modality.getStage()),
+											scriptName,
 											timerName,
 											timerType,
 											Utilities.isBlank(host) ? TelegrafWriter.NONE : host,
 											agentId, runCount, started, timeStamp, thinks, fails, startConcurrency, finishConcurrency);
 	}
 	
-	public void emitterMetricsReport(String methodDesc, int agentId, int iteration, int timeStamp, String report, int duration, String dcType, int sampleIndex) throws SCException
+	public void emitterMetricsReport(String methodDesc, int agentId, int iteration, int timeStamp, String report, int duration, String dcType, int sampleIndex, String scriptName) throws SCException
 	{
 		String key = "" + modality.getName() + "_" + agentId; // The combination of componentId and agentId will be unique for each winperf agent that registers. 
     	
@@ -75,7 +76,7 @@ public class TelegrafModalityHarness
 	    			winperfAgent.structureReport(methodDesc, report, duration);
 	    	}
 	    	else
-	    		winperfAgent.valuesReport(methodDesc, report, modality.getStage(), agentId, iteration, timeStamp, duration, sampleIndex);
+	    		winperfAgent.valuesReport(methodDesc, report, modality.getStage(), agentId, iteration, timeStamp, duration, sampleIndex, scriptName);
     	}
 		catch (SCException e)
 		{

@@ -22,6 +22,7 @@ public class SSTimer
     public boolean scriptBased;
     public boolean eventBased;
     public int scriptIndex;
+    public String scriptName;
     
     public int activeTasks;
     public int latestResponseTime = -1;
@@ -40,7 +41,7 @@ public class SSTimer
 	
     protected Hashtable<Integer, SSTimerEmitter> emitters;
 	
-    public SSTimer(String name, boolean scriptBased, boolean eventBased, int index, Modality modality, int scriptIndex)
+    public SSTimer(String name, boolean scriptBased, boolean eventBased, int index, Modality modality, int scriptIndex, String scriptName)
     {
         this.name = name;
         this.scriptBased = scriptBased;
@@ -48,6 +49,7 @@ public class SSTimer
         this.index = index;
         this.modality = modality;
         this.scriptIndex = scriptIndex;
+        this.scriptName = scriptName;
         
 		emitters = new Hashtable<Integer, SSTimerEmitter>();
     }
@@ -145,7 +147,7 @@ public class SSTimer
 	        
 	        modality.getStppdbHarness().emitterFinishedTimer(methodDesc, getSqliteTimerId(), agentId, iteration, (int)emitter.started, (int)timeStamp, thinks, fails, startConcurrency, finishConcurrency);
 	        
-	        modality.getTelegrafHarness().timing(methodDesc, getName(), getInfluxType(), host, agentId, iteration, emitter.started, timeStamp, thinks, fails, startConcurrency, finishConcurrency);
+	        modality.getTelegrafHarness().timing(methodDesc, getName(), scriptName, getInfluxType(), host, agentId, iteration, emitter.started, timeStamp, thinks, fails, startConcurrency, finishConcurrency);
 	        
 	        applicationEmitterFinishedTimer(absoluteTime, timeStamp, (int)(timeStamp - emitter.started), thinks, fails);
 	        
@@ -179,7 +181,7 @@ public class SSTimer
 
         modality.getStppdbHarness().scriptFinishedTimer(methodDesc, getSqliteTimerId(), agentId, iteration, emitter == null ? (int)timeStamp - timeTaken : (int)emitter.started, (int)timeStamp, timeTaken, thinks, fails, startConcurrency, finishConcurrency, ds);
 
-        modality.getTelegrafHarness().timing(methodDesc, getName(), getInfluxType(), host, agentId, iteration, emitter == null ? timeStamp - timeTaken : emitter.started, timeStamp, thinks, fails, startConcurrency, finishConcurrency);
+        modality.getTelegrafHarness().timing(methodDesc, getName(), scriptName, getInfluxType(), host, agentId, iteration, emitter == null ? timeStamp - timeTaken : emitter.started, timeStamp, thinks, fails, startConcurrency, finishConcurrency);
         
         applicationEmitterFinishedWrapperTimer(ds, absoluteTime, timeStamp, timeTaken, thinks, fails);
     }
@@ -227,6 +229,11 @@ public class SSTimer
     {
     	return scriptIndex;
     }
+    
+    public String getScriptName()
+    {
+    	return scriptName;
+    }
 
     public String getInfluxType()
     {
@@ -260,6 +267,7 @@ public class SSTimer
        	element.setAttribute("runCount", "" + runCount);
        	element.setAttribute("dss", dss);
        	element.setAttribute("scriptIndex", "" + scriptIndex);
+       	element.setAttribute("scriptName", scriptName == null ? "" : scriptName);
 
        	Preference preference = timerManager.getPreference(getName());
 

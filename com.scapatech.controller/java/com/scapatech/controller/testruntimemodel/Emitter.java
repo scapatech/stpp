@@ -291,7 +291,7 @@ public class Emitter
                     {
                     	modality.getStppdbHarness().emitterFinitialised(methodDesc, agentId, (int)startTimeStamp, (int)timeStamp, failures, startConcurrency, finishConcurrency);
 
-                    	modality.getTelegrafHarness().timing(methodDesc, "Total", TelegrafTestHarness.SECTION_TIMER_TYPE, host, agentId, 1, startTimeStamp, timeStamp, 0, failures, startConcurrency, finishConcurrency);
+                    	modality.getTelegrafHarness().timing(methodDesc, "Total", null, TelegrafTestHarness.SECTION_TIMER_TYPE, host, agentId, 1, startTimeStamp, timeStamp, 0, failures, startConcurrency, finishConcurrency);
                     }
                     
                     /*
@@ -389,7 +389,7 @@ public class Emitter
                     {
                     	modality.getStppdbHarness().emitterFinishedTimer(methodDesc, modality.getStppdbHarness().getStppdbExecuteTimerId(), agentId, iteration, (int)startTimeStamp, (int)timeStamp, think + sleep, failures, startConcurrency, finishConcurrency);
                     	
-                    	modality.getTelegrafHarness().timing(methodDesc, "Total", TelegrafTestHarness.SECTION_TIMER_TYPE, host, agentId, iteration, startTimeStamp, timeStamp, think + sleep, failures, startConcurrency, finishConcurrency);
+                    	modality.getTelegrafHarness().timing(methodDesc, "Total", null, TelegrafTestHarness.SECTION_TIMER_TYPE, host, agentId, iteration, startTimeStamp, timeStamp, think + sleep, failures, startConcurrency, finishConcurrency);
                     }
         		}
         		else
@@ -580,13 +580,14 @@ public class Emitter
         		
 				id = ""+values[0];
 
+				/*
     			if (id.equals("WRAPPER_STATS"))
     			{
     				modality.getStppdbHarness().emitterMetricsReport(methodDesc, agentId, iteration, (int)timeStamp, values[1].toString(), ((Integer)values[2]).intValue(), values[3].toString(), ((Integer)values[4]).intValue());
     				
     				modality.getTelegrafHarness().emitterMetricsReport(methodDesc, agentId, iteration, (int)timeStamp, values[1].toString(), ((Integer)values[2]).intValue(), values[3].toString(), ((Integer)values[4]).intValue());
     			}
-    			else if (id.equals("WRAPPER_TRANSPORT"))
+    			else*/ if (id.equals("WRAPPER_TRANSPORT"))
             	{
     				int transportAgentId = ((Integer)values[1]).intValue();
     				Object data = values[2];
@@ -600,15 +601,33 @@ public class Emitter
 
         		break;
         		
+        	case 6:
+
+				id = ""+values[0];
+
+    			if (id.equals("WRAPPER_STATS"))
+    			{
+					int sli = ((Integer)values[5]).intValue();	// The script-list-index (for this user).
+					int scriptIndex = sli >= 0 && sli < scripts.length ? scripts[sli] : -1;	// The sli maps to an index in the list of unique named-scripts, managed by the timers-manager.
+					String scriptName = scriptIndex >= 0 && scriptIndex < modality.getScriptsCount() ? modality.getScript(scriptIndex) : null;
+
+    				modality.getStppdbHarness().emitterMetricsReport(methodDesc, agentId, iteration, (int)timeStamp, values[1].toString(), ((Integer)values[2]).intValue(), values[3].toString(), ((Integer)values[4]).intValue(), scriptName);
+    				
+    				modality.getTelegrafHarness().emitterMetricsReport(methodDesc, agentId, iteration, (int)timeStamp, values[1].toString(), ((Integer)values[2]).intValue(), values[3].toString(), ((Integer)values[4]).intValue(), scriptName);
+    			}
+
+        		break;
+        		
         	case 7:
 
             	//wrapper timer
 				try 
 				{
 					int sli = ((Integer)values[6]).intValue();	// The script-list-index (for this user).
-					int scriptIndex = sli >= 0 && sli < scripts.length ? scripts[sli] : -1;	// The sli maps to an index in the list of unique named-scripts, managed by the timers-manager.	
+					int scriptIndex = sli >= 0 && sli < scripts.length ? scripts[sli] : -1;	// The sli maps to an index in the list of unique named-scripts, managed by the timers-manager.
+					String scriptName = scriptIndex >= 0 && scriptIndex < modality.getScriptsCount() ? modality.getScript(scriptIndex) : null;
 
-					modality.getTimerManager().emitterWrapperTimer(methodDesc, ident, agentId, host, values[0].toString(), values[1].toString(), ((Integer)values[2]).intValue(), ((Integer)values[3]).intValue(), ((Integer)values[4]).intValue(), timeStamp, iteration, ((Integer)values[5]).intValue() > 0, scriptIndex);
+					modality.getTimerManager().emitterWrapperTimer(methodDesc, ident, agentId, host, values[0].toString(), values[1].toString(), ((Integer)values[2]).intValue(), ((Integer)values[3]).intValue(), ((Integer)values[4]).intValue(), timeStamp, iteration, ((Integer)values[5]).intValue() > 0, scriptIndex, scriptName);
 				}
 				catch (Throwable t) 
 				{

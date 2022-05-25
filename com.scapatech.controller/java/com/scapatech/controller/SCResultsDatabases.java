@@ -59,7 +59,7 @@ public class SCResultsDatabases
 					break;
 
 				case SCProtocol.SNP__GET_SECTION_ID:
-					SCController.returnInt(conn.out, getSectionId(methodDesc, conn.in.readInt(), conn.in.readInt(), conn.in.readInt()));
+					SCController.returnInt(conn.out, getSectionId(methodDesc, conn.in.readInt(), conn.in.readInt(), conn.in.readInt(), conn.in.readInt(), SCController.receiveString(conn.in)));
 					break;
 
 				case SCProtocol.SNP__GET_TIMER_ID:
@@ -752,9 +752,9 @@ public class SCResultsDatabases
 		return getResultsDatabase(id).getSectionTypeId(methodDesc, sectionName);
 	}
 
-	private int getSectionId(String methodDesc, int id, int componentId, int sectionTypeId) throws SCException
+	private int getSectionId(String methodDesc, int id, int componentId, int parentSectionId, int sectionTypeId, String sectionName) throws SCException
 	{
-		return getResultsDatabase(id).getSectionId(methodDesc, componentId, sectionTypeId);
+		return getResultsDatabase(id).getSectionId(methodDesc, componentId, parentSectionId, sectionTypeId, sectionName);
 	}
 	
 	private int getTimerId(String methodDesc, int id, int sectionId, String timerName, boolean scriptBased, boolean eventBased) throws SCException

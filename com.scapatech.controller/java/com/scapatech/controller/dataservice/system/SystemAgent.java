@@ -14,5 +14,5 @@ public abstract class SystemAgent
 	
 	public abstract void structureReport(String methodDesc, String report, int duration) throws SCException;
 	
-	public abstract void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex) throws SCException;
+	public abstract void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex, String scriptName) throws SCException;
 }

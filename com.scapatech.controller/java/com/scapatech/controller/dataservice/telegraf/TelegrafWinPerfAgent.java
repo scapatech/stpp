@@ -108,7 +108,7 @@ public class TelegrafWinPerfAgent extends SystemAgent
 		}
     }
     
-    public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex) throws SCException
+    public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp, int duration, int sampleIndex, String scriptName) throws SCException
     {
     	if (telegrafModalityHarness.isOn())
     	{
@@ -191,6 +191,7 @@ public class TelegrafWinPerfAgent extends SystemAgent
 							telegrafModalityHarness.modalityWriters.get(i).winperf(	methodDesc,
 																					telegrafModalityHarness.modality.getNiceName(),
 																					Modality.describeStage(telegrafModalityHarness.modality.getStage()),
+																					scriptName,
 																					measurement.objectName,
 																					measurement.resolvedInstance,
 																					hostName,

@@ -2276,7 +2276,7 @@ s
 	<describe>The TestController's data is sent as 2 types of measurement; 'timing' and 'winperf'. The former covers all test timings data (section-timings, sub-sequence-timings and script-timings). The latter refers to arbitrary, external, systems-management-data, collected in various ways by test agents at runtime. Winperf measurements are so-called because they broadly adopt the Microsoft Performance Monitor data-model for representation. It does not necessarily mean the data originated in Microsoft Performance Monitor.</describe>
 	<describe>Several tags (with generated values) are automatically applied to the measurements. These 'auto-tags' provide an automatic, STPP-specific, context for the data values.</describe>
 	<describe>Auto-tags:[agentHostName, componentName, runId, sectionName] - should generally be considered fundamental. They apply to both measurement types, and constitute the minimal-set necessary to fully contextualise STPP test results data.</describe>
-	<describe>Auto-tags:[parentRunId, projectName, resultsDbId, runName, snapshotId, snapshotName] - also apply to both measurement types, but enrich the context, rather than define it.</describe>
+	<describe>Auto-tags:[parentRunId, projectName, resultsDbId, runName, scriptName, snapshotId, snapshotName] - also apply to both measurement types, but enrich the context, rather than define it.</describe>
 	<describe>Auto-tags:[timerName, timerType] - are specfic (and fundamental) to timing measurements.</describe>
 	<describe>Auto-tags:[instanceName, objectName] - are specfic (and fundamental) to winperf measurements.</describe>
 	<describe>Custom-tags (which apply to both measurement types) can also be created (see TelegrafWriterSetTag).</describe>

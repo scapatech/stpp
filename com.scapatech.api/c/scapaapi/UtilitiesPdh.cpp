@@ -634,7 +634,7 @@ int createPdhQuery(ScapaAPIClient *client, int* errId, int* errMsgLen, char* met
 
 				if (engineUtilsLoaded && client != NULL && client->scapaEngineHandle != NULL)
 				{
-					SE_TraceStats(client->scapaEngineHandle, report, 0, AGENT_NAME, -1);
+					SE_TraceStats(client->scapaEngineHandle, report, 0, AGENT_NAME, -1, -1);
 
 					logger->Log(client, LOG_INFO, 0, 0, errId, errMsgLen, methodDesc, "Created Perfmon-Query and added %d counter%s", query->countersCount, (query->countersCount > 1 ? "s" : ""));
 					logger->Log(client, LOG_DEBUG, 0, 0, errId, errMsgLen, methodDesc, "Registered Perfmon-Query counters with TestController - Agent:[%s] - Counters:[%s]", AGENT_NAME, report);
@@ -982,11 +982,11 @@ int samplePdhQuery(ScapaAPIClient *client, int* errId, int* errMsgLen, char* met
 						{
 							if (instanceReportLen > 0)
 							{
-								SE_TraceStats(client->scapaEngineHandle, instanceReport, -1, AGENT_NAME, -1);
+								SE_TraceStats(client->scapaEngineHandle, instanceReport, -1, AGENT_NAME, -1, -1);
 								logger->Log(client, LOG_DEBUG, 0, 0, errId, errMsgLen, iMethodDesc, "Registered Perfmon-Query instances with TestController - Agent:[%s] - Instances:[%s]", AGENT_NAME, instanceReport);
 							}
 
-							SE_TraceStats(client->scapaEngineHandle, sampleReport, (int)period, AGENT_NAME, query->samplesCount);
+							SE_TraceStats(client->scapaEngineHandle, sampleReport, (int)period, AGENT_NAME, query->samplesCount, -1);
 							logger->Log(client, LOG_INFO, 0, 0, errId, errMsgLen, iMethodDesc, "Sampled %d counter%s over %d ms", countersSampled, countersSampled > 1 ? "s":"", (int)period);
 							logger->Log(client, LOG_DEBUG, 0, 0, errId, errMsgLen, iMethodDesc, "Sent sampled Perfmon data to TestController - Agent:[%s] - Period:[%d] - Sampled-Data:[%s]", AGENT_NAME, (int)period, sampleReport);
 
@@ -1099,7 +1099,7 @@ int destroyPdhQuery(ScapaAPIClient *client, int* errId, int* errMsgLen, char* me
 
 		if (engineUtilsLoaded && client != NULL && client->scapaEngineHandle != NULL)
 		{
-			SE_TraceStats(client->scapaEngineHandle, "deregister", -99, AGENT_NAME, -1);	// Deregister with the TestController - only the -99 value for duration is important, but we can't send an empty string for the report (hence the 'deregister' string).
+			SE_TraceStats(client->scapaEngineHandle, "deregister", -99, AGENT_NAME, -1, -1);	// Deregister with the TestController - only the -99 value for duration is important, but we can't send an empty string for the report (hence the 'deregister' string).
 
 			logger->Log(client, LOG_VERBOSE, 0, 0, errId, errMsgLen, methodDesc, "Deregistered Perfmon-Query with TestController - Agent:[%s]", AGENT_NAME);
 		}

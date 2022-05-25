@@ -210,6 +210,7 @@ public class SnapshotSTPPDB extends STPPDB
 		}
 	}
 
+	/*
 	public int getSectionId(String methodDesc, int componentId, int sectionTypeId) throws SCException
 	{
 		try
@@ -230,7 +231,31 @@ public class SnapshotSTPPDB extends STPPDB
 			throw getSCException(getClass().getSimpleName() + ".getSectionId() failed", e);
 		}
 	}
+	*/
 	
+	public int getSectionId(String methodDesc, int componentId, int parentSectionId, int sectionTypeId, String sectionName) throws SCException
+	{
+		try
+		{
+			synchronized(this)
+			{
+				cntrlrOut.writeShort(SCProtocol.SNP__GET_SECTION_ID);
+				cntrlrOut.writeInt(snapshotConnectionId);
+		
+				cntrlrOut.writeInt(componentId);
+				cntrlrOut.writeInt(parentSectionId);
+				cntrlrOut.writeInt(sectionTypeId);
+				SCController.sendString(cntrlrOut, sectionName == null ? "" : sectionName);
+		
+				return SCController.receiveSuccessInt(cntrlrIn, "Get SectionId");
+			}
+		}
+		catch (Exception e)
+		{
+			throw getSCException(getClass().getSimpleName() + ".getSectionId() failed", e);
+		}
+	}
+
 	public int getTimerId(String methodDesc, int sectionId, String timerName, boolean scriptBased, boolean eventBased) throws SCException
 	{
 		try

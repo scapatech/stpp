@@ -14,7 +14,7 @@ public class StdoutAgent extends SystemAgent
 		System.out.print(report);
 	}
 
-	public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp,int duration, int sampleIndex) throws SCException
+	public void valuesReport(String methodDesc, String report, int sectionId, int agentId, int iteration, int timeStamp,int duration, int sampleIndex, String scriptName) throws SCException
 	{
 		System.out.print(report);
 	}

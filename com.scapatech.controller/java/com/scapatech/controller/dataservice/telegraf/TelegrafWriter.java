@@ -39,6 +39,7 @@ public class TelegrafWriter implements Runnable
 	static final String TAG_SNAPSHOT_NAME	= "snapshotName";
 	static final String TAG_TIMER_NAME		= "timerName";
 	static final String TAG_TIMER_TYPE		= "timerType";
+	static final String TAG_SCRIPT_NAME		= "scriptName";
 
 	static final String FIELD_AGENT					= escapeToken(StppdbMetrics.AGENT_NAME);
 	static final String FIELD_ITERATION				= escapeToken(StppdbMetrics.ITERATION_NAME);
@@ -66,15 +67,17 @@ public class TelegrafWriter implements Runnable
 	
 	int timingComponentNameIndex = -1;
 	int timingHostIndex = -1;
-	int timerNameIndex = -1;
-	int timerTypeIndex = -1;
+	int timingTimerNameIndex = -1;
+	int timingTimerTypeIndex = -1;
 	int timingSectionNameIndex = -1;
+	int timingScriptNameIndex = -1;
 	
 	int winperfComponentNameIndex = -1;
 	int winperfHostIndex = -1;
 	int winperfInstanceIndex = -1;
 	int winperfObjectNameIndex = -1;
 	int winperfSectionNameIndex = -1;
+	int winperfScriptNameIndex = -1;
 	
 	public TelegrafWriter(ScapaTest test, String config, int period) throws SCException
     {
@@ -135,6 +138,7 @@ public class TelegrafWriter implements Runnable
     		timingTags.add(new Tag(TAG_RESULTSDB_ID,		null, false));
     		timingTags.add(new Tag(TAG_RUN_ID,				null, true));
     		timingTags.add(new Tag(TAG_RUN_NAME,			null, true));
+    		timingTags.add(new Tag(TAG_SCRIPT_NAME,			null, true));
     		timingTags.add(new Tag(TAG_SECTION_NAME,		null, true));
     		timingTags.add(new Tag(TAG_SNAPSHOT_ID,			null, false));
     		timingTags.add(new Tag(TAG_SNAPSHOT_NAME,		null, false));
@@ -150,6 +154,7 @@ public class TelegrafWriter implements Runnable
     		winperfTags.add(new Tag(TAG_RESULTSDB_ID,		null, false));
     		winperfTags.add(new Tag(TAG_RUN_ID,				null, true));
     		winperfTags.add(new Tag(TAG_RUN_NAME,			null, true));
+    		winperfTags.add(new Tag(TAG_SCRIPT_NAME,		null, true));
     		winperfTags.add(new Tag(TAG_SECTION_NAME,		null, true));
     		winperfTags.add(new Tag(TAG_SNAPSHOT_ID,		null, false));
     		winperfTags.add(new Tag(TAG_SNAPSHOT_NAME,		null, false));
@@ -383,7 +388,7 @@ public class TelegrafWriter implements Runnable
 		}
 	}
 	
-	public void timing(String methodDesc, String componentName, String sectionName, String timerName, String timerType, String host, int agentId, int runCount, long started, long timeStamp, int thinks, int fails, int startConcurrency, int finishConcurrency)
+	public void timing(String methodDesc, String componentName, String sectionName, String scriptName, String timerName, String timerType, String host, int agentId, int runCount, long started, long timeStamp, int thinks, int fails, int startConcurrency, int finishConcurrency)
 	{
 		if (isOn())
 		{
@@ -399,9 +404,9 @@ public class TelegrafWriter implements Runnable
 					{
 						if (Utilities.isBlank(tag.value))
 						{
-							if (i == timerNameIndex)
+							if (i == timingTimerNameIndex)
 								val = escapeToken(timerName);
-							else if (i == timerTypeIndex)
+							else if (i == timingTimerTypeIndex)
 								val = escapeToken(timerType);
 							else if (i == timingComponentNameIndex)
 								val = escapeToken(componentName);
@@ -409,7 +414,12 @@ public class TelegrafWriter implements Runnable
 								val = escapeToken(host).toLowerCase();
 							else if (i == timingSectionNameIndex)
 								val = escapeToken(sectionName);
+							else if (i == timingScriptNameIndex)
+								val = escapeToken(scriptName);
 							else
+								val = NONE;
+							
+							if (Utilities.isBlank(val))
 								val = NONE;
 						}
 						else
@@ -435,7 +445,7 @@ public class TelegrafWriter implements Runnable
 		}
 	}
 	
-	public void winperf(String methodDesc, String componentName, String sectionName, String objectName, String instanceName, String host, String fields, long engineTimeStamp, int agentId, int iteration)
+	public void winperf(String methodDesc, String componentName, String sectionName, String scriptName, String objectName, String instanceName, String host, String fields, long engineTimeStamp, int agentId, int iteration)
 	{
 		if (isOn())
 		{
@@ -461,7 +471,12 @@ public class TelegrafWriter implements Runnable
 								val = escapeToken(host).toLowerCase();
 							else if (i == winperfSectionNameIndex)
 								val = escapeToken(sectionName);
+							else if (i == winperfScriptNameIndex)
+								val = escapeToken(scriptName);
 							else
+								val = NONE;
+							
+							if (Utilities.isBlank(val))
 								val = NONE;
 						}
 						else
@@ -556,18 +571,21 @@ public class TelegrafWriter implements Runnable
 	{
 		StringBuffer escaped = new StringBuffer();
 		
-		byte [] bytes = raw.getBytes();
-		
-		for (int i=0; i<bytes.length; i++)
+		if (raw != null)
 		{
-			for (int j=0; j<illegalChars.length; j++)
-				if (bytes[i] == illegalChars[j])
-				{
-					escaped.append("\\");
-					break;
-				}
+			byte [] bytes = raw.getBytes();
 			
-			escaped.append((char)bytes[i]);
+			for (int i=0; i<bytes.length; i++)
+			{
+				for (int j=0; j<illegalChars.length; j++)
+					if (bytes[i] == illegalChars[j])
+					{
+						escaped.append("\\");
+						break;
+					}
+				
+				escaped.append((char)bytes[i]);
+			}
 		}
 		
 		return escaped.toString();
@@ -688,13 +706,15 @@ public class TelegrafWriter implements Runnable
     	timingHostIndex = getTagIndex(timingTags, TAG_AGENT_HOST_NAME);
     	timingComponentNameIndex = getTagIndex(timingTags, TAG_COMPONENT_NAME);
     	timingSectionNameIndex = getTagIndex(timingTags, TAG_SECTION_NAME);
-    	timerNameIndex = getTagIndex(timingTags, TAG_TIMER_NAME);
-    	timerTypeIndex = getTagIndex(timingTags, TAG_TIMER_TYPE);
+    	timingTimerNameIndex = getTagIndex(timingTags, TAG_TIMER_NAME);
+    	timingTimerTypeIndex = getTagIndex(timingTags, TAG_TIMER_TYPE);
+    	timingScriptNameIndex = getTagIndex(timingTags, TAG_SCRIPT_NAME);
 
     	winperfHostIndex = getTagIndex(winperfTags, TAG_AGENT_HOST_NAME);
     	winperfComponentNameIndex = getTagIndex(winperfTags, TAG_COMPONENT_NAME);
     	winperfInstanceIndex = getTagIndex(winperfTags, TAG_INSTANCE_NAME);
     	winperfObjectNameIndex = getTagIndex(winperfTags, TAG_OBJECT_NAME);
     	winperfSectionNameIndex = getTagIndex(winperfTags, TAG_SECTION_NAME);
+    	winperfScriptNameIndex = getTagIndex(winperfTags, TAG_SCRIPT_NAME);
     }
 }

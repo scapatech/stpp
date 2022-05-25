@@ -127,11 +127,12 @@ public class SSTimerManager
         boolean scriptBased = DocumentHelper.getDomBooleanAttribute(timerElement, "script_based", false);
         boolean eventBased = DocumentHelper.getDomBooleanAttribute(timerElement, "event_based", true);
         int scriptIndex = DocumentHelper.getDomNumericAttribute(timerElement, "scriptIndex", -1);
+        String scriptName = DocumentHelper.getDomAttribute(timerElement, "scriptName", "");
 
         // If timer doesn't exist it could be a runtime generated one - (a ThinClient script timer)
 		if (getTimer(name, scriptBased, eventBased, scriptIndex) == null)
 		{
-			SSTimer timer = new SSTimer(name, scriptBased, eventBased, getTimerCount(), modality, scriptIndex);
+			SSTimer timer = new SSTimer(name, scriptBased, eventBased, getTimerCount(), modality, scriptIndex, scriptName);
 			putTimer(timer);
 		}
 		
@@ -218,9 +219,9 @@ public class SSTimerManager
         indices.put(new Integer(timer.getIndex()), timer);
     }
     
-    public SSTimer createTimer(String name, boolean scriptBased, boolean eventBased, int count, Modality modality, int scriptIndex)
+    public SSTimer createTimer(String name, boolean scriptBased, boolean eventBased, int count, Modality modality, int scriptIndex, String scriptName)
     {
-    	SSTimer timer = new SSTimer(name, scriptBased, eventBased, count, modality, scriptIndex);
+    	SSTimer timer = new SSTimer(name, scriptBased, eventBased, count, modality, scriptIndex, scriptName);
     	putTimer(timer);
     	
     	return timer;
@@ -374,7 +375,7 @@ public class SSTimerManager
         
         if (timer == null)
         {
-			timer = createTimer("timer" + getTimerCount(), false, true, getTimerCount(), modality, -1);
+			timer = createTimer("timer" + getTimerCount(), false, true, getTimerCount(), modality, -1, null);
 			
 			getModality().getStppdbHarness().emitterStartedTimer(methodDesc, timer);
 
@@ -405,7 +406,7 @@ public class SSTimerManager
         	getModality().warning(getClass().getSimpleName() + "::emitterFinishedTimer", "Received emitter finished notification event for unknown timer");
     }
     
-    public void emitterWrapperTimer(String methodDesc, int ident, int agentId, String host, String id, String name, int time, int thinks, int fails, long timeStamp, int iteration, boolean eventBased, int scriptIndex) throws SCException
+    public void emitterWrapperTimer(String methodDesc, int ident, int agentId, String host, String id, String name, int time, int thinks, int fails, long timeStamp, int iteration, boolean eventBased, int scriptIndex, String scriptName) throws SCException
     {
     	if (id.startsWith("WRAPPER_TIMER"))
     	{
@@ -419,7 +420,7 @@ public class SSTimerManager
     	
     	if (timer == null)
     	{
-    		timer = createTimer(name, true, eventBased, getTimerCount(), modality, scriptIndex);
+    		timer = createTimer(name, true, eventBased, getTimerCount(), modality, scriptIndex, scriptName);
     		
     		getModality().getStppdbHarness().scriptStartedTimer(methodDesc, timer, id);
 

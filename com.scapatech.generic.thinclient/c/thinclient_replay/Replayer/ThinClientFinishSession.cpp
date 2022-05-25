@@ -162,7 +162,7 @@ int Replayer::FinishSession(char* methodDesc, SE_HANDLE *handle, int onNotConnec
 	{
 		if (dataCollectorTypeRegistereds[i])
 		{
-			SE_TraceStats(handle, "deregister", -99, dataCollectorTypes[i], -1);	// Deregister with the TestController - only the -99 value for duration is important, but we can't send an empty string for the report (hence the 'deregister' string).
+			SE_TraceStats(handle, "deregister", -99, dataCollectorTypes[i], -1, -1);	// Deregister with the TestController - only the -99 value for duration is important, but we can't send an empty string for the report (hence the 'deregister' string).
 
 			logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "De-registered dangling data-collector-type '%s' in slot %d", dataCollectorTypes[i], i);
 

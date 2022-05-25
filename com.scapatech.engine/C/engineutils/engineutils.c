@@ -11,7 +11,7 @@ extern SE_INT SE_TraceSleepTime(SE_HANDLE *handle, SE_INT sleep_time_ms);
 extern SE_INT SE_GetPickerIndex(SE_HANDLE *handle, int *value);
 extern SE_INT SE_GetPickerUniform(SE_HANDLE *handle, int *value, int max);
 extern SE_INT SE_GetPickerSequential(SE_HANDLE *handle, int *value, int picker_no);
-extern SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* dataCollectorType, SE_INT sampleIndex);
+extern SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* dataCollectorType, SE_INT sampleIndex, SE_INT scriptListIndex);
 extern SE_INT SE_TraceHost(SE_HANDLE *handle);
 
 /*
@@ -671,11 +671,11 @@ SE_INT SE_GetPickerSequential(SE_HANDLE *handle, int* value, int picker_no)
   return SUCCESS;  
 }
 
-SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* dataCollectorType, SE_INT sampleIndex)
+SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* dataCollectorType, SE_INT sampleIndex, SE_INT scriptListIndex)
 {
 	SE_INT rtn = FAILURE;
-	SE_REFER argv[5];
-	int argc = 5;
+	SE_REFER argv[6];
+	int argc = 6;
 	SE_INT nameChars[17];
 	SE_INT dataChars[1024];
 	SE_INT typeChars[65];
@@ -712,6 +712,9 @@ SE_INT SE_TraceStats(SE_HANDLE *handle, char* report, SE_INT sampleTime, char* d
 	argv[3].pvalue = type;
 	argv[4].type = SE_INT_T;
 	argv[4].pvalue = &sampleIndex;
+	argv[5].type = SE_INT_T;
+	argv[5].pvalue = &scriptListIndex;
+
 
 	// We have to break the report up into chunks for some reason (can't get dynamic SE_STRING allocation to work without crashing the engine).
 	// The report is a comma-separated list of individual metric reports. We break it up by looking for the next comma boundary that will give us a sub-report whose length is less than the chunk size.
