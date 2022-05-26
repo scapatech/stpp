@@ -61,6 +61,8 @@ void Logger::initialise(char* methodDesc, LoggerUser *logData, char* fileName, c
 
 		logData->logLevel = -1;
 
+		logData->sli = -1;
+
 		if ((logData->logLevel = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, logLevelControlName, TRUE)) < 0)	// HKCU 64bit
 		{
 			if ((logData->logLevel = GetRegistryLogLevel(HKEY_CURRENT_USER, SCAPA_LOGGING_REGKEY, logLevelControlName, FALSE)) < 0)	// HKCU 32bit
@@ -454,20 +456,27 @@ void Logger::Log(void *engine, int type, int lastError, const char * component, 
 		if (engine != NULL)
 		{
 			char *typedMsg = NULL;
+			char sliMsg[20];
 
-			typedMsg = (char*)malloc(sizeof(char) * (strlen(modifiedMsg) + strlen("[warning]") + strlen(componentString) + strlen(logDataMsg) + 16));
+			if (loggingUser->sli >= 0)
+				sprintf(sliMsg, "[SLI:%d] ", loggingUser->sli);
+			else
+				sprintf(sliMsg, "");
+
+			typedMsg = (char*)malloc(sizeof(char) * (strlen(modifiedMsg) + strlen("[warning]") + strlen(sliMsg) + strlen(componentString) + strlen(logDataMsg) + 16));
+
 			switch (type)
 			{
 				case LOG_WARNING:
 				case LOG_LOG_WARNING:
-					sprintf(typedMsg, "%s %s %s%s\0", "[warning]", logDataMsg, componentString, modifiedMsg);
+					sprintf(typedMsg, "%s %s%s %s%s\0", "[warning]", sliMsg, logDataMsg, componentString, modifiedMsg);
 					break;
 				case LOG_ERROR:
 				case LOG_LOG_ERROR:
-					sprintf(typedMsg, "%s %s %s%s\0", "[error]", logDataMsg, componentString, modifiedMsg);
+					sprintf(typedMsg, "%s %s%s %s%s\0", "[error]", sliMsg, logDataMsg, componentString, modifiedMsg);
 					break;
 				default:
-					sprintf(typedMsg, "%s %s %s%s\0", "[info]", logDataMsg, componentString, modifiedMsg);
+					sprintf(typedMsg, "%s %s%s %s%s\0", "[info]", sliMsg, logDataMsg, componentString, modifiedMsg);
 					break;
 			}
 

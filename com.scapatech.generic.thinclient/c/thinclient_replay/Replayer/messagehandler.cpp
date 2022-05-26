@@ -1023,6 +1023,9 @@ int Replayer::ScapaMsg(char *callingMethod, Message *response, SE_HANDLE *handle
 		else if (isStatus && includeMethodDesc)
 			sprintf(methodDesc, "%s::%s\0", callingMethod, "Script__ScapaMsgStatus");
 
+		if (scriptListIndex > 0)
+			logData->sli = scriptListIndex - 1;
+
 		if(type == CMD_SUCCESS)
 		{
 			if (statVal >= 0 && statVal <= 3)
@@ -1041,6 +1044,8 @@ int Replayer::ScapaMsg(char *callingMethod, Message *response, SE_HANDLE *handle
 		}
 		else
 			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "%s", msg);
+
+		logData->sli = -1;
 	}
 
 	free(msg);

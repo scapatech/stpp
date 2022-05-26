@@ -4,9 +4,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -151,6 +152,7 @@ public class Emitter
 		{
         	int logLevelId = modality.getTest().stppdbHarness.stppdbInfoLogTypeId;
         	int ehLogLevel = Logger.INFO;
+        	String scriptName = null;
         	
         	String sl = s.toLowerCase();
         	
@@ -178,12 +180,32 @@ public class Emitter
         		ehLogLevel = Logger.ERROR;
         	}
         	
+        	
+        	if (s.startsWith("[SLI:"))
+        	{
+    	    	int sliEnd = s.indexOf("] ");
+    	    	if (sliEnd > 0 && sliEnd < 16)
+    	    	{	
+    	    		String slistr = s.substring(5, sliEnd).trim();
+    	    		
+    	    		int sli = Integer.parseInt(slistr);
+    	    		
+    	    		if (sli > 0 || slistr.equals("0"))
+    	    		{
+    	    			int scriptIndex = sli >= 0 && sli < scripts.length ? scripts[sli] : -1;	// The sli maps to an index in the list of unique named-scripts, managed by the timers-manager.
+    					scriptName = scriptIndex >= 0 && scriptIndex < modality.getScriptsCount() ? modality.getScript(scriptIndex) : null;
+
+    					s = s.substring(sliEnd + 2);
+    	    		}
+    	    	}
+        	}
+        	
         	modality.getExecutionHistoryHarness().addMessage(timeStamp, ehLogLevel, s, getCurrentEvent());
         	
-        	modality.getStppdbHarness().addMessage(methodDesc, agentId, iteration, (int)timeStamp, s, logLevelId);
+        	modality.getStppdbHarness().addMessage(methodDesc, agentId, iteration, (int)timeStamp, s, logLevelId, scriptName);
 		}
     }
-    
+        
     private String describeAgent()
     {
     	return "Agent[" + agentId + "]";

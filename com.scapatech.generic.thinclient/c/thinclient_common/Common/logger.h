@@ -31,6 +31,7 @@ typedef struct{
 
 	int user;
 	int loggingUserId;
+	int sli;
 	
 	char *protocol;
 	char *username;

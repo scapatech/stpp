@@ -297,7 +297,7 @@ public class StppdbModalityHarness
 		if (modality.getTest().createStppdb() && modality.getTest().storeTimersInControllerSTPPDB && (dataServiceId.length() == 0 || dataServiceId.toLowerCase().indexOf("stppdb") >= 0))
 			try
 			{
-				timer.setSqliteTimerId(testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(methodDesc, null/*timer.getScriptName()*/), timer.getName(), timer.isScriptBased(), timer.isEventBased()));
+				timer.setSqliteTimerId(testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(methodDesc, timer.getScriptName()), timer.getName(), timer.isScriptBased(), timer.isEventBased()));
 			}
 			catch (Throwable t)
 			{
@@ -318,12 +318,12 @@ public class StppdbModalityHarness
 			}
 	}
 	
-	public void addMessage(String methodDesc, int agentId, int iteration, int timeStamp, String s, int logLevelId) throws SCException
+	public void addMessage(String methodDesc, int agentId, int iteration, int timeStamp, String s, int logLevelId, String scriptName) throws SCException
 	{
     	if (on() && modality.getTest().storeCbeInStppdb())
     		try
 			{
-    			testHarness.stppdb.log(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, timeStamp, logLevelId, s);
+    			testHarness.stppdb.log(getStppdbCurrentSectionId(methodDesc, scriptName), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, timeStamp, logLevelId, s);
 			}
     		catch (Throwable t)
 			{
@@ -351,7 +351,7 @@ public class StppdbModalityHarness
 		if (on())
 			try
 			{
-				testHarness.stppdb.samples(dcType, report, getStppdbCurrentSectionId(methodDesc, null/*scriptName*/), getStppdbComponentId(), agentId, iteration, sampleIndex, duration, timeStamp);
+				testHarness.stppdb.samples(dcType, report, getStppdbCurrentSectionId(methodDesc, sampleIndex >= 0 && duration >= 0 ? scriptName : null), getStppdbComponentId(), agentId, iteration, sampleIndex, duration, timeStamp);
 			}
         	catch (Throwable t)
 			{
