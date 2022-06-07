@@ -604,6 +604,9 @@
             <Component Id="cmp2D0D794647031BC6C1775C5BC0965BFE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="DC196033-B1B2-4E8C-BA3E-493B644CDE0E">
                 <File Id="fil89F6C775C0CB9A6CC2D88D66FC9BCECB" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\script.png" />
             </Component>
+            <Component Id="CMP_TESTEDITOR_SCRIPT2_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B2D212D1-99C9-4F54-8C11-F5EFC11B5DB1">
+                <File Id="FILE_TESTEDITOR_SCRIPT2_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\script2.png" />
+            </Component>
             <Component Id="cmpB1D84D2AF985D0875D47E362C6E9E758" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="71EE55D6-CC56-407D-AEFD-DD2E31990C3B">
                 <File Id="filAA4907412E7D0C464FB676CE49823C45" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\script_32.png" />
             </Component>
@@ -741,6 +744,24 @@
             </Component>
             <Component Id="cmpC3F6BBEDCCAB9FC8D4742D61CEB0EBBE" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="C45D04B8-2143-4B0B-A165-4F55CD884D8F">
                 <File Id="fil61D80CCC105117C46E2E61E90EEE1340" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_delete.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_FINALISE_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="68768738-189D-4287-9D94-8631745EF220">
+                <File Id="FILE_TESTEDITOR_TIMER_FINALISE_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_finalise.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_INITIALISE_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D285EE07-61F1-4BD5-A103-01E18506D7BE">
+                <File Id="FILE_TESTEDITOR_TIMER_INITIALISE_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_initialise.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_MAINLOOP_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F181689C-A672-4717-8224-2AEF8D7E9C94">
+                <File Id="FILE_TESTEDITOR_TIMER_MAINLOOP_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_mainloop.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_SCRIPT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D0443434-1029-4C83-B3D1-79455B48B9EB">
+                <File Id="FILE_TESTEDITOR_TIMER_SCRIPT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_script.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_SET_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="99E21970-0E8B-4B27-B5A2-BD629EE45259">
+                <File Id="FILE_TESTEDITOR_TIMER_SET_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_set.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_SETSCRIPT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="0523054D-133E-4863-B61E-A216B4F67B36">
+                <File Id="FILE_TESTEDITOR_TIMER_SETSCRIPT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_setscript.png" />
             </Component>
             <Component Id="cmpD3A11EF6AB02EAE427C93CA028489B5D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3132A8FC-5ECE-411D-9E4A-B3AD191D9770">
                 <File Id="fil4356A2C9311F00501FAE6961E85A7B5C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_start.png" />

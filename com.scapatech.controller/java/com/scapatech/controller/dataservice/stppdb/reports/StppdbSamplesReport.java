@@ -7,14 +7,14 @@ import java.util.Hashtable;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbQuery;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapi;
 import com.scapatech.utils.SQLUtils;
 import com.scapatech.utils.Utilities;
 
 public abstract class StppdbSamplesReport extends StppdbQuery
 {
+	protected boolean namedScriptsSupported = false; // If the Sections table has been upgraded (to support Named Scripts) then it will have 2 extra columns (ParentSectionId and Name).
+	
 	// The essential parameters of the samples report
 	protected String runGuid;
 	protected String metrics;
@@ -55,6 +55,13 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 		this.showNames = showNames;
 		
 		this.showNames = false; 	// showNames not working yet, so turn it off.
+		
+		try
+		{
+			new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+			namedScriptsSupported = true;
+		}
+		catch (SCException e){}
 		
 		sortSampledMetrics(connection);
 	}
@@ -275,7 +282,7 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 						break;
 				}
 
-			sectionsClause.append(SQLUtils.getSQLClause("SectionTypeId", Utilities.getStringArray(sections)));
+			sectionsClause.append(SQLUtils.getSQLClause("Sections.SectionTypeId", Utilities.getStringArray(sections)));
 		}
 		return sectionsClause.toString();
 	}

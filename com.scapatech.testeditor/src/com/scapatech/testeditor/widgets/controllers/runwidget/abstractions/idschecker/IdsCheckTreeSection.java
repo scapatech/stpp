@@ -6,6 +6,8 @@ import com.scapatech.testeditor.TestEditorImageManager;
 
 public abstract class IdsCheckTreeSection extends IdsCheckTreeElement
 {
+	protected boolean isTimer = false;
+	
 	public IdsCheckTreeSection(IdsCheckTreeElement parent, int idColumn)
 	{
 		super(parent, idColumn);
@@ -14,20 +16,24 @@ public abstract class IdsCheckTreeSection extends IdsCheckTreeElement
 	public String present(int column)
 	{
 		return column == 0 ? getRun().helper.getSectionName((int)id) : "";
+		
+		//return column == 0 ? getRun().helper.getSectionTypeName(getSectionTypeId()) : "";
 	}
 	
 	public Image getImage()
 	{
 		String imageId = TestEditorImageManager.IMG_EXECUTE;
 		
-		String sectionName = getRun().helper.getSectionName((int)id);		
+		String sectionName = getRun().helper.getSectionTypeName(getSectionTypeId());
 		
 		if (sectionName.equals("Initialisation"))
-			imageId = TestEditorImageManager.IMG_INITIALISE;
+			imageId = isTimer ? TestEditorImageManager.IMG_TIMER_INITIALISE : TestEditorImageManager.IMG_INITIALISE;
 		else if (sectionName.equals("Main Loop"))
-			imageId = TestEditorImageManager.IMG_LOOP;
+			imageId = isTimer ? TestEditorImageManager.IMG_TIMER_MAINLOOP : TestEditorImageManager.IMG_LOOP;
 		else if (sectionName.equals("Finalisation"))
-			imageId = TestEditorImageManager.IMG_FINALISE;
+			imageId = isTimer ? TestEditorImageManager.IMG_TIMER_FINALISE : TestEditorImageManager.IMG_FINALISE;
+		else if (sectionName.equals("Script"))
+			imageId = TestEditorImageManager.IMG_SCRIPT2;
 			
 		return TestEditorImageManager.INSTANCE.getImage(imageId);
 	}

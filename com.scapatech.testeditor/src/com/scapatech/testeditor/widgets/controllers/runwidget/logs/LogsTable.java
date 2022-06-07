@@ -17,6 +17,7 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.runwidget.Reports;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowTitles;
@@ -61,7 +62,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		
 		getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		
-		if (run != null && (filters = parentRunWidget.getFilters()) != null && (filters.getFilterSectionIds().length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
+		if (run != null && (filters = parentRunWidget.getFilters()) != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
 		{
 			resultSet = new StppdbResultSet("");
 			configure();
@@ -90,14 +91,24 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		
 		if (filters != null)
 		{
-			int [] sections = filters.getFilterSectionIds();
+			int [] sectionTypesIds = filters.getFilterSectionTypeIds(false);
 			
-			if (sections != null && sections.length > 0)
+			if (sectionTypesIds != null && sectionTypesIds.length > 0)
 			{
 				sectionsClause.append("\tAND\n\t(\n");
 				
-				for (int i=0; i<sections.length; i++)
-					sectionsClause.append("\t\t" + ((i==0)?"":"OR\n\t\t") + "SectionTypeId=" + sections[i] + "\n");
+				for (int i=0; i<sectionTypesIds.length; i++)
+				{
+					if (parentRunWidget.getRun().helper.getSectionTypeName(sectionTypesIds[i]).equals("Script"))
+					{
+						int [] scriptIds = filters.getFilterScriptIds();
+						
+						if (scriptIds.length > 0)
+							sectionsClause.append("\t\t" + ((i==0)?"":"OR\n\t\t") + "Section IN (" + Reports.serialiseFilters(scriptIds) + ")\n");
+					}
+					else
+						sectionsClause.append("\t\t" + ((i==0)?"":"OR\n\t\t") + "SectionTypeId=" + sectionTypesIds[i] + "\n");
+				}
 				
 				sectionsClause.append("\t)\n");
 			}

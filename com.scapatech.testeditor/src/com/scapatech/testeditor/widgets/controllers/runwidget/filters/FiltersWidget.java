@@ -28,7 +28,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.agents_iterations.IdSelector;
-import com.scapatech.testeditor.widgets.controllers.runwidget.filters.components.ComponentsCheckList;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.components.ComponentsCheckTree;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.logs.LogFiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentFiltersWidget;
@@ -72,7 +72,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	Button					showAgentsFilterButton;
 	Button					showIterationsFilterButton;
 
-	ComponentsCheckList 	componentsList;
+	ComponentsCheckTree		componentsTree;
 	PersistedTabFolder 		detailTabber;
 	TimerFiltersWidget		timersWidget;
 	SystemFiltersWidget		systemWidget;
@@ -88,6 +88,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	IdSelector agentFilterWidget;
 	IdSelector iterFilterWidget;
+	
+	boolean sectionsTableUpgraded = false;
 	
 	public FiltersWidget(Composite parent, RunWidget runWidget)
 	{
@@ -200,10 +202,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		showIterationsFilterButton.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_ITERATION));
 		showIterationsFilterButton.setToolTipText("Filter by Iteration - The Iteration is an index-number (starting at 1) that uniquely identifies each (consecutive) execution of a given test-user's behaviour, within a particular Component and Section.");
 
-
-		componentsList = new ComponentsCheckList(leftComp, parentRunWidget);
-		componentsList.setLayoutData(new GridData(GridData.FILL_BOTH));
-		
+		componentsTree = new ComponentsCheckTree(leftComp, parentRunWidget);
+		componentsTree.setLayoutData(new GridData(GridData.FILL_BOTH));
 		
 		rightComp = new Composite(mainSash.getSashForm(), SWT.NONE);
 		rightComp.setLayout(new GridLayout(3, false));
@@ -264,7 +264,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		showAgentsFilterButton.addSelectionListener(this);
 		showIterationsFilterButton.addSelectionListener(this);
 
-		componentsList.getTableViewer().getTable().addSelectionListener(this);
+		componentsTree.getTreeViewer().getTree().addSelectionListener(this);
 		
 		detailTabber.getTabFolder().addSelectionListener(this);
 	}
@@ -275,7 +275,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		getSectionIds(run);	// Cache Section Ids from database
 		
-		componentsList.setRun(run);
+		componentsTree.setRun(run);
 		segmentsWidget.setRun(run);
 		timersWidget.setRun(run);
 		logFiltersWidget.setRun(run);
@@ -310,10 +310,10 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 
 		rightComp.layout(true);
 
+		componentsTree.updateUI(automatic);
+		
 		if (!automatic)
 		{
-			componentsList.updateUI();
-
 			segmentsWidget.updateUI(automatic);
 			timersWidget.updateUI(automatic);
 			//agentItersFiltersWidget.updateUI();
@@ -388,20 +388,41 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		try
 		{
-			StppdbResultSet rs = run.stppdbQuery(null, "SELECT SectionTypeId, Name FROM SectionTypesLookup");
+			StringBuffer sql = new StringBuffer();
 			
-			int sectionTypeCount = rs.getRowCount(); // Should be 3
+			sql.append("SELECT\n");
+			sql.append("\tSectionId,\n");
+			sql.append("\tSectionTypeId,\n");
+			sql.append("\tSectionTypesLookup.Name\n");
+			sql.append("FROM\n");
+			sql.append("\tSections\n");
+			sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+			sql.append("\tJOIN Components USING (ComponentId)\n");
+			sql.append("\tJOIN Runs USING (RunId)\n");
+			sql.append("WHERE\n");
+			sql.append("Runs.RunGuid=" + parentRunWidget.getRun().getRunId() + "\n");
+			sql.append("GROUP BY\n");
+			sql.append("\tSectionTypeId\n");
+			sql.append("ORDER BY\n");
+			sql.append("\tSectionTypeId");
 			
-			for (int i=0; i<sectionTypeCount; i++)	// Associate the section type ids with the 3 section buttons
+			//StppdbResultSet rs = run.stppdbQuery(null, "SELECT SectionTypeId, Name FROM SectionTypesLookup");
+			StppdbResultSet rs = run.stppdbQuery(null, sql.toString());
+			
+			int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
+			
+			for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
 				for (int j=0; j<sectionButtons.length; j++)
 				{
-					if (rs.getCell(i, 1).equals(sectionButtonNames[j]))
-						sectionButtons[j].setData(new Integer(rs.getCell(i, 0)));
-								
-					/*			
-					if (rs.getCell(i, 1).equals(sectionButton[j].getText()))
-						sectionButtons[j].setData(new Integer(rs.getCell(i, 0)));*/
+					if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
+					{
+						sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
+						sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
+					}
 				}
+			
+			if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
+				componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));
 		}
 		catch (Exception e)
 		{
@@ -422,6 +443,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		boolean detailTabChanged = false;
 		boolean refreshFilters = false;
+		boolean refreshComponents = false;
 		boolean refreshShown = false;
 		boolean saveSettings = false;
 		
@@ -480,11 +502,12 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				if ((handled = e.getSource() == sectionButtons[i]))
 				{
 					refreshFilters = true;
+					refreshComponents = true;
 					saveSettings = true;
 				}
 					
 			if (!handled && e.detail == SWT.CHECK)
-				if (handled = e.getSource() == componentsList.getTableViewer().getTable())
+				if (handled = e.getSource() == componentsTree.getTreeViewer().getTree())
 					refreshFilters = true;
 			
 			if (handled)
@@ -510,13 +533,17 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 						}
 						else
 						{
+							if (refreshComponents)
+								componentsTree.updateUI(false);
+							
 							if (refreshFilters)
-							{// A Section or Component check-box has been pressed
-	
+							{// A Section or Component check-box has been pressed	
 								segmentsWidget.updateUI(false);
 								timersWidget.updateUI(false);
 								systemWidget.updateUI(false);
 							}
+							
+							
 							
 							if (refreshShown)
 								parentRunWidget.updateShown();
@@ -642,23 +669,64 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 
 	public int [] getFilterComponentIds()
 	{
-		return componentsList.getCheckedIds();
+		return componentsTree.getCheckedComponentIds();
 	}
 	
-	public int [] getFilterSectionIds()
+	public int [] getFilterSectionTypeIds(boolean rootOnly)
 	{
-		ArrayList<Integer> checkedSections = new ArrayList<Integer>();
+		ArrayList<Integer> checkedSectionTypeIds = new ArrayList<Integer>();
+		
+		Object sectionTypeId = null;
 		
 		for (int i=0; i<sectionButtons.length; i++)
-			if (sectionButtons[i].getSelection() && sectionButtons[i].getData() != null && sectionButtons[i].getData() instanceof Integer)
-				checkedSections.add((Integer)sectionButtons[i].getData());
+			if (sectionButtons[i].getSelection())
+				if ((sectionTypeId = sectionButtons[i].getData("SectionTypeId")) != null && sectionTypeId instanceof Integer)
+					checkedSectionTypeIds.add((Integer)sectionTypeId);
 		
-		int [] result = new int[checkedSections.size()];
-				
+		if (!rootOnly && componentsTree.getCheckedScriptIds().length > 0)
+		{
+			Integer i = (Integer)componentsTree.getData("ScriptTypeId");
+			
+			if (i != null)
+				checkedSectionTypeIds.add(i);
+		}
+		
+		int [] result = new int[checkedSectionTypeIds.size()];
 		for (int i=0; i<result.length; i++)
-			result[i] = checkedSections.get(i).intValue();
+			result[i] = checkedSectionTypeIds.get(i).intValue();
 		
 		return result;
+	}
+	
+	public int [] getFilterSectionIds(boolean rootOnly)
+	{
+		ArrayList<Integer> checkedSectionIds = new ArrayList<Integer>();
+		
+		Object sectionId = null;
+		
+		for (int i=0; i<sectionButtons.length; i++)
+			if (sectionButtons[i].getSelection())
+				if ((sectionId = sectionButtons[i].getData("SectionId")) != null && sectionId instanceof Integer)
+					checkedSectionIds.add((Integer)sectionId);
+		
+		if (!rootOnly && componentsTree.getCheckedScriptIds().length > 0)
+		{
+			int [] checkedScriptIds = componentsTree.getCheckedScriptIds();
+			
+			for (int i=0; i<checkedScriptIds.length; i++)
+				checkedSectionIds.add(new Integer(checkedScriptIds[i]));
+		}
+		
+		int [] result = new int[checkedSectionIds.size()];
+		for (int i=0; i<result.length; i++)
+			result[i] = checkedSectionIds.get(i).intValue();
+		
+		return result;
+	}
+	
+	public int [] getFilterScriptIds()
+	{
+		return componentsTree.getCheckedScriptIds();
 	}
 	
 	public boolean getFilterBySegments()
@@ -769,7 +837,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 
 	public void dispose()
 	{
-		componentsList.dispose();
+		componentsTree.dispose();
 		segmentsWidget.dispose();
 		timersWidget.dispose();
 		logFiltersWidget.dispose();

@@ -14,7 +14,6 @@ import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.perfmon.WindowsPerfmonHelper;
@@ -22,8 +21,6 @@ import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
-import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
-import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTree;
@@ -31,6 +28,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeElement;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeHost;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSample;
+import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeScript;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSection;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.Scales;
@@ -85,6 +83,7 @@ public class SystemCheckTree extends IdsCheckTree
 	
 	int [] filteredSectionTypeIds;
 	int [] filteredComponentIds;
+	int [] filteredScriptIds;
 	
 	boolean samplesTableExists;
 	
@@ -187,6 +186,16 @@ public class SystemCheckTree extends IdsCheckTree
 
 	public IdsCheckTreeElement createModel() throws SCException
 	{
+		/*
+		if (resultSet != null)
+		{
+			System.out.println(getClass().getSimpleName());
+			System.out.println("====================");
+			System.out.println(resultSet.getFormattedResultSet("csv"));
+			System.out.println("");
+		}
+		*/
+
 		return new SampledMetricsModel();
 	}
 	
@@ -423,8 +432,9 @@ public class SystemCheckTree extends IdsCheckTree
 		{
 			super(null, 0);
 			
-			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionIds();
+			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionTypeIds(false);
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
+			filteredScriptIds = parentRunWidget.getFilters().getFilterScriptIds();
 			
 			open(0);
 			
@@ -561,10 +571,43 @@ public class SystemCheckTree extends IdsCheckTree
 			id = resultSet.getCellAsInt(row, idColumn);
 			Section section;
 			
+			int sectionId;
+			int parentId;
+			
 			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id)
 			{
-				children.add(section = new Section(this));
-				row = section.open(row);
+				sectionId = resultSet.getCellAsInt(row, 1);
+
+				parentId = getRun().helper.getScriptParent(sectionId);
+				
+				if (parentId > 0)
+				{
+					// Must be a Script if it has a parent.
+					
+					Section parentSection = null;
+					
+					for (int i=0; i<children.size() && parentSection == null; i++)
+						if (((Section)children.get(i)).getId() == parentId)
+							parentSection = (Section)children.get(i); 	// Parent (root) section already exists in model
+					
+					if (parentSection == null)
+					{
+						// The parent (root) Section does not yet exist in the model, which (probably) means it does not exist in the resultSet, so we create it.
+						parentSection = new Section(this, parentId);
+						children.add(parentSection);
+					}
+
+					Script script = new Script(parentSection);
+					row = script.open(row);
+					parentSection.add(script);
+				}
+				else
+				{
+					// Otherwise, must be a root Section
+					
+					children.add(section = new Section(this));
+					row = section.open(row);
+				}
 			}
 			
 			return row;
@@ -653,6 +696,13 @@ public class SystemCheckTree extends IdsCheckTree
 			checked = true;
 		}
 
+		public Section(IdsCheckTreeElement parent, long id)
+		{
+			super(parent, -1);
+			this.id = id;
+			checked = true;
+		}
+
 		public boolean isTargetIdType()
 		{
 			return false;
@@ -674,6 +724,153 @@ public class SystemCheckTree extends IdsCheckTree
 			long parentComponentId = ((IdsCheckTreeElement)getParent()).getId();
 			
 			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id && resultSet.getCellAsInt(row, COMPONENT_COL) == parentComponentId)
+			{
+				Host host = new Host(this);
+				
+				children.add(host);
+				
+				row = host.open(row);
+			}
+			
+			return row;
+		}
+		
+		public void add(Script script)
+		{
+			children.add(script);
+		}
+		
+		public void getCheckedMetricIds(ArrayList<Integer> checkedTimerIds)
+		{
+			if (isChecked() && isFiltered())
+			{
+				IdsCheckTreeElement child;
+				for (int i=0; i<children.size(); i++)
+					if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+						((Host)child).getCheckedMetricIds(checkedTimerIds);
+					else if (child instanceof Script)
+						((Script)child).getCheckedMetricIds(checkedTimerIds);
+			}
+		}
+
+		public void getRequiredSystemScalesList(ArrayList<String> list)
+		{
+			if (isChecked() && isFiltered())
+			{
+				IdsCheckTreeElement child;
+				for (int i=0; i<children.size(); i++)
+					if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+						((Host)child).getRequiredSystemScalesList(list);
+					else if ((child) instanceof Script)
+						((Script)child).getRequiredSystemScalesList(list);
+			}
+		}
+
+		public void getMetricsPresentationJSON(JSONArray data)
+		{
+			if (isChecked() && isFiltered())
+			{
+				IdsCheckTreeElement child;
+				for (int i=0; i<children.size(); i++)
+					if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+						((Host)child).getMetricsPresentationJSON(data);
+					else if ((child) instanceof Script)
+						((Script)child).getMetricsPresentationJSON(data);
+			}
+		}
+		
+		public void getMetricScaleIds(Hashtable<Integer, Integer> data)
+		{
+			if (isChecked() && isFiltered())
+			{
+				IdsCheckTreeElement child;
+				for (int i=0; i<children.size(); i++)
+					if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+						((Host)child).getMetricScaleIds(data);
+					else if ((child) instanceof Script)
+						((Script)child).getMetricScaleIds(data);
+			}
+		}
+		
+		public Sample getSample(int id)
+		{
+			Sample sample = null;
+			IdsCheckTreeElement child;
+			
+			for (int i=0; i<children.size() && sample == null; i++)
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+					sample = ((Host)child).getSample(id);
+				else if ((child) instanceof Script)
+					sample = ((Script)child).getSample(id);
+			
+			return sample;
+		}
+		
+		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
+		{
+			String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
+			IdsCheckTreeElement child;
+			
+			addToExpanded(path, false);
+			checkedPaths.add(path);
+
+			for (int i=0; i<children.size(); i++)
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+					((Host)child).defaultSettings(path, checkedPaths);
+				else if ((child) instanceof Script)
+					((Script)child).defaultSettings(path, checkedPaths);
+		}
+
+		public void getDialogSettings(IDialogSettings settings)
+		{
+			IdsCheckTreeElement child;
+			for (int i=0; i<children.size(); i++)
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+					((Host)child).getDialogSettings(settings);
+				else if ((child) instanceof Script)
+					((Script)child).getDialogSettings(settings);
+		}
+		
+		public void putDialogSettings(IDialogSettings settings)
+		{
+			IdsCheckTreeElement child;
+			for (int i=0; i<children.size(); i++)
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
+					((Host)child).putDialogSettings(settings);
+				else if ((child) instanceof Script)
+					((Script)child).putDialogSettings(settings);
+		}
+	}
+
+	class Script extends IdsCheckTreeScript
+	{
+		public Script(IdsCheckTreeElement parent)
+		{
+			super(parent, SECTION_COL);
+			checked = true;
+		}
+
+		public boolean isTargetIdType()
+		{
+			return false;
+		}
+		
+		public boolean isFiltered()
+		{
+			for (int i=0; i<filteredScriptIds.length; i++)
+				if (id == filteredScriptIds[i])
+					return true;
+
+			return false;
+		}
+
+		public int open(int row) throws SCException
+		{
+			id = resultSet.getCellAsInt(row, idColumn);
+			
+			//long parentComponentId = ((IdsCheckTreeElement)getParent()).getId();
+			
+			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id /*&& resultSet.getCellAsInt(row, COMPONENT_COL) == parentComponentId*/)
 			{
 				Host host = new Host(this);
 				
@@ -765,9 +962,9 @@ public class SystemCheckTree extends IdsCheckTree
 			id = resultSet.getCellAsInt(row, idColumn);
 			
 			long parentSectionId = ((IdsCheckTreeElement)getParent()).getId();
-			long parentComponentId = ((IdsCheckTreeElement)getParent().getParent()).getId();
+			//long parentComponentId = ((IdsCheckTreeElement)getParent().getParent()).getId();
 
-			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id && resultSet.getCellAsInt(row, COMPONENT_COL) == parentComponentId && resultSet.getCellAsInt(row, SECTION_COL) == parentSectionId)
+			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id && /*resultSet.getCellAsInt(row, COMPONENT_COL) == parentComponentId &&*/ resultSet.getCellAsInt(row, SECTION_COL) == parentSectionId)
 			{
 				String path = getRun().helper.getSystemMetricName(resultSet.getCellAsInt(row, METRIC_NAME_COL));
 				Sample sample = getDeepestSample(path);

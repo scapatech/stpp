@@ -23,7 +23,6 @@ import org.eclipse.swt.widgets.Menu;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
-import com.scapatech.japi.ScapaJapiControllerSnapshotQuery;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -663,6 +662,20 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery();
 			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 			query.destroy();
+			
+			/*
+			try
+			{
+				System.out.println(getClass().getSimpleName() + ".timingsReport");
+				System.out.println("============================");
+				System.out.println(rs.getFormattedResultSet("csv"));
+				System.out.println("");
+			}
+			catch (SCException e)
+			{
+				e.printStackTrace();
+			}
+			*/
 		}
 		return rs;
 	}
@@ -1596,12 +1609,24 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return parentRunWidget.getFilters().getFilterComponentIds();
 	}
 
-	public int[] getFilterSectionIds()
+	public int[] getFilterSectionIds(boolean rootOnly)
 	{
 		// inherit
-		return parentRunWidget.getFilters().getFilterSectionIds();
+		return parentRunWidget.getFilters().getFilterSectionIds(rootOnly);
+	}
+
+	public int[] getFilterSectionTypeIds(boolean rootOnly)
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterSectionTypeIds(rootOnly);
 	}
 	
+	public int[] getFilterScriptIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterScriptIds();
+	}
+
 	public boolean getFilterBySegments()
 	{
 		return parentRunWidget.getFilters().getFilterBySegments();

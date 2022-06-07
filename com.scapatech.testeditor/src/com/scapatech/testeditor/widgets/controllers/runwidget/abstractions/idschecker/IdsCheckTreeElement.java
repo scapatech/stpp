@@ -14,7 +14,7 @@ import com.scapatech.ui.widgets.treeble.TreeAdapter;
 public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 {
 	protected int idColumn;
-	protected long id;
+	protected long id = -1;
 	protected boolean checked = false;
 	
 	public IdsCheckTreeElement(IdsCheckTreeElement parent, int idColumn)

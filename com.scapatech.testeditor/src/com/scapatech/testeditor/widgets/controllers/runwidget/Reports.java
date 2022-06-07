@@ -28,7 +28,9 @@ public class Reports
 		
 		if (myRunId != null)
 		{
-			String sectionsFilter = filters.getFilterSectionIds() != null && filters.getFilterSectionIds().length < 3 ? serialiseFilters(filters.getFilterSectionIds()) : "";
+			int [] filterSectionTypeIds = filters.getFilterSectionTypeIds(false);
+			
+			String sectionTypesFilter = filterSectionTypeIds != null && filterSectionTypeIds.length < 4 ? serialiseFilters(filterSectionTypeIds) : "";
 
 			String segmentsMode = filters.getFilterSegmentsMode();
 			
@@ -46,7 +48,7 @@ public class Reports
 																											filters.getFilterPeriodMaxTime(),
 																											metrics.serialise(),
 																											serialiseFilters(filters.getFilterTimerIds()),
-																											sectionsFilter,
+																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											serialiseFilters(filters.getFilterAgentIds()),
 																											serialiseFilters(filters.getFilterIterations()),
@@ -60,7 +62,7 @@ public class Reports
 																											filters.getFilterPeriodCount(),
 																											filters.getFilterPeriodMaxTime(),
 																											serialiseFilters(filters.getFilterMetricIds()),
-																											sectionsFilter,
+																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											"",//serialiseFilters(filters.getFilterAgentIds()),
 																											"",//serialiseFilters(filters.getFilterIterations()),
@@ -80,7 +82,7 @@ public class Reports
 																											segmentsFilter,
 																											metrics.serialise(),
 																											serialiseFilters(filters.getFilterTimerIds()),
-																											sectionsFilter,
+																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											serialiseFilters(filters.getFilterAgentIds()),
 																											serialiseFilters(filters.getFilterIterations()),
@@ -93,7 +95,7 @@ public class Reports
 					query = run.connectDatabase(run.getScapaJapiController()).stppdbSegmentedSamplesQuery(	myRunId,
 																											segmentsFilter,
 																											serialiseFilters(filters.getFilterMetricIds()),
-																											sectionsFilter,
+																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											"",//serialiseFilters(filters.getFilterAgentIds()),
 																											"",//serialiseFilters(filters.getFilterIterations()),
@@ -114,7 +116,9 @@ public class Reports
 		
 		if (myRunId != null)
 		{
-			String sectionsFilter = filters.getFilterSectionIds().length < 3 ? serialiseFilters(filters.getFilterSectionIds()) : "";
+			int [] filterSectionTypeIds = filters.getFilterSectionTypeIds(false);
+			
+			String sectionsFilter = filterSectionTypeIds.length < 4 ? serialiseFilters(filterSectionTypeIds) : "";
 
 			String segmentsMode = filters.getFilterSegmentsMode();
 

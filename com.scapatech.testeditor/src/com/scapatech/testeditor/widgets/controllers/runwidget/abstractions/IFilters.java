@@ -8,7 +8,11 @@ public interface IFilters
 
 	public int [] getFilterComponentIds();
 	
-	public int [] getFilterSectionIds();
+	public int [] getFilterSectionIds(boolean rootOnly);
+	
+	public int [] getFilterSectionTypeIds(boolean rootOnly);
+	
+	public int [] getFilterScriptIds();
 	
 	public boolean getFilterBySegments();
 	

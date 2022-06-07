@@ -16,12 +16,13 @@ import org.eclipse.swt.widgets.Composite;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTree;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeComponent;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeElement;
-import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeMessageModel;
+import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeScript;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSection;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeTimer;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
@@ -49,6 +50,7 @@ public class TimersCheckTree extends IdsCheckTree
 	
 	int [] filteredSectionTypeIds;
 	int [] filteredComponentIds;
+	int [] filteredScriptIds;
 	
 	public TimersCheckTree(Composite parent, RunWidget runWidget)
 	{
@@ -93,7 +95,6 @@ public class TimersCheckTree extends IdsCheckTree
 		sql.append("SELECT\n");
 		sql.append("\tComponentId,\n");
 		sql.append("\tSectionId,\n");
-		sql.append("\tSectionTypeId,\n");
 		sql.append("\tTimerId\n");
 		sql.append("FROM\n");
 		sql.append("\tTimers\n");
@@ -110,6 +111,16 @@ public class TimersCheckTree extends IdsCheckTree
 
 	public IdsCheckTreeElement createModel() throws SCException
 	{
+		/*
+		if (resultSet != null)
+		{
+			System.out.println(getClass().getSimpleName());
+			System.out.println("====================");
+			System.out.println(resultSet.getFormattedResultSet("csv"));
+			System.out.println("");
+		}
+		*/
+		
 		return new TimersModel();
 	}
 	
@@ -119,7 +130,7 @@ public class TimersCheckTree extends IdsCheckTree
 		
 		int row = 0;
 		int rowCount = resultSet.getRowCount();
-		int colCount = resultSet.getRowCount();
+		int colCount = resultSet.getColumnCount();
 		
 		while(row < rowCount)
 		{
@@ -262,8 +273,9 @@ public class TimersCheckTree extends IdsCheckTree
 		{
 			super(null, 0);
 			
-			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionIds();
+			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionTypeIds(true);
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
+			filteredScriptIds = parentRunWidget.getFilters().getFilterScriptIds();
 			
 			open(0);
 		}
@@ -405,11 +417,43 @@ public class TimersCheckTree extends IdsCheckTree
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			Section section;
+			int sectionId;
+			int parentId;
 			
 			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id)
 			{
-				children.add(section = new Section(this));
-				row = section.open(row);
+				sectionId = resultSet.getCellAsInt(row, 1);
+
+				parentId = getRun().helper.getScriptParent(sectionId);
+				
+				if (parentId > 0)
+				{
+					// Must be a Script if it has a parent.
+					
+					int rowCache = row;
+					
+					for (int i=0; i<children.size() && row == rowCache; i++)
+						if (((Section)children.get(i)).getId() == parentId)
+						{
+							Section parentSection = (Section)children.get(i); 
+							Script script = new Script(parentSection);
+							row = script.open(row);
+							parentSection.add(script);
+						}
+					
+					if (rowCache == row) // Means we didn't find the Script's parent Section (shouldn't really happen, but...)
+					{
+						TestEditorPlugin.DBG.warning(TimersCheckTree.class.getSimpleName() + "Unaccompanied Minor (could not find Script " + id + "'s parent Section (" + parentId + ") - ignoring invalid Script row)");
+						row++;
+					}
+				}
+				else
+				{
+					// Otherwise, must be a root Section
+					
+					children.add(section = new Section(this));
+					row = section.open(row);
+				}
 			}
 			
 			return row;
@@ -506,14 +550,21 @@ public class TimersCheckTree extends IdsCheckTree
 				
 				row = timer.open(row);
 				
-				//if (timer.present(0).equals("Total"))
 				if (!getRun().helper.isTimerSubSequence((int)timer.getId()))
+				{
 					totalTimer = timer;
+					isTimer = true;
+				}
 				else
 					children.add(timer);
 			}
 			
 			return row;
+		}
+		
+		public void add(Script script)
+		{
+			children.add(script);
 		}
 		
 		public long getTotalTimerId()
@@ -558,11 +609,16 @@ public class TimersCheckTree extends IdsCheckTree
 					checkedTimerIds.add(new Integer((int)totalTimer.getId()));
 				
 				for (int i=0; i<children.size(); i++)
-					if (((Timer)children.get(i)).isChecked())
-						checkedTimerIds.add(new Integer((int)((Timer)children.get(i)).getId()));
+					if (children.get(i) instanceof Timer)
+					{
+						if (((Timer)children.get(i)).isChecked())
+							checkedTimerIds.add(new Integer((int)((Timer)children.get(i)).getId()));
+					}
+					else if (children.get(i) instanceof Script)
+						((Script)children.get(i)).getCheckedTimerIds(checkedTimerIds);
 			}
 		}
-		
+
 		public void getTimersColoursJSON(JSONArray data)
 		{
 			if (isFiltered())
@@ -580,7 +636,10 @@ public class TimersCheckTree extends IdsCheckTree
 				}
 	
 				for (int i=0; i<children.size(); i++)
-					((Timer)children.get(i)).getTimersColoursJSON(data);
+					if (children.get(i) instanceof Timer)
+						((Timer)children.get(i)).getTimersColoursJSON(data);
+					else if (children.get(i) instanceof Script)
+						((Script)children.get(i)).getTimersColoursJSON(data);
 			}
 		}
 
@@ -592,7 +651,10 @@ public class TimersCheckTree extends IdsCheckTree
 					jsonAddTimer(totalTimer, metricIds, data);
 	
 				for (int i=0; i<children.size(); i++)
-					((Timer)children.get(i)).getTimersColoursJSON(data, metricIds);
+					if (children.get(i) instanceof Timer)
+						((Timer)children.get(i)).getTimersColoursJSON(data, metricIds);
+					else if (children.get(i) instanceof Script)
+						((Script)children.get(i)).getTimersColoursJSON(data, metricIds);
 			}
 		}
 		
@@ -604,8 +666,11 @@ public class TimersCheckTree extends IdsCheckTree
 				rgb = totalTimer.getMetricColour(metricId);
 			
 			for (int i=0; i<children.size() && rgb == null; i++)
-				rgb = ((Timer)children.get(i)).getTimerColour(timerId, metricId, aggregationId);
-			
+				if (children.get(i) instanceof Timer)
+					rgb = ((Timer)children.get(i)).getTimerColour(timerId, metricId, aggregationId);
+				else if (children.get(i) instanceof Script)
+					rgb = ((Script)children.get(i)).getTimerColour(timerId, metricId, aggregationId);
+
 			return rgb;
 		}
 
@@ -622,9 +687,93 @@ public class TimersCheckTree extends IdsCheckTree
 		public void getDialogSettings(IDialogSettings settings)
 		{
 			for (int i=0; i<children.size(); i++)
-				((Timer)children.get(i)).getDialogSettings(settings);
+				if (children.get(i) instanceof Timer)
+					((Timer)children.get(i)).getDialogSettings(settings);
+				else if (children.get(i) instanceof Script)
+					((Script)children.get(i)).getDialogSettings(settings);;
 		}
 
+		public void putDialogSettings(IDialogSettings settings)
+		{
+			for (int i=0; i<children.size(); i++)
+				if (children.get(i) instanceof Timer)
+					((Timer)children.get(i)).putDialogSettings(settings);
+				else if (children.get(i) instanceof Script)
+					((Script)children.get(i)).putDialogSettings(settings);;
+		}
+	}
+
+	class Script extends IdsCheckTreeScript
+	{
+		public Script(IdsCheckTreeElement parent)
+		{
+			super(parent, 1);
+			checked = true;
+		}
+
+		public int open(int row) throws SCException
+		{
+			id = resultSet.getCellAsInt(row, idColumn);
+
+			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id)
+			{
+				Timer timer = new Timer(this);
+				
+				row = timer.open(row);
+				
+				children.add(timer);
+			}
+
+			return row;
+		}
+		
+		public boolean isFiltered()
+		{
+			for (int i=0; i<filteredScriptIds.length; i++)
+				if (id == filteredScriptIds[i])
+					return true;
+
+			return false;
+		}
+
+		public void getCheckedTimerIds(ArrayList<Integer> checkedTimerIds)
+		{
+			if (isChecked() && isFiltered())
+				for (int i=0; i<children.size(); i++)
+					if (children.get(i) instanceof Timer)
+						if (((Timer)children.get(i)).isChecked())
+							checkedTimerIds.add(new Integer((int)((Timer)children.get(i)).getId()));
+		}
+		
+		public void getTimersColoursJSON(JSONArray data)
+		{
+			if (isChecked() && isFiltered())
+				for (int i=0; i<children.size(); i++)
+					((Timer)children.get(i)).getTimersColoursJSON(data);
+		}
+
+		public void getTimersColoursJSON(JSONArray data, String [] metricIds)
+		{
+			if (isChecked() && isFiltered())
+				for (int i=0; i<children.size(); i++)
+					((Timer)children.get(i)).getTimersColoursJSON(data, metricIds);
+		}
+		
+		public RGB getTimerColour(long timerId, String metricId, String aggregationId)
+		{
+			RGB rgb = null;
+			for (int i=0; i<children.size() && rgb == null; i++)
+				rgb = ((Timer)children.get(i)).getTimerColour(timerId, metricId, aggregationId);
+			
+			return rgb;
+		}
+		
+		public void getDialogSettings(IDialogSettings settings)
+		{
+			for (int i=0; i<children.size(); i++)
+				((Timer)children.get(i)).getDialogSettings(settings);
+		}
+		
 		public void putDialogSettings(IDialogSettings settings)
 		{
 			for (int i=0; i<children.size(); i++)
@@ -636,12 +785,15 @@ public class TimersCheckTree extends IdsCheckTree
 	{
 		public Timer(IdsCheckTreeElement parent)
 		{
-			super(parent, 3);
+			super(parent, 2);
 		}
 		
 		public int open(int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
+			
+			configure(getRun().helper.isTimerScriptBased((int)id), getRun().helper.isTimerEventBased((int)id));
+			
 			return row + 1;
 		}
 		

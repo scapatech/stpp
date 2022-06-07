@@ -406,7 +406,7 @@ public class SSTimerManager
         	getModality().warning(getClass().getSimpleName() + "::emitterFinishedTimer", "Received emitter finished notification event for unknown timer");
     }
     
-    public void emitterWrapperTimer(String methodDesc, int ident, int agentId, String host, String id, String name, int time, int thinks, int fails, long timeStamp, int iteration, boolean eventBased, int scriptIndex, String scriptName) throws SCException
+    public void emitterWrapperTimer(String methodDesc, int ident, int agentId, String host, String id, String name, int time, int thinks, int fails, long timeStamp, int iteration, boolean eventBased, boolean scriptBased, int scriptIndex, String scriptName) throws SCException
     {
     	if (id.startsWith("WRAPPER_TIMER"))
     	{
@@ -416,11 +416,11 @@ public class SSTimerManager
     			id = id.trim().substring("WRAPPER_TIMER".length());
     	}
     	
-    	SSTimer timer = getTimer(name, true, eventBased, scriptIndex); //     (SSTimer).get(name);
+    	SSTimer timer = getTimer(name, scriptBased, eventBased, scriptIndex); //     (SSTimer).get(name);
     	
     	if (timer == null)
     	{
-    		timer = createTimer(name, true, eventBased, getTimerCount(), modality, scriptIndex, scriptName);
+    		timer = createTimer(name, scriptBased, eventBased, getTimerCount(), modality, scriptIndex, scriptName);
     		
     		getModality().getStppdbHarness().scriptStartedTimer(methodDesc, timer, id);
 

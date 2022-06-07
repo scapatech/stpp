@@ -1,6 +1,7 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget.filters.components;
 
 import org.eclipse.swt.graphics.Image;
+
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.TableItem;
 
@@ -9,6 +10,11 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckList;
 
+/**
+ * No longer used (replaced by ComponentsCheckTree).
+ * @author NeilS
+ *
+ */
 public class ComponentsCheckList extends IdsCheckList
 {
 	public ComponentsCheckList(Composite parent, RunWidget runWidget)

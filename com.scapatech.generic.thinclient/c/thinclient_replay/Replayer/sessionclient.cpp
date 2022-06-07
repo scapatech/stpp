@@ -1166,7 +1166,7 @@ void Replayer::Timer(char* methodDesc, SE_HANDLE *handle, char* name, char* desc
 {
 	logger->Log(handle, LOG_LOG, 0, "", logData, "%s - %d ms", desc, value);
 
-	TraceTimer(methodDesc, name, value, wait, 0, 0, NULL, handle);
+	TraceTimer(methodDesc, name, value, wait, 0, 0, 0, NULL, handle);
 }
 
 void Replayer::SetSessionClient(HANDLE sessionClientHandle)

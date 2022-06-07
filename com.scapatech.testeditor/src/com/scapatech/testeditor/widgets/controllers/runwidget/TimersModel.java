@@ -107,6 +107,16 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	public int open(int row) throws SCException
 	{
+		/*
+		if (resultSet != null)
+		{
+			System.out.println(getClass().getSimpleName());
+			System.out.println("====================");
+			System.out.println(resultSet.getFormattedResultSet("csv"));
+			System.out.println("");
+		}
+		*/
+		
 		while (row < rowCount)
 		{
 			Component component = new Component(this);
@@ -432,6 +442,7 @@ public class TimersModel extends IdsCheckTreeElement
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			IdsCheckTreeElement child;
+			int parentId = 0;
 			
 			while (row < rowCount && resultSet.getCellAsInt(row, idColumn) == id)
 			{
@@ -445,10 +456,31 @@ public class TimersModel extends IdsCheckTreeElement
 					children.add(child = new Segment(this));
 					row = ((Segment)child).open(row);
 				}
-				else
+				else if ((parentId = run.helper.getScriptParent(resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?2:1), 0))) == 0)
+				//else if ((parentId = resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?3:2), 0)) == 0)
 				{
+					// Its a root Section
 					children.add(child = new Section(this));
 					row = ((Section)child).open(row);
+				}
+				else
+				{
+					// Its a Script Section
+					Section parentSection = null;
+					
+					for (int i=0; i<children.size() && parentSection == null; i++)
+						if (((Section)children.get(i)).getId() == parentId)
+						{
+							parentSection = (Section)children.get(i);
+							
+							child = new Section(parentSection);
+							row = ((Section)child).open(row);
+
+							parentSection.add((Section)child);
+						}
+					
+					if (parentSection == null)	// We should always find the parent, but just-in-case we don't, we'd better increment the row counter. 
+						row++;
 				}
 			}
 			
@@ -480,8 +512,31 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			while (row < rowCount && resultSet.getCellAsInt(row, idColumn) == id && resultSet.getCellAsInt(row, idColumn-1) == ((IdsCheckTreeElement)getParent()).getId())
 			{
-				children.add(section = new Section(this));
-				row = section.open(row);
+				int parentId = 0;
+				
+				if ((parentId = run.helper.getScriptParent(resultSet.getCellAsIntWithDefault(row, idColumn + 1, 0))) == 0)
+				{
+					children.add(section = new Section(this));
+					row = section.open(row);
+				}
+				else
+				{
+					Section parentSection = null;
+					
+					for (int i=0; i<children.size() && parentSection == null; i++)
+						if (((Section)children.get(i)).getId() == parentId)
+						{
+							parentSection = (Section)children.get(i);
+							
+							section = new Section(parentSection);
+							row = section.open(row);
+
+							parentSection.add(section);
+						}
+					
+					if (parentSection == null)	// We should always find the parent, but just-in-case we don't, we'd better increment the row counter. 
+						row++;
+				}
 			}
 			
 			return row;
@@ -552,25 +607,37 @@ public class TimersModel extends IdsCheckTreeElement
 			id = resultSet.getCellAsInt(row, idColumn);
 			Timer timer;
 			
-			while (row < rowCount && resultSet.getCellAsInt(row, idColumn) == id && (!showSegments || resultSet.getCellAsLong(row, idColumn - 1) == ((IdsCheckTreeElement)getParent()).getId()))
+			boolean parentIsScript = false;	
+			
+			long parentId = (IdsCheckTreeElement)getParent() instanceof Period ? 0 : run.helper.getScriptParent((int)id);
+			if (parentId == 0)
+				parentId = resultSet.getCellAsLongWithDefault(row, idColumn - 1, 0);
+			else
+				parentIsScript = true;
+			
+			while (row < rowCount && resultSet.getCellAsInt(row, idColumn) == id && (!showSegments || parentId == ((IdsCheckTreeElement)getParent()).getId()))
 			{
 				timer = new Timer(this);
 				
 				row = timer.open(row);
 				
-				//if (timer.present(0).equals("Total"))
 				if (!getRun().helper.isTimerSubSequence((int)timer.getId()))
 				{
 					totalRow = row - 1;
 					totalTimerId = timer.getId();
+					
+					isTimer = true;
 				}
 				else
 					children.add(timer);
+				
+				if (!parentIsScript && row < rowCount)
+					parentId = resultSet.getCellAsLongWithDefault(row, idColumn - 1, 0);
 			}
 			
 			return row;
 		}
-		
+
 		public String present(int column)
 		{
 			if (column == 0)
@@ -578,7 +645,7 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			try
 			{
-				return totalRow >= 0 ? getMetricPresentation(totalRow, column) : "";
+				return totalRow >= 0 ? getMetricPresentation(totalRow, column, true) : "";
 				
 				//return totalRow >= 0 ? (resultSet.getCellAsStringWithDefault(totalRow, column + (showSegments?3:2), "<error>") + (column2Metric.get(column).id.equalsIgnoreCase("response_time") ? (" " + parentRunWidget.getTimingsPresentation()) : "")) : "";
 			}
@@ -605,6 +672,11 @@ public class TimersModel extends IdsCheckTreeElement
 			for (int i=0; i<children.size(); i++)
 				((Timer)children.get(i)).indicate();
 		}
+		
+		public void add(Section script)
+		{
+			children.add(script);
+		}
 	}
 	
 	class Timer extends IdsCheckTreeTimer
@@ -621,6 +693,8 @@ public class TimersModel extends IdsCheckTreeElement
 			this.row = row;
 			id = resultSet.getCellAsInt(row, idColumn);
 			
+			configure(getRun().helper.isTimerScriptBased((int)id), getRun().helper.isTimerEventBased((int)id));
+			
 			checkRange(row, idColumn);
 			
 			return row + 1;
@@ -633,7 +707,7 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			try
 			{
-				return getMetricPresentation(row, column);
+				return getMetricPresentation(row, column, eventBased);
 			}
 			catch (SCException e)
 			{
@@ -647,15 +721,19 @@ public class TimersModel extends IdsCheckTreeElement
 		}
 	}
 	
-	private String getMetricPresentation(int row, int column) throws SCException
+	private String getMetricPresentation(int row, int column, boolean eventBased) throws SCException
 	{
 		String metricId = column2Metric.get(new Integer(column)).id;
 		String aggregationId = column2Aggregation.get(new Integer(column));
 		String cellValue = resultSet.getCellAsString(row, column + (showSegments?3:2));
 		
 		boolean noUnits = aggregationId.equalsIgnoreCase(StppdbMetrics.AGG_VAR_ID) || aggregationId.equalsIgnoreCase(StppdbMetrics.AGG_RSD_ID);
-		
-		if (!noUnits && (metricId.equalsIgnoreCase(StppdbMetrics.MET_THROUGHPUT_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_STRT_THRU_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID)))
+
+		if (!eventBased && (metricId.equalsIgnoreCase(StppdbMetrics.MET_THROUGHPUT_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_STRT_THRU_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID)))
+			cellValue = "";
+		else if (!eventBased && (metricId.equalsIgnoreCase(StppdbMetrics.MET_CONCURRENCY_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_STRT_CONC_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_FINI_CONC_ID)))
+			cellValue = "";
+		else if (!noUnits && (metricId.equalsIgnoreCase(StppdbMetrics.MET_THROUGHPUT_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_STRT_THRU_ID) || metricId.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID)))
 		{
 			String throughputPresentation = runWidget != null ? runWidget.getThroughputPresentation() : RunWidget.PERMIN;
 			
@@ -737,7 +815,6 @@ public class TimersModel extends IdsCheckTreeElement
 				nfe.printStackTrace();
 				cellValue = "<error>";
 			}
-			
 		}
 		
 		return cellValue;

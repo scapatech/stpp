@@ -12,7 +12,6 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 
 import com.scapatech.japi.ScapaJapiException;
@@ -63,7 +62,6 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		useTimersButton = new Button(buttonsComposite, SWT.CHECK);
 		useTimersButton.setToolTipText("Show/Hide results data for all selected Timers");
 		useTimersButton.addSelectionListener(this);
-		//useTimersButton.setSelection(true);
 		
 		PersistedSashForm mainSash = new PersistedSashForm(this, SWT.HORIZONTAL, new int[]{30,70});
 		mainSash.setLayoutData(new GridData(GridData.FILL_BOTH));
@@ -73,8 +71,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		
 		timersTree = new TimersCheckTree(timersTreeComposite, runWidget);
 		timersTree.getTreeViewer().getTree().addSelectionListener(this);
-		//timersTree.setLayoutData(new GridData(GridData.FILL_BOTH));
-		
+
 		noTreeMsgText = new Text(timersTreeComposite, SWT.CENTER | SWT.MULTI);
 		noTreeMsgText.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW));
 		
@@ -103,7 +100,6 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		
 		metricsTable.setUniqueSettingsId(uniqueSettingsId);
 		metricsTable.getSettings().open();
-		//metricsTable.getTableViewer().refresh(true);
 		metricsTable.updateUI();
 	}
 	
@@ -114,7 +110,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		if (!automatic)
 			metricsTable.updateUI();
 		
-		if (parentRunWidget.getFilters().getFilterSectionIds().length == 0)
+		if (parentRunWidget.getFilters().getFilterSectionTypeIds(true).length == 0)
 		{
 			topControl = noTreeMsgText;
 			noTreeMsgText.setText("\nNo Sections selected");

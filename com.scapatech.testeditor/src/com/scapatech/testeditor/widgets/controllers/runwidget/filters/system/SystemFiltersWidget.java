@@ -18,7 +18,6 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.TimersCheckTree;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
@@ -98,7 +97,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 	{
 		Control topControl = systemTree;
 
-		if (parentRunWidget.getFilters().getFilterSectionIds().length == 0)
+		if (parentRunWidget.getFilters().getFilterSectionTypeIds(true).length == 0)
 		{
 			topControl = noTreeMsgText;
 			noTreeMsgText.setText("\nNo Sections selected");

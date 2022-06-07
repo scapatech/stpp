@@ -1070,7 +1070,7 @@ int Replayer::ScapaTimer(char *callingMethod, Message *response, SE_HANDLE *hand
 	{
 		sprintf(methodDesc, "%s::Script__ScapaTimer(%s)\0", callingMethod, time>=0 ? (failed?"FAIL":"FINISH"):"START");
 		
-		TraceTimer(methodDesc, name, time, wait, failed, 1, ds, handle);
+		TraceTimer(methodDesc, name, time, wait, failed, 1, 1, ds, handle);
 
 		timerFailCount += failed ? 1 : 0;
 	}
@@ -1096,7 +1096,7 @@ int Replayer::ScapaSetTimer(char *callingMethod, Message *response, SE_HANDLE *h
 	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, response->UnpackMessage(handle, logger, logData, methodDesc, response->GetType(), "ZIIZ", &name, &time, &wait, &ds))) == REPLAYER_SUCCESS)
 	{
 		int failed = time >= 0 ? 0 : 1;
-		TraceTimer(methodDesc, name, abs(time), abs(wait), failed, 0, ds, handle);
+		TraceTimer(methodDesc, name, abs(time), abs(wait), failed, 1, 0, ds, handle);
 		timerFailCount += failed;
 	}
 
@@ -1121,7 +1121,7 @@ int Replayer::ScapaSetTimerDS(char *callingMethod, Message *response, SE_HANDLE 
 	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, response->UnpackMessage(handle, logger, logData, methodDesc, response->GetType(), "ZIIZ", &name, &time, &wait, &ds))) == REPLAYER_SUCCESS)
 	{
 		int failed = time >= 0 ? 0 : 1;
-		TraceTimer(methodDesc, name, abs(time), abs(wait), failed, 0, ds, handle);
+		TraceTimer(methodDesc, name, abs(time), abs(wait), failed, 1, 0, ds, handle);
 		timerFailCount += failed;
 	}
 
@@ -1158,13 +1158,13 @@ int Replayer::ScapaSetTimerClient(char *callingMethod, Message *response, SE_HAN
 				if (action == BBEXTERN_RQ_TIMER_START || action == BBEXTERN_RQ_TIMER_START_DS)
 				{
 					if ((timerIndex = timers->StartTimer(methodDesc, logger, logData, handle, timerName, ds)) < MAX_TIMER)
-						TraceTimer(methodDesc, timerName, -1, 0, 0, 1, ds, handle);
+						TraceTimer(methodDesc, timerName, -1, 0, 0, 1, 1, ds, handle);
 				}
 				else if (action == BBEXTERN_RQ_TIMER_FINISH)
 				{
 					if ((timerIndex = timers->FinishTimer(methodDesc, logger, logData, handle, timerName, TRUE)) < MAX_TIMER)
 					{
-						TraceTimer(methodDesc, timerName, (int)timers->GetTimerTime(timerIndex), (int)timers->GetTimerWait(timerIndex), 0, 1, timers->GetTimerDS(timerIndex), handle);
+						TraceTimer(methodDesc, timerName, (int)timers->GetTimerTime(timerIndex), (int)timers->GetTimerWait(timerIndex), 0, 1, 1, timers->GetTimerDS(timerIndex), handle);
 						timers->Initialise(timerIndex);
 					}
 				}
@@ -1172,7 +1172,7 @@ int Replayer::ScapaSetTimerClient(char *callingMethod, Message *response, SE_HAN
 				{
 					if ((timerIndex = timers->FinishTimer(methodDesc, logger, logData, handle, timerName, FALSE)) < MAX_TIMER)
 					{
-						TraceTimer(methodDesc, timerName, (int)timers->GetTimerTime(timerIndex), (int)timers->GetTimerWait(timerIndex), 1, 1, timers->GetTimerDS(timerIndex), handle);
+						TraceTimer(methodDesc, timerName, (int)timers->GetTimerTime(timerIndex), (int)timers->GetTimerWait(timerIndex), 1, 1, 1, timers->GetTimerDS(timerIndex), handle);
 						timers->Initialise(timerIndex);
 
 						timerFailCount += 1;
@@ -1211,7 +1211,7 @@ int Replayer::ScapaSetTimerClient(char *callingMethod, Message *response, SE_HAN
 	return sts;
 }
 
-void Replayer::TraceTimer(char *methodDesc, char *name, int time, int wait, int failed, int eventBased, char *ds, SE_HANDLE *handle)
+void Replayer::TraceTimer(char *methodDesc, char *name, int time, int wait, int failed, int scriptBased, int eventBased, char *ds, SE_HANDLE *handle)
 {
 	if (wait >= 0)
 	{
@@ -1222,9 +1222,9 @@ void Replayer::TraceTimer(char *methodDesc, char *name, int time, int wait, int 
 			if (IsEngineUtilsLoaded(methodDesc, handle, LOG_WARNING))
 			{
 				if (isValid(ds))
-					SE_TraceSSTimerDS(handle, name, time, wait, failed, eventBased, scriptListIndex - 1, ds);
+					SE_TraceSSTimerDS(handle, name, time, wait, failed, eventBased, scriptBased ? scriptListIndex - 1 : -99, ds);
 				else
-					SE_TraceSSTimer(handle, name, time, wait, failed, eventBased, scriptListIndex - 1);
+					SE_TraceSSTimer(handle, name, time, wait, failed, eventBased, scriptBased ? scriptListIndex - 1 : -99);
 
 				logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Trace succeeded");
 			}
@@ -2072,7 +2072,7 @@ void Replayer::stopAllActiveTimers(char* callingMethod, SE_HANDLE *handle, BOOL 
 					{
 						if (time >= wait)
 						{
-							TraceTimer(methodDesc, name, (int)time, (int)wait, success ? 0 : 1, 1, timers->GetTimerDS(timerIndex), handle);
+							TraceTimer(methodDesc, name, (int)time, (int)wait, success ? 0 : 1, 1, 1, timers->GetTimerDS(timerIndex), handle);
 						}
 						else
 							logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Cannot %s Timer:[%s] - Time:[%ll] cannot be less than Wait:[%ll]", success ? "finish" : "fail", name, time, wait);

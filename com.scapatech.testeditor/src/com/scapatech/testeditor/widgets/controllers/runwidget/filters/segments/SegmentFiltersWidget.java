@@ -163,7 +163,7 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	{
 		Control topControl = segmentsTree;
 
-		if (parentRunWidget.getFilters().getFilterSectionIds().length == 0)
+		if (parentRunWidget.getFilters().getFilterSectionTypeIds(true).length == 0)
 		{
 			topControl = noTreeMsgText;
 			noTreeMsgText.setText("\nNo Sections selected");

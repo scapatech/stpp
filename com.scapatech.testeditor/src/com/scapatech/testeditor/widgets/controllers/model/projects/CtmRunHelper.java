@@ -44,6 +44,11 @@ public class CtmRunHelper
 	
 	Hashtable<Integer, TimerData> timers;
 	
+	Hashtable<Integer, Integer> scripts;	// Maps ids of Sections of type Script to the id of their parent root Section (Initialisation, Main Loop, or Finalisation). 
+	
+	boolean sectionsTableNeedsChecked = true;
+	boolean sectionsTableUpgraded = false; 
+	
 	public CtmRunHelper(CtmRun run)
 	{
 		this.run = run;
@@ -55,11 +60,18 @@ public class CtmRunHelper
 		systemMetrics = new Hashtable<Integer, SystemMetricData>();
 		
 		timers = new Hashtable<Integer, TimerData>();
+		
+		scripts = new Hashtable<Integer, Integer>();
 	}
 	
 	public String getSectionName(int id)
 	{
 		return getPresentationName(SECTION, id);
+	}
+	
+	public String getSectionTypeName(int id)
+	{
+		return getPresentationName(SECTION_TYPE, id);
 	}
 	
 	public String getSegmentName(int id)
@@ -87,13 +99,42 @@ public class CtmRunHelper
 		return getPresentationName(HOST, id);
 	}
 	
-	public String getSectionTypeName(int id)
-	{
-		return getPresentationName(SECTION_TYPE, id);
-	}
-	
 	public int getSectionTypeId(int id)
 	{
+		int index = getSectionIndex(id);
+		
+		if (index == -1)
+		{
+			sectionIdsCache = null;
+			index = getSectionIndex(id);
+		}
+		
+		if (index >= 0)
+		{
+			int [] sectionTypeIds = getSectionTypeIds();
+			
+			if (index >= sectionTypeIds.length)
+			{
+				sectionTypeIdsCache = null;
+				sectionTypeIds = getSectionTypeIds();
+			}
+			
+			if (index < sectionTypeIds.length)
+				return sectionTypeIds[index];
+		}
+			/*
+			try
+			{
+				return getSectionTypeIds()[index];
+			}
+			catch (IndexOutOfBoundsException e)
+			{
+				sectionTypeIdsCache = null;
+				e.printStackTrace();
+			}
+			*/
+			
+		/*	
 		int [] sectionIds = getSectionIds();
 		
 		for (int i=0; i<sectionIds.length; i++)
@@ -106,10 +147,89 @@ public class CtmRunHelper
 				{
 					e.printStackTrace();
 				}
+		*/
 		
 		return 0;
 	}
 	
+	private int getSectionIndex(int sectionId)
+	{
+		int index = -1;
+		int [] sectionIds = getSectionIds();
+		
+		for (int i=0; i<sectionIds.length; i++)
+			if (sectionId == sectionIds[i])
+				index = i;
+
+		return index;
+	}
+	
+	public boolean namedScriptsSupported()
+	{
+		if (!sectionsTableUpgraded)
+			if (sectionsTableNeedsChecked)
+				try
+				{
+					run.stppdbQuery(null, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+					sectionsTableUpgraded = true;
+				}
+				catch (ScapaJapiException e){}
+			
+		return sectionsTableUpgraded;
+	}
+	
+	public int getScriptParent(int scriptId)
+	{
+		Integer script = new Integer(scriptId);
+		Integer parent = scripts.get(script);
+		
+		if (parent == null && namedScriptsSupported())
+		{
+			refreshScripts();
+			parent = scripts.get(script);
+		}
+		
+		return parent == null ? 0 : parent.intValue();
+	}
+	
+	private void refreshScripts()
+	{
+		try
+		{
+			StppdbResultSet rs = run.stppdbQuery(null, getScriptsSql());
+			
+			scripts.clear();
+			
+			int count = rs.getRowCount();
+			
+			for (int i=0; i<count; i++)
+				scripts.put(new Integer(rs.getCellAsInt(i, 0)), new Integer(rs.getCellAsInt(i, 1)));
+		}
+		catch (Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	private String getScriptsSql()
+	{
+		StringBuffer sql = new StringBuffer();
+		
+		sql.append("SELECT\n");
+		sql.append("\tSectionId,\n");
+		sql.append("\tParentSectionId\n");
+		sql.append("FROM\n");
+		sql.append("\tSections\n");
+		sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+		sql.append("\tJOIN Components USING (ComponentId)\n");
+		sql.append("\tJOIN Runs USING (RunId)\n");
+		sql.append("WHERE\n");
+		sql.append("\tRunGuid=" + run.getRunId() + "\n");
+		sql.append("\tAND SectionTypesLookup.Name='Script'");
+		
+		return sql.toString();
+	}
+
 	public String getSegmentTypeName(int id)
 	{
 		return getPresentationName(SEGMENT_TYPE, id);
@@ -144,6 +264,9 @@ public class CtmRunHelper
 		StppdbResultSet rs = run.stppdbQuery(null, getNamesSql(type));
 		
 		names[type].clear();
+
+		if (type == SECTION || type == SECTION_TYPE)
+			sectionsTableNeedsChecked = !sectionsTableUpgraded; 
 		
 		try
 		{
@@ -167,8 +290,12 @@ public class CtmRunHelper
 		switch (type)
 		{
 		case SECTION:
+
 			sql.append("\tSectionId,\n");
-			sql.append("\tSectionTypesLookup.Name\n");
+			if (namedScriptsSupported())
+				sql.append("\tSections.Name\n");
+			else
+				sql.append("\tSectionTypesLookup.Name\n");
 			break;
 		case SEGMENT:
 			sql.append("\tSegmentId,\n");
@@ -207,7 +334,8 @@ public class CtmRunHelper
 		{
 			case SECTION:
 				sql.append("\tSections\n");
-				sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+				if (!namedScriptsSupported())
+					sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
 				sql.append("\tJOIN Components USING (ComponentId)\n");
 				break;
 			case SEGMENT:
@@ -253,6 +381,11 @@ public class CtmRunHelper
 		return sectionIdsCache == null ? sectionIdsCache = getIds(SECTION) : sectionIdsCache;
 	}
 	
+	public int [] getSectionTypeIds()
+	{
+		return sectionTypeIdsCache == null ? sectionTypeIdsCache = getIds(SECTION_TYPE) : sectionTypeIdsCache;
+	}
+
 	public int [] getSegmentIds()
 	{
 		return getIds(SEGMENT);
@@ -266,11 +399,6 @@ public class CtmRunHelper
 	public int [] getComponentIds()
 	{
 		return componentIdsCache == null ? componentIdsCache = getIds(COMPONENT) : componentIdsCache;
-	}
-
-	public int [] getSectionTypeIds()
-	{
-		return sectionTypeIdsCache == null ? sectionTypeIdsCache = getIds(SECTION_TYPE) : sectionTypeIdsCache;
 	}
 
 	public int [] getSementTypeIds()
@@ -291,6 +419,9 @@ public class CtmRunHelper
 	private int [] getIds(int type)
 	{
 		int [] ids = new int[0];
+		
+		if (type == SECTION || type == SECTION_TYPE)
+			sectionsTableNeedsChecked = !sectionsTableUpgraded; 
 		
 		try
 		{
@@ -537,7 +668,7 @@ public class CtmRunHelper
 		}
 	}
 	
-	public boolean isTimerSubSequence(int id)
+	private TimerData getTimerData(int id)
 	{
 		TimerData timerData = timers.get(new Integer(id));
 		
@@ -548,14 +679,31 @@ public class CtmRunHelper
 				refreshTimersData();
 				timerData = timers.get(new Integer(id));
 			}
-			catch (ScapaJapiException e)
+			catch(ScapaJapiException e)
 			{
 				e.printStackTrace();
 			}
 		}
 		
-		//getTimerName(id).equals("Total")
+		return timerData;
+	}
+	
+	public boolean isTimerSubSequence(int id)
+	{
+		TimerData timerData = getTimerData(id);
 		return timerData == null ? true : timerData.isSubSequence;
+	}
+	
+	public boolean isTimerScriptBased(int id)
+	{
+		TimerData timerData = getTimerData(id);
+		return timerData == null ? false : timerData.isScriptBased;
+	}
+	
+	public boolean isTimerEventBased(int id)
+	{
+		TimerData timerData = getTimerData(id);
+		return timerData == null ? true : timerData.isEventBased;
 	}
 	
 	private void refreshTimersData() throws ScapaJapiException
@@ -568,20 +716,24 @@ public class CtmRunHelper
 		{
 			int count = rs.getRowCount();
 			boolean isSubSequence;
+			boolean isScriptBased;
+			boolean isEventBased;
 			
 			for (int i=0; i<count; i++)
 			{
+				isSubSequence = true;
+				isScriptBased = false;
+				isEventBased = true;
+
 				try
 				{
 					isSubSequence = rs.getCellAsInt(i, 1) != 0;
+					isScriptBased = rs.getCellAsInt(i, 2) != 0;
+					isEventBased = rs.getCellAsInt(i, 3) != 0;
 				}
-				catch (Exception e)
-				{
-					isSubSequence = true;
-				}
+				catch (Exception e){}
 				
-				timers.put(	new Integer(rs.getCellAsInt(i, 0)),
-							new TimerData(isSubSequence));
+				timers.put(new Integer(rs.getCellAsInt(i, 0)),	new TimerData(isSubSequence, isScriptBased, isEventBased));
 			}
 		}
 		catch (SCException e)
@@ -596,7 +748,9 @@ public class CtmRunHelper
 		
 		sql.append("SELECT\n");
 		sql.append("\tTimers.TimerId AS Timer,\n");
-		sql.append("\tTimers.IsSubSequence AS SubSequence\n");
+		sql.append("\tTimers.IsSubSequence AS SubSequence,\n");
+		sql.append("\tTimers.IsScriptBased AS ScriptBased,\n");
+		sql.append("\tTimers.IsEventBased AS EventBased\n");
 		sql.append("FROM\n");
 		sql.append("\tTimers\n");
 		sql.append("\tJOIN Sections USING (SectionId)\n");
@@ -613,10 +767,14 @@ public class CtmRunHelper
 	class TimerData
 	{
 		public boolean isSubSequence;
+		public boolean isScriptBased;
+		public boolean isEventBased;
 		
-		public TimerData(boolean isSubSequence)
+		public TimerData(boolean isSubSequence, boolean isScriptBased, boolean isEventBased)
 		{
 			this.isSubSequence = isSubSequence;
+			this.isScriptBased = isScriptBased;
+			this.isEventBased = isEventBased;
 		}
 	}
 	

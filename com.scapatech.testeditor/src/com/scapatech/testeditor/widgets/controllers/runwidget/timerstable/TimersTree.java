@@ -3,19 +3,15 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.timerstable;
 import java.util.ArrayList;
 
 import org.eclipse.jface.action.IContributionManager;
-import org.eclipse.jface.action.IMenuListener;
-import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Menu;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
-import com.scapatech.japi.ScapaJapiControllerSnapshotQuery;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -173,8 +169,9 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	public StppdbResultSet timingsReport() throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
+		IFilters filters = getFilters();
 		
-		if (getFilters().getFilterShowTimers() && getFilters().getFilterTimerIds().length > 0)
+		if (filters.getFilterShowTimers() && filters.getFilterTimerIds().length > 0)
 		{
 			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery();
 			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));

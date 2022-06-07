@@ -649,7 +649,7 @@ public class Emitter
 					int scriptIndex = sli >= 0 && sli < scripts.length ? scripts[sli] : -1;	// The sli maps to an index in the list of unique named-scripts, managed by the timers-manager.
 					String scriptName = scriptIndex >= 0 && scriptIndex < modality.getScriptsCount() ? modality.getScript(scriptIndex) : null;
 
-					modality.getTimerManager().emitterWrapperTimer(methodDesc, ident, agentId, host, values[0].toString(), values[1].toString(), ((Integer)values[2]).intValue(), ((Integer)values[3]).intValue(), ((Integer)values[4]).intValue(), timeStamp, iteration, ((Integer)values[5]).intValue() > 0, scriptIndex, scriptName);
+					modality.getTimerManager().emitterWrapperTimer(methodDesc, ident, agentId, host, values[0].toString(), values[1].toString(), ((Integer)values[2]).intValue(), ((Integer)values[3]).intValue(), ((Integer)values[4]).intValue(), timeStamp, iteration, ((Integer)values[5]).intValue() > 0, sli != -99, scriptIndex, scriptName);
 				}
 				catch (Throwable t) 
 				{

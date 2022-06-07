@@ -56,11 +56,21 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 		return null;
 	}
 
-	public int[] getFilterSectionIds()
+	public int[] getFilterSectionIds(boolean rootOnly)
+	{
+		return null;
+	}
+
+	public int[] getFilterSectionTypeIds(boolean rootOnly)
 	{
 		return null;
 	}
 	
+	public int[] getFilterScriptIds()
+	{
+		return null;
+	}
+
 	public boolean getFilterBySegments()
 	{
 		return false;

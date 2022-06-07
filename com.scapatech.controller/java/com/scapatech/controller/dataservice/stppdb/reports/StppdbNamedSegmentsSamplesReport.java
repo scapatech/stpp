@@ -101,6 +101,8 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 			if (showSegments)
 				sql.append("\tSegments." + (showNames ? "Description" : "SegmentId") + " AS Segment,\n");
 			sql.append("\t" + (showNames ? "SectionTypesLookup.Name" : "Sections.SectionId") + " AS Section,\n");
+			if (namedScriptsSupported)
+				sql.append("\tSections.ParentSectionId,\n");
 			sql.append("\tSampledMetrics." + (showNames ? "Name" : "SampledMetricId") + " AS SampledMetric" + (metricsSelected?",":"") + "\n");
 		}
 			
@@ -130,12 +132,18 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 			if (showSegments)
 				sql.append("\t\tSegments.SegmentId AS Segment" + (showNames?"ID":"") + ",\n");
 			sql.append("\t\tSections.SectionId AS Section" + (showNames?"ID":"") + ",\n");
+			if (namedScriptsSupported)
+				sql.append("\t\tSections.ParentSectionId AS ParentSection" + (showNames?"ID":"") + ",\n");
 			sql.append("\t\tSections.SectionTypeId AS SectionTypeId,\n");
-
+			if (namedScriptsSupported)
+				sql.append("\t\tParentSections.SectionTypeId AS ParentSectionTypeId,\n");
+		
 			sql.append("\t\tSampledMetrics.SampledMetricId AS SampledMetric" + (showNames?"ID":"") + "\n");
 			sql.append("\tFROM\n");
 			sql.append("\t\tSampledMetrics\n");
 			sql.append("\t\tJOIN Sections USING (SectionId)\n");
+			if (namedScriptsSupported)
+				sql.append("\t\tLEFT JOIN Sections AS ParentSections ON (Sections.ParentSectionId = ParentSections.SectionId)\n");
 				
 			if (showNames)
 				sql.append("\t\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
@@ -161,8 +169,17 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 		        sql.append("\t\t\t(\n");
 		        if (includeInitialisation)
 		        {
-		            sql.append("\t\t\t\t(\n");   
-		            sql.append("\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
+		            sql.append("\t\t\t\t(\n"); 
+		            if (namedScriptsSupported)
+		            {
+			            sql.append("\t\t\t\t\t(\n");   
+			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
+			            sql.append("\t\t\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=1\n");
+			            sql.append("\t\t\t\t\t)\n");
+		            }
+		            else
+		            	sql.append("\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
 		            sql.append("\t\t\t\t\tAND\n");
 		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationStartTime\n");
 		            sql.append("\t\t\t\t\tAND\n");
@@ -181,7 +198,16 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 		        if (includeMainLoop)
 		        {
 		            sql.append("\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
+		            if (namedScriptsSupported)
+		            {
+			            sql.append("\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
+			            sql.append("\t\t\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=2\n");
+			            sql.append("\t\t\t\t\t)\n");
+		            }
+		            else
+		            	sql.append("\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
 		            sql.append("\t\t\t\t\tAND\n");
 		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationFinishTime\n");
 		            sql.append("\t\t\t\t\tAND\n");
@@ -214,7 +240,16 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 		        if (includeFinalisation)
 		        {
 		            sql.append("\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
+		            if (namedScriptsSupported)
+		            {
+			            sql.append("\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
+			            sql.append("\t\t\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=3\n");
+			            sql.append("\t\t\t\t\t)\n");
+		            }
+		            else
+		            	sql.append("\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
 		            sql.append("\t\t\t\t\tAND\n");
 		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.FinalisationStartTime\n");
 		            sql.append("\t\t\t\t\tAND\n");
@@ -241,7 +276,6 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 		        sql.append("\t\t\t\t)\n");
 		        sql.append("\t\t\t)\n");
 		    	sql.append("\t\t)\n");
-		    	
 			}
 	
 			sql.append("\tWHERE\n");

@@ -591,7 +591,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		{
 			super(null, 0);
 			
-			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionIds();
+			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionTypeIds(true);
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
 			
 			open(0);

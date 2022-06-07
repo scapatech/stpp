@@ -28,6 +28,7 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_JAVA_32		= "java_32.png";
 	public static final String IMG_SCRIPT_32	= "script_32.png";
 	public static final String IMG_SCRIPT		= "script.png";
+	public static final String IMG_SCRIPT2		= "script2.png";
 	
 	public static final String IMG_MSRDP_32			= "msrdp_32.png";
 	public static final String IMG_CITRIX_32		= "citrix_32.png";
@@ -189,6 +190,12 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_STOP_TIMER_OFF		= "subsequence_stop.png";
 	public static final String IMG_TIMERS_GENERATE		= "timers_generate.png";
 	public static final String IMG_TIMER_DELETE			= "timer_delete.png";
+	public static final String IMG_TIMER_INITIALISE		= "timer_initialise.png";
+	public static final String IMG_TIMER_FINALISE		= "timer_finalise.png";
+	public static final String IMG_TIMER_MAINLOOP		= "timer_mainloop.png";
+	public static final String IMG_TIMER_SET			= "timer_set.png";
+	public static final String IMG_TIMER_SCRIPT			= "timer_script.png";
+	public static final String IMG_TIMER_SETSCRIPT		= "timer_setscript.png";
 	
 	public static final String IMG_SUBSEQUENCE			= "subsequence.png";
 	public static final String IMG_SUBSEQUENCE_ADD		= "subsequence_add.png";
@@ -381,6 +388,13 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_STOP_TIMER_OFF);
 		add(FOLDER_CORE, IMG_TIMERS_GENERATE);
 		add(FOLDER_CORE, IMG_TIMER_DELETE);
+		add(FOLDER_CORE, IMG_TIMER_INITIALISE);
+		add(FOLDER_CORE, IMG_TIMER_MAINLOOP);
+		add(FOLDER_CORE, IMG_TIMER_FINALISE);
+		add(FOLDER_CORE, IMG_TIMER_SCRIPT);
+		add(FOLDER_CORE, IMG_TIMER_SET);
+		add(FOLDER_CORE, IMG_TIMER_SETSCRIPT);
+		
 		add(FOLDER_CORE, IMG_SUBSEQUENCE);
 		add(FOLDER_CORE, IMG_SUBSEQUENCE_ADD);
 		
@@ -529,6 +543,7 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_JAVA_32);
 		add(FOLDER_CORE, IMG_SCRIPT_32);
 		add(FOLDER_CORE, IMG_SCRIPT);
+		add(FOLDER_CORE, IMG_SCRIPT2);
 		
 		add(FOLDER_CORE, IMG_MSRDP_32);
 		add(FOLDER_CORE, IMG_CITRIX_32);

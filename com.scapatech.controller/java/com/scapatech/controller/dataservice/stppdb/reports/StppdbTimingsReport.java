@@ -15,6 +15,8 @@ import com.scapatech.utils.Utilities;
 
 public abstract class StppdbTimingsReport extends StppdbQuery
 {
+	protected boolean namedScriptsSupported = false; // If the Sections table has been upgraded (to support Named Scripts) then it will have 2 extra columns (ParentSectionId and Name).
+	
 	// The essential parameters of the timings report
 	//protected StppdbMetrics metrics = new StppdbMetrics();
 	protected String runGuid;
@@ -57,6 +59,13 @@ public abstract class StppdbTimingsReport extends StppdbQuery
 		this.iterationsFilter = iterationsFilter;
 		this.showEmptyTimers = showEmptyTimers;
 		this.showNames = showNames;
+		
+		try
+		{
+			new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+			namedScriptsSupported = true;
+		}
+		catch (SCException e){}
 		
 		sortTimers(connection);
 	}
@@ -249,11 +258,11 @@ public abstract class StppdbTimingsReport extends StppdbQuery
 	protected String getSectionsFilteringClause()
 	{
 		// Filtering by Sections (Initialisation, Main-Loop, or Finalisation)
-		// We only need to create a sections filter clause if only a subset of the 3 are selected.
-		// All-3-selected and none-selected are treated as equivalent.
+		// We only need to create a sections filter clause if only a subset of the 4 are selected.
+		// All-4-selected and none-selected are treated as equivalent.
 		StringBuffer sectionsClause = new StringBuffer();
 		int [] sections = getFilterSectionIds();
-		if (sections != null && sections.length > 0 && sections.length < 3)
+		if (sections != null && sections.length > 0 && sections.length < 4)
 		{
 			includeInitialisation = false;
 			includeMainLoop = false;

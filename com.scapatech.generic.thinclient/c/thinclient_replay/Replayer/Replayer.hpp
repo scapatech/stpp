@@ -443,7 +443,7 @@ class Replayer
 		int StartLoop(char* callingMethod, SE_HANDLE *handle, BOOL enterLoop);
 		int StartLoop(char* callingMethod, SE_HANDLE *handle, BOOL enterLoop, int autores, int bandwidth, int wait, int picker);
 		int StillRunning(char *methodDesc, BOOL fromScript, SE_HANDLE *handle);		
-		void TraceTimer(char *callingMethod, char *name, int time, int wait, int failed, int eventBased, char *ds, SE_HANDLE *handle);
+		void TraceTimer(char *callingMethod, char *name, int time, int wait, int failed, int scriptListIndex, int eventBased, char *ds, SE_HANDLE *handle);
 		int ScriptStopped(char *methodDesc, Message *message, SE_HANDLE *handle);
 		void GetScriptReturnMessage(char *methodDesc, SE_HANDLE *handle, int returnCode, char **msg);
 		void ScriptIterationCompleted(char*methodDesc, SE_HANDLE *handle, int returnCode, int totalWaitTime, int totalRVWaitTime);
