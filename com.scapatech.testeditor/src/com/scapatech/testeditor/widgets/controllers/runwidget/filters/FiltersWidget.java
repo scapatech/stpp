@@ -273,7 +273,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
-		getSectionIds(run);	// Cache Section Ids from database
+		updateSectionIds(run, true);	// Cache Section Ids from database
 		
 		componentsTree.setRun(run);
 		segmentsWidget.setRun(run);
@@ -309,7 +309,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			iterFilterWidget.updateUI(maxIteration);
 
 		rightComp.layout(true);
-
+		
+		updateSectionIds(parentRunWidget.getRun(), !automatic);	// Cache Section Ids from database
+		
 		componentsTree.updateUI(automatic);
 		
 		if (!automatic)
@@ -382,54 +384,51 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return settings == null ? (settings = uniqueSettingsId == null ? new NullDialogSettings() : new ScapaDialogSettings(this, uniqueSettingsId + "\\" + getClass().getSimpleName())) : settings;
 	}
 	
-	private int [] getSectionIds(CtmRun run)
+	private void updateSectionIds(CtmRun run, boolean force)
 	{
-		int [] ids = new int[0];
-		
-		try
-		{
-			StringBuffer sql = new StringBuffer();
-			
-			sql.append("SELECT\n");
-			sql.append("\tSectionId,\n");
-			sql.append("\tSectionTypeId,\n");
-			sql.append("\tSectionTypesLookup.Name\n");
-			sql.append("FROM\n");
-			sql.append("\tSections\n");
-			sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
-			sql.append("\tJOIN Components USING (ComponentId)\n");
-			sql.append("\tJOIN Runs USING (RunId)\n");
-			sql.append("WHERE\n");
-			sql.append("Runs.RunGuid=" + parentRunWidget.getRun().getRunId() + "\n");
-			sql.append("GROUP BY\n");
-			sql.append("\tSectionTypeId\n");
-			sql.append("ORDER BY\n");
-			sql.append("\tSectionTypeId");
-			
-			//StppdbResultSet rs = run.stppdbQuery(null, "SELECT SectionTypeId, Name FROM SectionTypesLookup");
-			StppdbResultSet rs = run.stppdbQuery(null, sql.toString());
-			
-			int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
-			
-			for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
-				for (int j=0; j<sectionButtons.length; j++)
-				{
-					if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
+		if (componentsTree.getData("ScriptTypeId") == null || force)
+			try
+			{
+				StringBuffer sql = new StringBuffer();
+				
+				sql.append("SELECT\n");
+				sql.append("\tSectionId,\n");
+				sql.append("\tSectionTypeId,\n");
+				sql.append("\tSectionTypesLookup.Name\n");
+				sql.append("FROM\n");
+				sql.append("\tSections\n");
+				sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+				sql.append("\tJOIN Components USING (ComponentId)\n");
+				sql.append("\tJOIN Runs USING (RunId)\n");
+				sql.append("WHERE\n");
+				sql.append("Runs.RunGuid=" + parentRunWidget.getRun().getRunId() + "\n");
+				sql.append("GROUP BY\n");
+				sql.append("\tSectionTypeId\n");
+				sql.append("ORDER BY\n");
+				sql.append("\tSectionTypeId");
+				
+				//StppdbResultSet rs = run.stppdbQuery(null, "SELECT SectionTypeId, Name FROM SectionTypesLookup");
+				StppdbResultSet rs = run.stppdbQuery(null, sql.toString());
+				
+				int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
+				
+				for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
+					for (int j=0; j<sectionButtons.length; j++)
 					{
-						sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
-						sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
+						if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
+						{
+							sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
+							sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
+						}
 					}
-				}
-			
-			if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
-				componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));
-		}
-		catch (Exception e)
-		{
-			e.printStackTrace();
-		}
-		
-		return ids;
+				
+				if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
+					componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));
+			}
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
 	}
 	
 
