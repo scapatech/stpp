@@ -6,8 +6,6 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -118,7 +116,7 @@ public class Emitter
 				registerScriptNames();
 		}
     }
-    
+
     /**
      * Each Emitter essentially has a list of scripts and a list of script names; potentially completely different from those of its siblings, depending on generalisation.
      * The parent Modality keeps a master list of all unique script names. Each Emitter must register its particular list of script names with the master list and thereby map
@@ -127,8 +125,7 @@ public class Emitter
     private void registerScriptNames()
     {
 		String [] scriptCmds = scriptCmdsCache.split("__SCAPA_CMDLIST_DELIM__");
-		
-		String [] scriptNames = scriptNamesCache.split(",");
+		String [] scriptNames = Utilities.splitQuoted(scriptNamesCache, ',');	// Individual script-names may be double-quoted
 		
 		if (scriptCmds != null)
 		{

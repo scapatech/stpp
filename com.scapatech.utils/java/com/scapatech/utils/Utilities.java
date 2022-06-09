@@ -778,6 +778,85 @@ import sun.management.VMManagement;
 	    return a;
     }
     
+	public static String [] splitQuoted(String src, char sep)
+	{
+		ArrayList<String> scriptNames = new ArrayList<String>();
+		char [] chars = src.toCharArray();
+		StringBuffer buf = new StringBuffer();
+		int i=0;
+		char c;
+		boolean inQuotes = false;
+		boolean endedOnQuote = false;
+		
+		while (i<chars.length)
+		{
+			c = chars[i];
+			
+			if (c == sep)
+			{
+				if (inQuotes)
+				{
+					// Copy quoted separator to buffer
+					
+					buf.append(c);
+					i++;
+				}
+				else
+				{
+					// Detected unquoted separator, i.e. end of a (possibly empty) token
+					
+					scriptNames.add(buf.toString().trim());
+					buf = new StringBuffer();
+					i++;
+					
+					while(i<chars.length && Character.isWhitespace(chars[i]))	// Skip past any whitespace after the separator
+						i++;
+				}
+			}
+			else if (c == '\"')
+			{
+				if (inQuotes)
+				{
+					// Detected closing double-quote character
+					
+					scriptNames.add(buf.toString());
+					buf = new StringBuffer();
+					i++;
+					
+					while(i<chars.length && Character.isWhitespace(chars[i]))	// Skip past any whitespace after the closing double-quote
+						i++;
+					
+					if (i >= chars.length)
+						endedOnQuote = true;
+					else if (chars[i] == sep)	// Skip past first comma after the double-quote
+						i++;
+
+					inQuotes = false;
+				}
+				else
+				{
+					// Detected opening double-quote character
+					
+					inQuotes = true;
+					i++;
+				}
+			}
+			else
+			{
+				// Copy normal char to buffer
+				
+				buf.append(c);
+				i++;
+			}
+		}
+		
+		if (!endedOnQuote)
+			scriptNames.add(buf.toString().trim());
+		
+		return scriptNames.toArray(new String[scriptNames.size()]);
+	}
+
+    
     public static String escapeQuotes(String str)
     {
         String p = "";
