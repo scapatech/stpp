@@ -33,10 +33,9 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int DumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdDumpToFile(char* filePath, char* fileContent, int overwrite, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ShIni(int* errId, int* errMsgLen);
-	__declspec(dllimport) int ShFin(int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShNewKey(char* sec, char* key, unsigned int* keyCap, int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShCacheKey(char* id, char* key, int* iKey, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShCap(unsigned int len, unsigned int* cap, int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShIn(int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShOut(int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
 

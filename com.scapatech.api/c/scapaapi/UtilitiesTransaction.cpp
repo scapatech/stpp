@@ -185,7 +185,24 @@ int TransactionInput(ScapaAPIClient* client, JNIEnv* env, int* errId, int* errMs
 						char* argVal = env == NULL ? va_arg(args, char*) : NULL;
 
 						if (env == NULL || (rtn = Java2NativeString(errId, errMsgLen, methodDesc, env, va_arg(args, jstring), &argVal)) == SUCCESS)
-							rtn = SendString(client, errId, errMsgLen, methodDesc, channel, argVal);
+						{
+							BOOL enc = FALSE;
+							
+							if (strcmp(argName, SECRET_DESC) == 0)
+							{
+								unsigned int enCap = shCap(strlen(argVal));
+								char* en = (char*)malloc(enCap);
+								memset(en, 0, enCap);
+
+								if (enc = ((rtn = shIn(methodDesc, iProtocolKey, argVal, en, &enCap, errId, errMsgLen)) == SUCCESS))
+									rtn = SendString(client, errId, errMsgLen, methodDesc, channel, en);
+
+								free(en);
+							}
+
+							if (!enc)
+								rtn = SendString(client, errId, errMsgLen, methodDesc, channel, argVal);
+						}
 						
 						if (env != NULL)
 							free(argVal);
@@ -354,7 +371,20 @@ int TransactionResultString(ScapaAPIClient *client, JNIEnv* env, int* errId, int
 	int rtn = FAILURE;
 
 	if ((rtn = TransactionResult(client, env, errId, errMsgLen, methodDesc, channel, fmt, args)) == SUCCESS)
-		rtn = RecvString(client, errId, errMsgLen, methodDesc, channel, str, strCapacity, logCapacityError);
+	{
+		if (strDesc && strcmp(strDesc, SECRET_DESC) == 0)
+		{
+			char* enc = (char*)malloc(*strCapacity);
+			memset(enc, 0, *strCapacity);
+
+			if ((rtn = RecvString(client, errId, errMsgLen, methodDesc, channel, enc, strCapacity, logCapacityError)) == SUCCESS)
+				rtn = shOut(methodDesc, iProtocolKey, enc, str, strCapacity, errId, errMsgLen);
+
+			free(enc);
+		}
+		else
+			rtn	= RecvString(client, errId, errMsgLen, methodDesc, channel, str, strCapacity, logCapacityError);
+	}
 
 	finishSerialTransaction(client, methodDesc, cs, TRUE);
 

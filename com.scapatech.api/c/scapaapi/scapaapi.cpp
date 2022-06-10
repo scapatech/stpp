@@ -51,11 +51,14 @@ SE_TRACE_STATS SE_TraceStats;
 SE_TRACE_HOST SE_TraceHost;
 HANDLE pdhLibrary = NULL;
 
+int iProtocolKey = 0;
+
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
 	char methodDesc[] = "DllMain";
 	int errId = 0;
 	int errMsgLen = 0;
+	BOOL success = TRUE;
 
 	switch (fdwReason)
 	{
@@ -162,7 +165,21 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 			SE_XChannelStartup();
 
-			logger->Log(NULL, LOG_VERBOSE, 0, 0, &errId, &errMsgLen, methodDesc, "Loaded");
+			if (success = (shIni(methodDesc, &errId, &errMsgLen) == 0))
+			{
+				unsigned int protocolKeySize = 1024;
+				char* protocolKey = (char*)malloc(protocolKeySize);
+
+				if (success = (shNewKey(methodDesc, "Scapa-Protocol", protocolKey, &protocolKeySize, &errId, &errMsgLen) == 0))
+					if (success = (shCacheKey(methodDesc, &errId, &errMsgLen, "%%SCAPAPRO%%", protocolKey, &iProtocolKey) == 0))
+					{
+						//logger->Log(NULL, LOG_DEBUG, 0, 0, &errId, &errMsgLen, methodDesc, "Protocol key index = %d", iProtocolKey);
+					}
+
+				free(protocolKey);
+			}
+
+			logger->Log(NULL, success?LOG_VERBOSE:LOG_ERROR, 0, 0, &errId, &errMsgLen, methodDesc, success?"Loaded":"Load Failed");
 		}
 		break;
 
@@ -171,6 +188,8 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 			int i;
 
 			SE_XChannelCleanup();
+
+			shFin(methodDesc, &errId, &errMsgLen);
 
 			for (i=0; i<MAX_TEST_COMPONENTS; i++)
 				free(testComponents[i].name);
@@ -235,7 +254,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 		break;
 	}
 
-	return TRUE;
+	return success;
 }
 
 char* GetMethodName(unsigned short method)

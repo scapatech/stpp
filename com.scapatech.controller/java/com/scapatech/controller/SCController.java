@@ -105,7 +105,8 @@ public class SCController implements Runnable
 	
 	Connection enccon = null;
 	ArrayList<InetAddress> unlckdClnts = new ArrayList<InetAddress>();
-	int kindex = -1;
+	int iStoreageKey = -1;
+	int iProtocolKey = -1;
 	
 	public static void main(String[] args)
     {
@@ -121,145 +122,159 @@ public class SCController implements Runnable
     {
     	scapi = new ScapaJapi();
     	
-    	resultsDatabases = new SCResultsDatabases(this);
-    	snapshotQueries = new SCSnapshotQueries(this);
-    	tasks = new SCTasks();
-    	
-    	logger = new FileLogger(SCAPA_CONTROLLER_NAME);
-    	int argsCount = 4;
-    	
-    	try 
-		{	
-			logger.setLogLevel(args[3].equalsIgnoreCase("NULL") ? logger.getLogLevel() : Integer.parseInt(args[3]));	// try to pick up the log level as early as possible
-		}
-		catch(Exception e){}
-    	logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
-    	
-		if (args.length != argsCount && args.length != 0)
-		{
-			logger.error(SCAPA_CONTROLLER_NAME, "Invalid command-line arguments. There must be 0 or " + argsCount + " arguments. In the latter case they must specify RootDir, Workspace, Port and LogLevel in that order. Use \"NULL\" for any argument to use application default value");
+    	try
+    	{
+	    	String k = getScapi().shNewKey("Scapa-Protocol");
+			iProtocolKey = getScapi().shCacheKey(Utilities.getDigest(k), k);
+    	}
+    	catch (Exception e)
+    	{
+			logger.error(SCAPA_CONTROLLER_NAME, "Failed to initialise cryptography platform", e);
 			ok = false;
-		}
-		else
-		{
-			try
-			{
-				for (int i=0; i<argsCount; i++)
-				{
-					String value = null;
-					
-					if (args.length > i)
-						value = args[i].equalsIgnoreCase("NULL") ? null : args[i];
-					
-					switch (i)
-					{
-						case 0:
-							
-							if (value == null)
-								Utilities.setStdPath(Utilities.getEnvironmentVariable(Utilities.SCAPA_ROOT_ENVAR, null));
-							else
-								Utilities.setStdPath(value);
-							
-							logger.log(SCAPA_CONTROLLER_NAME, "RootDir: [" + Utilities.getStdPath() + "]");
-							
-							break;
-							
-						case 1:
-					    	if (value == null)
-					    	{
-					    		int envIndex = 0;
-					    		
-					    		while (workspace == null && envIndex < workspaceLocationEnv.length)
-					    		{
-					    			String msgBase = "Determining default workspace location. Checking environment variable " + workspaceLocationEnv[envIndex];
-					    			
-					    			workspace = Utilities.getEnvironmentVariable(workspaceLocationEnv[envIndex], null);
-					    			
-					    			if (workspace != null)
-					    			{
-					    				msgBase += ". Value = \"" + workspace + "\"";
-					    				
-					    				workspace = workspace + (workspace.endsWith("\\") || workspace.endsWith("/") ? "" : "\\") + "Scapa\\Controller";
-					    				
-					    				if (!createWorkspace(workspace))
-					    				{
-					    					workspace = null;
-					    					logger.warning(SCAPA_CONTROLLER_NAME, msgBase + ". Not suitable. Cannot create workspace structure.");
-					    				}
-					    				else
-					    					logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Succeeded. Workspace is valid.");
-					    			}
-					    			else
-					    				logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Not Found.");
-					    			
-					    			envIndex++;
-					    		}
-					    		
-					    		if (workspace == null)
-					    		{
-					    			StringBuffer envDesc = new StringBuffer();
-					    			
-					    			for (envIndex=0; envIndex<workspaceLocationEnv.length; envIndex++)
-					    				envDesc.append((envIndex > 0 ? ", " : "") + workspaceLocationEnv[envIndex]);
-					    			
-					    			logger.error(SCAPA_CONTROLLER_NAME, "Cannot determine default Scapa Controller workspace location from selection of standard Windows environment variables: (" + envDesc + ")");
-					    			ok = false;
-					    		}
-					    	}
-					    	else
-					    	{
-								workspace = value;
-								
-								if (!createWorkspace(workspace))
-								{
-									logger.error(SCAPA_CONTROLLER_NAME, "Specified workspace: \"" + workspace + "\" is not suitable. Cannot create workspace structure.");
-									ok = false;
-								}
-					    	}
-					    	
-					    	logger.log(SCAPA_CONTROLLER_NAME, "Workspace: [" + workspace + "]");
-					    	
-							break;
-						case 2:
-							
-							if (value != null)
-								try
-								{
-									port = Integer.parseInt(value);
-								}
-								catch(Exception e)
-								{
-									logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for port number. Default port will be used.");
-								}
-								
-							logger.log(SCAPA_CONTROLLER_NAME, "Port: [" + port + "]");
-							
-							break;
-							
-						case 3:
-
-							if (value != null)
-								try
-								{
-									logger.setLogLevel(Integer.parseInt(value));
-								}
-								catch(Exception e)
-								{
-									logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for log level. Default log level will be used.");
-								}
-							
-							logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
-							
-							break;
-					}
-				}
+    	}
+    	
+    	if (ok)
+    	{
+	    	resultsDatabases = new SCResultsDatabases(this);
+	    	snapshotQueries = new SCSnapshotQueries(this);
+	    	tasks = new SCTasks();
+	    	
+	    	logger = new FileLogger(SCAPA_CONTROLLER_NAME);
+	    	int argsCount = 4;
+	    	
+	    	try 
+			{	
+				logger.setLogLevel(args[3].equalsIgnoreCase("NULL") ? logger.getLogLevel() : Integer.parseInt(args[3]));	// try to pick up the log level as early as possible
 			}
-			catch(Exception e)
+			catch(Exception e){}
+	    	logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
+	    	
+			if (args.length != argsCount && args.length != 0)
 			{
-				logger.error(SCAPA_CONTROLLER_NAME, "Unexpected exception while parsing command-line arguments", e);
+				logger.error(SCAPA_CONTROLLER_NAME, "Invalid command-line arguments. There must be 0 or " + argsCount + " arguments. In the latter case they must specify RootDir, Workspace, Port and LogLevel in that order. Use \"NULL\" for any argument to use application default value");
 				ok = false;
 			}
-		}
+			else
+			{
+				try
+				{
+					for (int i=0; i<argsCount; i++)
+					{
+						String value = null;
+						
+						if (args.length > i)
+							value = args[i].equalsIgnoreCase("NULL") ? null : args[i];
+						
+						switch (i)
+						{
+							case 0:
+								
+								if (value == null)
+									Utilities.setStdPath(Utilities.getEnvironmentVariable(Utilities.SCAPA_ROOT_ENVAR, null));
+								else
+									Utilities.setStdPath(value);
+								
+								logger.log(SCAPA_CONTROLLER_NAME, "RootDir: [" + Utilities.getStdPath() + "]");
+								
+								break;
+								
+							case 1:
+						    	if (value == null)
+						    	{
+						    		int envIndex = 0;
+						    		
+						    		while (workspace == null && envIndex < workspaceLocationEnv.length)
+						    		{
+						    			String msgBase = "Determining default workspace location. Checking environment variable " + workspaceLocationEnv[envIndex];
+						    			
+						    			workspace = Utilities.getEnvironmentVariable(workspaceLocationEnv[envIndex], null);
+						    			
+						    			if (workspace != null)
+						    			{
+						    				msgBase += ". Value = \"" + workspace + "\"";
+						    				
+						    				workspace = workspace + (workspace.endsWith("\\") || workspace.endsWith("/") ? "" : "\\") + "Scapa\\Controller";
+						    				
+						    				if (!createWorkspace(workspace))
+						    				{
+						    					workspace = null;
+						    					logger.warning(SCAPA_CONTROLLER_NAME, msgBase + ". Not suitable. Cannot create workspace structure.");
+						    				}
+						    				else
+						    					logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Succeeded. Workspace is valid.");
+						    			}
+						    			else
+						    				logger.log(SCAPA_CONTROLLER_NAME, msgBase + ". Not Found.");
+						    			
+						    			envIndex++;
+						    		}
+						    		
+						    		if (workspace == null)
+						    		{
+						    			StringBuffer envDesc = new StringBuffer();
+						    			
+						    			for (envIndex=0; envIndex<workspaceLocationEnv.length; envIndex++)
+						    				envDesc.append((envIndex > 0 ? ", " : "") + workspaceLocationEnv[envIndex]);
+						    			
+						    			logger.error(SCAPA_CONTROLLER_NAME, "Cannot determine default Scapa Controller workspace location from selection of standard Windows environment variables: (" + envDesc + ")");
+						    			ok = false;
+						    		}
+						    	}
+						    	else
+						    	{
+									workspace = value;
+									
+									if (!createWorkspace(workspace))
+									{
+										logger.error(SCAPA_CONTROLLER_NAME, "Specified workspace: \"" + workspace + "\" is not suitable. Cannot create workspace structure.");
+										ok = false;
+									}
+						    	}
+						    	
+						    	logger.log(SCAPA_CONTROLLER_NAME, "Workspace: [" + workspace + "]");
+						    	
+								break;
+							case 2:
+								
+								if (value != null)
+									try
+									{
+										port = Integer.parseInt(value);
+									}
+									catch(Exception e)
+									{
+										logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for port number. Default port will be used.");
+									}
+									
+								logger.log(SCAPA_CONTROLLER_NAME, "Port: [" + port + "]");
+								
+								break;
+								
+							case 3:
+	
+								if (value != null)
+									try
+									{
+										logger.setLogLevel(Integer.parseInt(value));
+									}
+									catch(Exception e)
+									{
+										logger.warning(SCAPA_CONTROLLER_NAME, "Unable to parse argument " + i + " (value: \"" + value + "\") as integer for log level. Default log level will be used.");
+									}
+								
+								logger.log(SCAPA_CONTROLLER_NAME, "LogLevel: [" + logger.getLogLevel() + "] (0=ERROR, 1=WARNING, 2=INFO, 3=VERBOSE, 4=DEBUG)");
+								
+								break;
+						}
+					}
+				}
+				catch(Exception e)
+				{
+					logger.error(SCAPA_CONTROLLER_NAME, "Unexpected exception while parsing command-line arguments", e);
+					ok = false;
+				}
+			}
+    	}
 		
 		if (ok)
 			logger.log(SCAPA_CONTROLLER_NAME, "Successfully Initialised!");
@@ -861,6 +876,11 @@ public class SCController implements Runnable
 		return port;
 	}
 	
+	protected String shProtocol(String s, boolean in) throws ScapaJapiException
+	{
+		return in ? getScapi().shIn(iProtocolKey, s) : getScapi().shOut(iProtocolKey, s);
+	}
+	
 	public int getSecurityStatus(InetAddress client) throws SCException
 	{
 		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
@@ -878,15 +898,6 @@ public class SCController implements Runnable
 				{
 					enccon.close();
 					enccon = null;
-					
-					try
-					{
-						getScapi().shFin();
-					}
-					catch(ScapaJapiException e)
-					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Warning: failed to finalise security platform correctly - Controller has been locked though.", e);	
-					}
 				}
 				catch (SQLException e)
 				{
@@ -909,41 +920,32 @@ public class SCController implements Runnable
 			try
 			{
 				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
-			
+				
 				if (enccon == null)
 				{
+					Statement statement = null;
+					
 					try
 					{
-						Statement statement = null;
+						String myKey = getScapi().shNewKey("Scapa-Storeage");
+						iStoreageKey = getScapi().shCacheKey(Utilities.getDigest(myKey), myKey);
 						
-						getScapi().shIni();
+						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
 						
-						try
-						{
-							String myKey = getScapi().shNewKey("Scapa-Storeage");
-							kindex = getScapi().shCacheKey(Utilities.getDigest(myKey), myKey);
-							
-							enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
-							
-							statement = enccon.createStatement();
-							statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
-							statement.close();
-						}
-						catch (SQLException e)
-						{
-							try{if (statement != null) statement.close();}catch(Exception ignore){}
-							try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
-							
-							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
-						}
-						catch (Exception e)
-						{
-							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of storeage encryption key failed - Controller remains locked for all hosts.", e);
-						}
+						statement = enccon.createStatement();
+						statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
+						statement.close();
 					}
-					catch (ScapaJapiException e)
+					catch (SQLException e)
 					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security platform failed - Controller remains locked for all hosts.", e);
+						try{if (statement != null) statement.close();}catch(Exception ignore){}
+						try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
+						
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
+					}
+					catch (Exception e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of storeage encryption key failed - Controller remains locked for all hosts.", e);
 					}
 				}
 				else
@@ -983,7 +985,7 @@ public class SCController implements Runnable
 			{
 				Statement stmnt = null;
 				
-				String encKey = getScapi().shIn(kindex, key);
+				String encKey = getScapi().shIn(iStoreageKey, key);
 				
 				try
 				{
@@ -1029,7 +1031,7 @@ public class SCController implements Runnable
 		{
 			try
 			{
-				return getScapi().shOut(kindex, keyVal);
+				return getScapi().shOut(iStoreageKey, keyVal);
 			}
 			catch (ScapaJapiException e)
 			{

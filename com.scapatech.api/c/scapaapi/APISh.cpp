@@ -79,38 +79,6 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 	return rtn;
 }
 
-extern "C" __declspec(dllexport) int __cdecl ShIni(int* errId, int* errMsgLen)
-{
-	int rtn = FAILURE;
-	char* myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHINI, "");
-
-	rtn = shIni(myMethodDesc, errId, errMsgLen);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return rtn;
-}
-
-extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIni(JNIEnv* env, jobject caller)
-{
-	int rtn = FAILURE;
-	int errId = 0;
-	int errMsgLen = 0;
-	char *myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHINI, "");
-
-	rtn = shIni(myMethodDesc, &errId, &errMsgLen);
-
-	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return (jint)rtn;
-}
-
 int shFin(char* methodDesc, int* errId, int* errMsgLen)
 {
 	int rtn = SUCCESS;
@@ -152,38 +120,6 @@ int shFin(char* methodDesc, int* errId, int* errMsgLen)
 	LeaveCriticalSection(&shSerialiser);
 
 	return rtn;
-}
-
-extern "C" __declspec(dllexport) int __cdecl ShFin(int* errId, int* errMsgLen)
-{
-	int rtn = FAILURE;
-	char* myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHFIN, "");
-
-	rtn = shFin(myMethodDesc, errId, errMsgLen);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return rtn;
-}
-
-extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapi_jniShFin(JNIEnv* env, jobject caller)
-{
-	int rtn = FAILURE;
-	int errId = 0;
-	int errMsgLen = 0;
-	char *myMethodDesc = NULL;
-	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHFIN, "");
-
-	rtn = shFin(myMethodDesc, &errId, &errMsgLen);
-
-	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
-
-	if (freeMethod)
-		free(myMethodDesc);
-
-	return (jint)rtn;
 }
 
 int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_KEY_HANDLE* hKey, PBYTE* keyObj)
@@ -477,6 +413,38 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShNewK
 	return jK;
 }
 
+// Returns the buffer size required to encrypt a string of the specified len.
+// The calculation takes into account ciphertext-size and then base64-encoding-size, as well as the terminating null.
+unsigned int shCap(unsigned int len)
+{
+	unsigned int sz = 1;
+
+	if (len > 0)
+	{
+		unsigned int plSz = len + 1;
+
+		unsigned int ctSz = plSz + (AesBlockLen - (plSz % AesBlockLen));
+
+		sz = ((ctSz * 4) / 3) + 1;
+
+		if ((ctSz % 3) > 0) /* got to pad for base64 */
+			sz += 4 - (ctSz % 3);
+	}
+
+	return sz;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShCap(unsigned int len, unsigned int* cap, int* errId, int* errMsgLen)
+{
+	*cap = shCap(len);
+	return SUCCESS;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapi_jniShCap(JNIEnv* env, jobject caller, jint jLen)
+{
+	return (jint)shCap((int)jLen);
+}
+
 int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
 {
 	int rtn = FAILURE;
@@ -588,15 +556,9 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(J
 
 			if (plSz > 1)
 			{
+				unsigned int sz = shCap(plSz - 1);
+				char* en = en = (char*)malloc(sz);
 				int i = 0;
-				char* en = NULL;
-				unsigned int ctSz = plSz + (AesBlockLen - (plSz % AesBlockLen));
-				unsigned int sz = ((ctSz * 4) / 3) + 1;
-
-				if ((ctSz % 3) > 0) /* got to pad for base64 */
-					sz += 4 - (ctSz % 3);
-
-				en = (char*)malloc(sz); // The buffer-size should be initialised accurately having calculated ciphertext-size and then base64-encoded-size. 
 
 				while ((rtn = shIn(myMethodDesc, (int)jKey, pl, en, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
 					en = (char*)realloc(en, sz);

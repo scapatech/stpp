@@ -72,18 +72,6 @@ public class ScapaJapi
 		return null;
 	}
 	
-	public int shIni() throws ScapaJapiException
-	{
-		return jniShIni();
-	}
-	private native int jniShIni() throws ScapaJapiException;
-
-	public int shFin() throws ScapaJapiException
-	{
-		return jniShFin();
-	}
-	private native int jniShFin() throws ScapaJapiException;
-
 	public String shNewKey(String secret) throws ScapaJapiException
 	{
 		return jniShNewKey(secret);

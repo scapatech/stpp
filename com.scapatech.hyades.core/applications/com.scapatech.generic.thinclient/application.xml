@@ -1154,6 +1154,9 @@
 
 <procedure name="ThinClientSetScriptCryptKeys" method="30" detail="standard" argLength="variable">
 	<describe>Configures the specified ThinClient Client object with the Cryptographic Keys known to be used by the Script(s).</describe>
+	<describe>ThinClient Scripts can use the Scapa Scripting API to decrypt ciphertext at runtime, either directly or by accessing encrypted generalisation-data files. In either case the Script knows (and supplies) the Encryption-Key-Id required to decrypt the ciphertext (it is the same one as was used to encrypt it).</describe>
+	<describe>Every Encryption-Key-Id referenced by the Script(s) or by encrypted generalisation-data files MUST also be specified here (and the corresponding keys MUST exist in the Scapa Controller's security database) for runtime decryption to work.</describe>
+	<describe>NB: This function supports a variable-argument-list; multiple String arguments can be added to it, each specifying a distinct Encryption-Key-Id.</describe>
 	<member category="thinclientScript"/>
 	<argument intent="in" type="ThinClient_CLIENT">
 		<describe>Client</describe>

@@ -980,6 +980,8 @@ extern BOOL engineUtilsLoaded;
 
 extern HANDLE pdhLibrary;
 
+extern int iProtocolKey;
+
 extern SE_TRACE_SST		SE_TraceSSTimer;
 extern SE_TRACE_STATS	SE_TraceStats;
 extern SE_TRACE_HOST	SE_TraceHost;
@@ -1509,6 +1511,14 @@ char* bytesToHex(char* bytesdata, int fsize);
 char* hexToBytes(char* hexdata, int hexsize);
 char* base64Encode(const unsigned char *input, size_t inlen);
 size_t base64Decode(const char *input, unsigned char **output);
+
+int shIni(char* methodDesc, int* errId, int* errMsgLen);
+int shFin(char* methodDesc, int* errId, int* errMsgLen);
+int shNewKey(char* methodDesc, char* secret, char* key, unsigned int* keyCap, int* errId, int* errMsgLen);
+int shCacheKey(char* methodDesc, int* errId, int* errMsgLen, char* id, char* key, int* iKey);
+unsigned int shCap(unsigned int len);
+int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
+int shOut(char* methodDesc, int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
 
 #endif
 

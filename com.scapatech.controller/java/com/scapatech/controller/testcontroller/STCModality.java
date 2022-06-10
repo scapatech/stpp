@@ -435,7 +435,6 @@ public class STCModality extends Modality
 	        							if (scapi == null)
 	        							{
 	        								scapi = ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController().getScapi();
-	        								scapi.shIni();
 	        								
 	        								String myKey = scapi.shNewKey("Scapa-Transport");	// NB: Transport-Encryption-Key secret (can be modified between builds)
 	        								iScapatra = scapi.shCacheKey(Utilities.getDigest(myKey), myKey);
@@ -464,9 +463,6 @@ public class STCModality extends Modality
 	    			}
     			}
     			
-    			if (scapi != null)
-    				scapi.shFin();
-
     			if (cntrlr != null)
     				try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
 	    			
@@ -474,9 +470,6 @@ public class STCModality extends Modality
     		}
     		catch (Exception e)
     		{
-    			if (scapi != null)
-    				try{scapi.shFin();}catch(Exception ignore){}
-
     			if (cntrlr != null)
     				try{cntrlr.disconnect();}catch(Exception ignore){}
 
