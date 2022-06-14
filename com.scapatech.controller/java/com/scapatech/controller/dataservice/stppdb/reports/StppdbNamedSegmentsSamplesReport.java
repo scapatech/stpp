@@ -101,8 +101,6 @@ public class StppdbNamedSegmentsSamplesReport extends StppdbSamplesReport
 			if (showSegments)
 				sql.append("\tSegments." + (showNames ? "Description" : "SegmentId") + " AS Segment,\n");
 			sql.append("\t" + (showNames ? "SectionTypesLookup.Name" : "Sections.SectionId") + " AS Section,\n");
-			if (namedScriptsSupported)
-				sql.append("\tSections.ParentSectionId,\n");
 			sql.append("\tSampledMetrics." + (showNames ? "Name" : "SampledMetricId") + " AS SampledMetric" + (metricsSelected?",":"") + "\n");
 		}
 			

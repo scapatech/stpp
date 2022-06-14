@@ -99,8 +99,6 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			if (showSegments)
 				sql.append("\tSegments." + (showNames ? "Description" : "SegmentId") + " AS Segment,\n");
 			sql.append("\t" + (showNames ? "SectionTypesLookup.Name" : "Sections.SectionId") + " AS Section,\n");
-			if (namedScriptsSupported)
-				sql.append("\tSections.ParentSectionId,\n");
 			sql.append("\tTimers." + (showNames ? "Name" : "TimerId") + " AS Timer" + (metricsSelected?",":"") + "\n");
 		}
 			

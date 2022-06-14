@@ -107,15 +107,13 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	public int open(int row) throws SCException
 	{
-		/*
-		if (resultSet != null)
+		/*if (resultSet != null)
 		{
 			System.out.println(getClass().getSimpleName());
 			System.out.println("====================");
 			System.out.println(resultSet.getFormattedResultSet("csv"));
 			System.out.println("");
-		}
-		*/
+		}*/	
 		
 		while (row < rowCount)
 		{
@@ -457,7 +455,6 @@ public class TimersModel extends IdsCheckTreeElement
 					row = ((Segment)child).open(row);
 				}
 				else if ((parentId = run.helper.getScriptParent(resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?2:1), 0))) == 0)
-				//else if ((parentId = resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?3:2), 0)) == 0)
 				{
 					// Its a root Section
 					children.add(child = new Section(this));
@@ -470,17 +467,15 @@ public class TimersModel extends IdsCheckTreeElement
 					
 					for (int i=0; i<children.size() && parentSection == null; i++)
 						if (((Section)children.get(i)).getId() == parentId)
-						{
 							parentSection = (Section)children.get(i);
-							
-							child = new Section(parentSection);
-							row = ((Section)child).open(row);
-
-							parentSection.add((Section)child);
-						}
 					
-					if (parentSection == null)	// We should always find the parent, but just-in-case we don't, we'd better increment the row counter. 
-						row++;
+					if (parentSection == null)	// The parent root section might not exist in the resultset, but we need to create it in the tree for structural reasons .
+						children.add(parentSection = new Section(this, parentId));
+
+					child = new Section(parentSection);
+					row = ((Section)child).open(row);
+
+					parentSection.add((Section)child);
 				}
 			}
 			
@@ -525,17 +520,15 @@ public class TimersModel extends IdsCheckTreeElement
 					
 					for (int i=0; i<children.size() && parentSection == null; i++)
 						if (((Section)children.get(i)).getId() == parentId)
-						{
 							parentSection = (Section)children.get(i);
 							
-							section = new Section(parentSection);
-							row = section.open(row);
+					if (parentSection == null)	// The parent root section might not exist in the resultset, but we need to create it for structural reasons.
+						children.add(parentSection = new Section(this, parentId));
 
-							parentSection.add(section);
-						}
-					
-					if (parentSection == null)	// We should always find the parent, but just-in-case we don't, we'd better increment the row counter. 
-						row++;
+					section = new Section(parentSection);
+					row = section.open(row);
+
+					parentSection.add(section);
 				}
 			}
 			
@@ -600,6 +593,12 @@ public class TimersModel extends IdsCheckTreeElement
 		public Section(IdsCheckTreeElement parent)
 		{
 			super(parent, showSegments ? 2 : 1);
+		}
+
+		public Section(IdsCheckTreeElement parent, long id)
+		{
+			super(parent, showSegments ? 2 : 1);
+			this.id = id;
 		}
 
 		public int open(int row) throws SCException
