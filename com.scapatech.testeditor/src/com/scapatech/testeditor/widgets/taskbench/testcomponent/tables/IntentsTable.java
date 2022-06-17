@@ -145,7 +145,7 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		manager.add(new ExportToCSVAction(this));
 		
 		for (int i=0; i<intents.size() && !foundEnc; i++)
-			if (foundEnc = (getColumnType(intents.get(i), VALUE_COLUMN) == ENC))
+			if (foundEnc = (getColumnType(intents.get(i), VALUE_COLUMN) == ENC || getColumnType(intents.get(i), VALUE_COLUMN) == CNTRLRPWD))
 				manager.add(new ShowPTAction(this));
 	}
 
@@ -307,9 +307,16 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 						
 						if (((TEMIn)intent).getData().getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
 							return ENC;
+						else if (((TEMIn)intent).getData().getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE))
+							return CNTRLRPWD;
 						
-						if ((p = intent.getParameter()) != null && p.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
-							return ENC;
+						if ((p = intent.getParameter()) != null)
+						{
+							if (p.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
+								return ENC;
+							else if (p.getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE))
+								return CNTRLRPWD;
+						}
 					}
 					return TEXT;
 

@@ -1,6 +1,7 @@
 #include "scapaapi.hpp"
 #include "bcrypt.h"
 #include <chrono>
+#include <aclapi.h>
 
 typedef struct
 {
@@ -47,9 +48,7 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 					if (!(AesBlockLen > sizeof(iv)))
 					{
 						if ((status = BCryptSetProperty(hAesAlg, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0)) == 0)
-						{
 							rtn = SUCCESS;
-						}
 						else
 							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.SetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 					}
@@ -727,4 +726,121 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOut(
 		free(myMethodDesc);
 
 	return jPl;
+}
+
+int shSave(char* methodDesc, char* data, char* filePath, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	DWORD sz = 0;
+
+	GetTokenInformation(GetCurrentProcessToken(), TokenUser, NULL, sz, &sz);
+
+	if (sz > 0)
+	{
+		PTOKEN_USER pUserInfo = (PTOKEN_USER)GlobalAlloc(GPTR, sz);
+
+		if (GetTokenInformation(GetCurrentProcessToken(), TokenUser, pUserInfo, sz, &sz) != 0)
+		{
+			PACL pACL = NULL;
+			EXPLICIT_ACCESS ea[1];
+
+			// Initialize an EXPLICIT_ACCESS structure for an ACE.
+			// The ACE will allow the current user full access to the file.
+			ZeroMemory(&ea, 1 * sizeof(EXPLICIT_ACCESS));
+			ea[0].grfAccessPermissions = GENERIC_ALL;
+			ea[0].grfAccessMode = SET_ACCESS;
+			ea[0].grfInheritance = NO_INHERITANCE;
+			ea[0].Trustee.TrusteeForm = TRUSTEE_IS_SID;
+			ea[0].Trustee.TrusteeType = TRUSTEE_IS_USER;
+			ea[0].Trustee.ptstrName = (LPTSTR)pUserInfo->User.Sid;
+
+			// Create a new ACL that contains the new ACEs
+			if (SetEntriesInAcl(1, ea, NULL, &pACL) == ERROR_SUCCESS)
+			{
+				PSECURITY_DESCRIPTOR pSD = NULL;
+
+				if ((pSD = (PSECURITY_DESCRIPTOR)LocalAlloc(LPTR, SECURITY_DESCRIPTOR_MIN_LENGTH)) != NULL)
+				{
+					// Initialize a security descriptor.  
+					if (InitializeSecurityDescriptor(pSD, SECURITY_DESCRIPTOR_REVISION))
+					{
+						// Add the ACL to the security descriptor. 
+						if (SetSecurityDescriptorDacl(pSD, TRUE, pACL, FALSE))
+						{
+							SECURITY_ATTRIBUTES sa;
+							HANDLE f;
+
+							// Initialize a security attributes structure.
+							sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+							sa.lpSecurityDescriptor = pSD;
+							sa.bInheritHandle = FALSE;
+
+							if ((f = CreateFile(filePath, GENERIC_READ | GENERIC_WRITE, 0, &sa, OPEN_ALWAYS, FILE_ATTRIBUTE_HIDDEN, NULL)) != INVALID_HANDLE_VALUE)
+							{
+								DWORD written = 0;
+
+								if (WriteFile(f, data, strlen(data), &written, NULL) != 0)
+									rtn = SUCCESS;
+								else
+									rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.WriteFile Failed");
+
+								CloseHandle(f);
+							}
+							else
+								rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.CreateFile Failed");
+						}
+						else
+							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.SetSecurityDescriptorDacl Failed");
+					}
+					else
+						rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.InitializeSecurityDescriptor Failed");
+
+					LocalFree(pSD);
+				}
+				else
+					rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.LocalAlloc Failed");
+
+				LocalFree(pACL);
+			}
+			else
+				rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.SetEntriesInAcl Failed");
+		}
+		else
+			rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Cannot get current user info - Sec.GetTokenInformation Failed");
+
+		GlobalFree(pUserInfo);
+	}
+	else
+		rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Cannot get current user info - Sec.GetTokenInformation(sizer) Failed");
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT int JNICALL Java_com_scapatech_japi_ScapaJapi_jniShSave(JNIEnv* env, jobject caller, jstring jFilepath, jstring jSec)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char* filepath = NULL;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHSAVE, "");
+
+	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jFilepath, &filepath)) == SUCCESS)
+	{
+		char* sec = NULL;
+
+		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jSec, &sec)) == SUCCESS)
+			rtn = shSave(myMethodDesc, sec, filepath, &errId, &errMsgLen);
+
+		free(sec);
+	}
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	free(filepath);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
 }

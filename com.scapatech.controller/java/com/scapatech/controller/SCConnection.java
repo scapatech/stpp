@@ -7,6 +7,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.text.SimpleDateFormat;
@@ -181,13 +182,32 @@ public class SCConnection implements Runnable
 	        				SCController.returnInt(out, controller.getSecurityStatus(socket.getInetAddress()));
 	        				break;
 	        				
-	        			case SCProtocol.SC__LOCK:
-	        				controller.lock(socket.getInetAddress());
+	        			case SCProtocol.SC__GET_PWD_FILE_STATUS:
+	        				SCController.returnInt(out, controller.getPwdFileStatus());
+	        				break;
+
+	        			case SCProtocol.SC__SET_PWD_FILE_STATUS:
+	        				controller.setPwdFileStatus(controller.shProtocol(SCController.receiveString(in), false));
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__UNLOCK:
 	        				controller.unlock(socket.getInetAddress(), controller.shProtocol(SCController.receiveString(in), false));
+	        				SCController.writeSuccess(out);
+	        				break;
+	        				
+	        			case SCProtocol.SC__LOCK:
+	        				controller.lock(socket.getInetAddress());
+	        				SCController.writeSuccess(out);
+	        				break;
+
+	        			case SCProtocol.SC__UNLOCK_LOCAL:
+	        				controller.unlock(InetAddress.getByName("127.0.0.1"), controller.cntrlrPwd(controller.shProtocol(SCController.receiveString(in), false)));
+	        				SCController.writeSuccess(out);
+	        				break;
+
+	        			case SCProtocol.SC__LOCK_LOCAL:
+	        				controller.lock(InetAddress.getByName("127.0.0.1"));
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				

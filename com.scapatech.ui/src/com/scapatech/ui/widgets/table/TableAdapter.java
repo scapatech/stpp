@@ -11,7 +11,6 @@
 
 package com.scapatech.ui.widgets.table;
 
-import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
@@ -64,7 +63,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	public static final int DOUBLE = 6;	
 	public static final int COLOR = 7;	
 	public static final int ENC = 8;
-	public static final int CUSTOM = 9;	//the entire element is passed in
+	public static final int CNTRLRPWD = 9;
+	public static final int CUSTOM = 10;	//the entire element is passed in
 	
 	public static int EXTRA_COLUMN_WIDTH = 23;
 	//public static int MAX_COLUMN_WIDTH = 500;
@@ -87,6 +87,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	TableAdapterEditorActivationListener activationListener = new TableAdapterEditorActivationListener();
 	
 	protected MenuManager popupMenuManager;
+	
+	static CntrlrPwd cntrlrPwd = null;
 	
 	public TableAdapter(Composite parent)
 	{
@@ -113,6 +115,16 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		viewer.getColumnViewerEditor().addEditorActivationListener(activationListener);
 		
 		addControlListener(controlListener);
+		
+		if (cntrlrPwd == null)
+			try
+			{
+				cntrlrPwd = new CntrlrPwd();
+			}
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
 	}
 	
 	public void enablePopupMenu()
@@ -328,6 +340,9 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				case ENC:
 					editors[i] = new PwdCellEditor(viewer.getTable(), this, showDecrypted);
 					break;
+				case CNTRLRPWD:
+					editors[i] = new PwdCellEditor(viewer.getTable(), cntrlrPwd, showDecrypted);
+					break;
 			}
 		}
 
@@ -413,6 +428,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			case TEXT:
 			case INTEGER:
 			case ENC:
+			case CNTRLRPWD:
 				return getColumnText(element, column);
 			case FLOAT:
 			case DOUBLE:
@@ -470,6 +486,8 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				return true;
 			case ENC:
 				return true;
+			case CNTRLRPWD:
+				return true;
 			case CUSTOM:
 				return true;
 			default:
@@ -492,6 +510,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				case LABEL:
 				case TEXT:
 				case ENC:
+				case CNTRLRPWD:
 					valueChanged(((TableItem)element).getData(), column, (String)value);
 					break;
 				case INTEGER:
@@ -646,7 +665,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		
 		for (int i=0; i<cellEditors.length; i++)
 			if (cellEditors[i] instanceof PwdCellEditor)
-				cellEditors[i] = new PwdCellEditor(viewer.getTable(), this, showDecrypted);
+				cellEditors[i] = new PwdCellEditor(viewer.getTable(), ((PwdCellEditor)cellEditors[i]).getCryptor(), showDecrypted);
 		
 		this.showDecrypted = showDecrypted;
 	}

@@ -31,6 +31,7 @@ import com.scapatech.utils.application.Application;
 public class XMLHolder extends Holder
 {
 	public static final String SCAPA_ENC_TYPE = "SCAPA_ENCRYPTED";
+	public static final String CONTROLLER_PWD_TYPE = "CONTROLLER_PWD";
 	
 	//private static boolean TRACE_EXECUTION_HISTORY = false;
 	//private static boolean TRACE_EXECUTION_HISTORY_API_CALLS = false;

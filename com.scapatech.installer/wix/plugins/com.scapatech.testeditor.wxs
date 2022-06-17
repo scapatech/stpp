@@ -454,6 +454,12 @@
             <Component Id="cmpA4457BAE080A9263DD82770DBC547F6F" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B97B4639-44DB-494E-AC82-3C4EE68A1FE7">
                 <File Id="fil4616F295D18F41A618D4CC70647B836A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\parameter_variant_ungrouped.png" />
             </Component>
+            <Component Id="CMP__PWD_FILE_LOCKED_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="CEFB92A4-DE69-4F54-A38D-8B71533A5A36">
+                <File Id="FILE__PWD_FILE_LOCKED_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\pwdfilelocked.png" />
+            </Component>
+            <Component Id="CMP__PWD_FILE_UNLOCKED_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="4ECB8297-2BE3-4F0C-A9D6-5496A7E6BF4B">
+                <File Id="FILE__PWD_FILE_UNLOCKED_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\pwdfileunlocked.png" />
+            </Component>
             <Component Id="cmp33EEDF53E6E1778BE43BCE09CD431DD1" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="D49C84E0-8251-4C6C-A6EA-9EF3FE54E1BB">
                 <File Id="filD29CF81006AD72C19000E023B3C3183A" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\paste.gif" />
             </Component>

@@ -3,11 +3,13 @@
  */
 package com.scapatech.controller;
 
+import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -75,6 +77,7 @@ public class SCController implements Runnable
 	public static final String CUSTOM_TEMPLATES_PROJECT_FILENAME	= "custmpl.prj";
 	
 	public static final String	SECURITY_DB_FILENAME = "sec.db";
+	public static final String	PWD_FILENAME = "sec.sec";
 	public static final int		SECURITY_STATUS_NONE = 0;
 	public static final int		SECURITY_STATUS_LOCKED = 1;
 	public static final int		SECURITY_STATUS_UNLOCKED = 2;
@@ -105,8 +108,10 @@ public class SCController implements Runnable
 	
 	Connection enccon = null;
 	ArrayList<InetAddress> unlckdClnts = new ArrayList<InetAddress>();
-	int iStoreageKey = -1;
-	int iProtocolKey = -1;
+	int ikStr = -1;
+	int ikPro = -1;
+	int ikCP = -1;
+	int ikPF = -1;
 	
 	public static void main(String[] args)
     {
@@ -121,18 +126,7 @@ public class SCController implements Runnable
     public SCController(String []args)
     {
     	scapi = new ScapaJapi();
-    	
-    	try
-    	{
-	    	String k = getScapi().shNewKey("Scapa-Protocol");
-			iProtocolKey = getScapi().shCacheKey(Utilities.getDigest(k), k);
-    	}
-    	catch (Exception e)
-    	{
-			logger.error(SCAPA_CONTROLLER_NAME, "Failed to initialise cryptography platform", e);
-			ok = false;
-    	}
-    	
+    
     	if (ok)
     	{
 	    	resultsDatabases = new SCResultsDatabases(this);
@@ -876,11 +870,28 @@ public class SCController implements Runnable
 		return port;
 	}
 	
-	protected String shProtocol(String s, boolean in) throws ScapaJapiException
+	protected String shProtocol(String s, boolean in) throws ScapaJapiException, NoSuchAlgorithmException
 	{
-		return in ? getScapi().shIn(iProtocolKey, s) : getScapi().shOut(iProtocolKey, s);
+		if (ikPro < 0)
+		{
+	    	String k = getScapi().shNewKey("Scapa-Protocol");
+			ikPro = getScapi().shCacheKey(Utilities.getDigest(k), k);
+		}
+		
+		return in ? getScapi().shIn(ikPro, s) : getScapi().shOut(ikPro, s);
 	}
 	
+	protected String cntrlrPwd(String s) throws ScapaJapiException, NoSuchAlgorithmException
+	{
+		if (ikCP < 0)
+		{
+	    	String k = getScapi().shNewKey("Controller-Pwd");
+	    	ikCP = getScapi().shCacheKey(Utilities.getDigest(k), k);
+		}
+
+		return getScapi().shOut(ikCP, s);
+	}
+
 	public int getSecurityStatus(InetAddress client) throws SCException
 	{
 		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
@@ -917,6 +928,27 @@ public class SCController implements Runnable
 		{
 			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
 			
+			if (k == null || k.trim().equals("")) 
+			{
+				File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
+				
+				if (pf.exists())
+				{
+					try
+					{
+						k = Utilities.fileToString(pf);
+						k = Utilities.mangle(k, new int[]{4,9,3,2,7,13});
+						k = getScapi().shOut(ikPwdFile(), k);
+					}
+					catch(Exception e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to extract password from password file.", e);
+					}
+				}
+				else
+					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - No password supplied, no password file found.");
+			}
+			
 			try
 			{
 				Class.forName("org.sqlite.JDBC");	// Initialise JDBC
@@ -927,11 +959,19 @@ public class SCController implements Runnable
 					
 					try
 					{
-						String myKey = getScapi().shNewKey("Scapa-Storeage");
-						iStoreageKey = getScapi().shCacheKey(Utilities.getDigest(myKey), myKey);
-						
 						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+					}
+					catch (SQLException e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Probable incorrect password - Controller remains locked for all hosts.", e);
+					}
+					catch (Exception e)
+					{
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Connection to security database failed - Controller remains locked for all hosts.", e);
+					}
 						
+					try
+					{
 						statement = enccon.createStatement();
 						statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
 						statement.close();
@@ -942,10 +982,6 @@ public class SCController implements Runnable
 						try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
 						
 						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
-					}
-					catch (Exception e)
-					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of storeage encryption key failed - Controller remains locked for all hosts.", e);
 					}
 				}
 				else
@@ -966,13 +1002,81 @@ public class SCController implements Runnable
 			catch (SQLException e)
 			{
 				if (f.exists())
-					throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (possible incorrect password) - Controller remains locked for host.", e);
+					throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (Probable incorrect password) - Controller remains locked for host.", e);
 				else
 					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked for all hosts.", e);
 			}
 		}
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
+	}
+
+	int ikPwdFile() throws ScapaJapiException, NoSuchAlgorithmException
+	{
+		if (ikPF < 0)
+		{
+			String k = getScapi().shNewKey("Cntrlr-Pwd-File");
+			ikPF = getScapi().shCacheKey(Utilities.getDigest(k), k);
+		}
+		return ikPF;
+	}
+
+	public int getPwdFileStatus() throws SCException
+	{
+		return (new File(getWorkspace() + "\\" + PWD_FILENAME).exists() ? 1 : 0);
+	}
+	
+	public void setPwdFileStatus(String pwd) throws SCException
+	{
+		File f = new File(getWorkspace() + "\\" + PWD_FILENAME);
+		
+		if (pwd == null || pwd.trim().equals(""))
+		{
+			if (f.exists())
+				f.delete();
+		}
+		else
+		{
+			try
+			{
+				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).getPath(), SQLiteMCChacha20Config.getDefault().withKey(pwd).toProperties());
+				try{tmp.close();}catch(Exception ignore){}
+			}
+			catch (SQLException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Probable incorrect password.", e);
+			}
+
+			try
+			{	
+				pwd = getScapi().shIn(ikPwdFile(), pwd);
+				pwd = Utilities.mangle(pwd, new int[]{4,9,3,2,7,13});
+				
+				if (f.exists())
+				{
+					BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(f, false));
+					out.write(Utilities.stringToBytes(pwd));
+					out.flush();
+					out.close();			
+				}
+				else
+					 getScapi().shSave(f.getPath(), pwd);
+			}
+			catch (Throwable t)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to " + (f.exists() ? "overwrite" : "create") + " password file.", t);
+			}
+		}
+	}
+	
+	int ikStoreage() throws ScapaJapiException, NoSuchAlgorithmException
+	{
+		if (ikStr < 0)
+		{
+			String k = getScapi().shNewKey("Scapa-Storeage");
+			ikStr = getScapi().shCacheKey(Utilities.getDigest(k), k);
+		}
+		return ikStr;
 	}
 	
 	private String storeKeyInDb(String key, String description, String failTitle) throws SCException
@@ -985,7 +1089,7 @@ public class SCController implements Runnable
 			{
 				Statement stmnt = null;
 				
-				String encKey = getScapi().shIn(iStoreageKey, key);
+				String encKey = getScapi().shIn(ikStoreage(), key);
 				
 				try
 				{
@@ -1006,6 +1110,10 @@ public class SCController implements Runnable
 				}
 			}
 			catch (ScapaJapiException e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key encryption failed", e);
+			}
+			catch (NoSuchAlgorithmException e)
 			{
 				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key encryption failed", e);
 			}
@@ -1031,9 +1139,9 @@ public class SCController implements Runnable
 		{
 			try
 			{
-				return getScapi().shOut(iStoreageKey, keyVal);
+				return getScapi().shOut(ikStoreage(), keyVal);
 			}
-			catch (ScapaJapiException e)
+			catch (Exception e)
 			{
 				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
 			}

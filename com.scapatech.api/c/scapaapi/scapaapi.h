@@ -79,6 +79,12 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int ControllerGetPwdFileStatus(int id, int* pwdFileStatus, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetPwdFileStatus(int id, int* pwdFileStatus, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen);
+
 	__declspec(dllimport) int ControllerLock(int id, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerLock(int id, int* errId, int* errMsgLen);
 

@@ -130,6 +130,7 @@
 		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.misc" >
 			<menu label="%CONTROLLER_MENU_NAME" >
 				<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.pwdFileSts" ><visibleWhen checkEnabled="true"/></command>
 				<command commandId="com.scapatech.console.commands.confSec" ><visibleWhen checkEnabled="true"/></command>
 				<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
 			</menu>
@@ -207,6 +208,7 @@
 	  	
 	  		<menu id="com.scapatech.console.menu.controller" label="%CONTROLLER_MENU_NAME" >
 	  			<command	id="com.scapatech.console.menuitem.setSecSts"			commandId="com.scapatech.console.commands.setSecSts" />
+	  			<command	id="com.scapatech.console.menuitem.pwdFileSts"			commandId="com.scapatech.console.commands.pwdFileSts" />
 	  			<command	id="com.scapatech.console.menuitem.confSec"				commandId="com.scapatech.console.commands.confSec" />
 	  			<command	id="com.scapatech.console.menuitem.dbgCntrlr"			commandId="com.scapatech.console.commands.debug" />
 	  			<menu label="Legacy" >

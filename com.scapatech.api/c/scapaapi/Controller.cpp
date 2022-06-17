@@ -169,18 +169,32 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_SECURITY_STATUS, SECURITY_STATUS_DESC, "");
 }
 
-// ControllerLock
-extern "C" __declspec(dllexport) int __cdecl ControllerLock(int id, int* errId, int* errMsgLen)
+// ControllerGetPwdFileStatus
+extern "C" __declspec(dllexport) int __cdecl ControllerGetPwdFileStatus(int id, int* pwdFileStatus, int* errId, int* errMsgLen)
 {
-	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__LOCK, "");
+	return IntTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__GET_PWD_FILE_STATUS, PWD_FILE_STATUS_DESC, (unsigned int*)pwdFileStatus, "");
 }
-extern "C" __declspec(dllexport) int __stdcall StdControllerLock(int id, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __stdcall StdControllerGetPwdFileStatus(int id, int* pwdFileStatus, int* errId, int* errMsgLen)
 {
-	return ControllerLock(id, errId, errMsgLen);
+	return ControllerGetPwdFileStatus(id, pwdFileStatus, errId, errMsgLen);
 }
-extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerLock(JNIEnv* env, jobject caller)
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerGetPwdFileStatus(JNIEnv* env, jobject caller)
 {
-	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__LOCK, "");
+	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_PWD_FILE_STATUS, PWD_FILE_STATUS_DESC, "");
+}
+
+// ControllerSetPwdFileStatus
+extern "C" __declspec(dllexport) int __cdecl ControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__SET_PWD_FILE_STATUS, "Z", SECRET_DESC, pwd);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen)
+{
+	return ControllerSetPwdFileStatus(id, pwd, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerSetPwdFileStatus(JNIEnv* env, jobject caller, jstring jPassword)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__SET_PWD_FILE_STATUS, "Z", SECRET_DESC, jPassword);
 }
 
 // ControllerUnlock
@@ -195,6 +209,20 @@ extern "C" __declspec(dllexport) int __stdcall StdControllerUnlock(int id, char*
 extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerUnlock(JNIEnv* env, jobject caller, jstring jPassword)
 {
 	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__UNLOCK, "Z", SECRET_DESC, jPassword);
+}
+
+// ControllerLock
+extern "C" __declspec(dllexport) int __cdecl ControllerLock(int id, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__LOCK, "");
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerLock(int id, int* errId, int* errMsgLen)
+{
+	return ControllerLock(id, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerLock(JNIEnv* env, jobject caller)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__LOCK, "");
 }
 
 // ControllerCreateKey
@@ -336,7 +364,6 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController
 {
 	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__DECRYPT, SECRET_DESC, 256, "ZZ", KEY_DESC, jKey, ENCRYPTED_DESC, jEncrypted);
 }
-
 
 
 // ControllerGetTestControllerPorts

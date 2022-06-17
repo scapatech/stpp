@@ -1393,6 +1393,8 @@ char* GetMethodName(unsigned short method)
 			return "SecNew";
 		case SCAPAAPI__SHCACHEKEY:
 			return "SecCache";
+		case SCAPAAPI__SHSAVE:
+			return "SecSave";
 
 		case SCAPAAPI__INT_TO_STRING:
 			return "IntegerToString";
@@ -1522,12 +1524,21 @@ char* GetMethodName(unsigned short method)
 			return "ControllerNeedsUpgrade";
 		case SC__GET_TESTCONTROLLER_PORTS:
 			return "ControllerGetTestControllerPorts";
+
 		case SC__GET_SECURITY_STATUS:
 			return "ControllerGetSecurityStatus";
-		case SC__LOCK:
-			return "ControllerLock";
+		case SC__GET_PWD_FILE_STATUS:
+			return "ControllerGetPwdFileStatus";
+		case SC__SET_PWD_FILE_STATUS:
+			return "ControllerSetPwdFileStatus";
 		case SC__UNLOCK:
 			return "ControllerUnlock";
+		case SC__LOCK:
+			return "ControllerLock";
+		case SC__UNLOCK_LOCAL:
+			return "ControllerUnlockLocal";
+		case SC__LOCK_LOCAL:
+			return "ControllerLockLocal";
 		case SC__CREATE_KEY:
 			return "ControllerCreateKey";
 		case SC__GET_KEYS:

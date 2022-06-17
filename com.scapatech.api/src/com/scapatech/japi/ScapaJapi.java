@@ -95,7 +95,12 @@ public class ScapaJapi
 		return jniShOut(key, en);
 	}
 	private native String jniShOut(int key, String en) throws ScapaJapiException;
-
+	
+	public int shSave(String filePath, String data) throws ScapaJapiException
+	{
+		return jniShSave(filePath, data);
+	}
+	private native int jniShSave(String filePath, String data) throws ScapaJapiException;
 	
 	public static String[] string2StringArray(String str)
     {

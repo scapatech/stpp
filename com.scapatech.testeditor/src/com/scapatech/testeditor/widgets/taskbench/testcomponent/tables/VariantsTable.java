@@ -48,8 +48,9 @@ public class VariantsTable extends TableAdapter
 		types[0] = LABEL;
 		for (int i=1; i<names.length; i++)
 		{
-			names[i] = ((TEMParameter)parameters.get(i-1)).getName();
-			types[i] = ((TEMParameter)parameters.get(i-1)).getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE) ? ENC : TEXT;
+			TEMParameter temP = (TEMParameter)parameters.get(i-1);
+			names[i] = temP.getName();
+			types[i] = temP.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE) ? ENC : (temP.getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE) ? CNTRLRPWD : TEXT);
 		} 
 		setColumnNames(names);			
 		setColumnTypes(types);
@@ -89,7 +90,7 @@ public class VariantsTable extends TableAdapter
 		manager.add(new ExportToCSVAction(this));
 		
 		for (int i=0; i<columnTypes.length && !encFound; i++)
-			if (encFound = (columnTypes[i] == ENC))
+			if (encFound = (columnTypes[i] == ENC || columnTypes[i] == CNTRLRPWD))
 				manager.add(new ShowPTAction(this));
 	}
 

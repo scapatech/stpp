@@ -69,4 +69,9 @@ public 	class PwdCellEditor extends TextCellEditor implements VerifyListener
 		if (!(e.doit = valueValid))
 			MessageDialog.openError(getControl().getShell(), "Cannot Decrypt Value", "Encrypted value could not be decrypted");
 	}
+	
+	public ICrypt getCryptor()
+	{
+		return cryptor;
+	}
 }

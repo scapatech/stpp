@@ -71,6 +71,8 @@ const static unsigned short SCAPAAPI__SHIN					= 133;
 const static unsigned short SCAPAAPI__SHOUT					= 134;
 const static unsigned short SCAPAAPI__SHNEWKEY				= 135;
 const static unsigned short SCAPAAPI__SHCACHEKEY			= 136;
+const static unsigned short SCAPAAPI__SHSAVE				= 137;
+
 
 const static unsigned short SCAPAAPI__INT_TO_STRING		= 151;
 const static unsigned short SCAPAAPI__STRING_TO_INT		= 152;
@@ -142,20 +144,24 @@ const static unsigned short SC__RUN_RESULTSDB_SNAPSHOT				= 2016;
 const static unsigned short SC__UPGRADE								= 2017;
 const static unsigned short SC__NEEDS_UPGRADE						= 2018;
 const static unsigned short SC__GET_TESTCONTROLLER_PORTS			= 2019;
-const static unsigned short SC__GET_SECURITY_STATUS					= 2020;
-const static unsigned short SC__LOCK								= 2021;
-const static unsigned short SC__UNLOCK								= 2022;
-const static unsigned short SC__CREATE_KEY							= 2023;
-const static unsigned short SC__GET_KEYS							= 2024;
-const static unsigned short SC__GET_KEY_VALUE						= 2025;
-const static unsigned short SC__SET_KEY_DESCRIPTION					= 2026;
-const static unsigned short SC__GET_KEY_DESCRIPTION					= 2027;
-const static unsigned short SC__DELETE_KEY							= 2028;
-const static unsigned short SC__EXPORT_KEY							= 2029;
-const static unsigned short SC__IMPORT_KEY							= 2030;
-const static unsigned short SC__ENCRYPT								= 2031;
-const static unsigned short SC__DECRYPT								= 2032;
 
+const static unsigned short SC__GET_SECURITY_STATUS	= 2040;
+const static unsigned short SC__GET_PWD_FILE_STATUS	= 2041;
+const static unsigned short SC__SET_PWD_FILE_STATUS	= 2042;
+const static unsigned short SC__UNLOCK				= 2043;
+const static unsigned short SC__LOCK				= 2044;
+const static unsigned short SC__UNLOCK_LOCAL		= 2045;
+const static unsigned short SC__LOCK_LOCAL			= 2046;
+const static unsigned short SC__CREATE_KEY			= 2047;
+const static unsigned short SC__GET_KEYS			= 2048;
+const static unsigned short SC__GET_KEY_VALUE		= 2049;
+const static unsigned short SC__SET_KEY_DESCRIPTION	= 2050;
+const static unsigned short SC__GET_KEY_DESCRIPTION	= 2051;
+const static unsigned short SC__DELETE_KEY			= 2052;
+const static unsigned short SC__EXPORT_KEY			= 2053;
+const static unsigned short SC__IMPORT_KEY			= 2054;
+const static unsigned short SC__ENCRYPT				= 2055;
+const static unsigned short SC__DECRYPT				= 2056;
 
 
 const static unsigned short SC__GET_CONNECTORS				= 2101;
@@ -1259,6 +1265,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define SECRET_MASK								("********")
 #define ENCRYPTED_DESC							("Encrypted")
 #define SECURITY_STATUS_DESC					("SecurityStatus")
+#define PWD_FILE_STATUS_DESC					("PwdFileStatus")
 #define KEY_DESC								("Key")
 #define KEYS_DESC								("Keys")
 #define KEY_DATA_DESC							("KeyData")

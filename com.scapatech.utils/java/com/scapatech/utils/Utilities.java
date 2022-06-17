@@ -1450,6 +1450,25 @@ import sun.management.VMManagement;
 		return utcOffset;
 	}
 	
+	public static String mangle(String in, int [] mangler)
+	{
+		char tmp;
+		char [] chars = in.toCharArray();
+		
+		for (int i=0; i<mangler.length; i+=2)
+		{
+			if (i+1 < mangler.length)
+			{
+				tmp = chars[mangler[i]];
+				chars[mangler[i]] = chars[mangler[i+1]];
+				chars[mangler[i+1]] = tmp;
+			}
+		}
+		
+		return String.valueOf(chars);
+	}
+	
+
 	// DataInput/OutputStream utility functions................................................
 	
 	public static void sendShort(DataOutputStream stream, short value) throws IOException

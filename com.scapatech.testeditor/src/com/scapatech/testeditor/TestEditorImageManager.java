@@ -68,6 +68,10 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_LOCK_CLOSED	= "lock_closed.png";
 	public static final String IMG_KEY			= "key.png";
 	
+	public static final String IMG_PWDFILE_OPEN		= "pwdfileunlocked.png";
+	public static final String IMG_PWDFILE_CLOSED	= "pwdfilelocked.png";
+	
+	
 	public static final String IMG_DATABASE			= "database.png";
 	public static final String IMG_FILE				= "file.gif";
 	public static final String IMG_XML				= "xml.gif";
@@ -460,6 +464,8 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_LOCK_CLOSED);
 		add(FOLDER_CORE, IMG_KEY);
 		
+		add(FOLDER_CORE, IMG_PWDFILE_OPEN);
+		add(FOLDER_CORE, IMG_PWDFILE_CLOSED);
 
 		add(FOLDER_CORE, IMG_FILE);
 		add(FOLDER_CORE, IMG_CUT);

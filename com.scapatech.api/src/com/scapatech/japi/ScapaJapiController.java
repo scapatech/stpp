@@ -135,13 +135,25 @@ public class ScapaJapiController
 	}
 	private native int jniControllerNeedsUpgrade() throws ScapaJapiException;
 
-	
+
 	public int getSecurityStatus() throws ScapaJapiException
 	{
 		return jniControllerGetSecurityStatus();
 	}
 	private native int jniControllerGetSecurityStatus() throws ScapaJapiException;
 	
+	public int getPwdFileStatus() throws ScapaJapiException
+	{
+		return jniControllerGetPwdFileStatus();
+	}
+	private native int jniControllerGetPwdFileStatus() throws ScapaJapiException;
+
+	public int setPwdFileStatus(String pwd) throws ScapaJapiException
+	{
+		return jniControllerSetPwdFileStatus(pwd);
+	}
+	private native int jniControllerSetPwdFileStatus(String pwd) throws ScapaJapiException;
+
 	public String lock() throws ScapaJapiException
 	{
 		return jniControllerLock();

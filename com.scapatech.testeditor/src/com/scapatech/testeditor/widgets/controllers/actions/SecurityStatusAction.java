@@ -24,17 +24,6 @@ public class SecurityStatusAction extends ControllersTreeAction
 		return (controller = getParentControllerFromSelection(controllersTree)) != null;
 	}
 
-	/*
-	public Object execute(ExecutionEvent event) throws ExecutionException 
-	{
-		super.execute(event);
-
-		HandlerUtil.toggleCommandState(event.getCommand());
-		
-		return null;
-	}
-	*/
-	
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
@@ -44,23 +33,13 @@ public class SecurityStatusAction extends ControllersTreeAction
 			try
 			{
 				boolean locked = controller.getScapaJapiController().getSecurityStatus() != 2;
-				//element.setChecked(!locked);
 				element.setIcon(TestEditorPlugin.img.getImageDescriptor(locked?TestEditorImageManager.IMG_LOCK_OPEN:TestEditorImageManager.IMG_LOCK_CLOSED));
-				element.setText((locked?"Unl":"L") + "ock Controller");
+				element.setText((locked?"Unl":"L") + "ock");
 			}
 			catch (ScapaJapiException ignore)
 			{
 				ignore.printStackTrace();
 			}
-
-		
-		//CtmControllers controllers = getCtmControllers();
-		//if (controllers != null)
-		//	element.setChecked(controllers.getShowSpecialFolder(CtmControllerSpecialFolder.TASKS));
-
-		//ControllersView cv = getControllersView();
-		//if (cv != null)
-		//	element.setChecked(cv.getControllersTree().getCtmControllers().getShowSpecialFolder(CtmControllerSpecialFolder.TASKS));
 	}
 
 	public void run(String commandName, ControllersTree controllersTree) throws Exception
