@@ -58,22 +58,24 @@ public class SCProtocol
 	public static final short SC__GET_TESTCONTROLLER_PORTS				= 2019;
 
 	public static final short SC__GET_SECURITY_STATUS	= 2040;
-	public static final short SC__GET_PWD_FILE_STATUS	= 2041;
-	public static final short SC__SET_PWD_FILE_STATUS	= 2042;
-	public static final short SC__UNLOCK				= 2043;
-	public static final short SC__LOCK					= 2044;
-	public static final short SC__UNLOCK_LOCAL			= 2045;
-	public static final short SC__LOCK_LOCAL			= 2046;
-	public static final short SC__CREATE_KEY			= 2047;
-	public static final short SC__GET_KEYS				= 2048;
-	public static final short SC__GET_KEY_VALUE			= 2049;
-	public static final short SC__SET_KEY_DESCRIPTION	= 2050;
-	public static final short SC__GET_KEY_DESCRIPTION	= 2051;
-	public static final short SC__DELETE_KEY			= 2052;
-	public static final short SC__EXPORT_KEY			= 2053;
-	public static final short SC__IMPORT_KEY			= 2054;
-	public static final short SC__ENCRYPT				= 2055;
-	public static final short SC__DECRYPT				= 2056;
+	public static final short SC__CHANGE_PWD			= 2041;
+	public static final short SC__GET_PWD_FILE_STATUS	= 2042;
+	public static final short SC__SET_PWD_FILE_STATUS	= 2043;
+	public static final short SC__UNLOCK				= 2044;
+	public static final short SC__LOCK					= 2045;
+	public static final short SC__UNLOCK_LOCAL			= 2046;
+	public static final short SC__LOCK_LOCAL			= 2047;
+	public static final short SC__CREATE_KEY			= 2048;
+	public static final short SC__GET_KEYS				= 2049;
+	public static final short SC__GET_KEY_VALUE			= 2050;
+	public static final short SC__SET_KEY_DESCRIPTION	= 2051;
+	public static final short SC__GET_KEY_DESCRIPTION	= 2052;
+	public static final short SC__DELETE_KEY			= 2053;
+	public static final short SC__EXPORT_KEY			= 2054;
+	public static final short SC__IMPORT_KEY			= 2055;
+	public static final short SC__ENCRYPT				= 2056;
+	public static final short SC__DECRYPT				= 2057;
+	
 	
 	public static final short SC__GET_CONNECTORS			= 2101;
 	public static final short SC__GET_COLLATORS				= 2102;

@@ -30,6 +30,7 @@
 		<command id="com.scapatech.console.commands.setSecSts"		name="%COMMAND_SETSECSTS_NAME"		description="%COMMAND_SETSECSTS_DESC"		categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.confSec"		name="%COMMAND_CONFSEC_NAME"		description="%COMMAND_CONFSEC_DESC"			categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.pwdFileSts"		name="%COMMAND_PWDFILESTS_NAME"		description="%COMMAND_PWDFILESTS_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.changePwd"		name="%COMMAND_CHANGE_PWD_NAME"		description="%COMMAND_CHANGE_PWD_DESC"		categoryId="com.scapatech.console.commands" />
 		
 	</extension>
 
@@ -915,6 +916,21 @@
  		<handler
   			commandId="com.scapatech.console.commands.pwdFileSts"
   			class="com.scapatech.testeditor.widgets.controllers.actions.PwdFileStatusAction">
+          <activeWhen>
+            <or>
+  			  <with variable="activeWorkbenchWindow.activePerspective">
+  			    <equals value="com.scapatech.console.perspective"/>
+  			  </with>
+  			  <with variable="activePartId">
+  			    <equals value="com.scapatech.testeditor.views.controllers"/>
+  			  </with>
+  			</or>
+  		  </activeWhen>
+ 		</handler>
+ 		
+ 		<handler
+  			commandId="com.scapatech.console.commands.changePwd"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ChangePwdAction">
           <activeWhen>
             <or>
   			  <with variable="activeWorkbenchWindow.activePerspective">

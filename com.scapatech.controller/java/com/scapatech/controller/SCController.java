@@ -892,12 +892,12 @@ public class SCController implements Runnable
 		return getScapi().shOut(ikCP, s);
 	}
 
-	public int getSecurityStatus(InetAddress client) throws SCException
+	public synchronized int getSecurityStatus(InetAddress client) throws SCException
 	{
 		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
 	}
 	
-	public void lock(InetAddress client) throws SCException
+	public synchronized void lock(InetAddress client) throws SCException
 	{
 		String failTitle = "Failed to lock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
 		
@@ -920,7 +920,7 @@ public class SCController implements Runnable
 		}
 	}
 
-	public void unlock(InetAddress client, String k) throws SCException
+	public synchronized void unlock(InetAddress client, String k) throws SCException
 	{
 		String failTitle = "Failed to unlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
 		
@@ -1010,6 +1010,56 @@ public class SCController implements Runnable
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
 	}
+	
+	public synchronized void changePwd(InetAddress client, String k, String newk) throws SCException
+	{
+		String failTitle = "Failed to change Controller password";
+		SCException exc = null;
+		boolean lock = false;
+		
+		try
+		{
+			// Verify the current pwd with a quick connect/disconnect.
+			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
+			Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+			try{tmp.close();}catch(Exception ignore){}
+		}
+		catch (SQLException e)
+		{
+			throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (Probable incorrect password)", e);
+		}
+
+		if (k.equals(newk))
+			throw new SCException(SCProtocol.DATA_ERR, failTitle + " - New password is same as existing password");
+		
+		if (lock = (enccon == null))
+			unlock(client, k);
+		
+		Statement statement = null;
+		
+		try
+		{
+			statement = enccon.createStatement();
+			statement.execute("PRAGMA key='" + k + "'");
+			statement.execute("PRAGMA rekey='" + newk + "'");
+			statement.close();
+			
+			if (getPwdFileStatus() != 0)
+				setPwdFileStatus(newk);
+		}
+		catch (SQLException e)
+		{
+			try{if (statement != null) statement.close();}catch(Exception ignore){}
+			
+			exc = new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+		}
+		
+		if (lock)
+			lock(client);
+
+		if (exc != null)
+			throw exc;
+	}
 
 	int ikPwdFile() throws ScapaJapiException, NoSuchAlgorithmException
 	{
@@ -1053,18 +1103,13 @@ public class SCController implements Runnable
 				pwd = Utilities.mangle(pwd, new int[]{4,9,3,2,7,13});
 				
 				if (f.exists())
-				{
-					BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(f, false));
-					out.write(Utilities.stringToBytes(pwd));
-					out.flush();
-					out.close();			
-				}
-				else
-					 getScapi().shSave(f.getPath(), pwd);
+					f.delete();
+
+				getScapi().shSave(f.getPath(), pwd);
 			}
 			catch (Throwable t)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to " + (f.exists() ? "overwrite" : "create") + " password file.", t);
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create password file.", t);
 			}
 		}
 	}
@@ -1414,7 +1459,7 @@ public class SCController implements Runnable
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\utils.jar");
     	classpath.append(";");
-    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.23.1.jar");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.37.2.jar");
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\b2j.jar");
     	classpath.append(";");

@@ -225,6 +225,12 @@ public class ScapaJapiController
 		return jniControllerImportKey(key, description, pwd);
 	}
 	private native String jniControllerImportKey(String key, String description, String pwd) throws ScapaJapiException;
+	
+	public int changePwd(String pwd, String newPwd) throws ScapaJapiException
+	{
+		return jniControllerChangePwd(pwd, newPwd);
+	}
+	private native int jniControllerChangePwd(String pwd, String newPwd) throws ScapaJapiException;
 
 	public String [] getConnectors() throws ScapaJapiException
 	{

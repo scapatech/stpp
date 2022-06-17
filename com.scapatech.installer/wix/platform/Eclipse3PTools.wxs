@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
     <Fragment>
-        <DirectoryRef Id="Dir__Eclipse3PTools">
+        <DirectoryRef Id="Dir__3PTools">
           <Directory Id="Dir__Eclipse3PT_Eclipse" Name="eclipse">
             <Directory Id="Dir_Eclipse3PT_Plugins" Name="plugins" />
           </Directory>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
 
-	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.3.2.136' Manufacturer='!(loc.CompanyLong)'>
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.3.2.137' Manufacturer='!(loc.CompanyLong)'>
 
 	<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine'/>
 
@@ -31,6 +31,7 @@
   <WixVariable Id="HyadesSource"            Value="../../3rdParty/hyades_3.2.1" />
   <WixVariable Id="NSSSource"               Value="../../3rdParty/nss-3.45/dist/WIN954.0_OPT.OBJ" />
   <WixVariable Id="D3Source"               	Value="../../3rdParty/d3" />
+  <WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />
   <WixVariable Id="ScapaCertSource"         Value="../com.scapatech.hyades.core/certificates" />
   <WixVariable Id="ScapaCoreIconsSource"    Value="../com.scapatech.hyades.core/icons" />
   <WixVariable Id="ScapaCoreSoundsSource"   Value="../com.scapatech.hyades.core/etc/sounds" />
@@ -117,10 +118,9 @@
       <Directory Id='INSTALLDIR' Name='!(loc.Product)'>
         <Directory Id='APPLICATIONS' Name='applications' />
         <Directory Id='SAMPLES' Name='Samples' />
-        <Directory Id='Dir__Eclipse3PTools' Name='3ptools'>
-          <Directory Id='Dir__Eclipse3PToolsFeatures' Name='features' />
-          <Directory Id='Dir__Eclipse3PToolsPlugins' Name='plugins' />
-        </Directory>
+        <Directory Id='Dir__3PTools' Name='3ptools'>
+			<Directory Id='Dir__3PToolsApache' Name='apache' />
+		</Directory>
         <Directory Id='Dir__Eclipse' Name='eclipse'>
           <Directory Id='ECLIPSE_JRE' Name='jre' />
         </Directory>

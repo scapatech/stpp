@@ -169,6 +169,20 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 	return JIntTransaction(env, caller, NULL, CONTROLLER, SC__GET_SECURITY_STATUS, SECURITY_STATUS_DESC, "");
 }
 
+// ControllerChangePwd
+extern "C" __declspec(dllexport) int __cdecl ControllerChangePwd(int id, char* pwd, char* newPwd, int* errId, int* errMsgLen)
+{
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__CHANGE_PWD, "ZZ", SECRET_DESC, pwd, SECRET_DESC, newPwd);
+}
+extern "C" __declspec(dllexport) int __stdcall StdControllerChangePwd(int id, char* pwd, char* newPwd, int* errId, int* errMsgLen)
+{
+	return ControllerChangePwd(id, pwd, newPwd, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerChangePwd(JNIEnv* env, jobject caller, jstring jPwd, jstring jNewPwd)
+{
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__CHANGE_PWD, "ZZ", SECRET_DESC, jPwd, SECRET_DESC, jNewPwd);
+}
+
 // ControllerGetPwdFileStatus
 extern "C" __declspec(dllexport) int __cdecl ControllerGetPwdFileStatus(int id, int* pwdFileStatus, int* errId, int* errMsgLen)
 {
@@ -364,7 +378,6 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapiController
 {
 	return JStringTransaction(env, caller, NULL, CONTROLLER, SC__DECRYPT, SECRET_DESC, 256, "ZZ", KEY_DESC, jKey, ENCRYPTED_DESC, jEncrypted);
 }
-
 
 // ControllerGetTestControllerPorts
 extern "C" __declspec(dllexport) int __cdecl ControllerGetTestControllerPorts(int id, char* testControllerPortsList, unsigned int* testControllerPortsListCapacity, int* errId, int* errMsgLen)

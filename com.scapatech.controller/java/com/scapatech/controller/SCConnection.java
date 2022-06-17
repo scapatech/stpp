@@ -182,6 +182,11 @@ public class SCConnection implements Runnable
 	        				SCController.returnInt(out, controller.getSecurityStatus(socket.getInetAddress()));
 	        				break;
 	        				
+	        			case SCProtocol.SC__CHANGE_PWD:
+	        				controller.changePwd(InetAddress.getByName("127.0.0.1"), controller.shProtocol(SCController.receiveString(in), false), controller.shProtocol(SCController.receiveString(in), false));
+	        				SCController.writeSuccess(out);
+	        				break;
+
 	        			case SCProtocol.SC__GET_PWD_FILE_STATUS:
 	        				SCController.returnInt(out, controller.getPwdFileStatus());
 	        				break;

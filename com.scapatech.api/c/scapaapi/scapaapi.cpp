@@ -1527,6 +1527,8 @@ char* GetMethodName(unsigned short method)
 
 		case SC__GET_SECURITY_STATUS:
 			return "ControllerGetSecurityStatus";
+		case SC__CHANGE_PWD:
+			return "ControllerChangePwd";
 		case SC__GET_PWD_FILE_STATUS:
 			return "ControllerGetPwdFileStatus";
 		case SC__SET_PWD_FILE_STATUS:

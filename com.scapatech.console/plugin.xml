@@ -132,6 +132,7 @@
 				<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
 				<command commandId="com.scapatech.console.commands.pwdFileSts" ><visibleWhen checkEnabled="true"/></command>
 				<command commandId="com.scapatech.console.commands.confSec" ><visibleWhen checkEnabled="true"/></command>
+				<command commandId="com.scapatech.console.commands.changePwd" ><visibleWhen checkEnabled="true"/></command>
 				<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
 			</menu>
 		</menuContribution>
@@ -210,6 +211,7 @@
 	  			<command	id="com.scapatech.console.menuitem.setSecSts"			commandId="com.scapatech.console.commands.setSecSts" />
 	  			<command	id="com.scapatech.console.menuitem.pwdFileSts"			commandId="com.scapatech.console.commands.pwdFileSts" />
 	  			<command	id="com.scapatech.console.menuitem.confSec"				commandId="com.scapatech.console.commands.confSec" />
+	  			<command	id="com.scapatech.console.menuitem.changePwd"			commandId="com.scapatech.console.commands.changePwd" />
 	  			<command	id="com.scapatech.console.menuitem.dbgCntrlr"			commandId="com.scapatech.console.commands.debug" />
 	  			<menu label="Legacy" >
 	  				<command	commandId="com.scapatech.console.commands.upgrade" />
