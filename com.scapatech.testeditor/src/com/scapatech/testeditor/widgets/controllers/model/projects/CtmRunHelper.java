@@ -192,6 +192,11 @@ public class CtmRunHelper
 		return parent == null ? 0 : parent.intValue();
 	}
 	
+	public int getScriptsCount()
+	{
+		return scripts.size();
+	}
+	
 	private void refreshScripts()
 	{
 		try

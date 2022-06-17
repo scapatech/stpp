@@ -12,7 +12,6 @@ import org.eclipse.ui.PlatformUI;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -30,6 +29,22 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	public static final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy - HH:mm:ss:SSS");
 	public static final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss SSS");
 	
+	static int LOGLEVEL_RS_COL	= 0;
+	static int TIMESTAMP_RS_COL	= 1;
+	static int SECTION_RS_COL	= 2;
+	static int COMPONENT_RS_COL	= 3;
+	static int AGENT_RS_COL		= 4;
+	static int ITERATION_RS_COL	= 5;
+	static int MSG_RS_COL		= 6;
+
+	static int TYPE_TABLE_COL		= 0;
+	static int TIMESTAMP_TABLE_COL	= 1;
+	static int COMPONENT_TABLE_COL	= 2;
+	static int AGENT_TABLE_COL		= 3;
+	static int ITERATION_TABLE_COL	= 4;
+	static int MSG_TABLE_COL		= 5;
+	static int SCRIPT_TABLE_COL		= -1;
+	
 	static final String SHOW_TITLES = "show_titles";
 	
 	boolean showTitles = false;
@@ -37,6 +52,8 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	RunWidget parentRunWidget;
 	
 	int maxRows;
+	
+	int scriptsCount = 0;
 
 	public LogsTable(Composite parent, RunWidget runWidget)
 	{
@@ -56,6 +73,12 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		super.setRun(run);
 	}
 	
+	public void scapaJapiRefresh() throws ScapaJapiException
+	{
+		scriptsCount = run != null ? run.helper.getScriptsCount() : 0;
+		super.scapaJapiRefresh();
+	}
+	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
 		IFilters filters;
@@ -64,12 +87,21 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		
 		if (run != null && (filters = parentRunWidget.getFilters()) != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
 		{
+			// Nothing to show
 			resultSet = new StppdbResultSet("");
 			configure();
 			refreshed = true;
 		}
 		else
-			super.scapaJapiRefresh();
+		{
+			int tmp = scriptsCount;
+			scriptsCount = run != null ? run.helper.getScriptsCount() : 0;
+			
+			if (scriptsCount != tmp)
+				configure();
+			else
+				super.scapaJapiRefresh();
+		}
 	}
 
 	public String getSQL() 
@@ -284,15 +316,31 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	
 	public TreebleColumn[] getColumns()
 	{
-		TreebleColumn[] columns = new TreebleColumn[6];
+		TreebleColumn[] columns = new TreebleColumn[scriptsCount > 0 ? 7 : 6];
+		
+		if (scriptsCount > 0)
+		{
+			SCRIPT_TABLE_COL = 3;
+			AGENT_TABLE_COL = 4;
+			ITERATION_TABLE_COL = 5;
+			MSG_TABLE_COL = 6;
+		}
+		else
+		{
+			SCRIPT_TABLE_COL = -1;
+			AGENT_TABLE_COL = 3;
+			ITERATION_TABLE_COL = 4;
+			MSG_TABLE_COL = 5;
+		}
 
-		columns[0] = new TreebleColumn(showTitles?"Type":"",		TreebleColumn.EXPAND_NONE, true);
-		columns[1] = new TreebleColumn(showTitles?"Section and Timestamp":"",	TreebleColumn.EXPAND_NONE, true);
-		//columns[2] = new TreebleColumn(showTitles?"Section":"",		TreebleColumn.EXPAND_NONE, true);
-		columns[2] = new TreebleColumn(showTitles?"Component":"",	TreebleColumn.EXPAND_NONE, true);
-		columns[3] = new TreebleColumn(showTitles?"Agent":"",		TreebleColumn.EXPAND_NONE, true);
-		columns[4] = new TreebleColumn(showTitles?"Iteration":"",	TreebleColumn.EXPAND_NONE, true);
-		columns[5] = new TreebleColumn(showTitles?"Log Message":"",	TreebleColumn.EXPAND_NONE, true);
+		columns[TYPE_TABLE_COL]		= new TreebleColumn(showTitles?"Type":"",		TreebleColumn.EXPAND_NONE, true);
+		columns[TIMESTAMP_TABLE_COL]	= new TreebleColumn(showTitles?"Section and Timestamp":"",	TreebleColumn.EXPAND_NONE, true);
+		columns[COMPONENT_TABLE_COL]	= new TreebleColumn(showTitles?"Component":"",	TreebleColumn.EXPAND_NONE, true);
+		if (scriptsCount > 0)
+			columns[SCRIPT_TABLE_COL]	= new TreebleColumn(showTitles?"Script":"",	TreebleColumn.EXPAND_NONE, true);
+		columns[AGENT_TABLE_COL]		= new TreebleColumn(showTitles?"Agent":"",		TreebleColumn.EXPAND_NONE, true);
+		columns[ITERATION_TABLE_COL]	= new TreebleColumn(showTitles?"Iteration":"",	TreebleColumn.EXPAND_NONE, true);
+		columns[MSG_TABLE_COL]		= new TreebleColumn(showTitles?"Log Message":"",	TreebleColumn.EXPAND_NONE, true);
 		
 		return columns;			
 	}
@@ -310,29 +358,31 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		if (resultSet != null)
 			try
 			{
-				//int row = ((Integer)element).intValue(); 
 				int row = getRowFromIndex((Integer)element);
 
-				switch (column)
-				{
-				case 0:
+				if (column == TYPE_TABLE_COL)
 					return "";
-				case 1:
+				else if (column == TIMESTAMP_TABLE_COL)
 				{
 					SimpleDateFormat fmt = run.sameDay() ? timeFormat : dateFormat;
-					return fmt.format(new Date(run.getStartTime() + resultSet.getCellAsInt(row, column)));
+					return fmt.format(new Date(run.getStartTime() + resultSet.getCellAsInt(row, TIMESTAMP_RS_COL)));
 				}
-				//case 2:
-				//	return showTitles ? run.helper.getSectionName(resultSet.getCellAsInt(row, column)) : "";
-				case 2:
-					return run.helper.getComponentName(resultSet.getCellAsInt(row, column+1));
-				case 3:
-				case 4:
-				case 5:
-					return resultSet.getCellAsString(row, column + 1);
-				default:
-					return resultSet.getCellAsString(row, column + 1);
+				else if (column == COMPONENT_TABLE_COL)
+					return run.helper.getComponentName(resultSet.getCellAsInt(row, COMPONENT_RS_COL));
+				else if (scriptsCount > 0 && column == SCRIPT_TABLE_COL)
+				{
+					int sectionId = resultSet.getCellAsInt(row, SECTION_RS_COL);
+					if (run.helper.getScriptParent(sectionId) > 0)
+						return run.helper.getSectionName(sectionId);
+					else
+						return TestEditorPlugin.getString("GENERIC_TYPE_NONE");
 				}
+				else if (column == AGENT_TABLE_COL)
+					return run.helper.getSectionName(resultSet.getCellAsInt(row, AGENT_RS_COL));
+				else if (column == ITERATION_TABLE_COL)
+					return run.helper.getSectionName(resultSet.getCellAsInt(row, ITERATION_RS_COL));
+				else if (column == MSG_TABLE_COL)
+					return resultSet.getCellAsString(row, MSG_RS_COL);
 			}
 			catch (Throwable t)
 			{
@@ -346,7 +396,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	{
 		if (resultSet != null)
 		{
-			if (column == 0)
+			if (column == TYPE_TABLE_COL)
 			{	
 				int type = 1;
 				try
@@ -358,14 +408,19 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 				
 				return PlatformUI.getWorkbench().getSharedImages().getImage(type == 3 ? ISharedImages.IMG_OBJS_ERROR_TSK : (type == 2 ? ISharedImages.IMG_OBJS_WARN_TSK : ISharedImages.IMG_OBJS_INFO_TSK));
 			}
-			else if (column == 1)
+			else if (column == TIMESTAMP_TABLE_COL)
 			{
 				try
 				{
-					int sectionId = run.helper.getSectionTypeId(resultSet.getCellAsInt(getRowFromIndex((Integer)element), 2));
+					int sectionId = resultSet.getCellAsInt(getRowFromIndex((Integer)element), 2);
+					int parentSectionId = run.helper.getScriptParent(sectionId);
+					if (parentSectionId > 0)
+						sectionId = parentSectionId;
+							
+					int sectionTypeId = run.helper.getSectionTypeId(sectionId);
 					
-					if (sectionId > 0 && sectionId < 4)
-						return TestEditorImageManager.INSTANCE.getImage(sectionId == 2 ? TestEditorImageManager.IMG_LOOP : (sectionId == 1 ? TestEditorImageManager.IMG_INITIALISE : TestEditorImageManager.IMG_FINALISE));
+					if (sectionTypeId > 0 && sectionTypeId < 4)
+						return TestEditorImageManager.INSTANCE.getImage(sectionTypeId == 2 ? TestEditorImageManager.IMG_LOOP : (sectionTypeId == 1 ? TestEditorImageManager.IMG_INITIALISE : TestEditorImageManager.IMG_FINALISE));
 				}
 				catch (Throwable ignore){}
 			}
@@ -379,11 +434,13 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	{
 		String key = null;
 		
-		if (columnIndex == 2)
+		if (columnIndex == COMPONENT_TABLE_COL)
 			key = TestEditorImageManager.IMG_COMPONENT;
-		else if (columnIndex == 3)
+		else if (columnIndex == SCRIPT_TABLE_COL)
+			key = TestEditorImageManager.IMG_SCRIPT2;
+		else if (columnIndex == AGENT_TABLE_COL)
 			key = TestEditorImageManager.IMG_AGENT;
-		else if (columnIndex == 4)
+		else if (columnIndex == ITERATION_TABLE_COL)
 			key = TestEditorImageManager.IMG_ITERATION;
 
 		return key != null ? TestEditorImageManager.INSTANCE.getImage(key) : super.getColumnHeaderImage(columnIndex);
@@ -391,50 +448,62 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	
 	public String getColumnToolTipText(int columnIndex)
 	{
-		switch (columnIndex)
-		{
-		case 0:
+		if (columnIndex == TYPE_TABLE_COL)
 			return "Type - The log record type - Information, Warning or Error";
-		case 1:
+		else if (columnIndex == TIMESTAMP_TABLE_COL)
 			return "Timestamp - The time at which the log record was created";
-		case 2:
+		else if (columnIndex == COMPONENT_TABLE_COL)
 			return "Component - The Component to which the logging user belongs";
-		case 3:
+		else if (scriptsCount > 0 && columnIndex == SCRIPT_TABLE_COL)
+			return "Script - The name of the Script being executed by the logging user";
+		else if (columnIndex == AGENT_TABLE_COL)
 			return "Agent - The identifying index of the logging user within their Component";
-		case 4:
+		else if (columnIndex == ITERATION_TABLE_COL)
 			return "Iteration - The iteration count of the Section the logging user was in";
-		case 5:
+		else if (columnIndex == MSG_TABLE_COL)
 			return "Message - The text message logged by the user";
-		}
 		
 		return super.getColumnToolTipText(columnIndex);
 	}
 	
-	
 	public Image getSelectionImage()
 	{
-		return getColumnImage((Integer)getSelectedObject(), 0);
+		return getColumnImage((Integer)getSelectedObject(), TYPE_TABLE_COL);
 	}
 	
 	public String getSelectionLabel()
 	{
+		StringBuffer buf = new StringBuffer();
+		
 		Integer selected = (Integer)getSelectedObject();
-		
-		String sectionName = "";
-		
-		try
+
+		if (selected != null)
 		{
-			sectionName = run.helper.getSectionName(resultSet.getCellAsInt(getRowFromIndex(selected), 2)) + " - "; 
+			try
+			{
+				int sectionId = resultSet.getCellAsInt(getRowFromIndex(selected), SECTION_RS_COL);
+				int parentSectionId = run.helper.getScriptParent(sectionId);
+				if (parentSectionId > 0)
+					sectionId = parentSectionId;
+				
+				buf.append(run.helper.getSectionName(sectionId) + " - "); 
+			}
+			catch (SCException ignore){}
+			
+			buf.append(getStringValue(selected, 1));
+			buf.append(" - Component: '" + getStringValue(selected, COMPONENT_TABLE_COL) + "'");
+			if (scriptsCount > 0)
+				buf.append(", Script: '" + getStringValue(selected, SCRIPT_TABLE_COL) + "'");
+			buf.append(", Agent: " + getStringValue(selected, AGENT_TABLE_COL));
+			buf.append(", Iteration: " + getStringValue(selected, ITERATION_TABLE_COL));
 		}
-		catch (SCException ignore){}
 		
-		return	 sectionName + getStringValue(selected, 1)
-				 + " - Component: '" + getStringValue(selected, 2) + "', Agent: " + getStringValue(selected, 3) + ", Iteration: " + getStringValue(selected, 4);
+		return buf.toString();
 	}
 	
 	public String getSelectionDetail()
 	{
-		return getStringValue((Integer)getSelectedObject(), 5); 
+		return getStringValue((Integer)getSelectedObject(), MSG_TABLE_COL); 
 	}
 	
 	public void fillContributionManager(IContributionManager manager)
@@ -454,7 +523,6 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		configure();
 		getSettings().save();
 	}
-	
 	
 	public void putDialogSettings(IDialogSettings dialogSettings)
 	{
