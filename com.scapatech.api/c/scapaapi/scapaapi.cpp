@@ -51,8 +51,6 @@ SE_TRACE_STATS SE_TraceStats;
 SE_TRACE_HOST SE_TraceHost;
 HANDLE pdhLibrary = NULL;
 
-int iProtocolKey = 0;
-
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
 	char methodDesc[] = "DllMain";
@@ -165,19 +163,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 			SE_XChannelStartup();
 
-			if (success = (shIni(methodDesc, &errId, &errMsgLen) == 0))
-			{
-				unsigned int protocolKeySize = 1024;
-				char* protocolKey = (char*)malloc(protocolKeySize);
-
-				if (success = (shNewKey(methodDesc, "Scapa-Protocol", protocolKey, &protocolKeySize, &errId, &errMsgLen) == 0))
-					if (success = (shCacheKey(methodDesc, &errId, &errMsgLen, "%%SCAPAPRO%%", protocolKey, &iProtocolKey) == 0))
-					{
-						//logger->Log(NULL, LOG_DEBUG, 0, 0, &errId, &errMsgLen, methodDesc, "Protocol key index = %d", iProtocolKey);
-					}
-
-				free(protocolKey);
-			}
+			success = (shIni(methodDesc, &errId, &errMsgLen) == 0);
 
 			logger->Log(NULL, success?LOG_VERBOSE:LOG_ERROR, 0, 0, &errId, &errMsgLen, methodDesc, success?"Loaded":"Load Failed");
 		}
@@ -1395,6 +1381,10 @@ char* GetMethodName(unsigned short method)
 			return "SecCache";
 		case SCAPAAPI__SHSAVE:
 			return "SecSave";
+		case SCAPAAPI__SHIN_INTRNL:
+			return "SecEncIntrnl";
+		case SCAPAAPI__SHOUT_INTRNL:
+			return "SecDecIntrnl";
 
 		case SCAPAAPI__INT_TO_STRING:
 			return "IntegerToString";
@@ -1537,10 +1527,10 @@ char* GetMethodName(unsigned short method)
 			return "ControllerUnlock";
 		case SC__LOCK:
 			return "ControllerLock";
-		case SC__UNLOCK_LOCAL:
-			return "ControllerUnlockLocal";
-		case SC__LOCK_LOCAL:
-			return "ControllerLockLocal";
+		case SC__AUTO_UNLOCK:
+			return "ControllerAutoUnlock";
+		case SC__AUTO_LOCK:
+			return "ControllerAutoLock";
 		case SC__CREATE_KEY:
 			return "ControllerCreateKey";
 		case SC__GET_KEYS:

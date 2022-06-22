@@ -237,7 +237,7 @@ public class UsecaseEditor extends ElementEditor
 						
 						while (!(controllerUnlocked = (secSts = cntrlr.getSecurityStatus()) == 2))
 						{
-							String info = "Unlock Controller - " + cntrlr.getHost() + ":" + cntrlr.getPort() + (secSts == 0 ? "\n\nPlease create a secure password to initialise and protect\nthe Controller's cryptographic functionality." : "");
+							String info = "Unlock Controller - " + cntrlr.getHost() + ":" + cntrlr.getPort() + (secSts == 0 ? "\n\n" + TestEditorPlugin.getString("SECSTS_INIT_DESC") : "");
 							
 							PwdDialog pwdDialog = new PwdDialog(getShell(), "Unlock Controller", info, "Controller Password", secSts == 0);
 							pwdDialog.open();

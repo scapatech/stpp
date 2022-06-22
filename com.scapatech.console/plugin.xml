@@ -127,6 +127,7 @@
 			<!--<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>-->
 		</menuContribution>
 
+		<!--
 		<menuContribution locationURI="popup:com.scapatech.testeditor.views.controllers#PopupMenu?endof=com.scapatech.itsa.control.group.misc" >
 			<menu label="%CONTROLLER_MENU_NAME" >
 				<command commandId="com.scapatech.console.commands.setSecSts" ><visibleWhen checkEnabled="true"/></command>
@@ -136,6 +137,7 @@
 				<command commandId="com.scapatech.console.commands.debug" ><visibleWhen checkEnabled="true"/></command>
 			</menu>
 		</menuContribution>
+		-->
 		
 		<menuContribution locationURI="menu:window?after=additions">
 			<command commandId="org.eclipse.ui.window.preferences"/>

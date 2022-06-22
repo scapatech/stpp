@@ -3,13 +3,11 @@
  */
 package com.scapatech.controller;
 
-import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -108,10 +106,7 @@ public class SCController implements Runnable
 	
 	Connection enccon = null;
 	ArrayList<InetAddress> unlckdClnts = new ArrayList<InetAddress>();
-	int ikStr = -1;
-	int ikPro = -1;
-	int ikCP = -1;
-	int ikPF = -1;
+	boolean autoUnlocked = false;
 	
 	public static void main(String[] args)
     {
@@ -872,24 +867,12 @@ public class SCController implements Runnable
 	
 	protected String shProtocol(String s, boolean in) throws ScapaJapiException, NoSuchAlgorithmException
 	{
-		if (ikPro < 0)
-		{
-	    	String k = getScapi().shNewKey("Scapa-Protocol");
-			ikPro = getScapi().shCacheKey(Utilities.getDigest(k), k);
-		}
-		
-		return in ? getScapi().shIn(ikPro, s) : getScapi().shOut(ikPro, s);
+		return in ? getScapi().shInIntrnl(SCProtocol.SHINT_PROT, s) : getScapi().shOutIntrnl(SCProtocol.SHINT_PROT, s);
 	}
 	
 	protected String cntrlrPwd(String s) throws ScapaJapiException, NoSuchAlgorithmException
 	{
-		if (ikCP < 0)
-		{
-	    	String k = getScapi().shNewKey("Controller-Pwd");
-	    	ikCP = getScapi().shCacheKey(Utilities.getDigest(k), k);
-		}
-
-		return getScapi().shOut(ikCP, s);
+		return getScapi().shOutIntrnl(SCProtocol.SHINT_CPWD, s);
 	}
 
 	public synchronized int getSecurityStatus(InetAddress client) throws SCException
@@ -897,10 +880,13 @@ public class SCController implements Runnable
 		return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
 	}
 	
-	public synchronized void lock(InetAddress client) throws SCException
+	public synchronized void lock(InetAddress client, boolean auto) throws SCException
 	{
-		String failTitle = "Failed to lock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		String failTitle = "Failed to " + (auto?"Auto-L":"l") + "ock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
 		
+		if (!auto && autoUnlocked)
+			try{wait();}catch(InterruptedException ignore){}
+
 		if (unlckdClnts.contains(client))
 		{
 			if (unlckdClnts.size() == 1 && enccon != null)
@@ -918,36 +904,48 @@ public class SCController implements Runnable
 			
 			unlckdClnts.remove(client);
 		}
+		
+		if (auto)
+		{
+			autoUnlocked = false;
+			notify();
+		}
 	}
 
 	public synchronized void unlock(InetAddress client, String k) throws SCException
 	{
-		String failTitle = "Failed to unlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		boolean auto = k==null;
+		
+		String failTitle = "Failed to " + (auto?"Auto-U":"u") + "nlock Controller for host " + client.getHostName() + " (" + client.getHostAddress() + ")";
+		
+		if (autoUnlocked)
+			try{wait();}catch(InterruptedException ignore){}
+		
+		if (auto) 
+		{
+			File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
+			
+			if (pf.exists())
+			{
+				try
+				{
+					k = getScapi().shOutIntrnl(SCProtocol.SHINT_CPWF, Utilities.fileToString(pf));
+				}
+				catch(Exception e)
+				{
+					throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to extract password from password file.", e);
+				}
+			}
+			else
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - No password file found.");
+		}
+		
+		if (k.trim().equals(""))
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - " + (k.length() == 0 ? "Empty" : "Whitespace") + " password not allowed.");	
 		
 		if (enccon == null || !unlckdClnts.contains(client))
 		{
 			File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
-			
-			if (k == null || k.trim().equals("")) 
-			{
-				File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
-				
-				if (pf.exists())
-				{
-					try
-					{
-						k = Utilities.fileToString(pf);
-						k = Utilities.mangle(k, new int[]{4,9,3,2,7,13});
-						k = getScapi().shOut(ikPwdFile(), k);
-					}
-					catch(Exception e)
-					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to extract password from password file.", e);
-					}
-				}
-				else
-					throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - No password supplied, no password file found.");
-			}
 			
 			try
 			{
@@ -1009,6 +1007,9 @@ public class SCController implements Runnable
 		}
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Controller is already unlocked for host.");
+		
+		if (auto)
+			autoUnlocked = true;
 	}
 	
 	public synchronized void changePwd(InetAddress client, String k, String newk) throws SCException
@@ -1016,6 +1017,9 @@ public class SCController implements Runnable
 		String failTitle = "Failed to change Controller password";
 		SCException exc = null;
 		boolean lock = false;
+		
+		if (autoUnlocked)
+			try{wait();}catch(InterruptedException ignore){}
 		
 		try
 		{
@@ -1055,20 +1059,10 @@ public class SCController implements Runnable
 		}
 		
 		if (lock)
-			lock(client);
+			lock(client, false);
 
 		if (exc != null)
 			throw exc;
-	}
-
-	int ikPwdFile() throws ScapaJapiException, NoSuchAlgorithmException
-	{
-		if (ikPF < 0)
-		{
-			String k = getScapi().shNewKey("Cntrlr-Pwd-File");
-			ikPF = getScapi().shCacheKey(Utilities.getDigest(k), k);
-		}
-		return ikPF;
 	}
 
 	public int getPwdFileStatus() throws SCException
@@ -1099,8 +1093,7 @@ public class SCController implements Runnable
 
 			try
 			{	
-				pwd = getScapi().shIn(ikPwdFile(), pwd);
-				pwd = Utilities.mangle(pwd, new int[]{4,9,3,2,7,13});
+				pwd = getScapi().shInIntrnl(SCProtocol.SHINT_CPWF, pwd);
 				
 				if (f.exists())
 					f.delete();
@@ -1114,16 +1107,6 @@ public class SCController implements Runnable
 		}
 	}
 	
-	int ikStoreage() throws ScapaJapiException, NoSuchAlgorithmException
-	{
-		if (ikStr < 0)
-		{
-			String k = getScapi().shNewKey("Scapa-Storeage");
-			ikStr = getScapi().shCacheKey(Utilities.getDigest(k), k);
-		}
-		return ikStr;
-	}
-	
 	private String storeKeyInDb(String key, String description, String failTitle) throws SCException
 	{
 		try
@@ -1134,7 +1117,7 @@ public class SCController implements Runnable
 			{
 				Statement stmnt = null;
 				
-				String encKey = getScapi().shIn(ikStoreage(), key);
+				String encKey = getScapi().shInIntrnl(SCProtocol.SHINT_STOR, key);
 				
 				try
 				{
@@ -1155,10 +1138,6 @@ public class SCController implements Runnable
 				}
 			}
 			catch (ScapaJapiException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key encryption failed", e);
-			}
-			catch (NoSuchAlgorithmException e)
 			{
 				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key encryption failed", e);
 			}
@@ -1184,7 +1163,7 @@ public class SCController implements Runnable
 		{
 			try
 			{
-				return getScapi().shOut(ikStoreage(), keyVal);
+				return getScapi().shOutIntrnl(SCProtocol.SHINT_STOR, keyVal);
 			}
 			catch (Exception e)
 			{

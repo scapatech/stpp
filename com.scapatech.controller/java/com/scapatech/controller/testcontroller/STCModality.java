@@ -7,6 +7,7 @@ import java.util.Vector;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameterChild;
@@ -24,6 +25,7 @@ import com.scapatech.controller.testruntimemodel.exceptions.ProjectFileParseExce
 import com.scapatech.controller.testruntimemodel.timers.SSTimerManager;
 import com.scapatech.japi.ScapaJapi;
 import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 
@@ -148,6 +150,36 @@ public class STCModality extends Modality
     	return true;
     }
     
+    boolean autoUnlock(ScapaJapiController cntrlr) throws CompileException
+    {
+		boolean autoUnlocked = false;
+		
+		try
+		{
+			int secsts = cntrlr.getSecurityStatus();
+			
+			if (secsts > 0)
+			{
+				if (secsts == 1)
+					if (cntrlr.getPwdFileStatus() > 0)
+					{
+						cntrlr.autoUnlock();
+						autoUnlocked = true;
+					}
+					else
+						throw new CompileException("Auto-Unlock failed - Controller has no password file.");
+			}
+			else
+				throw new CompileException("Auto-Unlock failed - Controller's cryptography platform has not been initialised.");
+		}
+		catch (ScapaJapiException e)
+		{
+			throw new CompileException("Auto-Unlock failed - " + e.getMessage());
+		}
+		
+		return autoUnlocked;
+    }
+    
 	/**
 	 * Returns a modified, 'runnable', version of the behaviour (task xml) associated with this Modality so that...
 	 * 
@@ -165,7 +197,7 @@ public class STCModality extends Modality
     	{
 			ScapaJapi scapi = null;
     		ScapaJapiController cntrlr = null;
-    		int iScapatra = -1;
+    		boolean autoUnlocked = false;
 			
     		if (needsDecrypted && Utilities.isBlank(encryptor))
     			throw new CompileException("Component contains encrypted Parameters, but no Encryption Key");
@@ -198,6 +230,7 @@ public class STCModality extends Modality
 		            				{
 		            					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
 		            					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+		            					autoUnlocked = autoUnlock(cntrlr);
 		            				}
 
 			    					for (int j=0; j<vs.size(); j++)
@@ -433,26 +466,19 @@ public class STCModality extends Modality
 	        						if (datas.size() > 1)
 	        						{
 	        							if (scapi == null)
-	        							{
 	        								scapi = ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController().getScapi();
-	        								
-	        								String myKey = scapi.shNewKey("Scapa-Transport");	// NB: Transport-Encryption-Key secret (can be modified between builds)
-	        								iScapatra = scapi.shCacheKey(Utilities.getDigest(myKey), myKey);
-	        							}	        								
 	        								
 	        	        				if (cntrlr == null)
 	        	        				{
 	        	        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
 	        	        					cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
+	        	        					autoUnlocked = autoUnlock(cntrlr);
 	        	        				}
 	        	        				
 	        	        				for (int k=1; k<datas.size(); k++)
 		        						{
 		        							String value = ((TEMData)datas.get(k)).getIn().getValue();
-		        							
-		        							String keyValue = cntrlr.getKeyValue(value);
-		        							
-		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + scapi.shIn(iScapatra, keyValue));
+		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + scapi.shInIntrnl(SCProtocol.SHINT_TRAN, cntrlr.getKeyValue(value)));
 		        						}
 	        						}
 	        					}
@@ -463,20 +489,35 @@ public class STCModality extends Modality
 	    			}
     			}
     			
-    			if (cntrlr != null)
-    				try{cntrlr.disconnect();cntrlr = null;}catch(Exception ignore){}
+    			cntrlr = finishWithController(methodDesc, cntrlr, autoUnlocked);
 	    			
     			return new DocumentHelper().convertDocumentToStringNoDTD(editable.getDomElement().getOwnerDocument());
     		}
     		catch (Exception e)
     		{
-    			if (cntrlr != null)
-    				try{cntrlr.disconnect();}catch(Exception ignore){}
+    			cntrlr = finishWithController(methodDesc, cntrlr, autoUnlocked);
 
     			throw e instanceof CompileException ? (CompileException)e : new CompileException(e.getMessage());
     		}
     	}
     	
     	return super.getRunnableBehaviour();
+    }
+    
+    ScapaJapiController finishWithController(String methodDesc, ScapaJapiController cntrlr, boolean autoUnlocked)
+    {
+		if (cntrlr != null)
+		{
+			if (autoUnlocked)
+				try{cntrlr.autoLock();}catch(Exception e)
+				{
+					warning(methodDesc, "Auto-Lock Failed - failed to lock Controller after Auto-Unlocking it.", e);
+				}
+			try{cntrlr.disconnect();}catch(Exception ignore){}
+			
+			cntrlr = null;
+		}
+		
+		return cntrlr;
     }
 }

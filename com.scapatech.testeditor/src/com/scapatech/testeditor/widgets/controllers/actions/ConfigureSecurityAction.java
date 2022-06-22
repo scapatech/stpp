@@ -5,6 +5,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.EncryptorsDialog;
@@ -34,7 +35,7 @@ public class ConfigureSecurityAction extends ControllersTreeAction
 				
 				while ((secSts = cntrlr.getSecurityStatus()) != 2)
 				{
-					String info = "Unlock Controller - " + controller.getHost() + ":" + controller.getPort() + (secSts == 0 ? "\n\nPlease create a secure password to initialise and protect\nthe Controller's cryptographic functionality." : "");
+					String info = "Unlock Controller - " + controller.getHost() + ":" + controller.getPort() + (secSts == 0 ? "\n\n" + TestEditorPlugin.getString("SECSTS_INIT_DESC") : "");
 					
 					PwdDialog pwdDialog = new PwdDialog(controllersTree.getShell(), title, info, "Controller Password", secSts == 0);
 					pwdDialog.open();

@@ -194,7 +194,7 @@ int TransactionInput(ScapaAPIClient* client, JNIEnv* env, int* errId, int* errMs
 								char* en = (char*)malloc(enCap);
 								memset(en, 0, enCap);
 
-								if (enc = ((rtn = shIn(methodDesc, iProtocolKey, argVal, en, &enCap, errId, errMsgLen)) == SUCCESS))
+								if (enc = ((rtn = shInIntrnl(methodDesc, SHINT_PROT, argVal, en, &enCap, errId, errMsgLen)) == SUCCESS))
 									rtn = SendString(client, errId, errMsgLen, methodDesc, channel, en);
 
 								free(en);
@@ -378,7 +378,7 @@ int TransactionResultString(ScapaAPIClient *client, JNIEnv* env, int* errId, int
 			memset(enc, 0, *strCapacity);
 
 			if ((rtn = RecvString(client, errId, errMsgLen, methodDesc, channel, enc, strCapacity, logCapacityError)) == SUCCESS)
-				rtn = shOut(methodDesc, iProtocolKey, enc, str, strCapacity, errId, errMsgLen);
+				rtn = shOutIntrnl(methodDesc, SHINT_PROT, enc, str, strCapacity, errId, errMsgLen);
 
 			free(enc);
 		}

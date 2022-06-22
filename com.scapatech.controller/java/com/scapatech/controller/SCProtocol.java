@@ -63,8 +63,8 @@ public class SCProtocol
 	public static final short SC__SET_PWD_FILE_STATUS	= 2043;
 	public static final short SC__UNLOCK				= 2044;
 	public static final short SC__LOCK					= 2045;
-	public static final short SC__UNLOCK_LOCAL			= 2046;
-	public static final short SC__LOCK_LOCAL			= 2047;
+	public static final short SC__AUTO_UNLOCK			= 2046;
+	public static final short SC__AUTO_LOCK				= 2047;
 	public static final short SC__CREATE_KEY			= 2048;
 	public static final short SC__GET_KEYS				= 2049;
 	public static final short SC__GET_KEY_VALUE			= 2050;
@@ -673,4 +673,10 @@ public class SCProtocol
 	public static final short MED__GET_STATUS_MESSAGES		= 10212;
 	public static final short MED__TIMER_START				= 10213;
 	public static final short MED__TIMER_STOP				= 10214;
+	
+	public static final short SHINT_PROT = 1;
+	public static final short SHINT_STOR = 2;
+	public static final short SHINT_CPWF = 3;
+	public static final short SHINT_CPWD = 4;
+	public static final short SHINT_TRAN = 5;
 }

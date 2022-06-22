@@ -21,7 +21,15 @@ public class PwdFileStatusAction extends ControllersTreeAction
 	
 	public boolean enabled(ControllersTree controllersTree)
 	{
-		return (controller = getParentControllerFromSelection(controllersTree)) != null;
+		try
+		{
+			return (controller = getParentControllerFromSelection(controllersTree)) != null && controller.getScapaJapiController().getSecurityStatus() > 0;
+		}
+		catch (Throwable t)
+		{
+			t.printStackTrace();
+			return false;
+		}
 	}
 
 	@SuppressWarnings("rawtypes")
@@ -57,9 +65,9 @@ public class PwdFileStatusAction extends ControllersTreeAction
 				
 				if (pwdFileExists)
 				{
-					title = "Delete Password File";
+					title = "Delete Password-File";
 					
-					String info = "Delete password file for Controller at " + controller.getHost() + ":" + controller.getPort() + "\n\nWithout a password file the Controller will be unable to auto-unlock for test execution.\n\nAre you sure you want to delete the Controller's password file?";
+					String info = "Delete Password-File for Controller at " + controller.getHost() + ":" + controller.getPort() + "\n\nWithout a Password-File the Controller will be unable to 'Auto-Unlock', meaning that\nTestControllers that require compile-time access to cryptographic functionality will\nrequire the Controller to be manually unlocked before they can be run.\n\nAre you sure you want to delete the Controller's Password-File?";
 					
 					if (MessageDialog.openConfirm(controllersTree.getShell(), title, info))
 					{
@@ -67,16 +75,16 @@ public class PwdFileStatusAction extends ControllersTreeAction
 						
 						getControllersView().refreshActions();
 						
-						MessageDialog.openInformation(controllersTree.getShell(), title, "Controller's password file has been deleted - Controller can no longer auto-unlock");
+						MessageDialog.openInformation(controllersTree.getShell(), title, "Controller's Password-File has been deleted - Controller can no longer Auto-Unlock.");
 					}
 				}
 				else
 				{
-					title = "Create Password File";
+					title = "Create Password-File";
 					
 					while (!pwdFileExists)
 					{
-						String info = "Create password file for Controller - " + controller.getHost() + ":" + controller.getPort() + "\n\nThe password will be stored in a secure, encrypted file (on the Controller host),\nallowing the Controller to auto-unlock for test execution.";
+						String info = "Create Password-File for Controller - " + controller.getHost() + ":" + controller.getPort() + "\n\nThe Controller's password will be stored in a restricted and encrypted file on the Controller host.\nThe Password-File allows the Controller to 'Auto-Unlock', meaning that TestControllers will be able\nto access cryptographic functionality during test-compilation, even if the Controller is locked.";
 						
 						PwdDialog pwdDialog = new PwdDialog(controllersTree.getShell(), title, info, "Controller Password", false);
 						pwdDialog.open();
@@ -89,13 +97,13 @@ public class PwdFileStatusAction extends ControllersTreeAction
 								
 								getControllersView().refreshActions();
 								
-								MessageDialog.openInformation(controllersTree.getShell(), title, "Controller's password file has been created - Controller can now auto-unlock");
+								MessageDialog.openInformation(controllersTree.getShell(), title, "Controller's Password-File has been created - Controller can now Auto-Unlock");
 								
 								pwdFileExists = true;
 							}
 							catch (ScapaJapiException ex)
 							{
-								MessageDialog.openError(controllersTree.getShell(), title, "Failed to create Controller password file.\n\n" + ex.getMessage());
+								MessageDialog.openError(controllersTree.getShell(), title, "Failed to create Controller Password-File.\n\n" + ex.getMessage());
 							}
 						}
 						else

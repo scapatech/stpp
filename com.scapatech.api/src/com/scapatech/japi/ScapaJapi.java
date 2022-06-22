@@ -102,6 +102,19 @@ public class ScapaJapi
 	}
 	private native int jniShSave(String filePath, String data) throws ScapaJapiException;
 	
+	public String shInIntrnl(short type, String pl) throws ScapaJapiException
+	{
+		return jniShInIntrnl(type, pl);
+	}
+	private native String jniShInIntrnl(short type, String pl) throws ScapaJapiException;
+	
+	public String shOutIntrnl(short type, String en) throws ScapaJapiException
+	{
+		return jniShOutIntrnl(type, en);
+	}
+	private native String jniShOutIntrnl(short type, String en) throws ScapaJapiException;
+	
+
 	public static String[] string2StringArray(String str)
     {
 		return string2StringArray(str, ",");

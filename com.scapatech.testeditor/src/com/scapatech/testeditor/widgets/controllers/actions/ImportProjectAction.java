@@ -1,6 +1,5 @@
 package com.scapatech.testeditor.widgets.controllers.actions;
 
-import java.io.File;
 import java.util.Iterator;
 
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -23,15 +22,12 @@ import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
-import com.scapatech.testeditor.widgets.controllers.SelectionDialog;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.files.CtmFolder;
-import com.scapatech.ui.ScapaUIPlugin;
 import com.scapatech.ui.widgets.dialogs.PersistedBoundsDialog;
-import com.scapatech.utils.Utilities;
 
 public class ImportProjectAction extends ControllersTreeAction
 {

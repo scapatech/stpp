@@ -202,17 +202,17 @@ public class SCConnection implements Runnable
 	        				break;
 	        				
 	        			case SCProtocol.SC__LOCK:
-	        				controller.lock(socket.getInetAddress());
+	        				controller.lock(socket.getInetAddress(), false);
 	        				SCController.writeSuccess(out);
 	        				break;
 
-	        			case SCProtocol.SC__UNLOCK_LOCAL:
-	        				controller.unlock(InetAddress.getByName("127.0.0.1"), controller.cntrlrPwd(controller.shProtocol(SCController.receiveString(in), false)));
+	        			case SCProtocol.SC__AUTO_UNLOCK:
+	        				controller.unlock(InetAddress.getByName("127.0.0.1"), null);
 	        				SCController.writeSuccess(out);
 	        				break;
 
-	        			case SCProtocol.SC__LOCK_LOCAL:
-	        				controller.lock(InetAddress.getByName("127.0.0.1"));
+	        			case SCProtocol.SC__AUTO_LOCK:
+	        				controller.lock(InetAddress.getByName("127.0.0.1"), true);
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				

@@ -154,17 +154,29 @@ public class ScapaJapiController
 	}
 	private native int jniControllerSetPwdFileStatus(String pwd) throws ScapaJapiException;
 
-	public String lock() throws ScapaJapiException
+	public int lock() throws ScapaJapiException
 	{
 		return jniControllerLock();
 	}
-	private native String jniControllerLock() throws ScapaJapiException;
+	private native int jniControllerLock() throws ScapaJapiException;
 	
 	public String unlock(String pwd) throws ScapaJapiException
 	{
 		return jniControllerUnlock(pwd);
 	}
 	private native String jniControllerUnlock(String pwd) throws ScapaJapiException;
+
+	public String autoLock() throws ScapaJapiException
+	{
+		return jniControllerAutoLock();
+	}
+	private native String jniControllerAutoLock() throws ScapaJapiException;
+	
+	public String autoUnlock() throws ScapaJapiException
+	{
+		return jniControllerAutoUnlock();
+	}
+	private native String jniControllerAutoUnlock() throws ScapaJapiException;
 
 	public String createKey(String desc) throws ScapaJapiException
 	{

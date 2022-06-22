@@ -347,11 +347,6 @@ s
 	<describe>"Encrypted Data"</describe>
 </complex>
 
-<complex alias="CONTROLLER_PWD" base="string">
-	<describe>"Controller Cryptography Password"</describe>
-</complex>
-
-
 <procedure name="ScapaAPIClientCreate" method="1001" detail="standard" prefer="ini">
 	<describe>Creates and returns a handle to, a new ScapaAPIClient object.</describe>
 	<describe>A ScapaAPIClient object is a logical client application, associated with a simulated test-user, running within the Scapa test engine.</describe>
@@ -1572,37 +1567,6 @@ s
 	</argument>
 	<argument name="Workspace" intent="in" type="string" intentdescribe="out">
 		<describe>The returned ScapaController workspace path</describe>
-	</argument>
-</procedure>
-
-<procedure name="ControllerUnlockLocal" method="2045" prefer="ini" detail="standard">
-	<describe>Unlocks (enables cryptography on) the specified Controller for local connections.</describe>
-	<describe>The specified Controller will be unlocked for local connections only, i.e. only for connecting processes running on the Controller's own host. This includes all TestControllers launched by the Controller, which is all that is necessary for cryptography-dependant test execution.</describe> 
-	<describe>NB: This api call provides a way to enable cryptography in the Controller automatically; sufficient to execute cryptography-dependant, un-attended tests, i.e. those whose execution may be invoked automatically after a reboot of the Controller service but before any manual intervention can occur. See the 'Controller Password' argument for more details on the security implications.</describe>
-	<member category="controller"/>
-	<argument name="ScapaAPIClient" type="SCAPAAPI_CLIENT" intent="in">
-		<describe>A ScapaAPIClient handle</describe>
-	</argument>
-	<argument name="ScapaController" intent="in" type="SCAPA_CONTROLLER">
-		<describe>A ScapaController connection handle</describe>
-	</argument>
-	<argument name="Controller Password" intent="in" type="CONTROLLER_PWD">
-		<describe>The Controller's cryptography password</describe>
-		<describe>The password is automatically secured and encrypted here in a way which is difficult though not technically impossible to break. In a trade-off between protection and convenience it may, in some situations, be considered 'good enough'.</describe>
-		<describe>Higher level protection is provided here by omitting the password altogether (set it to empty-string) and relying instead on the Controller's ability to 'auto-unlock', i.e. to extract and use the password from it's password-file (if it has one). Use of a password-file provides additional protection because the file is accessible only with the credentials under which the Controller service is running.</describe> 
-		<describe>For maximum security (minimum convenience), this call must be eschewed in favour of unlocking and locking the Controller manually, because that doesn't ever require the Controller's password to be persisted/stored at all.</describe>
-	</argument>
-</procedure>
-
-<procedure name="ControllerLockLocal" method="2046" prefer="ini" detail="standard">
-	<describe>Locks (disables cryptography on) the specified Controller for local connections.</describe>
-	<describe>The specified Controller is locked for local connections only, i.e. only for connecting processes running on the Controller's own host, which includes all TestControllers launched by the Controller, i.e. cryptography-dependant test executions will fail when the Controller is locked for local connections.</describe> 
-	<member category="controller"/>
-	<argument name="ScapaAPIClient" type="SCAPAAPI_CLIENT" intent="in">
-		<describe>A ScapaAPIClient handle</describe>
-	</argument>
-	<argument name="ScapaController" intent="in" type="SCAPA_CONTROLLER">
-		<describe>A ScapaController connection handle</describe>
 	</argument>
 </procedure>
 

@@ -1,6 +1,8 @@
 #ifndef __SCAPAAPI_H__
 #define __SCAPAAPI_H__
 
+static const unsigned short SHINT_TRAN = 5;
+
 #ifdef __cplusplus  
 extern "C" {  // only need to export C interface if used by C++ source code  
 #endif  
@@ -38,6 +40,8 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ShCap(unsigned int len, unsigned int* cap, int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShIn(int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
 	__declspec(dllimport) int ShOut(int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShInIntrnl(short type, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ShOutIntrnl(short type, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
 
 	// Controller
 	__declspec(dllimport) int ControllerConnect(int* id, char* host, int port, int* errId, int* errMsgLen);
@@ -93,6 +97,12 @@ extern "C" {  // only need to export C interface if used by C++ source code
 
 	__declspec(dllimport) int ControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerAutoLock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerAutoLock(int id, int* errId, int* errMsgLen);
+
+	__declspec(dllimport) int ControllerAutoUnlock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerAutoUnlock(int id, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);

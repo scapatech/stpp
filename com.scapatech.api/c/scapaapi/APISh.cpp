@@ -10,18 +10,24 @@ typedef struct
 	PBYTE keyObj;
 } ShKey;
 
-static const BYTE iv[] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F};
+static const BYTE iv[] = { 0x8B, 0x06, 0x2A, 0x33, 0xDD, 0xE5, 0x81, 0x64, 0x3E, 0xA6, 0x1A, 0x1B, 0x7D, 0x77, 0x28, 0xEB };
 
 static const short sqrl[] = {0x04, 0x18, 0x3A, 0x50, 0x78, 0x93, 0xB2, 0xEF};
+
+static const BYTE mb[] = {	0x4A, 0x32, 0x30, 0x36, 0x63, 0x41, 0x59, 0x37, 0x69, 0x4C, 0x53, 0x50, 0x31, 0x4E, 0x57, 0x7A, 0x32, 0x64, 0x56, 0x45, 0x65, 0x67, 0x3D, 0x3D, 0x77, 0x4A, 0x37, 0x4C, 0x41, 0x74, 0x62, 0x30, 0x38, 0x2F, 0x42, 0x79, 0x63, 0x41, 0x76, 0x45, 0x33, 0x75, 0x76, 0x78, 0x76, 0x77, 0x3D, 0x3D, 0x59, 0x77, 0x55, 0x2B, 0x70, 0x51, 0x31, 0x53, 0x31, 0x37, 0x57, 0x50, 0x41, 0x62, 0x66, 0x57, 0x59, 0x75, 0x63, 0x6E, 0x61, 0x41, 0x3D, 0x3D, 0x58, 0x72, 0x44, 0x41, 0x62, 0x59, 0x2B, 0x52, 0x71, 0x59, 0x77, 0x78, 0x57, 0x50, 0x72, 0x41, 0x73, 0x6B, 0x38, 0x51, 0x33, 0x41, 0x3D, 0x3D, 0x2B, 0x31, 0x59, 0x41, 0x65, 0x71, 0x63, 0x4A, 0x54, 0x6C, 0x66, 0x2F, 0x7A, 0x73, 0x71, 0x58, 0x31, 0x55, 0x77, 0x63, 0x6D, 0x77, 0x3D, 0x3D, 0x68, 0x66, 0x2F, 0x71, 0x6E, 0x44, 0x4C, 0x6A, 0x47, 0x4F, 0x53, 0x4E, 0x51, 0x79, 0x33, 0x6C, 0x6B, 0x63, 0x4C, 0x6D, 0x5A, 0x67, 0x3D, 0x3D };
 
 using namespace std::chrono;
 
 BCRYPT_ALG_HANDLE hAesAlg = NULL;
+BCRYPT_ALG_HANDLE hHashAlg = NULL;
 DWORD AesObjectSize = 0;
 DWORD AesBlockLen = 0;
+DWORD AesHashLen = 0;
 
 ShKey* cachedKeys = NULL;
 int cachedKeysCount = 0;
+
+int iks[] = { -1,-1,-1,-1,-1,-1 };
 
 int shIni(char* methodDesc, int* errId, int* errMsgLen)
 {
@@ -48,7 +54,26 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 					if (!(AesBlockLen > sizeof(iv)))
 					{
 						if ((status = BCryptSetProperty(hAesAlg, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0)) == 0)
-							rtn = SUCCESS;
+						{
+							if ((status = BCryptOpenAlgorithmProvider(&hHashAlg, BCRYPT_SHA256_ALGORITHM, NULL, 0)) == 0)
+							{ 
+								// Calculate the hash size
+								if ((status = BCryptGetProperty(hHashAlg, BCRYPT_HASH_LENGTH, (PBYTE)&AesHashLen, sizeof(DWORD), &cbData, 0)) == 0)
+								{
+									rtn = SUCCESS;
+								}
+								else
+									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.GetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+								if (!rtn == SUCCESS)
+								{
+									BCryptCloseAlgorithmProvider(hHashAlg, 0);
+									hHashAlg = NULL;
+								}
+							}
+							else
+								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.InitializeSha256 Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+						}
 						else
 							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.SetProperty Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 					}
@@ -68,7 +93,7 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 			}
 		}
 		else
-			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Initialize Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.InitializeAes Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
 		free(ntStatusMsg);
 	}
@@ -115,6 +140,15 @@ int shFin(char* methodDesc, int* errId, int* errMsgLen)
 	}
 	else
 		rtn = FAILURE;
+
+	if (hHashAlg != NULL || BCryptCloseAlgorithmProvider(hHashAlg, 0) == 0)
+	{
+		AesHashLen = 0;
+		hHashAlg = NULL;
+	}
+	else
+		rtn = FAILURE;
+
 
 	LeaveCriticalSection(&shSerialiser);
 
@@ -843,4 +877,179 @@ extern "C" JNIEXPORT int JNICALL Java_com_scapatech_japi_ScapaJapi_jniShSave(JNI
 		free(myMethodDesc);
 
 	return rtn;
+}
+
+int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, int* errMsgLen)
+{
+	int rtn = SUCCESS;
+	int* gik = NULL;
+	
+	if (type < 0)
+		type = 0;
+	else if (type > SHINT_TRAN)
+		type = SHINT_TRAN;
+
+	*ik = iks[type];
+	gik = &(iks[type]);
+
+	if (rtn == SUCCESS && *ik < 0)
+	{
+		unsigned int keySize = 1024;
+		char* key = (char*)malloc(keySize);
+		char sec[25];
+
+		memset(sec, 0, 25);
+		for (int i = 0; i < 24; i++)
+			sec[i] = mb[i + (type * 24)];
+
+		if (type)
+		{
+			int tk = -1;
+			unsigned int sz = 25;
+			char tmp[25];
+
+			for (int i = 0; i < 25; i++)
+			{
+				tmp[i] = sec[i];
+				sec[i] = 0;
+			}
+
+			if (rtn = shIntrnlIk(methodDesc, env, 0, &tk, errId, errMsgLen) == SUCCESS)
+				rtn = shOut(methodDesc, tk, tmp, sec, &sz, errId, errMsgLen);
+		}
+
+		if (rtn == SUCCESS && (rtn = shNewKey(methodDesc, sec, key, &keySize, errId, errMsgLen)) == SUCCESS)
+		{
+			NTSTATUS status;
+			char* ntStatusMsg = NULL;
+			unsigned char* id = (unsigned char*)malloc(AesHashLen + 1);
+			
+			memset(id, 0, AesHashLen + 1);
+
+			if ((status = BCryptHash(hHashAlg, NULL, 0, (unsigned char*)key, keySize, id, AesHashLen)) == 0)
+			{
+				if ((rtn = shCacheKey(methodDesc, errId, errMsgLen, (char*)id, key, ik)) == SUCCESS)
+					*gik = *ik;
+			}
+			else
+				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Hash Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+			free(id);
+			free(ntStatusMsg);
+		}
+
+		free(key);
+	}
+
+	if (env != NULL)
+		ThrowException(methodDesc, env, rtn, *errId, *errMsgLen);
+
+	return rtn;
+}
+
+int shInIntrnl(char* methodDesc, short id, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	int ik = -1;
+	
+	if ((rtn = shIntrnlIk(methodDesc, NULL, id, &ik, errId, errMsgLen)) == SUCCESS)
+		rtn = shIn(methodDesc, ik, pl, en, enCap, errId, errMsgLen);
+	
+	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShInIntrnl(short id, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN_INTRNL, "");
+
+	rtn = shInIntrnl(myMethodDesc, id, pl, en, enCap, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShInIntrnl(JNIEnv* env, jobject caller, jshort jId, jstring jPl)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	int ik = -1;
+	jstring jEn = NULL;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN_INTRNL, "");
+	
+	if ((rtn = shIntrnlIk(myMethodDesc, env, (short)jId, &ik, &errId, &errMsgLen)) == SUCCESS)
+		jEn = Java_com_scapatech_japi_ScapaJapi_jniShIn(env, caller, (jint)ik, jPl);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return jEn;
+}
+
+int shOutIntrnl(char* methodDesc, short id, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	int ik = -1;
+
+	if ((rtn = shIntrnlIk(methodDesc, NULL, id, &ik, errId, errMsgLen)) == SUCCESS)
+		rtn = shOut(methodDesc, ik, en, pl, plCap, errId, errMsgLen);
+
+	return rtn;
+}
+
+extern "C" __declspec(dllexport) int __cdecl ShOutIntrnl(short id, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen)
+{
+	int rtn = FAILURE;
+	char* myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT_INTRNL, "");
+
+	rtn = shOutIntrnl(myMethodDesc, id, en, pl, plCap, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOutIntrnl(JNIEnv* env, jobject caller, jshort jId, jstring jEn)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	char* en = NULL;
+	jstring jPl = NULL;
+	int ik = -1;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT_INTRNL, "");
+
+	if ((rtn = shIntrnlIk(myMethodDesc, env, (short)jId, &ik, &errId, &errMsgLen)) == SUCCESS)
+		jPl = Java_com_scapatech_japi_ScapaJapi_jniShOut(env, caller, (jint)ik, jEn);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return jPl;
+}
+
+void shIntrnl(char* methodDesc, int ik, char* plain, int* errId, int* errMsgLen)
+{
+	unsigned int sz = 128;
+	char cipher[128];
+	char bytes[256];
+
+	memset(cipher, 0, 128);
+	memset(bytes, 0, 256);
+
+	shIn(methodDesc, ik, plain, cipher, &sz, errId, errMsgLen);
+
+	sz = strlen(cipher);
+	for (unsigned int i = 0; i < sz; i++)
+		sprintf(bytes + strlen(bytes), "%s0x%02X", i == 0 ? "" : ", ", cipher[i]);
+
+	logger->Log(NULL, LOG_WARNING, 0, 0, errId, errMsgLen, methodDesc, "Pwd:[%s] Enc:[%s] Bytes:[%s]", plain, cipher, bytes);
 }

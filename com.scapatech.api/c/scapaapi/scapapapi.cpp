@@ -2958,18 +2958,6 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 										SNAPSHOT_ID_DESC, (char*)SE_STRING_CHARS(arguments[3].pvalue));
 			break;
 
-		case SC__UNLOCK_LOCAL:
-			if (ValidArgs(handle, method, n_argument, arguments, 3, SE_OPAQUE_T, SE_OPAQUE_T, SE_STRING_T))
-				rtn = VoidTransaction(	*prepareClient(handle, (ScapaAPIClient**)arguments[0].pvalue), &errId, &errMsgLen, NULL, CONTROLLER, *(SE_INT *)(arguments[1].pvalue), method,
-										"Z",
-										SECRET_DESC, (char*)SE_STRING_CHARS(arguments[2].pvalue));
-			break;
-
-		case SC__LOCK_LOCAL:
-			if (ValidArgs(handle, method, n_argument, arguments, 2, SE_OPAQUE_T, SE_OPAQUE_T))
-				rtn = VoidTransaction(*prepareClient(handle, (ScapaAPIClient**)arguments[0].pvalue), &errId, &errMsgLen, NULL, CONTROLLER, *(SE_INT *)(arguments[1].pvalue), method, "");
-			break;
-
 		case SC__CREATE_TESTCONTROLLER:
 		case SC__CREATE_TESTCONTROLLER_INPROC:
 			if (ValidArgs(handle, method, n_argument, arguments, 3, SE_OPAQUE_T, SE_OPAQUE_T, SE_OPAQUE_T))

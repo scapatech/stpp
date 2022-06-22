@@ -76,7 +76,7 @@ public class SecurityStatusAction extends ControllersTreeAction
 					
 					while ((secSts = cntrlr.getSecurityStatus()) != 2)
 					{
-						String info = "Unlock Controller - " + controller.getHost() + ":" + controller.getPort() + (secSts == 0 ? "\n\nPlease create a secure password to initialise and protect\nthe Controller's cryptographic functionality." : "");
+						String info = "Unlock Controller - " + controller.getHost() + ":" + controller.getPort() + (secSts == 0 ? "\n\n" + TestEditorPlugin.getString("SECSTS_INIT_DESC") : "");
 						
 						PwdDialog pwdDialog = new PwdDialog(controllersTree.getShell(), title, info, "Controller Password", secSts == 0);
 						pwdDialog.open();

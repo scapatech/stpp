@@ -52,7 +52,6 @@ static int ERRTYPE_TESTINI		= 104;
 static int ERRTYPE_TESTEXE		= 105;
 static int ERRTYPE_TESTFIN		= 106;
 
-
 // PROTOCOL CODES
 
 const static unsigned short SCAPAAPI__SET_LOG_LEVEL			= 100;
@@ -72,6 +71,8 @@ const static unsigned short SCAPAAPI__SHOUT					= 134;
 const static unsigned short SCAPAAPI__SHNEWKEY				= 135;
 const static unsigned short SCAPAAPI__SHCACHEKEY			= 136;
 const static unsigned short SCAPAAPI__SHSAVE				= 137;
+const static unsigned short SCAPAAPI__SHIN_INTRNL			= 138;
+const static unsigned short SCAPAAPI__SHOUT_INTRNL			= 139;
 
 
 const static unsigned short SCAPAAPI__INT_TO_STRING		= 151;
@@ -151,8 +152,8 @@ const static unsigned short SC__GET_PWD_FILE_STATUS	= 2042;
 const static unsigned short SC__SET_PWD_FILE_STATUS	= 2043;
 const static unsigned short SC__UNLOCK				= 2044;
 const static unsigned short SC__LOCK				= 2045;
-const static unsigned short SC__UNLOCK_LOCAL		= 2046;
-const static unsigned short SC__LOCK_LOCAL			= 2047;
+const static unsigned short SC__AUTO_UNLOCK			= 2046;
+const static unsigned short SC__AUTO_LOCK			= 2047;
 const static unsigned short SC__CREATE_KEY			= 2048;
 const static unsigned short SC__GET_KEYS			= 2049;
 const static unsigned short SC__GET_KEY_VALUE		= 2050;
@@ -740,6 +741,11 @@ const static unsigned short MED__GET_STATUS_MESSAGES		= 10212;
 const static unsigned short MED__TIMER_START				= 10213;
 const static unsigned short MED__TIMER_STOP					= 10214;
 
+static const unsigned short SHINT_PROT = 1;
+static const unsigned short SHINT_STOR = 2;
+static const unsigned short SHINT_CPWF = 3;
+static const unsigned short SHINT_CPWD = 4;
+static const unsigned short SHINT_TRAN = 5;	// NB: Duplicated in scapaapi.h
 
 // SCAPA ENGINE INTEGRATION
 typedef struct ScapaAPIClient
@@ -987,8 +993,6 @@ extern SE_XLibrary engineutils;
 extern BOOL engineUtilsLoaded;
 
 extern HANDLE pdhLibrary;
-
-extern int iProtocolKey;
 
 extern SE_TRACE_SST		SE_TraceSSTimer;
 extern SE_TRACE_STATS	SE_TraceStats;
@@ -1528,6 +1532,9 @@ int shCacheKey(char* methodDesc, int* errId, int* errMsgLen, char* id, char* key
 unsigned int shCap(unsigned int len);
 int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
 int shOut(char* methodDesc, int iKey, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
+int shInIntrnl(char* methodDesc, short id, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen);
+int shOutIntrnl(char* methodDesc, short id, char* en, char* pl, unsigned int* plCap, int* errId, int* errMsgLen);
+void shIntrnl(char* methodDesc, int ik, char* plain, int* errId, int* errMsgLen);
 
 #endif
 
