@@ -5,12 +5,14 @@ import java.util.Date;
 
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 
 import com.scapatech.controller.SCException;
+import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -19,12 +21,15 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.Reports;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
+import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
+import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowTitles;
-import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.RunQueryTable;
+import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
+import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 
-public class LogsTable extends RunQueryTable implements IShowTitles
+public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQL, IShowTitles
 {
 	public static final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy - HH:mm:ss:SSS");
 	public static final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss SSS");
@@ -48,60 +53,136 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	static final String SHOW_TITLES = "show_titles";
 	
 	boolean showTitles = false;
+	
+	protected StppdbResultSet resultSet;
+	protected boolean refreshed = false;
+	protected CtmRun run;
+	
+	Object [] cachedElements;
+	
+	protected int rowCount;
 
 	RunWidget parentRunWidget;
 	
 	int maxRows;
 	
-	int scriptsCount = 0;
+	boolean showScripts = false;
 
 	public LogsTable(Composite parent, RunWidget runWidget)
 	{
 		super(parent);
+		
 		parentRunWidget = runWidget;
 		
 		getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+		
+		enablePopupMenu();
 	}
 	
-	public String getQueryName()
+	public Object[] getElements(Object inputObject) 
 	{
-		return "Logs";
+		if (cachedElements == null)
+		{
+			cachedElements = new Integer[0];
+	
+			if (resultSet != null)
+				try
+				{
+					cachedElements = new Integer[resultSet.getRowCount()];
+					
+					for (int i=0; i<cachedElements.length; i++)
+						cachedElements[i] = new Integer(i);
+				}
+				catch (Throwable t)
+				{
+					t.printStackTrace();
+				}
+			
+			rowCount = cachedElements.length;
+		}
+
+		return cachedElements;
 	}
+
 	
 	public void setRun(CtmRun run)
 	{
-		super.setRun(run);
+		this.run = run;
 	}
 	
-	public void scapaJapiRefresh() throws ScapaJapiException
+	public boolean isRefreshed()
 	{
-		scriptsCount = run != null ? run.helper.getScriptsCount() : 0;
-		super.scapaJapiRefresh();
+		return refreshed;
+	}
+	
+	public void markRefreshed(boolean refreshed)
+	{
+		this.refreshed = refreshed;
 	}
 	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
-		IFilters filters;
-		
-		getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
-		
-		if (run != null && (filters = parentRunWidget.getFilters()) != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
+		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
+		if (!c.equals(getTableViewer().getTable().getBackground()))
+			getTableViewer().getTable().setBackground(c);
+
+		try
 		{
-			// Nothing to show
-			resultSet = new StppdbResultSet("");
-			configure();
-			refreshed = true;
-		}
-		else
-		{
-			int tmp = scriptsCount;
-			scriptsCount = run != null ? run.helper.getScriptsCount() : 0;
+			boolean reconfigure = false;	// Reconfigure means recreating the table from scratch, including recreating and re-laying-out the columns.
 			
-			if (scriptsCount != tmp)
+			boolean wasEmpty = resultSet == null || resultSet.getRowCount() == 0;
+			
+			if (run != null)
+			{
+				IFilters filters = parentRunWidget.getFilters();
+				
+				reconfigure = showScripts != (showScripts = run.helper.getScriptsCount() > 0);	// Reconfigure if switching between showing and not-showing the Script column
+	
+				if (filters != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
+					resultSet = new StppdbResultSet("");
+				else
+					resultSet = run.stppdbQuery(null, getSQL());
+			}
+			else
+				resultSet = new StppdbResultSet("");
+			
+			if (!reconfigure)
+				reconfigure = resultSet.getRowCount() == 0 != wasEmpty;		// Reconfigure if switching between showing and not-showing any log records
+
+			cachedElements = null;
+			
+			if (reconfigure)
 				configure();
 			else
-				super.scapaJapiRefresh();
+			{
+				getViewer().refresh();
+				refreshed = true;
+			}
 		}
+		catch (SCException e)
+		{
+			throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
+		}
+	}
+
+	public String getQueryName()
+	{
+		return "Logs";
+	}
+
+	public String getSQLName()
+	{
+		return getQueryName();
+	}
+	
+	public String getJSON()
+	{
+		return "";
+	}
+	
+	public String getJSONName()
+	{
+		return getQueryName() + " JSON Resultset";
 	}
 
 	public String getSQL() 
@@ -293,7 +374,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 		sql.append("\tJOIN Components USING (ComponentId)\n");
 		sql.append("\tJOIN Runs USING (RunId)\n");
 		sql.append("WHERE\n");
-		sql.append("\tRunGuid=" + getRunGuid() + "\n");
+		sql.append("\tRunGuid=" + run.getRunId() + "\n");
 		sql.append(sectionsClause.toString());
 		sql.append(logLevelsClause.toString());
 		sql.append(logsStringClause.toString());
@@ -316,9 +397,9 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	
 	public TreebleColumn[] getColumns()
 	{
-		TreebleColumn[] columns = new TreebleColumn[scriptsCount > 0 ? 7 : 6];
+		TreebleColumn[] columns = new TreebleColumn[showScripts ? 7 : 6];
 		
-		if (scriptsCount > 0)
+		if (showScripts)
 		{
 			SCRIPT_TABLE_COL = 3;
 			AGENT_TABLE_COL = 4;
@@ -333,14 +414,14 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 			MSG_TABLE_COL = 5;
 		}
 
-		columns[TYPE_TABLE_COL]		= new TreebleColumn(showTitles?"Type":"",		TreebleColumn.EXPAND_NONE, true);
-		columns[TIMESTAMP_TABLE_COL]	= new TreebleColumn(showTitles?"Section and Timestamp":"",	TreebleColumn.EXPAND_NONE, true);
-		columns[COMPONENT_TABLE_COL]	= new TreebleColumn(showTitles?"Component":"",	TreebleColumn.EXPAND_NONE, true);
-		if (scriptsCount > 0)
-			columns[SCRIPT_TABLE_COL]	= new TreebleColumn(showTitles?"Script":"",	TreebleColumn.EXPAND_NONE, true);
-		columns[AGENT_TABLE_COL]		= new TreebleColumn(showTitles?"Agent":"",		TreebleColumn.EXPAND_NONE, true);
-		columns[ITERATION_TABLE_COL]	= new TreebleColumn(showTitles?"Iteration":"",	TreebleColumn.EXPAND_NONE, true);
-		columns[MSG_TABLE_COL]		= new TreebleColumn(showTitles?"Log Message":"",	TreebleColumn.EXPAND_NONE, true);
+		columns[TYPE_TABLE_COL]			= new TreebleColumn(showTitles?"Type":"",					TreebleColumn.EXPAND_USER, false, 25);
+		columns[TIMESTAMP_TABLE_COL]	= new TreebleColumn(showTitles?"Section and Timestamp":"",	TreebleColumn.EXPAND_USER, false, run == null || run.sameDay() ? 125 : 215);
+		columns[COMPONENT_TABLE_COL]	= new TreebleColumn(showTitles?"Component":"",				TreebleColumn.EXPAND_NONE, true);
+		if (showScripts)
+			columns[SCRIPT_TABLE_COL]	= new TreebleColumn(showTitles?"Script":"",					TreebleColumn.EXPAND_NONE, true);
+		columns[AGENT_TABLE_COL]		= new TreebleColumn(showTitles?"Agent":"",					TreebleColumn.EXPAND_USER, false, 55);
+		columns[ITERATION_TABLE_COL]	= new TreebleColumn(showTitles?"Iteration":"",				TreebleColumn.EXPAND_USER, false, 55);
+		columns[MSG_TABLE_COL]			= new TreebleColumn(showTitles?"Log Message":"",			TreebleColumn.EXPAND_NONE, false);
 		
 		return columns;			
 	}
@@ -363,24 +444,22 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 				if (column == TYPE_TABLE_COL)
 					return "";
 				else if (column == TIMESTAMP_TABLE_COL)
-				{
-					SimpleDateFormat fmt = run.sameDay() ? timeFormat : dateFormat;
-					return fmt.format(new Date(run.getStartTime() + resultSet.getCellAsInt(row, TIMESTAMP_RS_COL)));
-				}
+					return (run.sameDay() ? timeFormat : dateFormat).format(new Date(run.getStartTime() + resultSet.getCellAsInt(row, TIMESTAMP_RS_COL)));
 				else if (column == COMPONENT_TABLE_COL)
 					return run.helper.getComponentName(resultSet.getCellAsInt(row, COMPONENT_RS_COL));
-				else if (scriptsCount > 0 && column == SCRIPT_TABLE_COL)
+				else if (showScripts && column == SCRIPT_TABLE_COL)
 				{
 					int sectionId = resultSet.getCellAsInt(row, SECTION_RS_COL);
+					
 					if (run.helper.getScriptParent(sectionId) > 0)
 						return run.helper.getSectionName(sectionId);
 					else
 						return TestEditorPlugin.getString("GENERIC_TYPE_NONE");
 				}
 				else if (column == AGENT_TABLE_COL)
-					return run.helper.getSectionName(resultSet.getCellAsInt(row, AGENT_RS_COL));
+					return resultSet.getCell(row, AGENT_RS_COL); 
 				else if (column == ITERATION_TABLE_COL)
-					return run.helper.getSectionName(resultSet.getCellAsInt(row, ITERATION_RS_COL));
+					return resultSet.getCell(row, ITERATION_RS_COL) + "233"; 
 				else if (column == MSG_TABLE_COL)
 					return resultSet.getCellAsString(row, MSG_RS_COL);
 			}
@@ -454,7 +533,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 			return "Timestamp - The time at which the log record was created";
 		else if (columnIndex == COMPONENT_TABLE_COL)
 			return "Component - The Component to which the logging user belongs";
-		else if (scriptsCount > 0 && columnIndex == SCRIPT_TABLE_COL)
+		else if (showScripts && columnIndex == SCRIPT_TABLE_COL)
 			return "Script - The name of the Script being executed by the logging user";
 		else if (columnIndex == AGENT_TABLE_COL)
 			return "Agent - The identifying index of the logging user within their Component";
@@ -492,7 +571,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 			
 			buf.append(getStringValue(selected, 1));
 			buf.append(" - Component: '" + getStringValue(selected, COMPONENT_TABLE_COL) + "'");
-			if (scriptsCount > 0)
+			if (showScripts)
 				buf.append(", Script: '" + getStringValue(selected, SCRIPT_TABLE_COL) + "'");
 			buf.append(", Agent: " + getStringValue(selected, AGENT_TABLE_COL));
 			buf.append(", Iteration: " + getStringValue(selected, ITERATION_TABLE_COL));
@@ -509,7 +588,7 @@ public class LogsTable extends RunQueryTable implements IShowTitles
 	public void fillContributionManager(IContributionManager manager)
 	{
 		manager.add(new ShowTitlesAction(this));
-		super.fillContributionManager(manager);
+		manager.add(new ShowSQLAction(getShell(), this));
 	}
 	
 	public boolean getShowTitles()

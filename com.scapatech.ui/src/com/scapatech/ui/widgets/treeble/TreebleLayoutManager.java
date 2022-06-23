@@ -101,7 +101,7 @@ public class TreebleLayoutManager
 					catch (Throwable t){}
 				}
 				
-				// if non of the columns are expandable then treat last column as expandable
+				// if none of the columns are expandable then treat last column as expandable
 				if (expandableColumnIndices.size() == 0)
 					expandableColumnIndices.add(new Integer(newWidths.length - 1));
 				

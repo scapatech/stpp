@@ -373,7 +373,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			try
 			{
 				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh();
+				logsTable.scapaJapiRefresh(true);
 			}
 			catch (Throwable e)
 			{
@@ -852,7 +852,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 					logsTable.setRun(run);
 				
 				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh();
+				logsTable.scapaJapiRefresh(!automatic);
 			}
 		}
 	}
