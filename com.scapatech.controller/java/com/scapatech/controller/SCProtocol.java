@@ -56,6 +56,8 @@ public class SCProtocol
 	public static final short SC__UPGRADE								= 2017;
 	public static final short SC__NEEDS_UPGRADE							= 2018;
 	public static final short SC__GET_TESTCONTROLLER_PORTS				= 2019;
+	public static final short SC__IS_LOCAL								= 2020;		// Not really needed here since the identified function is pure client-side.
+	public static final short SC__REG_TESTCONTROLLER					= 2021;
 
 	public static final short SC__GET_SECURITY_STATUS	= 2040;
 	public static final short SC__CHANGE_PWD			= 2041;

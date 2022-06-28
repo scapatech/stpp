@@ -27,8 +27,13 @@
 		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_SLL_API_NAME"		description="%COMMAND_SLL_API_DESC"			categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.licensing" 		name="%COMMAND_LICENSING_NAME"		description="%COMMAND_LICENSING_DESC"		categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.vacuum"			name="%COMMAND_VACUUM_NAME"			description="%COMMAND_VACUUM_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.setSecSts"		name="%COMMAND_SETSECSTS_NAME"		description="%COMMAND_SETSECSTS_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.confSec"		name="%COMMAND_CONFSEC_NAME"		description="%COMMAND_CONFSEC_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.enabEditCrypt"	name="%COMMAND_ENABLE_EDIT_CRYPTO_NAME"	description="%COMMAND_ENABLE_EDIT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+		<command id="com.scapatech.console.commands.enabExeCrypt"	name="%COMMAND_ENABLE_RT_CRYPTO_NAME"	description="%COMMAND_ENABLE_RT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
+	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
+   		</command>
+   		<command id="com.scapatech.console.commands.mngKeys"		name="%COMMAND_MNG_KEYS_NAME"		description="%COMMAND_MNG_KEYS_DESC"		categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.pwdFileSts"		name="%COMMAND_PWDFILESTS_NAME"		description="%COMMAND_PWDFILESTS_DESC"		categoryId="com.scapatech.console.commands" />
 		<command id="com.scapatech.console.commands.changePwd"		name="%COMMAND_CHANGE_PWD_NAME"		description="%COMMAND_CHANGE_PWD_DESC"		categoryId="com.scapatech.console.commands" />
 		
@@ -107,7 +112,7 @@
 	    <image commandId="com.scapatech.console.commands.debug"			icon="icons/full/core/debug.png" />
 	    <image commandId="com.scapatech.console.commands.debugAPI"		icon="icons/full/core/debug.png" />
 	    <image commandId="com.scapatech.console.commands.licensing"		icon="icons/full/core/licensing.gif" />
-	    <image commandId="com.scapatech.console.commands.confSec"		icon="icons/full/core/key.png" />
+	    <image commandId="com.scapatech.console.commands.mngKeys"		icon="icons/full/core/key.png" />
 	</extension>
 	
 	<extension point="org.eclipse.ui.views">
@@ -884,8 +889,8 @@
  		</handler>
  		
  		<handler
-  			commandId="com.scapatech.console.commands.setSecSts"
-  			class="com.scapatech.testeditor.widgets.controllers.actions.SecurityStatusAction">
+  			commandId="com.scapatech.console.commands.enabEditCrypt"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.EnableEditingCryptoAction">
           <activeWhen>
             <or>
   			  <with variable="activeWorkbenchWindow.activePerspective">
@@ -899,8 +904,8 @@
  		</handler>
 
  		<handler
-  			commandId="com.scapatech.console.commands.confSec"
-  			class="com.scapatech.testeditor.widgets.controllers.actions.ConfigureSecurityAction">
+  			commandId="com.scapatech.console.commands.enabExeCrypt"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.EnableExecutionCryptoAction">
           <activeWhen>
             <or>
   			  <with variable="activeWorkbenchWindow.activePerspective">
@@ -914,8 +919,8 @@
  		</handler>
 
  		<handler
-  			commandId="com.scapatech.console.commands.pwdFileSts"
-  			class="com.scapatech.testeditor.widgets.controllers.actions.PwdFileStatusAction">
+  			commandId="com.scapatech.console.commands.mngKeys"
+  			class="com.scapatech.testeditor.widgets.controllers.actions.ManageKeysAction">
           <activeWhen>
             <or>
   			  <with variable="activeWorkbenchWindow.activePerspective">
@@ -927,7 +932,7 @@
   			</or>
   		  </activeWhen>
  		</handler>
- 		
+
  		<handler
   			commandId="com.scapatech.console.commands.changePwd"
   			class="com.scapatech.testeditor.widgets.controllers.actions.ChangePwdAction">

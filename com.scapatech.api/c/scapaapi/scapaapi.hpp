@@ -145,6 +145,8 @@ const static unsigned short SC__RUN_RESULTSDB_SNAPSHOT				= 2016;
 const static unsigned short SC__UPGRADE								= 2017;
 const static unsigned short SC__NEEDS_UPGRADE						= 2018;
 const static unsigned short SC__GET_TESTCONTROLLER_PORTS			= 2019;
+const static unsigned short SC__IS_LOCAL							= 2020;
+const static unsigned short SC__REG_TESTCONTROLLER					= 2021;
 
 const static unsigned short SC__GET_SECURITY_STATUS	= 2040;
 const static unsigned short SC__CHANGE_PWD			= 2041;
@@ -1031,6 +1033,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define TEST_PATH_DESC							("TestFilePath")
 #define LIST_SEPARATOR_DESC						("ListSeparator")
 #define PERIOD_DESC								("Period")
+#define LOCAL_DESC								("Local")
 
 #define FOLDERS_DESC							("Folders")
 #define FILES_DESC								("Files")
@@ -1297,6 +1300,8 @@ int GetControllerIndexById(ScapaAPIClient *client, BOOL log, int* errId, int* er
 int DisconnectController(ScapaAPIClient *client, int* errId, int* errMsgLen, int controllerId);
 int JConnectController(JNIEnv* env, jobject caller, jstring jHost, jint jPort);
 int JDisconnectController(JNIEnv* env, jobject caller);
+int IsControllerLocal(ScapaAPIClient *client, int* errId, int* errMsgLen, int controllerId, unsigned int* isLocal);
+jint JIsControllerLocal(JNIEnv* env, jobject caller);
 
 int ControllerSynchExecCommand(ScapaAPIClient *client, int* errId, int* errMsgLen, char* methodDesc, int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity);
 

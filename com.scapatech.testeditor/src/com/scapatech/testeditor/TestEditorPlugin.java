@@ -16,30 +16,33 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ResourceBundle;
 
 import org.eclipse.core.runtime.IProduct;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.jface.dialogs.InputDialog;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
-import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.TEMUseageException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.models.dirtiable.IEditorFrame;
 import com.scapatech.testeditor.properties.HTTPPropertyManager;
 import com.scapatech.testeditor.properties.WebPropertyManager;
+import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.ui.widgets.Debugger;
+import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.FileLogger;
 
@@ -568,9 +571,9 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.vacuum", null);
 			cs.refreshElements("com.scapatech.console.commands.upgrade", null);
 			
-			cs.refreshElements("com.scapatech.console.commands.setSecSts", null);
-			cs.refreshElements("com.scapatech.console.commands.pwdFileSts", null);
-			cs.refreshElements("com.scapatech.console.commands.confSec", null);
+			cs.refreshElements("com.scapatech.console.commands.enabEditCrypt", null);
+			cs.refreshElements("com.scapatech.console.commands.enabExeCrypto", null);
+			cs.refreshElements("com.scapatech.console.commands.mngKeys", null);
 			cs.refreshElements("com.scapatech.console.commands.changePwd", null);
 			cs.refreshElements("com.scapatech.console.commands.debug", null);
 		}
@@ -590,7 +593,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 				{
 					try
 					{
-						int ss = cntrlr.getSecurityStatus();
+						int ss = cntrlr.getSecurityStatus(false);
 						
 						if (ss == 2)
 						{
@@ -607,17 +610,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 							}
 						}
 						else
-						{
-							try
-							{
-								InetAddress ia = InetAddress.getLocalHost();
-								msg = "Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").";
-							}
-							catch (UnknownHostException e)
-							{
-								msg = "Controller is locked.";
-							}
-						}
+							msg = "Editor-Cryptography is unavailable (currently DISABLED) for this Scapa Console.";
 					}
 					catch (ScapaJapiException e)
 					{
@@ -648,20 +641,10 @@ public class TestEditorPlugin extends AbstractUIPlugin
 				{
 					try
 					{
-						if (cntrlr.getSecurityStatus() == 2)
+						if (cntrlr.getSecurityStatus(false) == 2)
 							return encrypt ? cntrlr.encrypt(key, input) : cntrlr.decrypt(key, input);
 						else
-						{
-							try
-							{
-								InetAddress ia = InetAddress.getLocalHost();
-								throw new TEMUseageException("Controller is locked for host: '" + ia.getHostName() + "' (" + ia.getHostAddress() + ").");
-							}
-							catch (UnknownHostException e)
-							{
-								throw new TEMUseageException("Controller is locked.");
-							}
-						}
+							throw new TEMUseageException("Editor-Cryptography is unavailable (currently DISABLED) for this Scapa Console.");
 					}
 					catch (ScapaJapiException e)
 					{
@@ -676,5 +659,43 @@ public class TestEditorPlugin extends AbstractUIPlugin
 		}
 		else
 			throw new TEMUseageException("No Component object found.");
+	}
+	
+	public static boolean unlockController(Shell shell, IEditorFrame editorFrame, ScapaJapiController cntrlr, boolean forTestControllers) throws ScapaJapiException
+	{
+		int secSts = 0;
+		
+		while ((secSts = cntrlr.getSecurityStatus(forTestControllers)) != 2)
+		{
+			String title = getString(forTestControllers ? "COMMAND_ENABLE_RT_CRYPTO_NAME" : "COMMAND_ENABLE_EDIT_CRYPTO_NAME");
+			
+			String info = "Unlock Controller - " + cntrlr.getHost() + ":" + cntrlr.getPort() + (secSts == 0 ? "\n\n" + getString("SECSTS_INIT_DESC") : "");
+			
+			PwdDialog pwdDialog = new PwdDialog(shell, title, info, "Controller Password", secSts == 0);
+			pwdDialog.open();
+			
+			if (pwdDialog.getReturnCode() == InputDialog.OK)
+			{
+				try
+				{
+					cntrlr.unlock(forTestControllers, pwdDialog.getPwd());
+					
+					try{editorFrame.updateFrame(null, null);}catch(Exception ignore){}
+					
+					if (forTestControllers)
+						MessageDialog.openInformation(shell, title, "Runtime-Cryptography is now " + (cntrlr.getSecurityStatus(true) == 2 ? "ENABLED" : "DISABLED") + " for runtime-decryption by Test-Controllers.");
+					else
+						MessageDialog.openInformation(shell, title, "Editor-Cryptography is now " + (cntrlr.getSecurityStatus(true) == 2 ? "ENABLED" : "DISABLED") + " for this Scapa Console.");
+				}
+				catch (ScapaJapiException ex)
+				{
+					MessageDialog.openError(shell, title, "Controller unlock failed.\n\n" + ex.getMessage());
+				}
+			}
+			else
+				break;
+		}
+	
+		return secSts == 2;
 	}
 }

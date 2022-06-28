@@ -279,13 +279,14 @@ public class ParameterEditor extends ElementEditor
 					
 					if (!((TEMParameter)element).getType().equals(newType))
 					{
+						boolean undoComboSelect = false;
+						
 						try
 						{
 							boolean switchType = false; // Switch type between ENC or TEXT
 							boolean modifyVals = false;
 							boolean encrypt = true;
-							boolean cancelled = false;
-							
+
 							if (newType.equals(XMLHolder.SCAPA_ENC_TYPE))
 							{
 								switchType = true;
@@ -341,13 +342,13 @@ public class ParameterEditor extends ElementEditor
 
 										case 2:	// Cancel
 										default:
-											cancelled = true;
+											undoComboSelect = true;
 											break;
 									}
 								}
 							}
 
-							if (!cancelled)
+							if (!undoComboSelect)
 							{
 								((TEMParameter)element).setType(newType);
 								configureLengthWidgets(true);
@@ -364,6 +365,12 @@ public class ParameterEditor extends ElementEditor
 						}
 						catch (Exception ex)
 						{
+							undoComboSelect = true;
+							MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), Utilities.isBlank(ex.getMessage()) ? "Unexpected " + ex.getClass().getSimpleName() : ex.getMessage());
+						}
+						
+						if (undoComboSelect)
+						{
 							typeCombo.removeSelectionListener(selectionListener);
 							for (int i=0; i<types.length; i++)
 							{
@@ -374,8 +381,6 @@ public class ParameterEditor extends ElementEditor
 								}
 							} 
 							typeCombo.addSelectionListener(selectionListener);
-							
-							MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), Utilities.isBlank(ex.getMessage()) ? "Unexpected " + ex.getClass().getSimpleName() : ex.getMessage());
 						}
 					}
 				}

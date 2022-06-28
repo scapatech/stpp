@@ -10,6 +10,7 @@ import java.net.UnknownHostException;
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapi;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.BaseFormattedLogger;
 import com.scapatech.utils.logger.FileLogger;
@@ -43,7 +44,7 @@ public class STCTestController implements Logger
     {
    		try
 		{
-   			new STCTestController(args[0], args[1], Integer.parseInt(args[2]), args[3], Integer.parseInt(args[4]), Integer.parseInt(args[5]));
+   			new STCTestController(args[0], args[1], Integer.parseInt(args[2]), args[3], Integer.parseInt(args[4]), Integer.parseInt(args[5]), args[6]);
 		}
    		catch (Exception e)
 		{
@@ -51,7 +52,7 @@ public class STCTestController implements Logger
 		}
     }
 
-	public STCTestController(String rootDir, String controllerWorkspace, int controllerPort, String uiHost, int uiPort, int logLevel) throws UnknownHostException, IOException
+	public STCTestController(String rootDir, String controllerWorkspace, int controllerPort, String uiHost, int uiPort, int logLevel, String id) throws UnknownHostException, IOException, ScapaJapiException
     {
     	String methodDesc = getClass().getSimpleName();
     	
@@ -79,7 +80,7 @@ public class STCTestController implements Logger
     	
     	try
 		{
-    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort));
+    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), scapi.shOutIntrnl(SCProtocol.SHINT_CPWD, id));
 		}
     	catch (Exception e)
 		{
@@ -87,7 +88,7 @@ public class STCTestController implements Logger
 		}
     }
     
-	public STCTestController(SCController controller, String uiHost, int uiPort) throws UnknownHostException, IOException
+	public STCTestController(SCController controller, String uiHost, int uiPort) throws UnknownHostException, IOException, ScapaJapiException
     {
     	String methodDesc = getClass().getSimpleName();
     	
@@ -107,7 +108,7 @@ public class STCTestController implements Logger
     	
     	try
 		{
-    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort));
+    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), scapi.shOutIntrnl(SCProtocol.SHINT_CPWD, controller.createTestControllerToken()));
 		}
     	catch (Exception e)
 		{

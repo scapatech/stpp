@@ -16,7 +16,7 @@ public class ChangePwdAction extends ControllersTreeAction
 	{
 		try
 		{
-			return (controller = getParentControllerFromSelection(controllersTree)) != null && controller.getScapaJapiController().getSecurityStatus() > 0;
+			return (controller = getParentControllerFromSelection(controllersTree)) != null && controller.getScapaJapiController().getSecurityStatus(false) > 0;
 		}
 		catch (Throwable t)
 		{

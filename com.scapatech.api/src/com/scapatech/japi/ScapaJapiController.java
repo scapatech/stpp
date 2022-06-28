@@ -1,5 +1,7 @@
 package com.scapatech.japi;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 
 public class ScapaJapiController
 {
@@ -90,6 +92,11 @@ public class ScapaJapiController
 	}
 	private native int jniControllerLog(String msg, int type);
 	
+	public boolean isLocal() throws ScapaJapiException
+	{
+		return jniControllerIsLocal() > 0;
+	}
+	private native int jniControllerIsLocal() throws ScapaJapiException;
 	
 	public String getWorkspace() throws ScapaJapiException 
 	{
@@ -135,12 +142,17 @@ public class ScapaJapiController
 	}
 	private native int jniControllerNeedsUpgrade() throws ScapaJapiException;
 
-
-	public int getSecurityStatus() throws ScapaJapiException
+	public int registerAsTestController(String token) throws ScapaJapiException
 	{
-		return jniControllerGetSecurityStatus();
+		return jniControllerRegTestController(token);
 	}
-	private native int jniControllerGetSecurityStatus() throws ScapaJapiException;
+	private native int jniControllerRegTestController(String token) throws ScapaJapiException;
+
+	public int getSecurityStatus(boolean local) throws ScapaJapiException
+	{
+		return jniControllerGetSecurityStatus(local);
+	}
+	private native int jniControllerGetSecurityStatus(boolean local) throws ScapaJapiException;
 	
 	public int getPwdFileStatus() throws ScapaJapiException
 	{
@@ -154,17 +166,17 @@ public class ScapaJapiController
 	}
 	private native int jniControllerSetPwdFileStatus(String pwd) throws ScapaJapiException;
 
-	public int lock() throws ScapaJapiException
+	public int lock(boolean forTestControllers) throws ScapaJapiException
 	{
-		return jniControllerLock();
+		return jniControllerLock(forTestControllers);
 	}
-	private native int jniControllerLock() throws ScapaJapiException;
+	private native int jniControllerLock(boolean forTestControllers) throws ScapaJapiException;
 	
-	public String unlock(String pwd) throws ScapaJapiException
+	public String unlock(boolean forTestControllers, String pwd) throws ScapaJapiException
 	{
-		return jniControllerUnlock(pwd);
+		return jniControllerUnlock(forTestControllers, pwd);
 	}
-	private native String jniControllerUnlock(String pwd) throws ScapaJapiException;
+	private native String jniControllerUnlock(boolean forTestControllers, String pwd) throws ScapaJapiException;
 
 	public String autoLock() throws ScapaJapiException
 	{
@@ -172,11 +184,11 @@ public class ScapaJapiController
 	}
 	private native String jniControllerAutoLock() throws ScapaJapiException;
 	
-	public String autoUnlock() throws ScapaJapiException
+	public String autoUnlock(String id) throws ScapaJapiException
 	{
-		return jniControllerAutoUnlock();
+		return jniControllerAutoUnlock(id);
 	}
-	private native String jniControllerAutoUnlock() throws ScapaJapiException;
+	private native String jniControllerAutoUnlock(String id) throws ScapaJapiException;
 
 	public String createKey(String desc) throws ScapaJapiException
 	{

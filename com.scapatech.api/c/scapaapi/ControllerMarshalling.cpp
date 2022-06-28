@@ -246,3 +246,52 @@ int JDisconnectController(JNIEnv* env, jobject caller)
 	return rtn;
 }
 
+int IsControllerLocal(ScapaAPIClient *client, int* errId, int* errMsgLen, int controllerId, unsigned int* isLocal)
+{
+	int rtn = FAILURE;
+	int controllerIndex;
+	char *myMethodDesc = NULL;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, CONTROLLER, controllerId, SC__IS_LOCAL, "");
+
+	if ((rtn = GetControllerIndexById(client, TRUE, errId, errMsgLen, myMethodDesc, controllerId, &controllerIndex)) == SUCCESS)
+	{
+		//*isLocal = controllers[controllerIndex].channel.impl.sock.islocal;
+
+		*isLocal = isLocalHost(client, myMethodDesc, controllers[controllerIndex].channel.impl.sock.host);
+
+		logger->Log(client, LOG_INFO, 0, 0, errId, errMsgLen, myMethodDesc, "%s - %s:[%s%d] - Host:[%s] - IsLocal:[%s]", SUCCESS_DESC, CONTROLLER_DESC, SCAPA_CONTROLLER_PREFIX, controllerId, controllers[controllerIndex].channel.impl.sock.host, *isLocal ? "true" : "false");
+	}
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return rtn;
+}
+
+jint JIsControllerLocal(JNIEnv* env, jobject caller)
+{
+	int rtn = FAILURE;
+	int errId = 0;
+	int errMsgLen = 0;
+	int controllerId = 0;
+	char *myMethodDesc = NULL;
+	unsigned int isLocal = 0;
+	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, CONTROLLER, controllerId, SC__IS_LOCAL, "");
+
+	if ((rtn = GetID(&errId, &errMsgLen, myMethodDesc, env, caller, &controllerId)) == SUCCESS)
+	{
+		freeMethod = constructMethodDesc(&myMethodDesc, NULL, CONTROLLER, controllerId, SC__IS_LOCAL, "");
+
+		rtn = IsControllerLocal(NULL, &errId, &errMsgLen, controllerId, &isLocal);
+	}
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
+
+	if (freeMethod)
+		free(myMethodDesc);
+
+	return (jint)isLocal;
+}
+
+
+

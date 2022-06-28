@@ -1,11 +1,9 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.editors;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
-import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ModifyEvent;
@@ -35,7 +33,6 @@ import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.GrabbingTitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
-import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.ui.widgets.dialogs.YesNoCancel;
 import com.scapatech.utils.Utilities;
 
@@ -152,7 +149,7 @@ public class UsecaseEditor extends ElementEditor
 			if (cntrlr != null)
 				try
 				{
-					if (cntrlr.getSecurityStatus() == 2)
+					if (cntrlr.getSecurityStatus(false) == 2)
 					{
 						String desc = cntrlr.getKeyDescription(key);
 						
@@ -232,34 +229,7 @@ public class UsecaseEditor extends ElementEditor
 				{
 					try
 					{
-						int secSts;
-						boolean controllerUnlocked = false;
-						
-						while (!(controllerUnlocked = (secSts = cntrlr.getSecurityStatus()) == 2))
-						{
-							String info = "Unlock Controller - " + cntrlr.getHost() + ":" + cntrlr.getPort() + (secSts == 0 ? "\n\n" + TestEditorPlugin.getString("SECSTS_INIT_DESC") : "");
-							
-							PwdDialog pwdDialog = new PwdDialog(getShell(), "Unlock Controller", info, "Controller Password", secSts == 0);
-							pwdDialog.open();
-							
-							if (pwdDialog.getReturnCode() == InputDialog.OK)
-							{
-								try
-								{
-									cntrlr.unlock(pwdDialog.getPwd());
-									
-									try{((IEditorFrame)section).updateFrame(null, null);}catch(Exception ignore){}
-								}
-								catch (ScapaJapiException ex)
-								{
-									MessageDialog.openError(getShell(), "Controller Unlock Failed", ex.getMessage());
-								}
-							}
-							else
-								break;
-						}
-
-						if (controllerUnlocked)
+						if (TestEditorPlugin.unlockController(getShell(), (IEditorFrame)section, section.getController(), false))
 						{
 							String oldKey = ((TEMTestComponent)element).getEncryptor();
 							

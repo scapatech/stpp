@@ -30,6 +30,7 @@ import com.scapatech.utils.document.DocumentHelperException;
 
 public class STCTest extends ScapaTest
 {
+	String id;
 	public static final String MAIN_COMPONENT_NAME = "Main";
 	String stppdbFile;
 	
@@ -41,14 +42,16 @@ public class STCTest extends ScapaTest
     long preconfiguredRunGuid;
     long parentRunGuid;
 	
-    public STCTest(ITestHarness harness) 
+    public STCTest(ITestHarness harness, String id) 
 	{ 
     	super(harness);
+    	
+    	this.id = id;
 	} 
 	
-    public STCTest(ITestHarness harness, String file) throws ProjectConfigurationException 
+    public STCTest(ITestHarness harness, String file, String id) throws ProjectConfigurationException 
     { 
-		this(harness);
+		this(harness, id);
 		
         setFile(file); 
     } 
@@ -327,6 +330,11 @@ public class STCTest extends ScapaTest
         
         eventCoordinator.setRunning(true);
     } 
+    
+    public String getId()
+    {
+    	return id;
+    }
 
     public STCEventCoordinator getEventCoordinator()
     {

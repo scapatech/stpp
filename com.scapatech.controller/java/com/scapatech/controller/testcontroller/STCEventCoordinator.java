@@ -39,11 +39,11 @@ public class STCEventCoordinator extends EventCoordinator
 
 	int clientConnectionCount;
 	
-    public STCEventCoordinator(STCTestController controller, Socket clientSocket)
+    public STCEventCoordinator(STCTestController controller, Socket clientSocket, String id)
     {
     	this.stcTestController = controller;
     	
-		test = new STCTest(new TestHarnessFull(getLogger()));
+		test = new STCTest(new TestHarnessFull(getLogger()), id);
 		test.setEventCoordinator(this);
     	
 		try
@@ -202,7 +202,7 @@ public class STCEventCoordinator extends EventCoordinator
     	{
 			try
 			{
-				test = new STCTest(new TestHarnessFull(getLogger()), file.getPath());
+				test = new STCTest(new TestHarnessFull(getLogger()), file.getPath(), null);
 	    		test.setEventCoordinator(STCEventCoordinator.this);
 	    		
 	    		newTest = true;

@@ -77,11 +77,14 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int ControllerIsLocal(int id, unsigned int* isLocal, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerNeedsUpgrade(int id, int* needsUpgrade, int* errId, int* errMsgLen);
+
 	__declspec(dllimport) int ControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerSynchExecCommand(int id, char* cmd, char* workingDir, int exitCodeValidator, int* exitCode, char* output, unsigned int* capacity, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerGetSecurityStatus(int id, int* securityStatus, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerGetSecurityStatus(int id, int local, int* securityStatus, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerGetSecurityStatus(int id, int local, int* securityStatus, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerChangePwd(int id, char* pwd, char* newPwd, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerChangePwd(int id, char* pwd, char* newPwd, int* errId, int* errMsgLen);
@@ -92,17 +95,17 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerSetPwdFileStatus(int id, char* pwd, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerLock(int id, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerLock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerLock(int id, int local, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerLock(int id, int local, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerUnlock(int id, char* pwd, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerUnlock(int id, int local, char* pwd, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerUnlock(int id, int local, char* pwd, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerAutoLock(int id, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerAutoLock(int id, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerAutoUnlock(int id, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerAutoUnlock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);

@@ -7,7 +7,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.text.SimpleDateFormat;
@@ -42,7 +41,7 @@ public class SCConnection implements Runnable
 	public DataOutputStream out = null;
 	
 	Logger connectionLogger = null;
-	
+
 	public SCConnection(SCController controller, Socket socket)
 	{
 		this.controller = controller;
@@ -178,12 +177,17 @@ public class SCConnection implements Runnable
 	        				SCController.returnString(out, getTestControllerPorts(methodDesc));
 	        				break;
 	        				
+	        			case SCProtocol.SC__REG_TESTCONTROLLER:
+	        				controller.registerTestController(this, controller.shProtocol(SCController.receiveString(in), false));
+	        				SCController.writeSuccess(out);
+	        				break;
+	        				
 	        			case SCProtocol.SC__GET_SECURITY_STATUS:
-	        				SCController.returnInt(out, controller.getSecurityStatus(socket.getInetAddress()));
+	        				SCController.returnInt(out, controller.getSecurityStatus(in.readInt() > 0 ? null : this));
 	        				break;
 	        				
 	        			case SCProtocol.SC__CHANGE_PWD:
-	        				controller.changePwd(InetAddress.getByName("127.0.0.1"), controller.shProtocol(SCController.receiveString(in), false), controller.shProtocol(SCController.receiveString(in), false));
+	        				controller.changePwd(this, controller.shProtocol(SCController.receiveString(in), false), controller.shProtocol(SCController.receiveString(in), false));
 	        				SCController.writeSuccess(out);
 	        				break;
 
@@ -197,65 +201,71 @@ public class SCConnection implements Runnable
 	        				break;
 
 	        			case SCProtocol.SC__UNLOCK:
-	        				controller.unlock(socket.getInetAddress(), controller.shProtocol(SCController.receiveString(in), false));
+	        				if (in.readInt() > 0)
+	        					controller.unlockForTestControllers(controller.shProtocol(SCController.receiveString(in), false));
+	        				else
+	        					controller.unlock(this, controller.shProtocol(SCController.receiveString(in), false));
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				
 	        			case SCProtocol.SC__LOCK:
-	        				controller.lock(socket.getInetAddress(), false);
+	        				if (in.readInt() > 0)
+	        					controller.lockForTestControllers();
+	        				else
+	        					controller.lock(this);
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__AUTO_UNLOCK:
-	        				controller.unlock(InetAddress.getByName("127.0.0.1"), null);
+	        				controller.autoUnlock(this);
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__AUTO_LOCK:
-	        				controller.lock(InetAddress.getByName("127.0.0.1"), true);
+	        				controller.autoLock(this);
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				
 	        			case SCProtocol.SC__CREATE_KEY:
-	        				SCController.returnString(out, controller.createKey(socket.getInetAddress(), SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.createKey(this, SCController.receiveString(in)));
 	        				break;
 	        				
 	        			case SCProtocol.SC__GET_KEYS:
-	        				SCController.returnString(out, controller.getKeys(socket.getInetAddress()));
+	        				SCController.returnString(out, controller.getKeys(this));
 	        				break;
 
 	        			case SCProtocol.SC__GET_KEY_VALUE:
-	        				SCController.returnString(out, controller.shProtocol(controller.getKeyValue(socket.getInetAddress(), SCController.receiveString(in)), true));
+	        				SCController.returnString(out, controller.shProtocol(controller.getKeyValue(this, SCController.receiveString(in)), true));
 	        				break;
 
 	        			case SCProtocol.SC__SET_KEY_DESCRIPTION:
-	        				controller.setKeyDescription(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in));
+	        				controller.setKeyDescription(this, SCController.receiveString(in), SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
 
 	        			case SCProtocol.SC__GET_KEY_DESCRIPTION:
-	        				SCController.returnString(out, controller.getKeyDescription(socket.getInetAddress(), SCController.receiveString(in)));
+	        				SCController.returnString(out, controller.getKeyDescription(this, SCController.receiveString(in)));
 	        				break;
 
 	        			case SCProtocol.SC__DELETE_KEY:
-	        				controller.deleteKey(socket.getInetAddress(), SCController.receiveString(in));
+	        				controller.deleteKey(this, SCController.receiveString(in));
 	        				SCController.writeSuccess(out);
 	        				break;
 	        				
 	        			case SCProtocol.SC__EXPORT_KEY:
-	        				SCController.returnString(out, controller.exportKey(socket.getInetAddress(), SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false)));
+	        				SCController.returnString(out, controller.exportKey(this, SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false)));
 	        				break;
 
 	        			case SCProtocol.SC__IMPORT_KEY:
-	        				SCController.returnString(out, controller.importKey(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false)));
+	        				SCController.returnString(out, controller.importKey(this, SCController.receiveString(in), SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false)));
 	        				break;
 
 	        			case SCProtocol.SC__ENCRYPT:
-	        				SCController.returnString(out, controller.crypt(socket.getInetAddress(), SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false), true));
+	        				SCController.returnString(out, controller.crypt(this, SCController.receiveString(in), controller.shProtocol(SCController.receiveString(in), false), true));
 	        				break;
 
 	        			case SCProtocol.SC__DECRYPT:
-	        				SCController.returnString(out, controller.shProtocol(controller.crypt(socket.getInetAddress(), SCController.receiveString(in), SCController.receiveString(in), false), true));
+	        				SCController.returnString(out, controller.shProtocol(controller.crypt(this, SCController.receiveString(in), SCController.receiveString(in), false), true));
 	        				break;
 	        				
 	        			case SCProtocol.SC__GET_CONNECTORS:
@@ -330,7 +340,7 @@ public class SCConnection implements Runnable
 		try{if(out!=null)out.close();}catch(Throwable ignore){}
 		try{if(socket!=null)socket.close();}catch(Throwable ignore){}
 		
-		controller.resultsDatabases.deregisterControllerConnection(methodDesc, this);
+		controller.connectionFinished(methodDesc, this);
 		
 		getLogger().log(null, "Completed");
 	}
@@ -376,7 +386,8 @@ public class SCConnection implements Runnable
 																		String.valueOf(controller.getPort()),
 																		clientHostName,
 																		String.valueOf(clientPort),
-																		String.valueOf(getLogger().getLogLevel())});
+																		String.valueOf(getLogger().getLogLevel()),
+																		controller.createTestControllerToken()});
 					
 					if (getLogger().getLogLevel() >= Logger.DEBUG)
 						getLogger().debug(methodDesc, "TestController-Launch-Command:[" + sp.getArgsString() + "]");

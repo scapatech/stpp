@@ -156,14 +156,14 @@ public class STCModality extends Modality
 		
 		try
 		{
-			int secsts = cntrlr.getSecurityStatus();
+			int secsts = cntrlr.getSecurityStatus(true);
 			
 			if (secsts > 0)
 			{
 				if (secsts == 1)
 					if (cntrlr.getPwdFileStatus() > 0)
 					{
-						cntrlr.autoUnlock();
+						cntrlr.autoUnlock(getControllerTest().getId());
 						autoUnlocked = true;
 					}
 					else
@@ -230,7 +230,8 @@ public class STCModality extends Modality
 		            				{
 		            					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
 		            					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
-		            					autoUnlocked = autoUnlock(cntrlr);
+		            					cntrlr.registerAsTestController(getControllerTest().getId());
+		            					//autoUnlocked = autoUnlock(cntrlr);
 		            				}
 
 			    					for (int j=0; j<vs.size(); j++)
@@ -472,7 +473,8 @@ public class STCModality extends Modality
 	        	        				{
 	        	        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
 	        	        					cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
-	        	        					autoUnlocked = autoUnlock(cntrlr);
+	        	        					//autoUnlocked = autoUnlock(cntrlr);
+	        	        					cntrlr.registerAsTestController(getControllerTest().getId());
 	        	        				}
 	        	        				
 	        	        				for (int k=1; k<datas.size(); k++)

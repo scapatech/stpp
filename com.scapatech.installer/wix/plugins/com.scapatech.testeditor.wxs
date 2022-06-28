@@ -376,8 +376,14 @@
             <Component Id="CMP_TESTEDITOR_LOCK_CLOSED_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="FE77D310-CC04-453F-AA24-01C4BC764F0B">
                 <File Id="FILE_TESTEDITOR_LOCK_CLOSED_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_closed.png" />
             </Component>
+            <Component Id="CMP_TESTEDITOR_LOCK_CLOSED_RT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="9D3478C1-C6BA-46E0-86B6-76174A54EC7D">
+                <File Id="FILE_TESTEDITOR_LOCK_CLOSED_RT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_closed_rt.png" />
+            </Component>
             <Component Id="CMP_TESTEDITOR_LOCK_OPEN_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="F3A142C6-7BE3-43C2-9660-A1774145703D">
                 <File Id="FILE_TESTEDITOR_LOCK_OPEN_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_open.png" />
+            </Component>
+            <Component Id="CMP_TESTEDITOR_LOCK_OPEN_RT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="E306FA84-B5B3-4ACF-A361-A52EF805C189">
+                <File Id="FILE_TESTEDITOR_LOCK_OPEN_RT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\lock_open_rt.png" />
             </Component>
             <Component Id="cmpDED35A82CF13999E9A3E56EB291A5000" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="49BBD98C-530D-4088-BD4D-387C63113087">
                 <File Id="fil1FF69D6AA36603FF6BECD0F78C470629" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\logo_blue.gif" />
