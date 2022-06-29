@@ -184,11 +184,11 @@ public class ScapaJapiController
 	}
 	private native String jniControllerAutoLock() throws ScapaJapiException;
 	
-	public String autoUnlock(String id) throws ScapaJapiException
+	public String autoUnlock() throws ScapaJapiException
 	{
-		return jniControllerAutoUnlock(id);
+		return jniControllerAutoUnlock();
 	}
-	private native String jniControllerAutoUnlock(String id) throws ScapaJapiException;
+	private native String jniControllerAutoUnlock() throws ScapaJapiException;
 
 	public String createKey(String desc) throws ScapaJapiException
 	{

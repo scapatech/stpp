@@ -683,9 +683,9 @@ public class TestEditorPlugin extends AbstractUIPlugin
 					try{editorFrame.updateFrame(null, null);}catch(Exception ignore){}
 					
 					if (forTestControllers)
-						MessageDialog.openInformation(shell, title, "Runtime-Cryptography is now " + (cntrlr.getSecurityStatus(true) == 2 ? "ENABLED" : "DISABLED") + " for runtime-decryption by Test-Controllers.");
+						MessageDialog.openInformation(shell, title, "Runtime-Cryptography is now " + (cntrlr.getSecurityStatus(forTestControllers) == 2 ? "ENABLED" : "DISABLED") + " for runtime-decryption by Test-Controllers.");
 					else
-						MessageDialog.openInformation(shell, title, "Editor-Cryptography is now " + (cntrlr.getSecurityStatus(true) == 2 ? "ENABLED" : "DISABLED") + " for this Scapa Console.");
+						MessageDialog.openInformation(shell, title, "Editor-Cryptography is now " + (cntrlr.getSecurityStatus(forTestControllers) == 2 ? "ENABLED" : "DISABLED") + " for this Scapa Console.");
 				}
 				catch (ScapaJapiException ex)
 				{

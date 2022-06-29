@@ -14,7 +14,6 @@ import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCWorkspace;
 import com.scapatech.controller.dataservice.stppdb.SnapshotSTPPDB;
 import com.scapatech.controller.dataservice.stppdb.TestControllerSTPPDB;
-import com.scapatech.controller.projects.SCProjectsHelper;
 import com.scapatech.controller.scapa5model.Scapa5Test;
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
@@ -30,8 +29,9 @@ import com.scapatech.utils.document.DocumentHelperException;
 
 public class STCTest extends ScapaTest
 {
-	String id;
 	public static final String MAIN_COMPONENT_NAME = "Main";
+
+	String id;
 	String stppdbFile;
 	
 	// These properties allow the test to know about it's identity within the STPP Project

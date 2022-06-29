@@ -10,11 +10,10 @@ typedef struct
 	PBYTE keyObj;
 } ShKey;
 
-static const BYTE iv[] = { 0x8B, 0x06, 0x2A, 0x33, 0xDD, 0xE5, 0x81, 0x64, 0x3E, 0xA6, 0x1A, 0x1B, 0x7D, 0x77, 0x28, 0xEB };
-
-static const short sqrl[] = {0x04, 0x18, 0x3A, 0x50, 0x78, 0x93, 0xB2, 0xEF};
-
-static const BYTE mb[] = {	0x4A, 0x32, 0x30, 0x36, 0x63, 0x41, 0x59, 0x37, 0x69, 0x4C, 0x53, 0x50, 0x31, 0x4E, 0x57, 0x7A, 0x32, 0x64, 0x56, 0x45, 0x65, 0x67, 0x3D, 0x3D, 0x77, 0x4A, 0x37, 0x4C, 0x41, 0x74, 0x62, 0x30, 0x38, 0x2F, 0x42, 0x79, 0x63, 0x41, 0x76, 0x45, 0x33, 0x75, 0x76, 0x78, 0x76, 0x77, 0x3D, 0x3D, 0x59, 0x77, 0x55, 0x2B, 0x70, 0x51, 0x31, 0x53, 0x31, 0x37, 0x57, 0x50, 0x41, 0x62, 0x66, 0x57, 0x59, 0x75, 0x63, 0x6E, 0x61, 0x41, 0x3D, 0x3D, 0x58, 0x72, 0x44, 0x41, 0x62, 0x59, 0x2B, 0x52, 0x71, 0x59, 0x77, 0x78, 0x57, 0x50, 0x72, 0x41, 0x73, 0x6B, 0x38, 0x51, 0x33, 0x41, 0x3D, 0x3D, 0x2B, 0x31, 0x59, 0x41, 0x65, 0x71, 0x63, 0x4A, 0x54, 0x6C, 0x66, 0x2F, 0x7A, 0x73, 0x71, 0x58, 0x31, 0x55, 0x77, 0x63, 0x6D, 0x77, 0x3D, 0x3D, 0x68, 0x66, 0x2F, 0x71, 0x6E, 0x44, 0x4C, 0x6A, 0x47, 0x4F, 0x53, 0x4E, 0x51, 0x79, 0x33, 0x6C, 0x6B, 0x63, 0x4C, 0x6D, 0x5A, 0x67, 0x3D, 0x3D };
+static const BYTE	iv[]	= {	0x8B, 0x06, 0x2A, 0x33, 0xDD, 0xE5, 0x81, 0x64, 0x3E, 0xA6, 0x1A, 0x1B, 0x7D, 0x77, 0x28, 0xEB };
+static const short	sqrl[]	= {	0x04, 0x18, 0x3A, 0x50, 0x78, 0x93, 0xB2, 0xEF	};
+static const BYTE	mb[]	= {	0x4A, 0x32, 0x30, 0x36, 0x63, 0x41, 0x59, 0x37, 0x69, 0x4C, 0x53, 0x50, 0x31, 0x4E, 0x57, 0x7A, 0x32, 0x64, 0x56, 0x45, 0x65, 0x67, 0x3D, 0x3D, 0x77, 0x4A, 0x37, 0x4C, 0x41, 0x74, 0x62, 0x30, 0x38, 0x2F, 0x42, 0x79, 0x63, 0x41, 0x76, 0x45, 0x33, 0x75, 0x76, 0x78, 0x76, 0x77, 0x3D, 0x3D, 0x59, 0x77, 0x55, 0x2B, 0x70, 0x51, 0x31, 0x53, 0x31, 0x37, 0x57, 0x50, 0x41, 0x62, 0x66, 0x57, 0x59, 0x75, 0x63, 0x6E, 0x61, 0x41, 0x3D, 0x3D, 0x58, 0x72, 0x44, 0x41, 0x62, 0x59, 0x2B, 0x52, 0x71, 0x59, 0x77, 0x78, 0x57, 0x50, 0x72, 0x41, 0x73, 0x6B, 0x38, 0x51, 0x33, 0x41, 0x3D, 0x3D, 0x2B, 0x31, 0x59, 0x41, 0x65, 0x71, 0x63, 0x4A, 0x54, 0x6C, 0x66, 0x2F, 0x7A, 0x73, 0x71, 0x58, 0x31, 0x55, 0x77, 0x63, 0x6D, 0x77, 0x3D, 0x3D, 0x68, 0x66, 0x2F, 0x71, 0x6E, 0x44, 0x4C, 0x6A, 0x47, 0x4F, 0x53, 0x4E, 0x51, 0x79, 0x33, 0x6C, 0x6B, 0x63, 0x4C, 0x6D, 0x5A, 0x67, 0x3D, 0x3D, 0x44, 0x72, 0x56, 0x4E, 0x2F, 0x46, 0x62, 0x69, 0x62, 0x5A, 0x6C, 0x57, 0x2F, 0x73, 0x54, 0x57, 0x47, 0x65, 0x50, 0x6D, 0x38, 0x41, 0x3D, 0x3D };
+static const short	ma[]	= {	4,9,7,1,12,8,5,1,13,4,11,14,8,6,3,9,5,12,2,7,9,12,5,1,12,3,8,9,4,10,7,8,1,5,2,9,4,1,11,3,8,2	};
 
 using namespace std::chrono;
 
@@ -26,8 +25,7 @@ DWORD AesHashLen = 0;
 
 ShKey* cachedKeys = NULL;
 int cachedKeysCount = 0;
-
-int iks[] = { -1,-1,-1,-1,-1,-1 };
+int iks[] = { -1,-1,-1,-1,-1,-1,-1};
 
 int shIni(char* methodDesc, int* errId, int* errMsgLen)
 {
@@ -69,6 +67,7 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 								{
 									BCryptCloseAlgorithmProvider(hHashAlg, 0);
 									hHashAlg = NULL;
+									AesHashLen = 0;
 								}
 							}
 							else
@@ -90,6 +89,8 @@ int shIni(char* methodDesc, int* errId, int* errMsgLen)
 			{
 				BCryptCloseAlgorithmProvider(hAesAlg, 0);
 				hAesAlg = NULL;
+				AesObjectSize = 0;
+				AesBlockLen = 0;
 			}
 		}
 		else
@@ -585,12 +586,12 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShIn(J
 	{
 		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jPl, &pl)) == SUCCESS)
 		{
-			unsigned int plSz = strlen(pl) + 1;
+			unsigned int len = strlen(pl);
 
-			if (plSz > 1)
+			if (len > 0)
 			{
-				unsigned int sz = shCap(plSz - 1);
-				char* en = en = (char*)malloc(sz);
+				unsigned int sz = shCap(len);
+				char* en = (char*)malloc(sz);
 				int i = 0;
 
 				while ((rtn = shIn(myMethodDesc, (int)jKey, pl, en, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
@@ -886,8 +887,8 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 	
 	if (type < 0)
 		type = 0;
-	else if (type > SHINT_TRAN)
-		type = SHINT_TRAN;
+	else if (type > SHINT_TCID)
+		type = SHINT_TCID;
 
 	*ik = iks[type];
 	gik = &(iks[type]);
@@ -914,7 +915,7 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 				sec[i] = 0;
 			}
 
-			if (rtn = shIntrnlIk(methodDesc, env, 0, &tk, errId, errMsgLen) == SUCCESS)
+			if ((rtn = shIntrnlIk(methodDesc, env, 0, &tk, errId, errMsgLen)) == SUCCESS)
 				rtn = shOut(methodDesc, tk, tmp, sec, &sz, errId, errMsgLen);
 		}
 
@@ -947,13 +948,27 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 	return rtn;
 }
 
+void shMIntrnl(short id, char *s)
+{
+	char c;
+	short i1, i2;
+
+	for (int i = 0; i < 6; i++)
+	{
+		c = s[i1 = ma[i + (id * 6)]];
+		s[i1] = s[i2 = ma[++i + (id * 6)]];
+		s[i2] = c;
+	}
+}
+
 int shInIntrnl(char* methodDesc, short id, char* pl, char* en, unsigned int* enCap, int* errId, int* errMsgLen)
 {
 	int rtn = FAILURE;
 	int ik = -1;
 	
 	if ((rtn = shIntrnlIk(methodDesc, NULL, id, &ik, errId, errMsgLen)) == SUCCESS)
-		rtn = shIn(methodDesc, ik, pl, en, enCap, errId, errMsgLen);
+		if ((rtn = shIn(methodDesc, ik, pl, en, enCap, errId, errMsgLen)) == SUCCESS)
+			shMIntrnl(id, en);
 	
 	return rtn;
 }
@@ -972,18 +987,46 @@ extern "C" __declspec(dllexport) int __cdecl ShInIntrnl(short id, char* pl, char
 	return rtn;
 }
 
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShInIntrnl(JNIEnv* env, jobject caller, jshort jId, jstring jPl)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShInIntrnl(JNIEnv* env, jobject caller, jint jId, jstring jPl)
 {
 	int rtn = FAILURE;
 	int errId = 0;
 	int errMsgLen = 0;
-	int ik = -1;
+	char* pl = NULL;
 	jstring jEn = NULL;
-	char* myMethodDesc = NULL;
+	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHIN_INTRNL, "");
-	
-	if ((rtn = shIntrnlIk(myMethodDesc, env, (short)jId, &ik, &errId, &errMsgLen)) == SUCCESS)
-		jEn = Java_com_scapatech_japi_ScapaJapi_jniShIn(env, caller, (jint)ik, jPl);
+
+	if (hAesAlg != NULL && AesBlockLen > 0)
+	{
+		if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jPl, &pl)) == SUCCESS)
+		{
+			unsigned int len = strlen(pl);
+
+			if (len > 0)
+			{
+				unsigned int sz = shCap(len);
+				char* en = en = (char*)malloc(sz);
+				int i = 0;
+
+				while ((rtn = shInIntrnl(myMethodDesc, (int)jId, pl, en, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
+					en = (char*)realloc(en, sz);
+
+				if (rtn == SUCCESS)
+					rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, en, &jEn);
+
+				free(en);
+			}
+			else
+				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, "", &jEn);
+
+			free(pl);
+		}
+	}
+	else
+		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, &errId, &errMsgLen, myMethodDesc, "Security Platform is not initialised");
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -997,7 +1040,10 @@ int shOutIntrnl(char* methodDesc, short id, char* en, char* pl, unsigned int* pl
 	int ik = -1;
 
 	if ((rtn = shIntrnlIk(methodDesc, NULL, id, &ik, errId, errMsgLen)) == SUCCESS)
+	{
+		shMIntrnl(id, en);
 		rtn = shOut(methodDesc, ik, en, pl, plCap, errId, errMsgLen);
+	}
 
 	return rtn;
 }
@@ -1016,19 +1062,40 @@ extern "C" __declspec(dllexport) int __cdecl ShOutIntrnl(short id, char* en, cha
 	return rtn;
 }
 
-extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOutIntrnl(JNIEnv* env, jobject caller, jshort jId, jstring jEn)
+extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOutIntrnl(JNIEnv* env, jobject caller, jint jId, jstring jEn)
 {
 	int rtn = FAILURE;
 	int errId = 0;
 	int errMsgLen = 0;
 	char* en = NULL;
 	jstring jPl = NULL;
-	int ik = -1;
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, NULL, 0, 0, SCAPAAPI__SHOUT_INTRNL, "");
 
-	if ((rtn = shIntrnlIk(myMethodDesc, env, (short)jId, &ik, &errId, &errMsgLen)) == SUCCESS)
-		jPl = Java_com_scapatech_japi_ScapaJapi_jniShOut(env, caller, (jint)ik, jEn);
+	if ((rtn = Java2NativeString(&errId, &errMsgLen, myMethodDesc, env, jEn, &en)) == SUCCESS)
+	{
+		unsigned int sz = strlen(en) + 1;	// Buffer-size for output-string should always be less than length of input-string
+
+		if (sz > 1)
+		{
+			int i = 0;
+			char* pl = (char*)malloc(sz);
+
+			while ((rtn = shOutIntrnl(myMethodDesc, (int)jId, en, pl, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
+				pl = (char*)realloc(pl, sz);
+
+			if (rtn == SUCCESS)
+				rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, pl, &jPl);
+
+			free(pl);
+		}
+		else
+			rtn = Native2JavaString(&errId, &errMsgLen, myMethodDesc, env, "", &jPl);
+
+		free(en);
+	}
+
+	ThrowException(myMethodDesc, env, rtn, errId, errMsgLen);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -1036,6 +1103,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShOutI
 	return jPl;
 }
 
+// Encrypts a string and prints/logs the resulting cipher-text as a comma-separated list of Hex bytes
 void shIntrnl(char* methodDesc, int ik, char* plain, int* errId, int* errMsgLen)
 {
 	unsigned int sz = 128;

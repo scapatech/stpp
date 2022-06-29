@@ -254,17 +254,17 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jn
 }
 
 // ControllerAutoUnlock
-extern "C" __declspec(dllexport) int __cdecl ControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __cdecl ControllerAutoUnlock(int id, int* errId, int* errMsgLen)
 {
-	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__AUTO_UNLOCK, "Z", SECRET_DESC, token);
+	return VoidTransaction(NULL, errId, errMsgLen, NULL, CONTROLLER, id, SC__AUTO_UNLOCK, "");
 }
-extern "C" __declspec(dllexport) int __stdcall StdControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen)
+extern "C" __declspec(dllexport) int __stdcall StdControllerAutoUnlock(int id, int* errId, int* errMsgLen)
 {
-	return ControllerAutoUnlock(id, token, errId, errMsgLen);
+	return ControllerAutoUnlock(id, errId, errMsgLen);
 }
-extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerAutoUnlock(JNIEnv* env, jobject caller, jstring jToken)
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiController_jniControllerAutoUnlock(JNIEnv* env, jobject caller)
 {
-	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__AUTO_UNLOCK, "Z", SECRET_DESC, jToken);
+	return JVoidTransaction(env, caller, NULL, CONTROLLER, SC__AUTO_UNLOCK, "");
 }
 
 // ControllerAutoLock

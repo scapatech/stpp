@@ -40,6 +40,8 @@ public class SCConnection implements Runnable
 	public DataInputStream in = null;
 	public DataOutputStream out = null;
 	
+	public boolean isTestController = false;
+	
 	Logger connectionLogger = null;
 
 	public SCConnection(SCController controller, Socket socket)

@@ -881,32 +881,21 @@ public class SCController implements Runnable
 
 	public void registerTestController(SCConnection conn, String id) throws SCException
 	{
-		boolean done = false;
-		
 		try
 		{
 			Long key = new Long(id);
 			
-			if (launchedTestControllers.contains(key))
-			{
-				if (!unlckdConns.contains(conn))
-					unlckdConns.add(conn);
-				
+			if (conn.isTestController = launchedTestControllers.contains(key))
 				launchedTestControllers.remove(key);
-				
-				done = true;
-			}
 		}
 		catch (Exception e){}
 		
-		if (!done)
+		if (!conn.isTestController)
 			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to register connection as TestController - Invalid token.");
 	}
 	
 	public synchronized int getSecurityStatus(SCConnection conn) throws SCException
 	{
-		//return enccon != null && unlckdClnts.contains(client) ? SECURITY_STATUS_UNLOCKED : (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists() ? SECURITY_STATUS_LOCKED : SECURITY_STATUS_NONE);
-		
 		int secsts = SECURITY_STATUS_NONE;
 		
 		if (new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).exists())
@@ -963,35 +952,44 @@ public class SCController implements Runnable
 	{
 		String failTitle = "Failed to Auto-Unlock Controller";
 		
-		File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
-		
-		if (autoUnlocked)
-			try{wait();}catch(InterruptedException ignore){}
-		
-		if (pf.exists())
+		if (enccon == null || !unlckdConns.contains(conn))	// Check its not already unlocked (should never happen, but...).
 		{
-			try
+			if (conn.isTestController)
 			{
-				String k = getScapi().shOutIntrnl(SCProtocol.SHINT_CPWF, Utilities.fileToString(pf));
-				
-				enccon(k, failTitle);
-				
-				if (!unlckdConns.contains(conn))
+				if (enccon == null)
+				{
+					File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
+					
+					if (pf.exists())
+					{
+						if (autoUnlocked)
+							try{wait();}catch(InterruptedException ignore){}
+
+						try
+						{
+							enccon(getScapi().shOutIntrnl(SCProtocol.SHINT_CPWF, Utilities.fileToString(pf)), failTitle);
+							
+							autoUnlocked = true;
+						}
+						catch(ScapaJapiException e)
+						{
+							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to decrypt Persisted-Password.", e);
+						}
+						catch(IOException e)
+						{
+							throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to read Persisted-Password.", e);
+						}
+					}
+					else
+						throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Runtime-Cryptography is not enabled and password is not persisted.");
+				}
+
+				if (enccon !=null && !unlckdConns.contains(conn))
 					unlckdConns.add(conn);
-				
-				autoUnlocked = true;
 			}
-			catch(ScapaJapiException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to extract password from password file.", e);
-			}
-			catch(IOException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to read password from password file.", e);
-			}
+			else
+				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Connection is not registered as a TestControlLer.");
 		}
-		else
-			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - No password file found.");
 	}
 	
 	public synchronized void autoLock(SCConnection conn) throws SCException
@@ -1003,8 +1001,11 @@ public class SCController implements Runnable
 			
 		encconcls(failTitle);
 		
-		autoUnlocked = false;
-		notify();
+		if (autoUnlocked)
+		{
+			autoUnlocked = false;
+			notify();
+		}
 	}
 
 	public synchronized void unlockForTestControllers(String k) throws SCException
@@ -1048,11 +1049,11 @@ public class SCController implements Runnable
 					}
 					catch (SQLException e)
 					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Probable incorrect password - Controller remains locked for all hosts.", e);
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Probable incorrect password - Controller remains locked.", e);
 					}
 					catch (Exception e)
 					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Connection to security database failed - Controller remains locked for all hosts.", e);
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Connection to security database failed - Controller remains locked.", e);
 					}
 						
 					try
@@ -1066,7 +1067,7 @@ public class SCController implements Runnable
 						try{if (statement != null) statement.close();}catch(Exception ignore){}
 						try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
 						
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked for all hosts.", e);
+						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked.", e);
 					}
 				}
 				else
@@ -1079,14 +1080,14 @@ public class SCController implements Runnable
 			}
 			catch (ClassNotFoundException e)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked for all hosts.", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked.", e);
 			}
 			catch (SQLException e)
 			{
 				if (f.exists())
-					throw new SCException(SCProtocol.DATA_ERR, failTitle + " - Connection to security database failed (Probable incorrect password) - Controller remains locked for host.", e);
+					throw new SCException(SCProtocol.DATA_ERR, failTitle + " - Connection to security database failed (Probable incorrect password) - Controller remains locked.", e);
 				else
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked for all hosts.", e);
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked.", e);
 			}
 		}
 		else
@@ -1104,7 +1105,7 @@ public class SCController implements Runnable
 			}
 			catch (SQLException e)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to terminate connection to security database - Controller remains unlocked for host.", e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Failed to terminate connection to security database.", e);
 			}
 		}
 	}
@@ -1488,7 +1489,7 @@ public class SCController implements Runnable
 		
 		launchedTestControllers.add(new Long(id));
 		
-		return getScapi().shInIntrnl(SCProtocol.SHINT_CPWD, "" + id);
+		return getScapi().shInIntrnl(SCProtocol.SHINT_TCID, "" + id);
 	}
 	
 	public Application getApplication(String id) throws SCException

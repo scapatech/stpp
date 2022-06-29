@@ -748,6 +748,7 @@ static const unsigned short SHINT_STOR = 2;
 static const unsigned short SHINT_CPWF = 3;
 static const unsigned short SHINT_CPWD = 4;
 static const unsigned short SHINT_TRAN = 5;	// NB: Duplicated in scapaapi.h
+static const unsigned short SHINT_TCID = 6;
 
 // SCAPA ENGINE INTEGRATION
 typedef struct ScapaAPIClient
@@ -1206,6 +1207,7 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 
 #define PTD_DESC								("PortableTestDefinition")
 
+#define PORT_DESC								("Port")
 #define PORTS_DESC								("Ports")
 
 #define CONNECTOR_DESC							("ApplicationConnector")

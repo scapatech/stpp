@@ -150,36 +150,6 @@ public class STCModality extends Modality
     	return true;
     }
     
-    boolean autoUnlock(ScapaJapiController cntrlr) throws CompileException
-    {
-		boolean autoUnlocked = false;
-		
-		try
-		{
-			int secsts = cntrlr.getSecurityStatus(true);
-			
-			if (secsts > 0)
-			{
-				if (secsts == 1)
-					if (cntrlr.getPwdFileStatus() > 0)
-					{
-						cntrlr.autoUnlock(getControllerTest().getId());
-						autoUnlocked = true;
-					}
-					else
-						throw new CompileException("Auto-Unlock failed - Controller has no password file.");
-			}
-			else
-				throw new CompileException("Auto-Unlock failed - Controller's cryptography platform has not been initialised.");
-		}
-		catch (ScapaJapiException e)
-		{
-			throw new CompileException("Auto-Unlock failed - " + e.getMessage());
-		}
-		
-		return autoUnlocked;
-    }
-    
 	/**
 	 * Returns a modified, 'runnable', version of the behaviour (task xml) associated with this Modality so that...
 	 * 
@@ -193,10 +163,23 @@ public class STCModality extends Modality
     {
     	String methodDesc = STCModality.this.getClass().getSimpleName() + ".getRunnableBehaviour";
     	
+    	ScapaJapi scapi;
+    	ScapaJapiController cntrlr;
+    	
+    	try
+    	{
+	    	STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
+	    	scapi = tc.getScapi();
+	    	cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
+	    	cntrlr.registerAsTestController(scapi.shOutIntrnl(SCProtocol.SHINT_TCID, getControllerTest().getId()));
+    	}
+    	catch (ScapaJapiException e)
+    	{
+    		throw new CompileException("Failed to register as a TestController");
+    	}
+    	
     	if (getEnvironment().equalsIgnoreCase("com.scapatech.scapapapi") || getEnvironment().equalsIgnoreCase("com.scapatech.generic.ThinClient") || needsDecrypted)
     	{
-			ScapaJapi scapi = null;
-    		ScapaJapiController cntrlr = null;
     		boolean autoUnlocked = false;
 			
     		if (needsDecrypted && Utilities.isBlank(encryptor))
@@ -226,13 +209,11 @@ public class STCModality extends Modality
 		    					
 		    					if (vs.size() > 0)
 		    					{
-		            				if (cntrlr == null)
-		            				{
-		            					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
-		            					cntrlr = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
-		            					cntrlr.registerAsTestController(getControllerTest().getId());
-		            					//autoUnlocked = autoUnlock(cntrlr);
-		            				}
+        							if (!autoUnlocked)
+        							{
+        								cntrlr.autoUnlock();
+        								autoUnlocked = true;
+        							}
 
 			    					for (int j=0; j<vs.size(); j++)
 			    					{
@@ -466,17 +447,12 @@ public class STCModality extends Modality
 	        						
 	        						if (datas.size() > 1)
 	        						{
-	        							if (scapi == null)
-	        								scapi = ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController().getScapi();
+	        							if (!autoUnlocked)
+	        							{
+	        								cntrlr.autoUnlock();
+	        								autoUnlocked = true;
+	        							}
 	        								
-	        	        				if (cntrlr == null)
-	        	        				{
-	        	        					STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
-	        	        					cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
-	        	        					//autoUnlocked = autoUnlock(cntrlr);
-	        	        					cntrlr.registerAsTestController(getControllerTest().getId());
-	        	        				}
-	        	        				
 	        	        				for (int k=1; k<datas.size(); k++)
 		        						{
 		        							String value = ((TEMData)datas.get(k)).getIn().getValue();

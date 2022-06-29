@@ -681,4 +681,5 @@ public class SCProtocol
 	public static final short SHINT_CPWF = 3;
 	public static final short SHINT_CPWD = 4;
 	public static final short SHINT_TRAN = 5;
+	public static final short SHINT_TCID = 6;
 }

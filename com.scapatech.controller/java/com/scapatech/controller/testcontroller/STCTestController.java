@@ -10,6 +10,7 @@ import java.net.UnknownHostException;
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapi;
+import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.BaseFormattedLogger;
@@ -80,7 +81,7 @@ public class STCTestController implements Logger
     	
     	try
 		{
-    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), scapi.shOutIntrnl(SCProtocol.SHINT_CPWD, id));
+    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), id);
 		}
     	catch (Exception e)
 		{
@@ -108,7 +109,7 @@ public class STCTestController implements Logger
     	
     	try
 		{
-    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), scapi.shOutIntrnl(SCProtocol.SHINT_CPWD, controller.createTestControllerToken()));
+    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), controller.createTestControllerToken());
 		}
     	catch (Exception e)
 		{

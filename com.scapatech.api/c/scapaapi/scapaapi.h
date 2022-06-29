@@ -104,8 +104,8 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int ControllerAutoLock(int id, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerAutoLock(int id, int* errId, int* errMsgLen);
 
-	__declspec(dllimport) int ControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen);
-	__declspec(dllimport) int StdControllerAutoUnlock(int id, char* token, int* errId, int* errMsgLen);
+	__declspec(dllimport) int ControllerAutoUnlock(int id, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdControllerAutoUnlock(int id, int* errId, int* errMsgLen);
 
 	__declspec(dllimport) int ControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdControllerCreateKey(int id, char* desc, char* key, unsigned int* keyCapacity, int* errId, int* errMsgLen);
