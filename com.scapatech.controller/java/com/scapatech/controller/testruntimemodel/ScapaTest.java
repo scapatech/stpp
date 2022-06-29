@@ -1901,7 +1901,7 @@ ScapaPlugin.DBG.info("CHECK PERFORMED - Project.checkUserLimits()");
             } 
             catch (Exception e1){} 
             
-            throw new CompileException(e.getMessage()); 
+            throw e instanceof CompileException ? (CompileException)e : new CompileException(e.getMessage()); 
         }
         
         return true;

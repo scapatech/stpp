@@ -1091,11 +1091,13 @@ public class STCConnectionTest extends STCConnectionDomainHandler
 	
 	private void startTest(String methodDesc) throws SCException, IOException
 	{
+		STCTest test = null;
+		
 		eventCoordinator().canStartTest();
 
 		try
 		{
-			STCTest test = test();
+			test = test();
 			
 			eventCoordinator().createTestControllerConnectionServerSocket(methodDesc);	// Must be created before compilation because of TestControllerAutoConnect
 			
@@ -1193,11 +1195,17 @@ public class STCConnectionTest extends STCConnectionDomainHandler
 		{
 			eventCoordinator().stopTestControllerConnectionServer(methodDesc);
 			
+			if (test != null)
+				test.runFailed(methodDesc);
+			
 			throw new SCException(SCProtocol.TESTCOMPILE_ERR, "Failed to generate Scapa-Engine-Assembly code.", e);    	    					
 		}
 		catch (EngineException e)
 		{
 			eventCoordinator().stopTestControllerConnectionServer(methodDesc);
+			
+			if (test != null)
+				test.runFailed(methodDesc);
 			
 			throw new SCException(SCProtocol.ENVIRONMENT_ERR, "Failed to prepare test objects for test engine construction.", e);
 		}
