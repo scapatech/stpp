@@ -67,15 +67,15 @@ public class TestSuiteInvoker2Actions
 				}
 		        catch (java.lang.ClassNotFoundException e)
 		        {
-		        	throw new TEMInvalidTestException(e.getMessage());
+		        	throw new TEMInvalidTestException(e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
 		        }
 		        catch (java.lang.InstantiationException e)
 		        {
-		        	throw new TEMInvalidTestException(e.getMessage());
+		        	throw new TEMInvalidTestException(e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
 		        }
 		        catch (java.lang.IllegalAccessException e)
 		        {
-		        	throw new TEMInvalidTestException(e.getMessage());
+		        	throw new TEMInvalidTestException(e.getClass().getSimpleName() + "(" + e.getMessage() + ")");
 				}
 			}
 		}

@@ -19,7 +19,7 @@ It requires that MS VisualStudio 2003 .Net (or later?) is installed.
 Tip 2 : if the boost libraries have been freshly installed, you may need to run "C:\Program Files\boost\boost_1_55_0\bootstrap.bat" to actually create b2.exe (and bjam.exe).
 
 
-ScapaBoost Update 12 June 2014 (Build 3.3.2.69 onwards).
+ScapaBoost Update 12 June 2014.
 -----------------------------------------------------------
 
 scapaboost.dll has been extended to also provide gzip/gunzip functionality.

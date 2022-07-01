@@ -50,11 +50,11 @@ There is a java program (com.scapatech.installer.Versionizor.java) in the com.sc
 
 The main method in Versionizor.java accepts up to 3 command line arguments; -version, -build and -loglevel. Argument -version specifies the first 3 parts of the 4-part version number and argument -build specifies the last part (although this last part is not actually used by Versionizor.java yet).
 
-Sample Versionizor command line: "java.exe com.scapatech.installer.Versionizor -version 3.3.2 -build 108 -loglevel 2".
+Sample Versionizor command line: "java.exe com.scapatech.installer.Versionizor -version 4.2.2 -build 123 -loglevel 2".
 
 NB: The Versionizor does not yet handle the files "/com.scapatech.hyades.core/runtime/xentool.jar/META-INF/MANIFEST.MF", as well as "/com.scapatech.product/plugin.xml", and "/com.scapatech.product/eclipse/feature/feature.xml". These files must be modified manually.
 
-NB: The version number must be of the form X.X.X.XXX (e.g. 3.3.2.108) - Anything other than single digits for the first three components will break some parts of Scapa (specifically CSLauncher.exe, possibly others?).
+NB: The version number must be of the form X.X.X.XXX (e.g. 4.4.2.123) - Anything other than single digits for the first three components will break some parts of Scapa (specifically CSLauncher.exe, possibly others?).
 
 
 2. Clean

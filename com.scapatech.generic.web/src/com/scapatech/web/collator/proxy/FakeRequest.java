@@ -26,7 +26,6 @@ public class FakeRequest extends WebRequest
 	
 	private String getFakeBody()
 	{
-		//File f = new File("C:\\Program Files (x86)\\Scapa Platform\\scapatools\\eclipse\\plugins\\com.scapatech.hyades.core_3.3.2\\runtime\\engine.exe");
 		File f = new File("C:\\Temp\\body" + (index > 0 ? ("" + index) : "") + ".txt");
 		index++;
 		

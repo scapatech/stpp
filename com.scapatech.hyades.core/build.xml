@@ -136,23 +136,6 @@
 	<antcall target="make plugin jar" />
 </target>
 
-<!--
-<target name="jar_thinclient_xentool">
-	<property name="plugin" value="com.scapatech.generic.thinclient" />
-	<property name="xentooldir" value="${rootdir}/${plugin}/xentool_jar/" />
-	<property name="jarfile" value="../com.scapatech.hyades.core/runtime/xentool_exp.jar" />
-	
-	<property name="cp" value="../../com.scapatech.utils_3.3.2/runtime/utils.jar ../../com.scapatech.sdom_3.3.2/runtime/sdom.jar ../../com.scapatech.sdom_3.3.2/runtime/comsunxml.jar commons-codec-1.4.jar commons-logging-1.1.1.jar httpclient-4.1.2.jar httpclient-cache-4.1.2.jar httpcore-4.1.2.jar httpmime-4.1.2.jar" />
-	
-	<echo>Making xentool.jar for ${plugin}</echo>
-	<delete verbose="false" failonerror="false" file="${jarfile}" />
-
-    <jar jarfile="${jarfile}"
-		 basedir="${xentooldir}/"
-		 manifest="${xentooldir}/META-INF/MANIFEST.MF" />
-</target>
--->
-
 <target name="jar_java">
 	<property name="plugin" value="com.scapatech.java" />
 	<property name="plugindir" value="${rootdir}/${plugin}/" />
@@ -494,7 +477,7 @@
 	<property name="plugin" value="com.scapatech.hyades.core" />
 	<property name="plugindir" value="${rootdir}/${plugin}/" />
 	<property name="jarfile" value="runtime/cslauncher.jar" />
-	<property name="version" value="3.3.2" />
+	<property name="version" value="3.5.0" />
 
 	<delete verbose="false" failonerror="false" file="${plugindir}/${jarfile}" />
     <jar jarfile="${plugindir}/${jarfile}">

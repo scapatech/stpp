@@ -18,9 +18,9 @@ public class Versionizor
 {
 	public static final String NAME = Versionizor.class.getSimpleName();
 	
-	static final String CORE = "com.scapatech.hyades.core";
-	static final String LOADER = "com.scapatech.hyades.loader";
-	static final String HELP = "com.scapatech.help";
+	//static final String CORE = "com.scapatech.hyades.core";
+	//static final String LOADER = "com.scapatech.hyades.loader";
+	//static final String HELP = "com.scapatech.help";
 	static final String ENGINE = "com.scapatech.engine";
 	static final String SDOM = "com.scapatech.sdom";
 	static final String SGI = "com.scapatech.sgi";
@@ -30,20 +30,20 @@ public class Versionizor
 	static final String CONTROLLER = "com.scapatech.controller";
 	static final String UI = "com.scapatech.ui";
 	static final String UTILS = "com.scapatech.utils";
-	static final String DC = "com.scapatech.datacollection";
-	static final String DC_UI = "com.scapatech.datacollection.ui";
-	static final String EMF_CBE = "com.scapatech.emf.cbe";
-	static final String EMF_FILEPAGER = "com.scapatech.emf.filepager";
-	static final String LOGGING_REMEDY = "com.scapatech.logging.remedy";
+	//static final String DC = "com.scapatech.datacollection";
+	//static final String DC_UI = "com.scapatech.datacollection.ui";
+	//static final String EMF_CBE = "com.scapatech.emf.cbe";
+	//static final String EMF_FILEPAGER = "com.scapatech.emf.filepager";
+	//static final String LOGGING_REMEDY = "com.scapatech.logging.remedy";
 	static final String PRODUCT = "com.scapatech.product";
-	static final String REPORTING = "com.scapatech.reporting";
+	//static final String REPORTING = "com.scapatech.reporting";
 	
 	String SCAPA_DEV = Utilities.getEnvironmentVariable("SCAPA_DEV", null);
 	
 	FileLogger logger;
 	
-	String version 	= "3.3.2";
-	String build	= "108";
+	String version 	= "1.1.0";
+	String build	= "1";
 	
 	public static void main(String[] args)
 	{
@@ -72,7 +72,7 @@ public class Versionizor
 			{
 				System.out.println("Started...");
 				
-				modifyPluginVersions("\\com.scapatech.BirtExporter\\src\\main.java", new String[]{UTILS}, new String[]{"_"});
+				//modifyPluginVersions("\\com.scapatech.BirtExporter\\src\\main.java", new String[]{UTILS}, new String[]{"_"});
 				
 				modifyPluginVersions("\\com.scapatech.console\\eclipse\\configuration\\org.eclipse.equinox.simpleconfigurator\\bundles.info", new String[]{ENGINE, SDOM, CONSOLE, TESTEDITOR, CONTROLLER, UI, UTILS}, new String[]{",", "_"});
 				
@@ -82,30 +82,30 @@ public class Versionizor
 				
 				modifyPluginVersions("\\com.scapatech.hyades.core\\runtime\\ScapaScheduler.service", new String[]{UTILS}, new String[]{"_"});
 				
-				modifyPluginVersions("\\com.scapatech.product\\eclipse\\configuration\\org.eclipse.equinox.simpleconfigurator\\bundles.info", new String[]{DC, DC_UI, EMF_CBE, EMF_FILEPAGER, ENGINE, HELP, CORE, LOADER, LOGGING_REMEDY, PRODUCT, REPORTING, SDOM, SGI, TESTEDITOR, CONTROLLER, UI, UTILS}, new String[]{",", "_"});
+				//modifyPluginVersions("\\com.scapatech.product\\eclipse\\configuration\\org.eclipse.equinox.simpleconfigurator\\bundles.info", new String[]{DC, DC_UI, EMF_CBE, EMF_FILEPAGER, ENGINE, HELP, CORE, LOADER, LOGGING_REMEDY, PRODUCT, REPORTING, SDOM, SGI, TESTEDITOR, CONTROLLER, UI, UTILS}, new String[]{",", "_"});
 				
-				modifyVersion("/com.scapatech.product/eclipse/feature/feature.properties");
-				modifyVersion("/com.scapatech.product/eclipse/.eclipseextension");
-				modifyVersion("/com.scapatech.product/eclipse/.eclipseproduct");
+				//modifyVersion("/com.scapatech.product/eclipse/feature/feature.properties");
+				//modifyVersion("/com.scapatech.product/eclipse/.eclipseextension");
+				//modifyVersion("/com.scapatech.product/eclipse/.eclipseproduct");
 				
 				modifyUtilities("\\com.scapatech.utils\\java\\com\\scapatech\\utils\\Utilities.java");
 				
 				// The plugin manifest files (MANIFEST.MF) are where eclipse plugins declare their version number, as well as their dependencies on other plugins (and their versions).
-				modifyManifest("/com.scapatech.help/META-INF/MANIFEST.MF", null);
-				modifyManifest("/com.scapatech.emf.filepager/META-INF/MANIFEST.MF", null);
-				modifyManifest("/com.scapatech.emf.cbe/META-INF/MANIFEST.MF", new String[]{EMF_FILEPAGER});
-				modifyManifest("/com.scapatech.hyades.loader/META-INF/MANIFEST.MF", null);
-				modifyManifest("/com.scapatech.logging.remedy/META-INF/MANIFEST.MF", null);
+				//modifyManifest("/com.scapatech.help/META-INF/MANIFEST.MF", null);
+				//modifyManifest("/com.scapatech.emf.filepager/META-INF/MANIFEST.MF", null);
+				//modifyManifest("/com.scapatech.emf.cbe/META-INF/MANIFEST.MF", new String[]{EMF_FILEPAGER});
+				//modifyManifest("/com.scapatech.hyades.loader/META-INF/MANIFEST.MF", null);
+				//modifyManifest("/com.scapatech.logging.remedy/META-INF/MANIFEST.MF", null);
 				modifyManifest("/com.scapatech.sdom/META-INF/MANIFEST.MF", null);
 				modifyManifest("/com.scapatech.utils/META-INF/MANIFEST.MF", new String[]{SDOM});
-				modifyManifest("/com.scapatech.datacollection/META-INF/MANIFEST.MF", new String[]{UTILS});
-				modifyManifest("/com.scapatech.datacollection.ui/META-INF/MANIFEST.MF", new String[]{DC, UTILS, EMF_FILEPAGER});
+				//modifyManifest("/com.scapatech.datacollection/META-INF/MANIFEST.MF", new String[]{UTILS});
+				//modifyManifest("/com.scapatech.datacollection.ui/META-INF/MANIFEST.MF", new String[]{DC, UTILS, EMF_FILEPAGER});
 				modifyManifest("/com.scapatech.sgi/META-INF/MANIFEST.MF", new String[]{UTILS});
 				modifyManifest("/com.scapatech.engine/META-INF/MANIFEST.MF", new String[]{UTILS});
 				modifyManifest("/com.scapatech.controller/META-INF/MANIFEST.MF", new String[]{ENGINE, UTILS, SDOM});
 				modifyManifest("/com.scapatech.ui/META-INF/MANIFEST.MF", new String[]{CONTROLLER, UTILS});
 				modifyManifest("/com.scapatech.testeditor/META-INF/MANIFEST.MF", new String[]{UTILS, UI, SDOM, ENGINE, CONTROLLER});
-				modifyManifest("/com.scapatech.reporting/META-INF/MANIFEST.MF", new String[]{UTILS});
+			//	modifyManifest("/com.scapatech.reporting/META-INF/MANIFEST.MF", new String[]{UTILS});
 				//modifyManifest("/com.scapatech.hyades.core/META-INF/MANIFEST.MF", new String[]{UTILS, SDOM, DC, ENGINE, LOADER, REPORTING, SGI, EMF_FILEPAGER, DC_UI, UI, TESTEDITOR, CONTROLLER});
 				modifyManifest("/com.scapatech.console/META-INF/MANIFEST.MF", new String[]{UI, TESTEDITOR, UTILS, CONTROLLER});
 				modifyManifest("/com.scapatech.testbench/META-INF/MANIFEST.MF", new String[]{UI, TESTEDITOR, UTILS, CONTROLLER});

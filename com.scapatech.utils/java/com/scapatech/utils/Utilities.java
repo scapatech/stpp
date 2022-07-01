@@ -53,7 +53,7 @@ import sun.management.VMManagement;
 
  public class Utilities
  {
-	 public static final String SCAPA_VER = "3.3.2";
+	 public static final String SCAPA_VER = "3.5.0";
 	 
 	 public static final String SCAPA_ROOT_ENVAR = "SCAPA_ROOT";
 	 

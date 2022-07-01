@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/scapa platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/System/application.dtd" >
+<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev5/com.scapatech.hyades.core/etc/System/application.dtd" >
 
 <application 
 	name="com.scapatech.java" 

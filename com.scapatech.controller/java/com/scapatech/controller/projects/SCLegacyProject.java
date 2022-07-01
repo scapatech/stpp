@@ -1536,7 +1536,7 @@ public class SCLegacyProject
 		
 		try
 		{
-			// This may fail if this is an 'old' Project database (pre 3.3.2.124) - the Tests table may not yet have a ResultsMode column.
+			// This may fail if this is an 'old' Project database (pre Build 124) - the Tests table may not yet have a ResultsMode column.
 			// We don't care though - the default ('SNP') will be returned. The column will be created by setTestResulsMode, i.e. only as necessary to override the default.
 			
 			mode = singleCellQuery(methodDesc + ".getTestResultsMode('" + id + "')", "SELECT ResultsMode FROM Tests WHERE Id='" + id + "'", "ResultsMode", TEST_TYPE, id);
@@ -1975,7 +1975,7 @@ public class SCLegacyProject
 		{
 			mode = singleCellQuery(methodDesc, "SELECT ResultsMode FROM Tests WHERE Id='" + testId + "'", "ResultsMode");
 		}
-		catch (SCException ignore){}	// ResultsMode column may not exist in stppdbs from before version 3.3.2.124.
+		catch (SCException ignore){}	// ResultsMode column may not exist in stppdbs from before Build 124.
 		*/
 		
 		if (mode.equalsIgnoreCase(TEST_STPPDB_TLA))

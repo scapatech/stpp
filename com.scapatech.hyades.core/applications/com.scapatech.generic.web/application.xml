@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/Scapa Platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/system/application.dtd" >
+<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev5/com.scapatech.hyades.core/etc/System/application.dtd" >
 
 <application name="com.scapatech.generic.web" wrapper="web" baseVersion="2.0" connectorVersion="2.0">
 
@@ -361,24 +361,28 @@
 		<mediator_ref mediator="com.scapatech.web.mediator.convert_timers"/>
 	</invoke>
 
-	<!--<invoke name="Remove Redirect Markers" public="false" image="extra.gif">
+	<!--
+	<invoke name="Remove Redirect Markers" public="false" image="extra.gif">
     	<describe>Remove Redirect Markers</describe>
 		<mediator_ref mediator="com.scapatech.web.mediator.remove_redirect_markers"/>
-    </invoke>-->
+    </invoke>
+    -->
 
+	<!--
 	<invoke2 name="Import Variants from Remedy ARServer" image="importRemedyServerVariants.gif" class="com.scapatech.actions.arsystem.RemedyImportVariantsAction">
     	<describe>"Import Variant values from Remedy ARServer"</describe>
     	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMGroup"</ui_node>
     	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter"</ui_node>
 	</invoke2>
+	-->
   
+	<!--
 	<invoke2 name="Generate and Import Remedy GUID Variants" image="importRemedyGUIDVariants.gif" class="com.scapatech.actions.arsystem.ImportGeneratedGUIDVariantsAction">
 		<describe>"Generate and Import Remedy ARServer GUID Variants"</describe>
 		<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter"</ui_node>
 	</invoke2>
+	-->
   
-
-
     <procedure name="webCreateClient" method="1" detail="standard" prefer="ini">
     	<describe>Creates a new Web Client and returns a handle to it.</describe>
 		<member category="web"/>

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE application SYSTEM "file://localhost/C:/program files (x86)/scapa platform/scapatools/eclipse/plugins/com.scapatech.hyades.core_3.3.2/etc/System/application.dtd" >
+<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev5/com.scapatech.hyades.core/etc/System/application.dtd" >
 
 <application 
 	name="com.scapatech.scapapapi" 
@@ -199,7 +199,7 @@ s
 
   <!--
 <category id="controlsequence" name="Control-Sequence (Legacy)" parent="testcontroller">
-	<describe>API calls supporting the execution of existing, TPP 3.3.2 control-sequences (now legacy) by the TestController.</describe>
+	<describe>API calls supporting the execution of legacy control-sequences by the TestController.</describe>
 	<describe>Although the ScapaAPI essentially legacy control-sequences, the ability to execute them has been incorporated into the TestController to help ease the transition, and to provide functional equivalence with Scapa's CSLauncher tool (which is also essentially replaced by the ScapaAPI).</describe>
 </category>
 -->
@@ -3131,7 +3131,7 @@ s
 
 <procedure name="TestControllerRunControlSequence" method="3205" detail="standard">
 	<describe>Intructs the specified TestController to run its (legacy) control sequence (if any).</describe>
-	<describe>Although the ScapaAPI essentially replaces the existing, TPP 3.3.2, control-sequences (now legacy), the ability to execute them has been incorporated into the TestController to help ease the transition, and to provide functional equivalence with Scapa's CSLauncher tool (which the ScapaAPI also replaces).</describe>
+	<describe>Although the ScapaAPI essentially replaces these legacy control-sequences, the ability to execute them has been incorporated into the TestController to help ease the transition, and to provide functional equivalence with Scapa's CSLauncher tool (which the ScapaAPI also replaces).</describe>
 	<describe>The TestController must already have had its test started with a call to TestControllerStartTest(), test initialisation must be complete, and the TestController must actually contain a legacy control sequence which it will if, for example, there was one defined in the .ptd file with which the TestController was configured.</describe>
 	<describe>TestControllerRunControlSequence() will only return once the full legacy control sequence execution has completed.</describe>	
 	<describe>NB 1: Only 'StressTest-Control' type actions are supported by TestControllerRunControlSequence(). All other legacy control sequence actions pertain to functionality that is still dependent on the Scapa, Eclipse-based, visual user interface. Such actions cannot be honoured by TestControllerRunControlSequence() and are ignored.</describe>

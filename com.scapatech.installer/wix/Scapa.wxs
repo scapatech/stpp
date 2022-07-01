@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
 
-	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.3.2.137' Manufacturer='!(loc.CompanyLong)'>
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.1' Manufacturer='!(loc.CompanyLong)'>
 
 	<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine'/>
 
@@ -322,9 +322,20 @@
 	<Icon Id="console.ico" SourceFile="../!(wix.Console)/console.ico" />
 	
   <Property Id="ARPPRODUCTICON" Value="scapa.ico" />
+  
+	<CustomAction Id="SetMoveLicenseCommand" Property="MoveLicenseCommand" Execute="immediate" Value="&quot;cmd.exe&quot; /C rename &quot;[SCAPATOOLS_ECLIPSE_PLUGINS]!(wix.Core)_3.3.2&quot; !(wix.Core)_!(loc.Version)" />
+	<CustomAction Id="MoveLicenseCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="check" Impersonate="no" />
 
+  
+  <!--<Property Id="MoveLicenseCommand" Value="cmd /C rename &quot;[SCAPATOOLS_ECLIPSE_PLUGINS]!(wix.Core)_3.3.2&quot; !(wix.Core)_!(loc.Version)" />
+  <CustomAction Id="MoveLicenseCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="immediate" Return="ignore" Impersonate="no" />-->
+  
   <InstallExecuteSequence>
-    
+
+	<!-- Before creating any folders, rename any existing core directory. This effectively moves any existing license files -->
+    <Custom Action="SetMoveLicenseCommand" Before="CreateFolders">$Comp__Console_CONFIG_INI=3</Custom>
+	<Custom Action="MoveLicenseCommand" After="SetMoveLicenseCommand">$Comp__Console_CONFIG_INI=3</Custom>
+	
     <!-- Create ThinClient CRC -->
     <Custom Action="RunInstallThinClientCommand.SetParam" Before="InstallFinalize">$ThinClientApplicationXML=3</Custom>
     <Custom Action="RunInstallThinClientCommand" After="RunInstallThinClientCommand.SetParam">$ThinClientApplicationXML=3</Custom>

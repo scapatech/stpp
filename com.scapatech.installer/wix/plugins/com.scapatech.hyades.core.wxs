@@ -12,7 +12,7 @@
 				<Directory Id="Dir__PLUGIN_CORE_LICENSES" Name="licenses" />
 			</Directory>
 		    <Directory Id="Dir__PLUGIN_CORE_RUNTIME" Name="runtime" />
-	      </Directory>
+	    </Directory>
       </DirectoryRef>
     </Fragment>
 
@@ -291,7 +291,7 @@
 
   
   <Fragment>
-
+  
     <!-- These custom action don't actually install the Windows services. They just modify the .service files -->
     
     <CustomAction Id="InstallScapaSchedulerCommand.SetParam" Property="InstallScapaSchedulerCommand" Execute="immediate" Value="InstallService ScapaScheduler &quot;[INSTALLDIR]\&quot; !(loc.Version)" />

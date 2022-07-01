@@ -4,8 +4,8 @@ Bundle-Localization: plugin
 Bundle-Name: %PLUGIN_NAME
 Bundle-Vendor: %PLUGIN_PROVIDER
 Bundle-SymbolicName: com.scapatech.engine;singleton:=true
-Bundle-Version: 3.3.2
-Require-Bundle: com.scapatech.utils;bundle-version="3.3.2"
+Bundle-Version: 3.5.0
+Require-Bundle: com.scapatech.utils;bundle-version="3.5.0"
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: runtime/engine.jar
 Export-Package: com.scapatech.engine.connector;

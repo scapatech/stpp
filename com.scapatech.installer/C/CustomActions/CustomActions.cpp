@@ -583,7 +583,7 @@ UINT installConsole(char* installDir, char* version)
 	WcaLog(LOGMSG_STANDARD, "%s - InstallDir-\"%s\"", methodDesc, installDir);
 	WcaLog(LOGMSG_STANDARD, "%s - Version-\"%s\"", methodDesc, version);
 
-	// C:\Program Files (x86)\Scapa Platform\eclipse\plugins\com.scapatech.hyades.core_3.3.2
+	// C:\Program Files (x86)\Scapa Platform\eclipse\plugins\com.scapatech.hyades.core_X.X.X
 	corePluginDir = (char*)malloc(sizeof(char) * (strlen(installDir) + strlen(mbsCorePlugin) + strlen(version) + 1));
 	sprintf(corePluginDir, "%s%s%s\0", installDir, mbsCorePlugin, version);
 	WcaLog(LOGMSG_STANDARD, "%s - CorePluginDir-\"%s\"", methodDesc, corePluginDir);
@@ -612,7 +612,7 @@ UINT installConsole(char* installDir, char* version)
 			sprintf(regex, "<JRE_PATH_PLACEHOLDER>\0");
 			WcaLog(LOGMSG_STANDARD, "%s - JRERegex-\"%s\"", methodDesc, regex);
 
-			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_3.3.2\applications\com.scapatech.java\jre\bin\javaw.exe
+			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\jre\bin\javaw.exe
 			java7Exe = (char*)malloc((sizeof(char) * (strlen(corePluginDir) + 72)));
 			sprintf(java7Exe, "%s\\applications\\com.scapatech.java\\jre\\bin\\javaw.exe\0", corePluginDir);
 			WcaLog(LOGMSG_STANDARD, "%s - JavaExe-\"%s\"", methodDesc, java7Exe);
@@ -776,7 +776,7 @@ UINT installConnector(char* connector, char* installDir, char* version)
 
 			free(crcCmd);
 
-			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_3.3.2\applications\com.scapatech.java\jre
+			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\jre
 		}
 	}
 
