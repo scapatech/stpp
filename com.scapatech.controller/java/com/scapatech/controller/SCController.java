@@ -12,7 +12,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.SocketTimeoutException;
 import java.security.NoSuchAlgorithmException;
@@ -956,7 +955,12 @@ public class SCController implements Runnable
 		{
 			if (conn.isTestController)
 			{
-				if (enccon == null)
+				if (unlockedForTestControllers && enccon != null)
+				{
+					if (!unlckdConns.contains(conn))
+						unlckdConns.add(conn);
+				}
+				else if (enccon == null)
 				{
 					File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
 					
@@ -969,6 +973,9 @@ public class SCController implements Runnable
 						{
 							enccon(getScapi().shOutIntrnl(SCProtocol.SHINT_CPWF, Utilities.fileToString(pf)), failTitle);
 							
+							if (!unlckdConns.contains(conn))
+								unlckdConns.add(conn);
+
 							autoUnlocked = true;
 						}
 						catch(ScapaJapiException e)
@@ -983,9 +990,6 @@ public class SCController implements Runnable
 					else
 						throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Runtime-Cryptography is not enabled and password is not persisted.");
 				}
-
-				if (enccon !=null && !unlckdConns.contains(conn))
-					unlckdConns.add(conn);
 			}
 			else
 				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Connection is not registered as a TestControlLer.");
