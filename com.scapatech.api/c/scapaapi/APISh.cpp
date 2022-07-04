@@ -539,6 +539,8 @@ int shIn(char* methodDesc, int iKey, char* pl, char* en, unsigned int* enCap, in
 							}
 							else
 								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Encrypt Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+
+							HeapFree(GetProcessHeap(), 0, cipherText);
 						}
 						else
 							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
@@ -1006,7 +1008,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_scapatech_japi_ScapaJapi_jniShInIn
 			if (len > 0)
 			{
 				unsigned int sz = shCap(len);
-				char* en = en = (char*)malloc(sz);
+				char* en = (char*)malloc(sz);
 				int i = 0;
 
 				while ((rtn = shInIntrnl(myMethodDesc, (int)jId, pl, en, &sz, &errId, &errMsgLen)) == ERRTYPE_CAPACITY && i++ < 2)	// Just in case the calculated buffer size is too small, we allow 1 extra iteration to expand the buffer
