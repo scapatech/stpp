@@ -955,12 +955,17 @@ public class SCController implements Runnable
 		{
 			if (conn.isTestController)
 			{
-				if (unlockedForTestControllers && enccon != null)
+				if (unlockedForTestControllers)
 				{
-					if (!unlckdConns.contains(conn))
-						unlckdConns.add(conn);
+					if (enccon != null)
+					{
+						if (!unlckdConns.contains(conn))
+							unlckdConns.add(conn);
+					}
+					else
+						throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Runtime-Cryptography is enabled, but no connection to security database exists.");
 				}
-				else if (enccon == null)
+				else
 				{
 					File pf = new File(getWorkspace() + "\\" + PWD_FILENAME);
 					
