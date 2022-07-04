@@ -288,9 +288,10 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	protected CtmController getParentControllerFromSelection(ControllersTree controllersTree)
 	{
 		CtmProject proj = getParentProjectFromSelection(controllersTree);
+		CtmController controller = null;
 		
 		if (proj != null)
-			return proj.getCtmController();
+			controller = proj.getCtmController();
 		else
 		{
 			CtmElement selected = null;
@@ -314,13 +315,20 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 			if (selected != null)
 			{
 				if (selected instanceof CtmController)
-					return (CtmController)selected;
+					controller = (CtmController)selected;
 				else if (selected instanceof CtmControllerSpecialFolder)
-					return ((CtmControllerSpecialFolder)selected).getCtmController();
-			}		
+					controller = ((CtmControllerSpecialFolder)selected).getCtmController();
+			}
+			else
+			{
+				CtmControllers ctmControllers = controllersTree.getCtmControllers();
+				
+				if (ctmControllers.getControllersCount() == 1)
+					controller = ctmControllers.getControllers().get(0);
+			}
 		}
 		
-		return null;
+		return controller;
 	}
 	
 	protected String getCommandName(ExecutionEvent event)
