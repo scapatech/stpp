@@ -324,7 +324,7 @@
   <Property Id="ARPPRODUCTICON" Value="scapa.ico" />
   
 	<CustomAction Id="SetMoveLicenseCommand" Property="MoveLicenseCommand" Execute="immediate" Value="&quot;cmd.exe&quot; /C rename &quot;[SCAPATOOLS_ECLIPSE_PLUGINS]!(wix.Core)_3.3.2&quot; !(wix.Core)_!(loc.Version)" />
-	<CustomAction Id="MoveLicenseCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="check" Impersonate="no" />
+	<CustomAction Id="MoveLicenseCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no" />
 
   
   <!--<Property Id="MoveLicenseCommand" Value="cmd /C rename &quot;[SCAPATOOLS_ECLIPSE_PLUGINS]!(wix.Core)_3.3.2&quot; !(wix.Core)_!(loc.Version)" />
