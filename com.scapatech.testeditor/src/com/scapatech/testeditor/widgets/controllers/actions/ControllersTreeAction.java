@@ -29,6 +29,7 @@ import com.scapatech.testeditor.views.ConsoleView;
 import com.scapatech.testeditor.views.ControllersView;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
+import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.CtmException;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
@@ -310,13 +311,17 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 				catch(Exception ignore){}
 			}
 
-			if (selected != null && selected instanceof CtmController)
-				return (CtmController)selected;
+			if (selected != null)
+			{
+				if (selected instanceof CtmController)
+					return (CtmController)selected;
+				else if (selected instanceof CtmControllerSpecialFolder)
+					return ((CtmControllerSpecialFolder)selected).getCtmController();
+			}		
 		}
 		
 		return null;
 	}
-	
 	
 	protected String getCommandName(ExecutionEvent event)
 	{

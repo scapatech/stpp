@@ -37,6 +37,11 @@ public class CtmControllerSpecialFolder extends CtmFolder
 		this.type = type;
 	}
 	
+	public CtmController getCtmController()
+	{
+		return (CtmController)getParent();
+	}
+	
 	public short getType()
 	{
 		return type;

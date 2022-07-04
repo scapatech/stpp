@@ -572,7 +572,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.upgrade", null);
 			
 			cs.refreshElements("com.scapatech.console.commands.enabEditCrypt", null);
-			cs.refreshElements("com.scapatech.console.commands.enabExeCrypto", null);
+			cs.refreshElements("com.scapatech.console.commands.enabExeCrypt", null);
 			cs.refreshElements("com.scapatech.console.commands.mngKeys", null);
 			cs.refreshElements("com.scapatech.console.commands.changePwd", null);
 			cs.refreshElements("com.scapatech.console.commands.debug", null);
