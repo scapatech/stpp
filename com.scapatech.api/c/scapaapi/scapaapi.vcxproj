@@ -75,7 +75,7 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>..\..\..\com.scapatech.engine\C\include;..\..\..\..\3rdParty\nss-3.45\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\3rdParty\nss-3.45\dist\public\nss;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;SCAPAAPI_EXPORTS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -103,8 +103,8 @@
       <LinkDLL>true</LinkDLL>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
-      <AdditionalLibraryDirectories>..\..\..\com.scapatech.engine\C\lib;..\..\..\..\3rdParty\nss-3.45\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>odbc32.lib;odbccp32.lib;statcomp.lib;statsys.lib;ws2_32.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\..\com.scapatech.engine\C\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>odbc32.lib;odbccp32.lib;statcomp.lib;statsys.lib;ws2_32.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -189,7 +189,6 @@
     <ClCompile Include="ControllerWorkspace.cpp" />
     <ClCompile Include="ControllerSynchExecCommand.cpp" />
     <ClCompile Include="Logger.cpp" />
-    <ClCompile Include="NSS_Encryption.cpp" />
     <ClCompile Include="PdhQueryMarshalling.cpp" />
     <ClCompile Include="DatabaseConnectionMarshalling.cpp" />
     <ClCompile Include="scapaapi.cpp" />

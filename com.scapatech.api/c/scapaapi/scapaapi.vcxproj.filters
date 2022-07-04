@@ -147,9 +147,6 @@
     <ClCompile Include="APISh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="NSS_Encryption.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="scapaver_filedesc.h">
