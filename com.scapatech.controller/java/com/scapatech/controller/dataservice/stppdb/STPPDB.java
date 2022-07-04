@@ -367,6 +367,7 @@ public class STPPDB
 				
 				// Add SnapshotId columns to Runs table
 				statement.executeUpdate(sql="ALTER TABLE Runs ADD SnapshotId VARCHAR(32) REFERENCES Snapshots(SnapshotId)");
+				statement.executeUpdate(sql="ALTER TABLE Runs ADD UTCOffset INTEGER");
 				
 				// Add new columns to Timers table
 				statement.executeUpdate(sql="ALTER TABLE Timers ADD IsSubSequence");
