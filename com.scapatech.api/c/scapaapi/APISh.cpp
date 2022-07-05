@@ -952,14 +952,17 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 
 void shMIntrnl(short id, char *s)
 {
-	char c;
-	short i1, i2;
-
-	for (int i = 0; i < 6; i++)
+	if (s != NULL && strlen(s) >= 15)
 	{
-		c = s[i1 = ma[i + (id * 6)]];
-		s[i1] = s[i2 = ma[++i + (id * 6)]];
-		s[i2] = c;
+		char c;
+		short i1, i2;
+
+		for (int i = 0; i < 6; i++)
+		{
+			c = s[i1 = ma[i + (id * 6)]];
+			s[i1] = s[i2 = ma[++i + (id * 6)]];
+			s[i2] = c;
+		}
 	}
 }
 
