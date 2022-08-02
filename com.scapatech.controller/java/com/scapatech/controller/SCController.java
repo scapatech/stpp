@@ -878,19 +878,26 @@ public class SCController implements Runnable
 		return getScapi().shOutIntrnl(SCProtocol.SHINT_CPWD, s);
 	}
 
-	public void registerTestController(SCConnection conn, String id) throws SCException
+	public synchronized void registerTestController(SCConnection conn, String id) throws SCException
 	{
-		try
+		if (!Utilities.isBlank(id))
 		{
-			Long key = new Long(id);
-			
-			if (conn.isTestController = launchedTestControllers.contains(key))
-				launchedTestControllers.remove(key);
+			try
+			{
+				Long key = new Long(id);
+				
+				if (conn.isTestController = launchedTestControllers.contains(key))
+					launchedTestControllers.remove(key);
+				else
+					throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to register connection as TestController - Token:[" + id + "] is not associated with a known, launched TestController");
+			}
+			catch (NumberFormatException e)
+			{
+				throw new SCException(SCProtocol.USEAGE_ERR, "Failed to register connection as TestController - Token:[" + id + "] is not valid");
+			}
 		}
-		catch (Exception e){}
-		
-		if (!conn.isTestController)
-			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to register connection as TestController - Invalid token.");
+		else
+			throw new SCException(SCProtocol.USEAGE_ERR, "Failed to register connection as TestController - Token is " + (id == null?"null":"empty"));
 	}
 	
 	public synchronized int getSecurityStatus(SCConnection conn) throws SCException
@@ -1492,7 +1499,7 @@ public class SCController implements Runnable
 		}
 	}
 	
-	public String createTestControllerToken() throws ScapaJapiException
+	public synchronized String createTestControllerToken() throws ScapaJapiException
 	{
 		long id = Utilities.generateID();
 		

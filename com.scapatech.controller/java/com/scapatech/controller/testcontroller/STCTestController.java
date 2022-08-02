@@ -10,7 +10,6 @@ import java.net.UnknownHostException;
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapi;
-import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.BaseFormattedLogger;

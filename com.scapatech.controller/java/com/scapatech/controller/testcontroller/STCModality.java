@@ -163,25 +163,8 @@ public class STCModality extends Modality
     {
     	String methodDesc = STCModality.this.getClass().getSimpleName() + ".getRunnableBehaviour";
     	
-    	ScapaJapi scapi;
-    	ScapaJapiController cntrlr;
-    	
-    	try
-    	{
-	    	STCTestController tc= ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController();
-	    	scapi = tc.getScapi();
-	    	cntrlr = scapi.controllerConnect("localhost", tc.getControllerPort());
-	    	cntrlr.registerAsTestController(scapi.shOutIntrnl(SCProtocol.SHINT_TCID, getControllerTest().getId()));
-    	}
-    	catch (ScapaJapiException e)
-    	{
-    		throw new CompileException("Failed to register as a TestController");
-    	}
-    	
     	if (getEnvironment().equalsIgnoreCase("com.scapatech.scapapapi") || getEnvironment().equalsIgnoreCase("com.scapatech.generic.ThinClient") || needsDecrypted)
     	{
-    		boolean autoUnlocked = false;
-			
     		if (needsDecrypted && Utilities.isBlank(encryptor))
     			throw new CompileException("Component contains encrypted Parameters, but no Encryption Key");
     			
@@ -209,23 +192,22 @@ public class STCModality extends Modality
 		    					
 		    					if (vs.size() > 0)
 		    					{
-        							if (!autoUnlocked)
-        							{
-        								cntrlr.autoUnlock();
-        								autoUnlocked = true;
-        							}
-
+		    						if (!getControllerTest().compileTimeControllerAutoUnlocked)
+		    						{
+		    							getControllerTest().compileTimeController.autoUnlock();
+		    							getControllerTest().compileTimeControllerAutoUnlocked = true;
+		    						}
+			    					
 			    					for (int j=0; j<vs.size(); j++)
 			    					{
 			    						c = (TEMParameterChild)vs.get(j);
-			    						c.setValue(cntrlr.decrypt(encryptor, c.getValue()));
+			    						c.setValue(getControllerTest().compileTimeController.decrypt(encryptor, c.getValue()));
 			    					}
 		    					}
 		    					
 		    					p.setType("string");
 	    					}
 	    				}
-    				
     				}
     			}
     			
@@ -430,6 +412,8 @@ public class STCModality extends Modality
 	    			TEMApiCall call;
 	    			int j = 0;
 	    			
+	    			ScapaJapi scapi = ((STCEventCoordinator)getTest().getEventCoordinator()).getTestController().getScapi();
+	    			
 	    			for (int i=0; i<sections.length; i++)
 	    			{
 	    				section = sections[i];
@@ -447,16 +431,16 @@ public class STCModality extends Modality
 	        						
 	        						if (datas.size() > 1)
 	        						{
-	        							if (!autoUnlocked)
-	        							{
-	        								cntrlr.autoUnlock();
-	        								autoUnlocked = true;
-	        							}
+			    						if (!getControllerTest().compileTimeControllerAutoUnlocked)
+			    						{
+			    							getControllerTest().compileTimeController.autoUnlock();
+			    							getControllerTest().compileTimeControllerAutoUnlocked = true;
+			    						}
 	        								
 	        	        				for (int k=1; k<datas.size(); k++)
 		        						{
 		        							String value = ((TEMData)datas.get(k)).getIn().getValue();
-		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + scapi.shInIntrnl(SCProtocol.SHINT_TRAN, cntrlr.getKeyValue(value)));
+		        							((TEMData)datas.get(k)).getIn().setValue(value + ":" + scapi.shInIntrnl(SCProtocol.SHINT_TRAN, getControllerTest().compileTimeController.getKeyValue(value)));
 		        						}
 	        						}
 	        					}
@@ -467,35 +451,14 @@ public class STCModality extends Modality
 	    			}
     			}
     			
-    			cntrlr = finishWithController(methodDesc, cntrlr, autoUnlocked);
-	    			
     			return new DocumentHelper().convertDocumentToStringNoDTD(editable.getDomElement().getOwnerDocument());
     		}
     		catch (Exception e)
     		{
-    			cntrlr = finishWithController(methodDesc, cntrlr, autoUnlocked);
-
     			throw e instanceof CompileException ? (CompileException)e : new CompileException(e.getMessage());
     		}
     	}
     	
     	return super.getRunnableBehaviour();
-    }
-    
-    ScapaJapiController finishWithController(String methodDesc, ScapaJapiController cntrlr, boolean autoUnlocked)
-    {
-		if (cntrlr != null)
-		{
-			if (autoUnlocked)
-				try{cntrlr.autoLock();}catch(Exception e)
-				{
-					warning(methodDesc, "Auto-Lock Failed - failed to lock Controller after Auto-Unlocking it.", e);
-				}
-			try{cntrlr.disconnect();}catch(Exception ignore){}
-			
-			cntrlr = null;
-		}
-		
-		return cntrlr;
     }
 }

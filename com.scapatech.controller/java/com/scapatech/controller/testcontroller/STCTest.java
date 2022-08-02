@@ -11,6 +11,7 @@ import org.w3c.dom.Element;
 
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCException;
+import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.SCWorkspace;
 import com.scapatech.controller.dataservice.stppdb.SnapshotSTPPDB;
 import com.scapatech.controller.dataservice.stppdb.TestControllerSTPPDB;
@@ -24,6 +25,9 @@ import com.scapatech.controller.testruntimemodel.exceptions.ProjectConfiguration
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectFileParseException;
 import com.scapatech.controller.testruntimemodel.iface.ITestHarness;
 import com.scapatech.controller.testruntimemodel.messages.TestProgressMessage;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
 
@@ -41,6 +45,9 @@ public class STCTest extends ScapaTest
     
     long preconfiguredRunGuid;
     long parentRunGuid;
+    
+    ScapaJapiController compileTimeController = null;
+    protected boolean compileTimeControllerAutoUnlocked = false;
 	
     public STCTest(ITestHarness harness, String id) 
 	{ 
@@ -701,4 +708,59 @@ public class STCTest extends ScapaTest
     	
         prepareForConfiguration();            
     }
+    
+	public boolean setSubstitutables(boolean run) throws CompileException
+	{
+		boolean result = false;
+		CompileException ce = null;
+		
+		if (run)
+		{
+			STCTestController tc = ((STCEventCoordinator)getEventCoordinator()).getTestController();
+			
+			try
+			{
+				compileTimeController = tc.getScapi().controllerConnect("localhost", tc.getControllerPort());
+				compileTimeController.registerAsTestController(tc.getScapi().shOutIntrnl(SCProtocol.SHINT_TCID, getId()));
+			}
+			catch (ScapaJapiException e)
+			{
+				StringBuffer msg = new StringBuffer("TestController registration failed");
+				
+				if (compileTimeController == null)
+					msg.append(" - Failed to connect-back to parent Controller (localhost:" + tc.getControllerPort() + ")");
+				else
+					msg.append(" - Failed to register as TestController using Token:[" + getId() + "]");
+				
+				if (!Utilities.isBlank(e.getMessage()))
+					msg.append(" - " + e.getMessage());
+				
+				throw new CompileException(msg.toString());
+			}
+		}
+
+		try
+		{
+			result = super.setSubstitutables(run);
+		}
+		catch (CompileException e)
+		{
+			ce = e;
+		}
+		
+		if (run && compileTimeController != null)
+		{
+			if (compileTimeControllerAutoUnlocked)
+				try{compileTimeController.autoLock(); compileTimeControllerAutoUnlocked = false;}catch(Exception ignore){}
+
+			try{compileTimeController.disconnect();}catch(Exception ignore){}
+			
+			compileTimeController = null;
+		}
+		
+		if (ce != null)
+			throw ce;
+		
+		return result;
+	}
 }
