@@ -76,6 +76,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		noTreeMsgText.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW));
 		
 		metricsTable = new MetricsTable(mainSash.getSashForm(), runWidget);
+		metricsTable.getTableViewer().getTable().addSelectionListener(this);
 		
 		mainSash.sashesAdded();
 		
@@ -181,33 +182,44 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
-		boolean updateResultsWidget = false;
+		boolean updateGraphsWidget = false;
+		boolean updateTableWidget = false;
 		boolean refreshModel = true;
 
 		if (e.getSource() == useTimersButton)
 		{
 			if (!isBlocked())
 			{
-				updateResultsWidget = true;
+				updateGraphsWidget = true;
+				updateTableWidget = true;
+				
 				setActive(useTimersButton.getSelection());
 			}
 			getSettings().save();
 		}
-		else if (e.getSource() == timersTree.getTreeViewer().getTree() && useTimersButton.getSelection())
+		else if (useTimersButton.getSelection() && e.getSource() == timersTree.getTreeViewer().getTree())
 		{
-			updateResultsWidget = true;
+			updateGraphsWidget = true;
 			
 			if (e.detail == SWT.CHECK)
+			{
 				getSettings().save();
+				updateTableWidget = true;
+			}
 			else
 				refreshModel = false;
 		}
-		
-		if (updateResultsWidget)
+		else if (useTimersButton.getSelection() && e.getSource() == metricsTable.getTableViewer().getTable())
 		{
-			parentRunWidget.updateStats(refreshModel);
-			parentRunWidget.updateTable(refreshModel);
+			updateGraphsWidget = true;
+			refreshModel = false;
 		}
+		
+		if (updateGraphsWidget)
+			parentRunWidget.updateStats(refreshModel);
+
+		if (updateTableWidget)
+			parentRunWidget.updateTable(refreshModel);
 	}
 	
 	public ScapaDialogSettings getSettings()

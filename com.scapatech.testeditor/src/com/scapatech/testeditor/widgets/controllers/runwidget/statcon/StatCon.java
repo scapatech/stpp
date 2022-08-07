@@ -819,59 +819,61 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return samplesModel;
 	}
 	
-	private void addTimerLabelHtml(String indent, StringBuffer svgHtml, String metricId, String desc, String color, String width, int sw, String yCalc)
+	private void addTimerLabelHtml(String indent, StringBuffer svgHtml, String metricId, String desc, String color, String yCalc)
 	{
-		svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " label\n"); 
-		svgHtml.append("\t\t\tif (showLabels != 0 || lineWidthMultiplier > 1)\n");
-		svgHtml.append("\t\t\t{\n");
-		svgHtml.append("\t\t\t\tvar y;\n");
+		svgHtml.append(indent + "// " + desc + " - Add the " + metricId + " label\n"); 
+		svgHtml.append(indent + "if (showLabels != 0 || highlighted)\n");
+		svgHtml.append(indent + "{\n");
+		svgHtml.append(indent + "\tvar y;\n");
 		svgHtml.append("\n");
-		svgHtml.append("\t\t\t\tfor (var i=timerData.length - 1; i>=0; i--)\n");
-		svgHtml.append("\t\t\t\t{\n");
-		svgHtml.append("\t\t\t\t\tif (timeScale(timerData[i].Period) < (width - 230) && timerData[i][\"iterations Cnt\"] > 0)\n");
-		svgHtml.append("\t\t\t\t\t{\n");
-		svgHtml.append("\t\t\t\t\t\ty = " + yCalc + ";\n");
+		svgHtml.append(indent + "\tfor (var i=timerData.length - 1; i>=0; i--)\n");
+		svgHtml.append(indent + "\t{\n");
+		svgHtml.append(indent + "\t\tif (timeScale(timerData[i].Period) < (width - 230) && timerData[i][\"iterations Cnt\"] > 0)\n");
+		svgHtml.append(indent + "\t\t{\n");
+		svgHtml.append(indent + "\t\t\ty = " + yCalc + ";\n");
 		svgHtml.append("\n");
-		svgHtml.append("\t\t\t\t\t\tif (y < height)\n");
-		svgHtml.append("\t\t\t\t\t\t{\n");
-		svgHtml.append("\t\t\t\t\t\t\tvar txt = svg.append(\"text\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(timerData[i].Period))\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"y\", y)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"stroke\", " + color + ")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"font-size\", lineWidthMultiplier > 1 ? 16 : 14)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"font-weight\", lineWidthMultiplier > 1 ? \"bold\" : \"normal\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t.text(timerName + \"\\\\" + desc + "\");\n");
+		svgHtml.append(indent + "\t\t\tif (y < height)\n");
+		svgHtml.append(indent + "\t\t\t{\n");
+		svgHtml.append(indent + "\t\t\t\tvar txt = svg.append(\"text\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"x\", timeScale(timerData[i].Period))\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"y\", y)\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"stroke\", " + color + ")\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t\t\t.text(timerName + \"\\\\" + desc + "\");\n");
 		svgHtml.append("\n");
-		svgHtml.append("\t\t\t\t\t\t\tvar txtRect = txt.node().getBBox();\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\tsvg.append(\"rect\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"fill\", \"white\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
+		svgHtml.append(indent + "\t\t\t\tvar txtRect = txt.node().getBBox();\n");
 		svgHtml.append("\n");
-		svgHtml.append("\t\t\t\t\t\t\tsvg.append(\"text\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(timerData[i].Period))\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"y\", y)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", " + color + ")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", lineWidthMultiplier > 1 ? 16 : 14)\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", lineWidthMultiplier > 1 ? \"bold\" : \"normal\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
-		svgHtml.append("\t\t\t\t\t\t\t\t.text(timerName + \"\\\\" + desc + "\");\n");
-		svgHtml.append("\t\t\t\t\t\t\tbreak;\n");
-		svgHtml.append("\t\t\t\t\t\t}\n");
-		svgHtml.append("\t\t\t\t\t}\n");
-		svgHtml.append("\t\t\t\t}\n");
-		svgHtml.append("\t\t\t}\n");
+		svgHtml.append(indent + "\t\t\t\tsvg.append(\"rect\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"fill\", \"white\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
 		svgHtml.append("\n");
+		svgHtml.append(indent + "\t\t\t\tsvg.append(\"text\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"x\", timeScale(timerData[i].Period))\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"y\", y)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"dx\", -60)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"dy\", -10)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"stroke\", " + color + ")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+		svgHtml.append(indent + "\t\t\t\t\t.text(timerName + \"\\\\" + desc + "\");\n");
+		svgHtml.append("\n");
+		svgHtml.append(indent + "\t\t\t\tbreak;\n");
+		svgHtml.append(indent + "\t\t\t}\n");
+		svgHtml.append(indent + "\t\t}\n");
+		svgHtml.append(indent + "\t}\n");
+		svgHtml.append(indent + "}\n");
+		svgHtml.append(indent + "\n");
 	}
 	
 	public String getGraphsHtml() throws SCException
@@ -1032,6 +1034,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		html.append("\n");
 		
 		html.append("\t\tvar selectedTimerText = \"\";\n");
+		html.append("\t\tvar selectedTimerMetric = \"\";\n");
 		html.append("\t\tvar selectedSystemMetricText = \"\";\n");
 		html.append("\t\tvar selectionText = \"\";\t// The text of the top-corner label.\n");
 		html.append("\t\tvar selectionColour = \"black\";\t// The colour of the text of the top-corner label.\n");
@@ -1085,16 +1088,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 						html.append("\n");
 						
+						svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+						svgHtml.append("\n");
+
 						svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " Cnt line\n"); 
 						svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 						svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 						svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n"); 
-						svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+						svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 						svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Cnt_Line(timerData)); // Configure the line with the data-access-function for " + metricId + "\n"); 
 						svgHtml.append("\n");
-
+						
 						String scaleCalc = scale + "((timerData[i][\"" + StppdbMetrics.MET_ITRNS_ID + " Cnt\"]/" + aggregationPeriod + ") * timerData[i][\"" + StppdbMetrics.MET_RESP_TIME_ID + " Avg\"])";
-						addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
+						addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 					}
 				}
 				else if (metricId.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID) && metrics.includes(metricId, StppdbMetrics.AGG_CNT_ID))
@@ -1116,16 +1122,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 					html.append("\n");
 					
+					svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+					svgHtml.append("\n");
+
 					svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " Cnt line\n"); 
 					svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n"); 
-					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 					svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Cnt_Line(timerData)); // Configure the line with the data-access-function for " + metricId + "\n"); 
 					svgHtml.append("\n");
 					
 					String scaleCalc = scale + "(timerData[i][\"" + metricId + " Cnt\"])";
-					addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
+					addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 				}
 				else if (metricId.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_FAIL_ID) && metrics.includes(metricId, StppdbMetrics.AGG_CNT_ID))
 				{
@@ -1146,16 +1155,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 					html.append("\n");
 					
+					svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+					svgHtml.append("\n");
+					
 					svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " Cnt line\n"); 
 					svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n"); 
-					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 					svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Cnt_Line(timerData)); // Configure the line with the data-access-function for " + metricId + "\n"); 
 					svgHtml.append("\n");
 					
 					String scaleCalc = scale + "(timerData[i][\"" + metricId + " Cnt\"])";
-					addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
+					addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 				}
 				else if (metricId.equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID) && metrics.includes(metricId, StppdbMetrics.AGG_CNT_ID))
 				{
@@ -1176,16 +1188,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 					html.append("\n");
 					
+					svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+					svgHtml.append("\n");
+					
 					svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " Cnt line\n"); 
 					svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 					svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n"); 
-					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+					svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 					svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Cnt_Line(timerData)); // Configure the line with the data-access-function for " + metricId + "\n"); 
 					svgHtml.append("\n");
 
 					String scaleCalc = scale + "(timerData[i][\"" + metricId + " Cnt\"])";
-					addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
+					addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 				}
 				else if (metricId.equalsIgnoreCase(StppdbMetrics.MET_THROUGHPUT_ID) && metrics.includes(metricId, StppdbMetrics.AGG_CNT_ID))
 				{
@@ -1209,16 +1224,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 						html.append("\n");
 						
+						svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+						svgHtml.append("\n");
+						
 						svgHtml.append("\t\t\t// " + desc + " - Add the " + metricId + " Cnt line\n"); 
 						svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 						svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 						svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n"); 
-						svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+						svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 						svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Cnt_Line(timerData)); // Configure the line with the data-access-function for " + metricId + "\n"); 
 						svgHtml.append("\n");
 
 						String scaleCalc = scale + "(timerData[i][\"" + StppdbMetrics.MET_ITRNS_ID + " Cnt\"]/" + aggregationPeriod + ")";
-						addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
+						addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 					}
 				}
 				else if (metrics.includes(metricId))
@@ -1244,7 +1262,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						{
 							visibleMetricIds.add(metricId);
 							
-							desc = "Finish-Concurrency";
+							desc = "Monitored-Concurrency";
 							scale = "concurrencyScale";
 							color = "finishConcurrencyColor";
 							width = "finishConcurrencyStrokeWidth";
@@ -1270,7 +1288,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						{
 							visibleMetricIds.add(metricId);
 							
-							desc = "Finish-Throughput";
+							desc = "Monitored-Throughput";
 							scale = "throughputScale";
 							color = "finishThroughputColor";
 							width = "finishThroughputStrokeWidth";
@@ -1318,9 +1336,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						html.append("\t\tvar " + width + " = " + sw + ";\t// " + desc + " Line-Width\n");
 						html.append("\n");
 						
+						svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
+						svgHtml.append("\n");
+						
 						if (metrics.includes(metricId, StppdbMetrics.AGG_MAX_ID))
 						{
-							
 							html.append("\t\t// " + desc + " - Max\n");
 							html.append("\t\tvar " + metricId + "_Max_Line = d3.line()\n");
 							html.append("\t\t\t\t.defined(function (d) { return  d[\"iterations Cnt\"] > 0; })\n");
@@ -1404,7 +1424,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 							svgHtml.append("\t\t\tsvg.append(\"path\")\n");
 							svgHtml.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
 							svgHtml.append("\t\t\t\t.attr(\"stroke\", " + color + ")\n");
-							svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * lineWidthMultiplier)\n");
+							svgHtml.append("\t\t\t\t.attr(\"stroke-width\", " + width + " * (highlighted ? lineWidthMultiplier : 1))\n");
 							svgHtml.append("\t\t\t\t.attr(\"d\", " + metricId + "_Avg_Line(timerData)); // Configure the line with the data-access-function for Avg(" + metricId + ")\n"); 
 							svgHtml.append("\n");
 							
@@ -1418,7 +1438,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 								svgHtml.append("\t\t\t\t.attr(\"stroke\", \"#fff\")\n");
 								svgHtml.append("\t\t\t\t.attr(\"cx\", function(d, i) { return timeScale(d.Period) })\n");
 								svgHtml.append("\t\t\t\t.attr(\"cy\", function(d) { return responseTimeScale(d[\"response_time Avg\"])})\n");
-								svgHtml.append("\t\t\t\t.attr(\"r\", ((" + width + " * lineWidthMultiplier) / 2 ) + 2)\n");
+								svgHtml.append("\t\t\t\t.attr(\"r\", ((" + width + " * (highlighted ? lineWidthMultiplier : 1)) / 2 ) + 2)\n");
 								svgHtml.append("\t\t\t\t.on(\"mouseover\", function(a, b, c){ })\n");
 								svgHtml.append("\t\t\t\t.on(\"mouseout\", function() {  })\n");
 								svgHtml.append("\t\t\t\t.attr(\"fill\", responseTimeDotColor)\n");
@@ -1426,8 +1446,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 							}
 							
 							String scaleCalc = scale + "(timerData[i][\"" + metricId + " Avg\"])";
-							addTimerLabelHtml("\t\t", svgHtml, metricId, desc, color, width, sw, scaleCalc);
-
+							addTimerLabelHtml("\t\t\t", svgHtml, metricId, desc, color, scaleCalc);
 						}
 					}
 				}
@@ -1455,7 +1474,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\tvar selectedTimerId = " + selectedTimerId + ";\n");
 			html.append("\t\tvar selectedTimerIndex = -1;\n");
 			if (selectedTimerId > 0)
+			{
 				html.append("\t\tselectedTimerText = \"" + parentRunWidget.getRun().helper.getTimerName((int)selectedTimerId) + "\";\n");
+				html.append("\t\tselectedTimerMetric = \"" + parentRunWidget.getSelectedTimerMetric() + "\";\n");
+			}
 			html.append("\n");
 			
 			html.append("\t\t// Transient variables for re-use as we loop through the Timers.\n");
@@ -1466,9 +1488,12 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\n");
 			
 			html.append("\t\t// Function draws the line-graphs for all selected Timer-Metrics for a particular Timer (identified by index).\n");
-			html.append("\t\tfunction drawTimer(timerIndex, lineWidthMultiplier, showLabels)\n");
+			html.append("\t\tfunction drawTimer(timerIndex, lineWidthMultiplier, showLabels, selectedMetric)\n");
 			html.append("\t\t{\n");
 				
+			html.append("\t\t\tvar highlighted = false;\n");
+			html.append("\n");
+			
 			html.append("\t\t\ttimerData = timers[timerIndex].values;\n");
 			html.append("\t\t\ttimerId = parseInt(timerData[0].Timer);\n");
 			html.append("\t\t\ttimerName = timerNames.filter(function(d) {return d.Timer == timerId })[0].name;\n");
@@ -1583,10 +1608,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\t\t\t\tselectionColour = \"hsl(\" + colourData.hue + \", \" + colourData.sat + \"%, \" + colourData.lum + \"%)\";\n");
 			html.append("\t\t\t\t}\n");
 			html.append("\t\t\t\telse\n");
-			html.append("\t\t\t\t\tdrawTimer(i, 1, " + (showTitles?"1":"0") + ");\n");
+			html.append("\t\t\t\t\tdrawTimer(i, 1, " + (showTitles?"1":"0") + ", selectedTimerMetric);\n");
 			html.append("\t\t\t}\n");
 			html.append("\t\t\tif (selectedTimerIndex >= 0)\n");
-			html.append("\t\t\t\tdrawTimer(selectedTimerIndex, 2, " + (showTitles?"1":"0") + ");\t// Draw the 'selected' Timer last (i.e. on-top)\n");
+			html.append("\t\t\t\tdrawTimer(selectedTimerIndex, 2, " + (showTitles?"1":"0") + ", selectedTimerMetric);\t// Draw the 'selected' Timer last (i.e. on-top)\n");
 			html.append("\t\t}\n");
 			html.append("\n");
 		}

@@ -816,6 +816,14 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		return 0;
 	}
+	
+	public String getSelectedTimerMetric()
+	{
+		if (detailTabber.getTabFolder().getSelectionIndex() == 1)
+			return timersWidget.metricsTable.getSelectedMetric();
+		
+		return "";
+	}
 
 	public int getSelectedSampledMetricId()
 	{

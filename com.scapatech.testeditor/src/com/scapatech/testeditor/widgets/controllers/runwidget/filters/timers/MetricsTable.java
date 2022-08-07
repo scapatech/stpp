@@ -87,6 +87,19 @@ public class MetricsTable extends TableAdapter
 		return metrics;
 	}
 	
+	public String getSelectedMetric()
+	{
+		if (getViewer().getControl().isFocusControl())
+		{
+			Object sel = getSelectedObject();
+			
+			if (sel != null && sel instanceof StppdbMetric)
+				return ((StppdbMetric)sel).id;
+		}
+			
+		return "";
+	}
+	
 	public TreebleColumn[] getColumns()
 	{
 		if (columns == null || columns.length == 0)
