@@ -529,6 +529,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 						{
 							if (parentRunWidget.getRun().isAbortable())
 								updateUI(true); // We set automatic to true here because we only really need to refresh the newly selected tab (and even then only if the test is running).
+							
+							parentRunWidget.updateStats(false);
 						}
 						else
 						{
@@ -634,6 +636,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	public String getTimersColoursJSON(String [] metricIds)
 	{
 		return timersWidget.timersTree.getTimersColoursJSON(metricIds);
+	}
+	
+	public String getCheckedTimersNamesJSON()
+	{
+		return timersWidget.timersTree.getCheckedTimersNamesJSON();
 	}
 	
 	public RGB getTimerColor(long timerId, String metricId, String aggregationId)
@@ -800,6 +807,30 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	public int [] getFilterTimerIds()
 	{
 		return timersWidget.timersTree.getCheckedTimerIds();
+	}
+	
+	public int getSelectedTimerId()
+	{
+		if (detailTabber.getTabFolder().getSelectionIndex() == 1)
+			return timersWidget.timersTree.getSelectedTimerId();
+		
+		return 0;
+	}
+
+	public int getSelectedSampledMetricId()
+	{
+		if (detailTabber.getTabFolder().getSelectionIndex() == 2)
+			return systemWidget.systemTree.getSelectedSampledMetricId();
+		
+		return 0;
+	}
+
+	public int getSelectedMetricId()
+	{
+		if (detailTabber.getTabFolder().getSelectionIndex() == 2)
+			return systemWidget.systemTree.getSelectedMetricId();
+		
+		return 0;
 	}
 
 	public int [] getFilterLogLevelIds()

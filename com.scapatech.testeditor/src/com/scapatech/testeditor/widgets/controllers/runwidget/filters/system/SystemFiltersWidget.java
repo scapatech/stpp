@@ -161,6 +161,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 	public void widgetSelected(SelectionEvent e)
 	{
 		boolean updateResultsWidget = false;
+		boolean refreshModel = true;
 
 		if (e.getSource() == useSystemButton)
 		{
@@ -171,19 +172,22 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 			}
 			getSettings().save();
 		}
-		else if (e.getSource() == systemTree.getTreeViewer().getTree())
+		else if (e.getSource() == systemTree.getTreeViewer().getTree() && useSystemButton.getSelection())
 		{
-			if (e.detail == SWT.CHECK && useSystemButton.getSelection())
+			updateResultsWidget = true;
+			
+			if (e.detail == SWT.CHECK)
 			{
-				updateResultsWidget = true;
 				getSettings().save();
 			}
+			else
+				refreshModel = false;
 		}
 		
 		if (updateResultsWidget)
 		{
-			parentRunWidget.updateStats(true);
-			parentRunWidget.updateTable(true);
+			parentRunWidget.updateStats(refreshModel);
+			//parentRunWidget.updateTable(refreshModel);
 		}
 	}
 	

@@ -587,7 +587,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	
 	public void fillContributionManager(IContributionManager manager)
 	{
-		manager.add(new ShowTitlesAction(this));
+		manager.add(new ShowTitlesAction("Show Column Titles", this));
 		manager.add(new ShowSQLAction(getShell(), this));
 	}
 	

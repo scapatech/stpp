@@ -267,7 +267,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 
 	public void fillContributionManager(IContributionManager manager)
 	{
-		manager.add(new ShowTitlesAction(this));
+		manager.add(new ShowTitlesAction("Show Column Titles", this));
 		manager.add(new ShowEmptyTimersAction(this));
 
 		MenuManager componentMenu = new MenuManager("Response-Time Units", "response_time_units");

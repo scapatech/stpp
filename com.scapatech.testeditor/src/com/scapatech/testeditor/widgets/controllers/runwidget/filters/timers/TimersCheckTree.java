@@ -40,13 +40,14 @@ public class TimersCheckTree extends IdsCheckTree
 	static final String METRIC = "metric";
 	static final String COLOUR = "colour";
 	static final String COLOURS = "Colours";
+	static final String NAME = "name";
 	
 	final Random randomColours = new Random(0);
 	
 	Hashtable<Integer, RGB> timerColours = new Hashtable<Integer, RGB>();
 	
 	TreebleColumn [] columns = new TreebleColumn[]{	new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true),
-													new TreebleColumn("Colour", TreebleColumn.EXPAND_NONE, true)};
+													new TreebleColumn("", TreebleColumn.EXPAND_NONE, true)};
 	
 	int [] filteredSectionTypeIds;
 	int [] filteredComponentIds;
@@ -72,7 +73,7 @@ public class TimersCheckTree extends IdsCheckTree
 	
 	public int getColumnType(Object element, int column)
 	{
-		return column == 1 && (element instanceof IColour) ? Treeble.COLOR_RGB : super.getColumnType(columns, column);
+		return column == 1 && (element instanceof IColour) ? Treeble.COLOR : super.getColumnType(columns, column);
 	}
 	
 	public String getColumnToolTipText(int column)
@@ -159,6 +160,19 @@ public class TimersCheckTree extends IdsCheckTree
 			return new int[0];
 	}
 	
+	public int  getSelectedTimerId()
+	{
+		Object selected = getSelectedObject();
+		
+		if (selected != null)
+			if (selected instanceof Timer)
+				return (int)((Timer)selected).getId();
+			else if (selected instanceof Section && ((Section)selected).isTargetIdType())
+				return (int)((Section)selected).getTotalTimerId();
+		
+		return 0;
+	}
+	
 	public RGB getRGBValue(Object object, int columnIndex)
 	{
 		return columnIndex == 1 && object instanceof IColour ? ((IColour)object).getColour() : super.getRGBValue(object, columnIndex); 
@@ -230,6 +244,14 @@ public class TimersCheckTree extends IdsCheckTree
 			return ((TimersModel)element).getControlColour(componentId, metricId);
 		else
 			return null;
+	}
+	
+	public String getCheckedTimersNamesJSON()
+	{
+		if (element != null && element instanceof TimersModel)
+			return ((TimersModel)element).getCheckedTimersNamesJSON();
+		else
+			return "[]";
 	}
 
 	public void widgetSelected(SelectionEvent e)
@@ -334,6 +356,16 @@ public class TimersCheckTree extends IdsCheckTree
 		public StppdbResultSet getResultSet()
 		{
 			return resultSet;
+		}
+		
+		public String getCheckedTimersNamesJSON()
+		{
+			JSONArray data = new JSONArray();
+			
+			for (int i=0; i<children.size(); i++)
+				((Component)children.get(i)).getCheckedTimersNamesJSON(data);
+			
+			return data.toString();
 		}
 		
 		public String getTimersColoursJSON()
@@ -464,6 +496,13 @@ public class TimersCheckTree extends IdsCheckTree
 			if (isChecked() && isFiltered())
 				for (int i=0; i<children.size(); i++)
 					((Section)children.get(i)).getCheckedTimerIds(checkedTimerIds);
+		}
+		
+		public void getCheckedTimersNamesJSON(JSONArray data)
+		{
+			if (isChecked() && isFiltered())
+				for (int i=0; i<children.size(); i++)
+					((Section)children.get(i)).getCheckedTimersNamesJSON(data);
 		}
 
 		public void getTimersColoursJSON(JSONArray data)
@@ -618,6 +657,31 @@ public class TimersCheckTree extends IdsCheckTree
 						((Script)children.get(i)).getCheckedTimerIds(checkedTimerIds);
 			}
 		}
+		
+		public void getCheckedTimersNamesJSON(JSONArray data)
+		{
+			if (isFiltered())
+			{
+				if (isChecked())
+				{
+					long id = getTotalTimerId();
+					if (id > 0)
+					{
+						JSONObject timer = new JSONObject();
+						timer.put(TIMER, id);
+						timer.put(NAME, present(0));
+						data.put(timer);
+					}
+				}
+				
+				for (int i=0; i<children.size(); i++)
+					if (children.get(i) instanceof Timer)
+						((Timer)children.get(i)).getCheckedTimersNamesJSON(data);
+					else if (children.get(i) instanceof Script)
+						((Script)children.get(i)).getCheckedTimersNamesJSON(data);
+			}
+		}
+
 
 		public void getTimersColoursJSON(JSONArray data)
 		{
@@ -745,6 +809,13 @@ public class TimersCheckTree extends IdsCheckTree
 							checkedTimerIds.add(new Integer((int)((Timer)children.get(i)).getId()));
 		}
 		
+		public void getCheckedTimersNamesJSON(JSONArray data)
+		{
+			if (isChecked() && isFiltered())
+				for (int i=0; i<children.size(); i++)
+					((Timer)children.get(i)).getCheckedTimersNamesJSON(data);
+		}
+		
 		public void getTimersColoursJSON(JSONArray data)
 		{
 			if (isChecked() && isFiltered())
@@ -824,6 +895,17 @@ public class TimersCheckTree extends IdsCheckTree
 			return getTimerMetricColour(getColour(), metric);
 		}
 		
+		public void getCheckedTimersNamesJSON(JSONArray data)
+		{
+			if (isChecked())
+			{
+				JSONObject timer = new JSONObject();
+				timer.put(TIMER, id);
+				timer.put(NAME, present(0));
+				data.put(timer);
+			}
+		}
+		
 		public void getTimersColoursJSON(JSONArray data)
 		{
 			if (isChecked())
@@ -869,14 +951,21 @@ public class TimersCheckTree extends IdsCheckTree
 	
 	void jsonAddTimer(Timer t, String [] metricIds, JSONArray parent)
 	{
+		JSONArray metricColours = new JSONArray();
+		
+		JSONObject timer = new JSONObject();
+		timer.put(TIMER, t.getId());
+		
+		JSONObject metricColour;
+		metricColour = new JSONObject();
+		metricColour.put(METRIC,  "");
+		jsonAddColour(t.getColour(), metricColour);
+		metricColours.put(metricColour);
+			
 		if (metricIds.length > 0)
 		{
-			JSONObject timer = new JSONObject();
-			timer.put(TIMER, t.getId());
-			
-			JSONArray metricColours = new JSONArray();
-			JSONObject metricColour;
 			String metricId;
+			
 			for (int i=0; i<metricIds.length; i++)
 			{
 				metricColour = new JSONObject();
@@ -884,10 +973,10 @@ public class TimersCheckTree extends IdsCheckTree
 				jsonAddColour(t.getMetricColour(metricId), metricColour);
 				metricColours.put(metricColour);
 			}
-
-			timer.put(COLOURS, metricColours);
-			parent.put(timer);
 		}
+		
+		timer.put(COLOURS, metricColours);
+		parent.put(timer);
 	}
 	
 	void jsonAddColour(RGB rgb, JSONObject jsonObj)

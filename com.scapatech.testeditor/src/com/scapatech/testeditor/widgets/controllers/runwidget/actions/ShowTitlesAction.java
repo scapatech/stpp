@@ -9,9 +9,9 @@ public class ShowTitlesAction extends Action
 {
 	IShowTitles widget;
 	
-	public ShowTitlesAction(IShowTitles widget)
+	public ShowTitlesAction(String title, IShowTitles widget)
 	{
-		super("Show Column Titles", IAction.AS_CHECK_BOX);
+		super(title, IAction.AS_CHECK_BOX);
 		
 		this.widget = widget;
 		

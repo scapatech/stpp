@@ -502,7 +502,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 				
 				case COLOR:
 				case COLOR_RGB:
-					editors[i] = new ColorCellEditor((Composite)viewer.getControl());
+					editors[i] = new RGBCellEditor((Composite)viewer.getControl());
 					break;
 				
 				case FILE:
@@ -1075,49 +1075,22 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	
     private ImageData createColorImage(RGB color)
     {
-        GC gc = new GC(viewer.getControl());
-        FontMetrics fm = gc.getFontMetrics();
-        int size = fm.getAscent();
-        gc.dispose();
-
-        int indent = 6;
-        int extent = 16;
+        int width = 16;
+        int height = 16;
         
-        if (getViewer() instanceof TableViewer)
-        	extent = (((TableViewer)getViewer()).getTable()).getItemHeight() - 1;
-        else if (getViewer() instanceof TreeViewer)
-        	extent = (((TreeViewer)getViewer()).getTree()).getItemHeight() - 1;
-
-        if (size > extent)
-			size = extent;
-
-        int width = indent + size;
-        int height = extent;
-
-        int xoffset = indent;
-        int yoffset = (height - size) / 2;
-
         RGB black = new RGB(0, 0, 0);
-        PaletteData dataPalette = new PaletteData(new RGB[] { black, black,
-                color });
+    	PaletteData dataPalette = new PaletteData(new RGB[] { black, black, color });
         ImageData data = new ImageData(width, height, 4, dataPalette);
         data.transparentPixel = 0;
 
-        int end = size - 1;
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
-                if (x == 0 || y == 0 || x == end || y == end) {
-					data.setPixel(x + xoffset, y + yoffset, 1);
-				} else {
-					data.setPixel(x + xoffset, y + yoffset, 2);
-				}
-            }
-        }
+        for (int x = 0; x < width; x++)
+        	for (int y = 0; y < height; y++)
+            	data.setPixel(x, y, y<1 || x<1 ? 0 : 2);
 
         return data;
     }
-    
-	public void enablePopupMenu()
+
+    public void enablePopupMenu()
 	{	
 		popupMenuManager = new MenuManager();
 		IMenuListener listener = new IMenuListener()

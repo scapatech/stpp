@@ -464,6 +464,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	{
 		return filtersWidget.getTimersColoursJSON(metricIds);
 	}
+
+	public String getCheckedTimersNamesJSON()
+	{
+		return filtersWidget.getCheckedTimersNamesJSON();
+	}
 	
 	public RGB getTimerColor(long timerId, String metricId, String aggregationId)
 	{
@@ -495,6 +500,21 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget.getSystemMetricColor(metricId);
 	}
 	
+	public long getSelectedTimerId()
+	{
+		return filtersWidget.getSelectedTimerId();
+	}
+	
+	public long getSelectedSampledMetricId()
+	{
+		return filtersWidget.getSelectedSampledMetricId();
+	}
+	
+	public long getSelectedMetricId()
+	{
+		return filtersWidget.getSelectedMetricId();
+	}
+
 	public void reportUIFailure(Throwable t)
 	{
 		t.printStackTrace();

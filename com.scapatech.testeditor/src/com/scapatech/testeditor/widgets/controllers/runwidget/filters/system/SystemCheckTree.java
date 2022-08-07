@@ -63,12 +63,13 @@ public class SystemCheckTree extends IdsCheckTree
 	static final String SAMPLEDMETRIC = "SampledMetric";
 	static final String COLOUR = "colour";
 	static final String SCALE = "scale";
+	static final String NAME = "name";
 	
 	ArrayList<Scale> scales = new ArrayList<Scale>();	// This is list of all currently available/selectable system metric scales (the basic default ones, plus any user-created ones), in presentation order.
 	
 	TreebleColumn [] columns = new TreebleColumn[]{	new TreebleColumn("System-Metrics", TreebleColumn.EXPAND_AUTO, false),
-													new TreebleColumn("Colour", TreebleColumn.EXPAND_USER, false, 120),
-													new TreebleColumn("Scale", TreebleColumn.EXPAND_USER, false, 120)/*,
+													new TreebleColumn("", TreebleColumn.EXPAND_NONE, true),
+													new TreebleColumn("Scale", TreebleColumn.EXPAND_NONE, true)/*,
 													new TreebleColumn("Agent-Type", TreebleColumn.EXPAND_NONE, false),
 													new TreebleColumn("Metric-Type", TreebleColumn.EXPAND_NONE, false),
 													new TreebleColumn("Suffix", TreebleColumn.EXPAND_NONE, false),
@@ -136,7 +137,7 @@ public class SystemCheckTree extends IdsCheckTree
 		switch (column)
 		{
 		case COLOUR_COL:
-			return Treeble.COLOR_RGB;
+			return Treeble.COLOR;
 		//case SCALE_COL:
 		//	return Treeble.CHOICE;
 		default:
@@ -234,6 +235,26 @@ public class SystemCheckTree extends IdsCheckTree
 			return new int[0];
 	}
 	
+	public int getSelectedSampledMetricId()
+	{
+		Object selected = getSelectedObject();
+	
+		if (selected != null && selected instanceof Sample && ((Sample)selected).metricId > 0)
+			return (int)((Sample)selected).getId();
+		
+		return 0;
+	}
+	
+	public int getSelectedMetricId()
+	{
+		Object selected = getSelectedObject();
+	
+		if (selected != null && selected instanceof Sample)
+			return ((Sample)selected).metricId;
+		
+		return 0;
+	}
+
 	public RGB getRGBValue(Object object, int columnIndex)
 	{
 		return columnIndex == COLOUR_COL && object instanceof IColour ? ((IColour)object).getColour() : super.getRGBValue(object, columnIndex); 
@@ -1322,6 +1343,7 @@ public class SystemCheckTree extends IdsCheckTree
 					systemMetric.put(SAMPLEDMETRIC, id);
 					jsonAddColour(getColour(), systemMetric);
 					systemMetric.put(SCALE, getScale().getId());
+					systemMetric.put(NAME, getRun().helper.getSystemMetricName(metricId));
 					data.put(systemMetric);
 				}
 			}

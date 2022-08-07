@@ -182,6 +182,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 	public void widgetSelected(SelectionEvent e)
 	{
 		boolean updateResultsWidget = false;
+		boolean refreshModel = true;
 
 		if (e.getSource() == useTimersButton)
 		{
@@ -192,19 +193,20 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 			}
 			getSettings().save();
 		}
-		else if (e.getSource() == timersTree.getTreeViewer().getTree())
+		else if (e.getSource() == timersTree.getTreeViewer().getTree() && useTimersButton.getSelection())
 		{
-			if (e.detail == SWT.CHECK && useTimersButton.getSelection())
-			{
-				updateResultsWidget = true;
+			updateResultsWidget = true;
+			
+			if (e.detail == SWT.CHECK)
 				getSettings().save();
-			}
+			else
+				refreshModel = false;
 		}
 		
 		if (updateResultsWidget)
 		{
-			parentRunWidget.updateStats(true);
-			parentRunWidget.updateTable(true);
+			parentRunWidget.updateStats(refreshModel);
+			parentRunWidget.updateTable(refreshModel);
 		}
 	}
 	

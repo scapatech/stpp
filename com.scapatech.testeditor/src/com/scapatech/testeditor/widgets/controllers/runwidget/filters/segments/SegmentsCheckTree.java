@@ -580,7 +580,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			manager.add(new Separator());
 		}
 		
-		manager.add(new ShowTitlesAction(this));
+		manager.add(new ShowTitlesAction("Show Column Titles", this));
 		
 		super.fillContributionManager(manager);
 	}
