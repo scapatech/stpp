@@ -56,8 +56,14 @@ NB: The Versionizor does not yet handle the files "/com.scapatech.hyades.core/ru
 
 NB: The version number must be of the form X.X.X.XXX (e.g. 4.4.2.123) - Anything other than single digits for the first three components will break some parts of Scapa (specifically CSLauncher.exe, possibly others?).
 
+2. Check Hard-Coded Metagent Path
+=================================
 
-2. Clean
+There is a hard-coded path to metagent in ThinClient source file: "%SCAPA_DEV%\com.scapatech.generic.thinclient\thinclient_replay\Replayer\sessionclient.cpp", in function: AnalyzeSessionClientLaunchCommand.
+
+In fact there are two paths; one for installation and one for development. Make sure the path described as the "Installed version of metagent" IS NOT commented out and the one described as the "Development version of metagent" IS commented out.   
+
+3. Clean
 ========
 
 Delete all existing build components from the workspace.
@@ -72,7 +78,7 @@ Note: Technically, cleaning is probably not strictly necessary.
 Note: After cleaning all projects, some java compile dependencies will be temporarily broken. Eclipse may fix it automatically eventually, but refreshing the workspace should fix it immediately.
 
 
-3. Build
+4. Build
 ========
 
 Build all build components in the workspace.
@@ -88,7 +94,7 @@ After running the batch file (which should take a few minutes) look at BuildAllC
 	"/com.scapatech.hyades.core/build.xml"
 	
 	
-4. Build Installer
+5. Build Installer
 ==================
 
 Create the Windows Installer Package (.msi file) by running the batch file...
