@@ -23,7 +23,9 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
+import org.sqlite.SQLiteConfig;
 import org.sqlite.mc.SQLiteMCChacha20Config;
+import org.sqlite.mc.SQLiteMCConfig;
 
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.projects.SCLegacyProject;
@@ -1061,7 +1063,7 @@ public class SCController implements Runnable
 					
 					try
 					{
-						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
 					}
 					catch (SQLException e)
 					{
@@ -1090,7 +1092,7 @@ public class SCController implements Runnable
 				{
 					// enccon already exists, so this must be a request from a client other than the one that created it. 
 					// In which case we just need to verify the pwd with a quick connect/disconnect.
-					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
 					try{tmp.close();}catch(Exception ignore){}
 				}
 			}
@@ -1141,7 +1143,7 @@ public class SCController implements Runnable
 			{
 				// Verify the current pwd with a quick connect/disconnect.
 				File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
-				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toProperties());
+				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
 				try{tmp.close();}catch(Exception ignore){}
 			}
 			catch (SQLException e)
@@ -1202,7 +1204,7 @@ public class SCController implements Runnable
 		{
 			try
 			{
-				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).getPath(), SQLiteMCChacha20Config.getDefault().withKey(pwd).toProperties());
+				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).getPath(), SQLiteMCChacha20Config.getDefault().withKey(pwd).toSQLiteMCConfig().toProperties());
 				try{tmp.close();}catch(Exception ignore){}
 			}
 			catch (SQLException e)
@@ -1566,7 +1568,7 @@ public class SCController implements Runnable
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\utils.jar");
     	classpath.append(";");
-    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.37.2.jar");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.39.4.0.jar");
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\b2j.jar");
     	classpath.append(";");

@@ -26,7 +26,7 @@
                 <File Id="File__SCAPA_DS_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/scapa_dataservice.jar" />
             </Component>
             <Component Id="Comp__SQLITE_JDBC_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="77A9DF37-9DF0-44f4-A89C-44E82CF34629">
-                <File Id="File__SQLITE_JDBC_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sqlite-jdbc-3.37.2.jar" />
+                <File Id="File__SQLITE_JDBC_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sqlite-jdbc-3.39.4.0.jar" />
             </Component>
             <Component Id="Comp__APACHE_LICENSE_2_0" Directory="Dir__3PToolsApache" Guid="DC03FD1D-F4CE-424E-87F6-125DBA0F80B0">
                 <File Id="FILE__APACHE_LICENSE_2_0" KeyPath="yes" Source="!(wix.ApacheSource)/license/LICENSE" />
