@@ -1,7 +1,7 @@
 #version=1
 com.scapatech.engine,3.5.0,../scapatools/eclipse/plugins/com.scapatech.engine_3.5.0/,4,false
 com.scapatech.sdom,3.5.0,../scapatools/eclipse/plugins/com.scapatech.sdom_3.5.0/,4,false
-com.scapatech.testbench,3.5.0,../scapatools/Scapa5/eclipse/plugins/com.scapatech.testbench_3.5.0/,4,false
+com.scapatech.testbench,3.5.0,../scapatools/eclipse/plugins/com.scapatech.testbench_3.5.0/,4,false
 com.scapatech.testeditor,3.5.0,../scapatools/eclipse/plugins/com.scapatech.testeditor_3.5.0/,4,false
 com.scapatech.controller,3.5.0,../scapatools/eclipse/plugins/com.scapatech.controller_3.5.0/,4,false
 com.scapatech.ui,3.5.0,../scapatools/eclipse/plugins/com.scapatech.ui_3.5.0/,4,false

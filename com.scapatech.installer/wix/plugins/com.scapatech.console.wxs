@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
     <Fragment>
-        <DirectoryRef Id="SCAPATOOLS_SCAPA5_ECLIPSE_PLUGINS">
+        <DirectoryRef Id="SCAPATOOLS_ECLIPSE_PLUGINS">
             <Directory Id="Dir__ConsolePlugin" Name="!(wix.Console)_!(loc.Version)" />
         </DirectoryRef>
         <DirectoryRef Id="SCAPATOOLS">
