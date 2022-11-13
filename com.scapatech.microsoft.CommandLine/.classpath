@@ -7,7 +7,6 @@
 	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.testeditor"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.controller"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.sdom"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.sgi"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.scapatech.utils"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
