@@ -27,7 +27,6 @@ import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.executionhistory.ExecutionHistoryTestHarness;
 import com.scapatech.controller.dataservice.perfmon.PerfmonTestHarness;
-import com.scapatech.controller.dataservice.scapa4.V4DataService;
 import com.scapatech.controller.dataservice.stppdb.StppdbTestHarness;
 import com.scapatech.controller.dataservice.telegraf.TelegrafTestHarness;
 import com.scapatech.controller.dataservice.telegraf.TelegrafWriter;
@@ -217,7 +216,7 @@ public abstract class ScapaTest implements Logger
     
     public Hashtable<Integer, TelegrafWriter> telegrafWriters = new Hashtable<Integer, TelegrafWriter>();
     
-    V4DataService dataService = null;		// Not currently being used. Left here just to retain compilation integrity.
+    //V4DataService dataService = null;		// Not currently being used. Left here just to retain compilation integrity.
     
 	public ScapaTest(ITestHarness testbench)
 	{

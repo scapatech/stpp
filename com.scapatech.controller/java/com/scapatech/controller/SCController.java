@@ -1570,10 +1570,6 @@ public class SCController implements Runnable
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.39.4.0.jar");
     	classpath.append(";");
-    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\b2j.jar");
-    	classpath.append(";");
-    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\data_service.jar");
-    	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\scapajapi.jar");
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.engine" + version + "\\runtime\\engine.jar");

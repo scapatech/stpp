@@ -2,7 +2,6 @@
 <classpath>
 	<classpathentry kind="src" path="java"/>
 	<classpathentry exported="true" kind="lib" path="runtime/sqlite-jdbc-3.39.4.0.jar"/>
-	<classpathentry exported="true" kind="lib" path="runtime/scapa_dataservice.jar"/>
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.scapatech.api"/>
@@ -15,6 +14,5 @@
 	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/httpmime-4.1.2.jar"/>
 	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/jna.jar"/>
 	<classpathentry kind="lib" path="/com.scapatech.hyades.core/runtime/platform.jar"/>
-	<classpathentry exported="true" kind="lib" path="runtime/b2j.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

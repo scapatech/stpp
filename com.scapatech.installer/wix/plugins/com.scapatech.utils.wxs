@@ -19,12 +19,6 @@
 
     <Fragment>
         <ComponentGroup Id="CompGrp__UTILS_Controller">
-            <Component Id="Comp__B2J_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="38E209CA-DBCA-413f-85AA-4ED95252299E">
-                <File Id="File__B2J_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/b2j.jar" />
-            </Component>
-            <Component Id="Comp__SCAPA_DS_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="05FA2417-3369-42ea-B7ED-EE0AC740BA33">
-                <File Id="File__SCAPA_DS_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/scapa_dataservice.jar" />
-            </Component>
             <Component Id="Comp__SQLITE_JDBC_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="77A9DF37-9DF0-44f4-A89C-44E82CF34629">
                 <File Id="File__SQLITE_JDBC_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sqlite-jdbc-3.39.4.0.jar" />
             </Component>
