@@ -1,0 +1,21 @@
+in KeyStoreExplorer keystore-explorer.org
+
+- Create new jks database "scapa_key_store.jks"
+- generate new key pair RSA 2048
+- Change serial number to: 17050612712433166603 (??)
+- Click on Edit name and add email field then update all fields
+- Set validity start
+- Set validity period to 2 years (Apply)
+- Click Add Extensions (load template) or add manually: (use standard template CA + add enhanced key usage TLS Web server)
+ 	SubjectKeyIdentifier (generate 160bit)
+	Basic Constraints (Subject is CA, Path Length Constraint: None)
+	AuthorityKeyIdentifier (Delete General Name, Clear Authority Cert Serial Number, generate Key Identifier 160 bit)
+	Key Usage: Certificate Signing, CRL Sign
+	Extended Key Usage: TLS Web Server Authentication
+
+OK save with entry name "scapa"
+password for all "changeit"
+
+Export Certificate Chain (head only, X.509, PEM) to "scapaCA.cer"
+
+E=support@scapatech.com,CN=Scapa Capture,OU=Scapa TPP,O=Scapa Technologies Limited,L=Edinburgh,ST=Scotland,C=UK
