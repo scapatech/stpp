@@ -22,8 +22,6 @@ public class TitlePanel extends Composite
 	{
 		super(parent, SWT.NONE);
 		
-		setBackground(parent.getBackground());
-		//setBackground(new Color(getShell().getDisplay(), new RGB(202, 172, 218)));
 		setLayout(new GridLayout(2, false));
 		((GridLayout)getLayout()).marginHeight = 0;
 		//((GridLayout)getLayout()).marginWidth = 0;
@@ -38,7 +36,6 @@ public class TitlePanel extends Composite
 			Label imageLabel = new Label((Composite)titleControl, SWT.NONE);
 			imageLabel.setImage(image);
 			imageLabel.setLayoutData(new GridData());
-			imageLabel.setBackground(getBackground());
 			
 			label = new Label((Composite)titleControl, SWT.NONE);
 			label.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
@@ -54,7 +51,6 @@ public class TitlePanel extends Composite
 		titleControl.setLayoutData(new GridData());
 		
 		label.setText(title);
-		label.setBackground(getBackground());
 		
 		Control [] controls = getParent().getChildren();
 		

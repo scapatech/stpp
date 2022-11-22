@@ -66,7 +66,6 @@ public class DeclareNavigator extends Composite
         this.test = usecase.getTest();
         this.displayer = displayer;
 
-        setBackground(parent.getBackground());
 		//setBackground(Display.getDefault().getSystemColor(SWT.COLOR_YELLOW));
         
         setLayout(new GridLayout(4, false));
@@ -139,7 +138,6 @@ public class DeclareNavigator extends Composite
 		else
 		{
 			textual = new Label(this, SWT.CENTER);
-			textual.setBackground(getBackground());
 			textual.setForeground(Display.getDefault().getSystemColor(SWT.COLOR_DARK_BLUE));
 		}
 		
