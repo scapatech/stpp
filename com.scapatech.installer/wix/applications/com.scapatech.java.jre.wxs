@@ -643,14 +643,20 @@
             <Component Id="cmpCAB0B58DDBC311AD69F5134023895E5C" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="BB67EDAF-752F-4C9E-BF97-51889B8B0BB9">
                 <File Id="filEA5A6E4919CEBBDD1A1DF7FCA1A51D47" KeyPath="yes" Source="!(wix.JRE8Source)\lib\ext\zipfs.jar" />
             </Component>
-            <Component Id="COMP__JAVA8_BCPKIX_JDK18ON_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="A42164EB-5782-470C-AA86-DE20444D522B">
-              <File Id="FILE__JAVA8_BCPKIX_JDK18ON_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcpkix-jdk18on-172.jar" />
+            <Component Id="COMP__JAVA8_BCPKIX_JDK18ON_172_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="A42164EB-5782-470C-AA86-DE20444D522B">
+              <File Id="FILE__JAVA8_BCPKIX_JDK18ON_172_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcpkix-jdk18on-172.jar" />
             </Component>
-            <Component Id="COMP__JAVA8_BCPROV_JDK18ON_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="26C59A24-183A-464A-9B01-C0183BECFB60">
-              <File Id="FILE__JAVA8_BCPROV_JDK18ON_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcprov-jdk18on-172.jar" />
+            <Component Id="COMP__JAVA8_BCPROV_JDK18ON_172_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="26C59A24-183A-464A-9B01-C0183BECFB60">
+              <File Id="FILE__JAVA8_BCPROV_JDK18ON_172_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcprov-jdk18on-172.jar" />
             </Component>
-            <Component Id="COMP__JAVA8_BCTLS_JDK18ON_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="37ED0C7B-9F4D-44D0-AC66-54549BFA0DCB">
-              <File Id="FILE__JAVA8_BCTLS_JDK18ON_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bctls-jdk18on-172.jar" />
+            <Component Id="COMP__JAVA8_BCTLS_JDK18ON_172_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="37ED0C7B-9F4D-44D0-AC66-54549BFA0DCB">
+              <File Id="FILE__JAVA8_BCTLS_JDK18ON_172_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bctls-jdk18on-172.jar" />
+            </Component>
+            <Component Id="COMP__JAVA8_BCPROV_EXT_JDK18ON_172_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="7F3D74FE-5B11-4E20-AD12-62E517279589">
+              <File Id="FILE__JAVA8_BCPROV_EXT_JDK18ON_172_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcprov-ext-jdk18on-172.jar" />
+            </Component>
+            <Component Id="COMP__JAVA8_BCUTIL_JDK18ON_172_JAR" Directory="dir58A9741439C93F77396D9C9E3F6FCB51" Guid="34990727-4492-4EBC-B4E8-18C875A573E3">
+              <File Id="FILE__JAVA8_BCUTIL_JDK18ON_172_JAR" KeyPath="yes" Source="!(wix.BouncyCastleSource)\bcutil-jdk18on-172.jar" />
             </Component>
             <Component Id="cmp81DFD626DE5A632058BDC4B9A1C2B751" Directory="dir1A102D91AB5F55415EC9AC24C0FC857E" Guid="01F49150-AAEB-4CF4-81ED-5E05A8510A59">
                 <File Id="fil3BAB2BEB25AE997FFEB1ADF455E8E522" KeyPath="yes" Source="!(wix.JRE8Source)\lib\fonts\LucidaBrightDemiBold.ttf" />
