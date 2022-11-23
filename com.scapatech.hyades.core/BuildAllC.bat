@@ -29,7 +29,7 @@ msbuild ..\com.scapatech.boost\scapaboost\scapaboost.sln /p:Configuration=Releas
 msbuild ..\com.scapatech.helper\src\cpp\helper.sln /p:Configuration=Release /p:Platform=Win32 /t:scapa_helper:Rebuild
 
 REM ### BUILDING CONNECTORS ###
-REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;generalize:Rebuild;ICAChannel:Rebuild;IniMod:Rebuild;Launcher:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild;ThinRunner:Rebuild
+REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=ReleaseXP /t:repagent
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Rebuild;RDPChannel:Rebuild
