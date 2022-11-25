@@ -150,7 +150,7 @@ public class STPPDB
 			
 			statement = connection.createStatement();
 			
-			statement.execute("SELECT load_extension('" + Utilities.stdPath("runtime\\extensions.dll") + "', 'sqlite3_extensions_init')");
+			//statement.execute("SELECT load_extension('" + Utilities.stdPath("runtime\\extensions.dll") + "', 'sqlite3_extensions_init')");
 			statement.execute("SELECT load_extension('" + Utilities.stdPath("runtime\\percentile.dll") + "', 'sqlite3_percentile_init')");
 			
 			if (readOnly)
