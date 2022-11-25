@@ -115,22 +115,22 @@
     <Fragment>
       <ComponentGroup Id="CompGrp__Java_HTTP_Client">
         <Component Id="Comp__COMMONS_CODEC_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="AACD2089-DAED-4727-B36F-D3DB0593AA23">
-          <File Id="File__COMMONS_CODEC_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-codec-1.4.jar" />
+          <File Id="File__COMMONS_CODEC_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-codec-1.15.jar" />
         </Component>
         <Component Id="Comp__COMMONS_LOGGING_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6E342775-E62B-4005-9FD0-255B6E1C12F4">
-          <File Id="File__COMMONS_LOGGING_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-logging-1.1.1.jar" />
+          <File Id="File__COMMONS_LOGGING_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/commons-logging-1.2.jar" />
         </Component>
         <Component Id="Comp__HTTPCLIENT_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="8433A7C2-AF6E-4AF1-8DE8-73A9E9F0D599">
-          <File Id="File__HTTPCLIENT_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-4.1.2.jar" />
+          <File Id="File__HTTPCLIENT_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-4.5.13.jar" />
         </Component>
         <Component Id="Comp__HTTPCLIENT_CACHE_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="05AA16D4-D5D6-4C73-BB7A-990B54A37F95">
-          <File Id="File__HTTPCLIENT_CACHE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-cache-4.1.2.jar" />
+          <File Id="File__HTTPCLIENT_CACHE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpclient-cache-4.5.13.jar" />
         </Component>
         <Component Id="Comp__HTTPCORE_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="205DB181-DC6D-4591-B423-2954E854DF19">
-          <File Id="File__HTTPCORE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpcore-4.1.2.jar" />
+          <File Id="File__HTTPCORE_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpcore-4.4.15.jar" />
         </Component>
         <Component Id="Comp__HTTPMIME_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F4E42C66-A3A4-4248-B158-035CE2DF97BD">
-          <File Id="File__HTTPMIME_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpmime-4.1.2.jar" />
+          <File Id="File__HTTPMIME_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/httpmime-4.5.13.jar" />
         </Component>
       </ComponentGroup>
     </Fragment>

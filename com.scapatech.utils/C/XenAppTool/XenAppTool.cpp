@@ -378,7 +378,7 @@ int createJVM()
 		return (TRUE);
 	}
 
-	options[0].optionString = "-Djava.class.path=..\\com.scapatech.utils\\bin;.\\runtime\\utils.jar;.\\runtime\\commons-codec-1.4.jar;.\\runtime\\commons-logging-1.1.1.jar;.\\runtime\\httpclient-4.1.2.jar;.\\runtime\\httpclient-cache-4.1.2.jar;.\\runtime\\httpcore-4.1.2.jar;.\\runtime\\httpmime-4.1.2.jar;";
+	options[0].optionString = "-Djava.class.path=..\\com.scapatech.utils\\bin;.\\runtime\\utils.jar;.\\runtime\\commons-codec-1.15.jar;.\\runtime\\commons-logging-1.2.jar;.\\runtime\\httpclient-4.5.13.jar;.\\runtime\\httpclient-cache-4.5.13.jar;.\\runtime\\httpcore-4.4.15.jar;.\\runtime\\httpmime-4.5.13.jar;";
 	optionsNo++;
 
 	vm_args.options = options;

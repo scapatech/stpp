@@ -109,6 +109,16 @@ com.scapatech.hyades.core/runtime/jna.jar
 com.scapatech.hyades.core/runtime/platform.jar
 com.scapatech.sdom/runtime/comsunxml.jar
 com.scapatech.utils/runtime/sqlite-jdbc-3.23.1.jar
+com.scapatech.hyades.core/runtime/commons-codec-1.15.jar
+com.scapatech.hyades.core/runtime/commons-logging-1.2.jar
+com.scapatech.hyades.core/runtime/httpclient-4.5.13.jar
+com.scapatech.hyades.core/runtime/httpclient-cache-4.5.13.jar
+com.scapatech.hyades.core/runtime/httpcore-4.4.15.jar
+com.scapatech.hyades.core/runtime/httpmime-4.5.13.jar
+com.scapatech.hyades.core/runtime/jna-5.12.1.jar
+com.scapatech.hyades.core/runtime/jna-platform-5.12.1.jar
+
+
 
 #3rdParty Native
 com.scapatech.hyades.core/runtime/d3.min.js
