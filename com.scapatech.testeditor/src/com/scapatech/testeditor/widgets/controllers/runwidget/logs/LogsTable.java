@@ -459,7 +459,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				else if (column == AGENT_TABLE_COL)
 					return resultSet.getCell(row, AGENT_RS_COL); 
 				else if (column == ITERATION_TABLE_COL)
-					return resultSet.getCell(row, ITERATION_RS_COL) + "233"; 
+					return resultSet.getCell(row, ITERATION_RS_COL); 
 				else if (column == MSG_TABLE_COL)
 					return resultSet.getCellAsString(row, MSG_RS_COL);
 			}
