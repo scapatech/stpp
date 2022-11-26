@@ -45,7 +45,7 @@
 			Id="VCRedist_x64"
 			PerMachine="yes"
 			Vital="yes"
-			InstallCondition="NOT ScapaInstalled AND NOT vc14x64Exists"
+			InstallCondition="NOT ScapaInstalled AND VersionNT64 AND NOT vc14x64Exists"
 			Name="Redist\vcredist_x64.exe"
 			SourceFile="C:\scapa\3rdParty\ms_visual_studio\VC\Redist\MSVC\14.27.29112\VC_redist.x64.exe">
 
@@ -70,7 +70,7 @@
     	<MsiPackage
     		Id="MainPackage"
     		DisplayInternalUI="yes"
-    		SourceFile="C:\scapa\builds\3.5.0.4\Scapa_TPP_3-5-0-4_20221123_1515.msi"
+    		SourceFile="C:\scapa\builds\3.5.0.4\Scapa_TPP_3-5-0-4_20221126_1256.msi"
     		Vital="yes" />
 
     </Chain>
