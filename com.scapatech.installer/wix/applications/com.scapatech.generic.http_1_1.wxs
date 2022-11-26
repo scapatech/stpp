@@ -65,9 +65,6 @@
 
   <Fragment>
     <ComponentGroup Id="CompGrp__HTTP_1_1_Application">
-      <Component Id="cmpD2F180EB18DDEDE24F184A5ADBACD9BB" Directory="CORE_APPLICATIONS_HTTP_1_1" Guid="8126A849-5AC4-46E4-BE04-D1200055E3C1">
-        <File Id="filB1BDE93CF651D7207EFAE8C79E418E12" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.HTTP_1_1)\runCertificateBoss.bat" />
-      </Component>
       <Component Id="cmpB64CEEE891CCB781195CFD2215ECE3AE" Directory="Dir__HTTP_1_1Certificates" Guid="95818FA7-C9ED-4293-AB72-DB9C72A23CF7">
         <File Id="fil11510C36788EA20F134E5ECC03C9A206" KeyPath="yes" Source="!(wix.ScapaCertSource)/scapa_key_store.jks" />
       </Component>

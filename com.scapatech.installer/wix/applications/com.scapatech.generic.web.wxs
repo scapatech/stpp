@@ -65,9 +65,6 @@
 
   <Fragment>
     <ComponentGroup Id="CompGrp__Web_Application">
-      <Component Id="cmpAA160654A3CB140068A44229C07DB206" Directory="CORE_APPLICATIONS_Web" Guid="E1FFB38C-10B6-451B-A59B-1F112DAF3309">
-        <File Id="fil2AF69D3B8B9CC9D46E3C112ACE39E003" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)\runCertificateBoss.bat" />
-      </Component>
       <Component Id="Comp__WEB_SNIFFSERVICE_EXE" Directory="CORE_APPLICATIONS_Web" Guid="3226F654-4E35-4A13-B8CD-D65F9A27F66C">
         <File Id="File__WEB_SNIFFSERVICE_EXE" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Web)/sniffservice.exe" />
       </Component>
