@@ -18,12 +18,11 @@
 		<WixVariable Id="JavaClasspathSource"     Value="../../3rdParty/jvm_classpath" />
 		<WixVariable Id="JavaEndorsedSource"      Value="../../3rdParty/jvm_endorsed" />
 		<WixVariable Id="BouncyCastleSource"      Value="../../3rdParty5/bouncycastle" />
-		<WixVariable Id="EclipseSource"           Value="../../3rdParty/eclipse" />
-		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty/eclipse/features" />
-		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty/eclipse/p2" />
-		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty/eclipse/console_plugins" />
-		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty/eclipse/readme" />
-		<WixVariable Id="Eclipse3PToolsSource"    Value="../../3rdParty/eclipse_3ptools" />
+		<WixVariable Id="EclipseSource"           Value="../../3rdParty5/eclipse" />
+		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty5/eclipse/features" />
+		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty5/eclipse/p2" />
+		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty5/eclipse/console_plugins" />
+		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty5/eclipse/readme" />
 		<WixVariable Id="NSSSource"               Value="../../3rdParty5/nss-3.84/dist/WIN954.0_OPT.OBJ" />
 		<WixVariable Id="D3Source"                Value="../../3rdParty/d3" />
 		<WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />
@@ -190,7 +189,6 @@
 			<ComponentGroupRef Id='CompGrp__SDOM_Application' />
 			<ComponentGroupRef Id='CompGrp__Controller_Application' />
 			<ComponentGroupRef Id='CompGrp__Eclipse' />
-			<ComponentGroupRef Id='CompGrp__Eclipse3PTools' />
 			<ComponentGroupRef Id='CompGrp__ScapaUI' />
 			<ComponentGroupRef Id='CompGrp__ScapaTestEditor' />
 			<ComponentGroupRef Id='CompGrp__Java_Application' />
