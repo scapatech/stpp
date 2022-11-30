@@ -56,7 +56,7 @@ public final class KeyCreator
 			Provider[] original_providers = http_helper.checkSecurityProviders();						
 			
 			//just invoke the main function of the keytool and pass in the args.
-			sun.security.tools.KeyTool.main(args);
+			//sun.security.tools.KeyTool.main(args);
 			
 			try
 			{

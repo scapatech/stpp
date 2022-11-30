@@ -26,7 +26,7 @@ import java.util.zip.GZIPInputStream;
 import org.eclipse.core.runtime.Platform;
 import org.osgi.framework.Bundle;
 
-import sun.security.tools.KeyTool;
+//import sun.security.tools.KeyTool;
 
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.properties.HTTPPropertyManager;
@@ -2751,7 +2751,7 @@ public final class HttpHelper
 					
 					String[] run_str_array = new String[]{
 							JVM_PATH,
-							KeyTool.class.getName(),
+							"KeyTool",//KeyTool.class.getName(),
 							"-genkey",//$NON-NLS-1$
 							"-alias",//$NON-NLS-1$
 							temp_alias,
@@ -2964,7 +2964,7 @@ public final class HttpHelper
 					
 					String[] run_str_array = new String[]{
 							JVM_PATH,
-							KeyTool.class.getName(),
+							"KeyTool",//KeyTool.class.getName(),
 							"-genkey",//$NON-NLS-1$									
 							"-alias",//$NON-NLS-1$
 							alias,
@@ -3184,7 +3184,7 @@ public final class HttpHelper
 				
 				String[] run_str_array = new String[]{
 						JVM_PATH,
-						KeyTool.class.getName(),
+						"KeyTool",//KeyTool.class.getName(),
 						"-export",//$NON-NLS-1$
 						"-alias",//$NON-NLS-1$
 						alias,
