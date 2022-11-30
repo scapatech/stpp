@@ -32,7 +32,7 @@ REM ### BUILDING CONNECTORS ###
 REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=ReleaseXP /t:repagent
-msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Rebuild;RDPChannel:Rebuild
+REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Rebuild;RDPChannel:Rebuild
 msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=Win32 /t:web:Rebuild;sniffservice:Rebuild
 msbuild ..\com.scapatech.generic.http_1_1\src\C\http.sln /p:Configuration=Release /p:Platform=Win32 /t:http:Rebuild
 msbuild ..\com.scapatech.java\src\cpp\JavaConnector.sln /p:Configuration=Release /p:Platform=Win32 /t:JavaConnector:Rebuild
