@@ -43,6 +43,17 @@ REM msbuild ..\com.scapatech.scapapapi\c\scapapapi.sln /p:Configuration=Release 
 REM ### BUILDING AGENTS ###
 REM msbuild ..\com.scapatech.datacollection\native\DataCollection.sln /p:Configuration=Release /p:Platform=Win32 /t:DCProxy:Rebuild;LibraryProxy:Rebuild
 
+REM ### BUILD percentile.dll
+cl "%SCAPA_DEV%\..\3rdParty5\sqlite-3.40\sqlite\ext\misc\percentile.c" -I "%SCAPA_DEV%\..\3rdParty5\sqlite-3.40\sqlite-amalgamation-3400000" -link -dll -out:runtime\percentile.dll
+
+REM ### CLEANUP percentile.dll
+cd runtime
+del percentile.lib
+del percentile.exp
+cd ..
+del percentile.obj
+
+
 exit /b
 
 

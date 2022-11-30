@@ -32,6 +32,11 @@ REM msbuild ..\com.scapatech.scapapapi\c\scapapapi.sln /p:Configuration=Release 
 
 REM ### CLEANING AGENTS ###
 REM msbuild ..\com.scapatech.datacollection\native\DataCollection.sln /p:Configuration=Release /p:Platform=Win32 /t:DCProxy:Clean;LibraryProxy:Clean
+
+cd runtime
+del percentile.dll
+cd ..
+
 exit /b
 
 
