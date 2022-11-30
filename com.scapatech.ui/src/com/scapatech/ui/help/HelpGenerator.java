@@ -109,7 +109,7 @@ public class HelpGenerator
 				String relativeToEditorPluginDoc = temp1.substring(temp1.indexOf("/")+1);
 				
 				logger.log(methodDesc, "RelativePath:[" + relativeToEditorPluginDoc + "]");
-				
+
 				generateHTML(methodDesc, help, true, "", 0, null);
 				
 				StringBuffer TOCXML = new StringBuffer();
@@ -412,36 +412,41 @@ public class HelpGenerator
 				{								
 					IHelp relatedHelp = (IHelp)helpObj.getHelpContentObject();
 					
-					tmpMethodDesc = methodDesc + "_Related-Topic:[" + relatedHelp.getHelpTitle() + "] (HelpProvider)";
-					
-					String relatedAbsoluteHelpFileName = new File(getAbsHelpFileName(tmpMethodDesc, relatedHelp, relatedHelp.getHelpCategory())).getCanonicalPath();
-					String temp1 = relatedAbsoluteHelpFileName.substring(relatedAbsoluteHelpFileName.indexOf(targetPlugin));
-					String relatedRelativeHelpFileName = temp1.substring(temp1.indexOf("\\")+1);
-					
-					logger.verbose(tmpMethodDesc, "AbsolutePath:[" + relatedAbsoluteHelpFileName + "]");
-					
-					//String relativeHelpFileName = getRelativePath(methodDesc, relatedHelp.getHelpNameOfImplementingPlugin().trim(), relatedRelativeHelpFileName, f.getParentFile());
-					String relativeHelpFileName = getRelativePath(methodDesc, targetPlugin, relatedRelativeHelpFileName, f.getParentFile());
-					
-					logger.log(tmpMethodDesc, "RelativePath:[" + relativeHelpFileName + "]");
-					
-					
-					relatedTopicsHtml.append(indent);
-					
-					String icon = relatedHelp.getHelpSmallIcon();
-					if (icon != null)
+					if (relatedHelp != null)
 					{
-						icon = getRelativePath2(tmpMethodDesc, "Icon", relatedHelp.getHelpNameOfImplementingPlugin(), icon, f.getParentFile());
-						relatedTopicsHtml.append("<img src=\"" + icon + "\" alt=\"" + icon + "\" />\r\n");
+						tmpMethodDesc = methodDesc + "_Related-Topic:[" + relatedHelp.getHelpTitle() + "] (HelpProvider)";
+						
+						String relatedAbsoluteHelpFileName = new File(getAbsHelpFileName(tmpMethodDesc, relatedHelp, relatedHelp.getHelpCategory())).getCanonicalPath();
+						String temp1 = relatedAbsoluteHelpFileName.substring(relatedAbsoluteHelpFileName.indexOf(targetPlugin));
+						String relatedRelativeHelpFileName = temp1.substring(temp1.indexOf("\\")+1);
+						
+						logger.verbose(tmpMethodDesc, "AbsolutePath:[" + relatedAbsoluteHelpFileName + "]");
+						
+						//String relativeHelpFileName = getRelativePath(methodDesc, relatedHelp.getHelpNameOfImplementingPlugin().trim(), relatedRelativeHelpFileName, f.getParentFile());
+						String relativeHelpFileName = getRelativePath(methodDesc, targetPlugin, relatedRelativeHelpFileName, f.getParentFile());
+						
+						logger.log(tmpMethodDesc, "RelativePath:[" + relativeHelpFileName + "]");
+						
+						
+						relatedTopicsHtml.append(indent);
+						
+						String icon = relatedHelp.getHelpSmallIcon();
+						if (icon != null)
+						{
+							icon = getRelativePath2(tmpMethodDesc, "Icon", relatedHelp.getHelpNameOfImplementingPlugin(), icon, f.getParentFile());
+							relatedTopicsHtml.append("<img src=\"" + icon + "\" alt=\"" + icon + "\" />\r\n");
+						}
+						relatedTopicsHtml.append("<a href=\"" + relativeHelpFileName + "\"");					   
+						if(standalone)
+						   relatedTopicsHtml.append(" target=\"" + TARGET1 + "\"");
+						relatedTopicsHtml.append("><b>" + DocumentHelper.escapeUnicode(relatedHelp.getHelpTitle().trim(), true) + "</b></a>\r\n<br/>\r\n");
+						
+						String intro = relatedHelp.getHelpIntro();
+						if (intro != null && !intro.equals(""))
+							relatedTopicsHtml.append(indent + intro.trim() + "<br/><br/>\r\n");
 					}
-					relatedTopicsHtml.append("<a href=\"" + relativeHelpFileName + "\"");					   
-					if(standalone)
-					   relatedTopicsHtml.append(" target=\"" + TARGET1 + "\"");
-					relatedTopicsHtml.append("><b>" + DocumentHelper.escapeUnicode(relatedHelp.getHelpTitle().trim(), true) + "</b></a>\r\n<br/>\r\n");
-					
-					String intro = relatedHelp.getHelpIntro();
-					if (intro != null && !intro.equals(""))
-						relatedTopicsHtml.append(indent + intro.trim() + "<br/><br/>\r\n");
+					else
+						logger.warning(tmpMethodDesc, "Related-Topic #" + i + " is null ???");
 				}
 				else if(helpObj.getHelpType() == HelpObject.HREF_TYPE)
 				{								
