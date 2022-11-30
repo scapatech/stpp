@@ -952,8 +952,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		html.append("\t<body style=\"margin:0;\" />\n");
 		html.append("\n");
 		html.append("\t<!-- Load in the d3 library -->\n");
-		html.append("\t<!--<script src=\"https://d3js.org/d3.v5.min.js\"></script>	// Use the online version of d3 (if STPP not installed)-->\n");
-		//html.append("\t<script src=\"https://d3js.org/d3.v7.min.js\"></script>\n");
+		html.append("\t<!--<script src=\"https://d3js.org/d3.v5.min.js\"></script>	// Use the online version of d3 (if STPP not installed) -->\n");
+		//html.append("\t<!--<script src=\"https://d3js.org/d3.v7.min.js\"></script>	// d3 version 7 doesn't work for some reason??? -->\n");
 		html.append("\t<script src=\"" + Utilities.stdPath("runtime\\d3.min.js") + "\"></script>\n");
 		html.append("\n");
 		html.append("\t<script>\n");
