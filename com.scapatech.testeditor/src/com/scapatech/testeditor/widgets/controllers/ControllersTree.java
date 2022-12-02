@@ -20,6 +20,7 @@ import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.dirtiable.IDirtiable;
 import com.scapatech.testeditor.models.dirtiable.IEdit;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
@@ -315,17 +316,32 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			List<CtmElement> selectedObjects = new ArrayList<CtmElement>();
 			TreeItem [] items = getTreeViewer().getTree().getItems();
 			
+			String typeLabel = null;
+			String description = null;
+			
 			for (int i=0; i<selectedPaths.size(); i++)
 			{
 				CtmElement selectedElement = (CtmElement)getModelElement(items, selectedPaths.get(i));
 				if (selectedElement != null)
+				{
 					selectedObjects.add(selectedElement);
+					
+					if (i==0)
+					{
+						typeLabel = selectedElement.getTypeLabel();
+						description = selectedElement.getTreeLabelPath();
+					}
+				}
 			}
 			
 			viewer.setSelection(new StructuredSelection(selectedObjects), true);
 			
 			fireSelectionChange();
+			
+			TestEditorPlugin.updateFrame(typeLabel, description);
 		}
+		else
+			TestEditorPlugin.updateFrame(null, null);
 		
 		getSettings().save();
 	}
