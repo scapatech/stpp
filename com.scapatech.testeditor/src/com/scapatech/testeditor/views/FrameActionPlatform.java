@@ -5,6 +5,7 @@ import org.eclipse.jface.action.CoolBarManager;
 import org.eclipse.jface.action.GroupMarker;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.ICoolBarManager;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.action.ToolBarContributionItem;
@@ -31,7 +32,7 @@ public class FrameActionPlatform implements IActionPlatform
 	MenuManager menu;
 	MenuManager componentMenu;
 	
-	CoolBarManager toolbar;
+	ICoolBarManager coolbar;
 	IToolBarManager componentToolbar;
 
 	ICommandService commandService;
@@ -72,7 +73,7 @@ public class FrameActionPlatform implements IActionPlatform
 		            }
 		        } );
 		 */
-
+		
 		if (window instanceof WorkbenchWindow)
 		{
 			menu = ((WorkbenchWindow)window).getMenuManager();
@@ -87,11 +88,11 @@ public class FrameActionPlatform implements IActionPlatform
 			else
 				new Exception(getClass().getSimpleName() + " can't get frame's main MenuManager.").printStackTrace();
 			
-			toolbar = ((WorkbenchWindow)window).getCoolBarManager();
+			coolbar = ((WorkbenchWindow)window).getCoolBarManager2();
 			
-			if (toolbar != null)
+			if (coolbar != null)
 			{
-				IContributionItem ci = toolbar.find("com.scapatech.console.toolbar.component");
+				IContributionItem ci = coolbar.find("com.scapatech.console.toolbar.component");
 				
 				if (ci instanceof ToolBarContributionItem)
 					componentToolbar = ((ToolBarContributionItem)ci).getToolBarManager();
@@ -100,7 +101,7 @@ public class FrameActionPlatform implements IActionPlatform
 					new Exception(getClass().getSimpleName() + " can't find frame's 'Component' ToolBarManager.").printStackTrace();
 			}
 			else
-				new Exception(getClass().getSimpleName() + " can't get frame's main ToolBarManager.").printStackTrace();
+				new Exception(getClass().getSimpleName() + " can't get frame's main CoolBarManager.").printStackTrace();
 		}
 	}
 	
@@ -165,11 +166,10 @@ public class FrameActionPlatform implements IActionPlatform
 		if (componentToolbar != null)
 			componentToolbar.update(true);
 		
-		if (toolbar != null)
-			toolbar.update(true);
+		if (coolbar != null)
+			coolbar.update(true);
 		
 		commandService.refreshElements("com.scapatech.console.toolbar.component", null);
-
 	}
 
 	public void refresh(Object element, boolean refreshStructure)
