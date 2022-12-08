@@ -11,7 +11,9 @@
 				<Directory Id="Dir__PLUGIN_CORE_SYSTEM" Name="system" />
 				<Directory Id="Dir__PLUGIN_CORE_LICENSES" Name="licenses" />
 			</Directory>
-		    <Directory Id="Dir__PLUGIN_CORE_RUNTIME" Name="runtime" />
+		    <Directory Id="Dir__PLUGIN_CORE_RUNTIME" Name="runtime" >
+		    	<Directory Id="Dir__PLUGIN_CORE_RUNTIME_X64" Name="x64" />
+		    </Directory>
 	    </Directory>
       </DirectoryRef>
     </Fragment>
@@ -42,12 +44,33 @@
             <Component Id="Comp__SCAPAHELPER_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="75F7FD60-81FB-48C5-B543-FD70DEFF6768">
                 <File Id="File__SCAPAHELPER_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/scapa_helper.jar" />
             </Component>
+			<Component Id='Comp__CORE_SCAPAAPI_DLL' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='74F4BA75-D0F2-4F08-96E1-82978DB694B8'>
+				<File Id='File__CORE_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
+			</Component>
             <Component Id="Comp__XENTOOL_JAR" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="B5458663-3635-459C-8BA4-F4C12F02E85D">
               <File Id="File__XENTOOL_JAR" KeyPath="yes" Source="../!(wix.Core)/runtime/xentool.jar" />
             </Component>
             <Component Id="Comp__SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E82EDD39-19C8-4BDC-949A-D67B490CB92F">
                 <File Id="File__SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/scapaboost.dll" />
             </Component>
+            <Component Id="Comp__X64_SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME_X64" Guid="C2E2B918-C107-49F3-B2B5-2936B8F4359A">
+                <File Id="File__X64_SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/x64/scapaboost.dll" />
+            </Component>
+			<Component Id="Cmp__BCPKIX_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="952E06F5-D465-4B7E-80E0-427F163BB6B5">
+				<File Id="File__BCPKIX_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcpkix-jdk18on-172.jar" />
+			</Component>
+			<Component Id="Cmp__BCPROV_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="C25B6CE2-A0DB-43EA-BD68-3983F55B6E92">
+				<File Id="File__BCPROV_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcprov-jdk18on-172.jar" />
+			</Component>
+			<Component Id="Cmp__BCPROV_EXT__DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="FFFA9664-63BC-4678-919D-8960125CCF09">
+				<File Id="File__BCPROV_EXT_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcprov-ext-jdk18on-172.jar" />
+			</Component>
+			<Component Id="Cmp__BCTLS_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="1296F0C1-F6ED-4FE0-A079-92EFFFE2AD82">
+				<File Id="File__BCTLS_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bctls-jdk18on-172.jar" />
+			</Component>
+			<Component Id="Cmp__BCUTIL_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E7809877-5801-4334-9878-2484EAB367E0">
+				<File Id="File__BCUTIL_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcutil-jdk18on-172.jar" />
+			</Component>
             <Component Id="Comp__SERVICEINSTALLER_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F093124A-7F3E-4a96-8F12-EF8E36EECE85">
                 <File Id="File__SERVICEINSTALLER_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/ServiceInstaller.exe" />
 				
@@ -251,12 +274,15 @@
       <Component Id="Cmp__SniffShare_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6E7A0836-639C-4A99-8F80-2147B854F4F1">
         <File Id="File__SniffShare_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/sniffshare.dll" />
       </Component>
-      <Component Id="Cmp__DllMove_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4602D945-20BC-4CCF-BBF9-BC6A0D9B5112">
-        <File Id="File__DllMove_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/dllmove.exe" />
-      </Component>
+      <!--
+        <Component Id="Cmp__DllMove_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="4602D945-20BC-4CCF-BBF9-BC6A0D9B5112">
+          <File Id="File__DllMove_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/dllmove.exe" />
+        </Component>
+      -->
       <Component Id="Cmp__RegAccess_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="2BE0DF4F-D5C4-4440-9233-A15DA5EDA6F2">
         <File Id="File__RegAccess_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/regaccess.dll" />
       </Component>
+
       <!--
       <Component Id="Comp__SCAPASCHEDULER_SERVICE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="6A1EF66E-ABA5-4FC0-BCBC-C158FD2906CC">
         <File Id="File__SCAPASCHEDULER_SERVICE" KeyPath="yes" Source="../!(wix.Core)/runtime/ScapaScheduler.service" />
@@ -285,7 +311,16 @@
         <CreateFolder>
           <util:PermissionEx User="Users" GenericAll="yes"/>
         </CreateFolder>
-      </Component>      
+      </Component>  
+      <Component Id='Comp__TASKRUNNER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='4EE6F687-A67A-4E5F-9720-F27DE1980A04'>
+        <File Id='File__TASKRUNNER_EXE' Source='../!(wix.Core)/runtime/TaskRunner.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__SNAPSHOTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='2CE7FF88-E820-49DB-B78C-AA0F43A0B25F'>
+        <File Id='File__SNAPSHOTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/SnapshotLauncher.exe' KeyPath='yes' />
+      </Component>
+      <Component Id='Comp__TESTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='D440675B-CD91-41D7-A551-66676FDCE665'>
+        <File Id='File__TESTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/TestLauncher.exe' KeyPath='yes' />
+      </Component>
     </ComponentGroup>
   </Fragment>
 

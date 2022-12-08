@@ -29,10 +29,13 @@ REM "%WIX%bin\heat.exe" dir ..\..\3rdParty\jre -sreg -gg -g1 -ke -cg EclipseJRE 
 REM Generating WiX source file for JRE8 directory
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty\jre8 -sreg -gg -g1 -ke -cg CompGrp__Java_JRE8 -dr Dir__APPLICATIONS_JAVA_JRE -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.JRE8Source -out tmp\heated\EclipseJRE8.wxs
 
+REM Generating WiX source file for JRE17 directory
+REM "%WIX%bin\heat.exe" dir ..\..\3rdPartyX64\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038\jre -sreg -gg -g1 -ke -cg CompGrp__Java_JRE17 -dr Dir__APPLICATIONS_JAVA_JRE -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.JRE17Source -out tmp\heated\EclipseJRE17.wxs
+
 REM Generating WiX source file for Eclipse directory
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty5\eclipse\ -gg -g1 -ke -cg Eclipse -dr ECLIPSE -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipseSource -out tmp\heated\Eclipse.wxs
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty5\eclipse\features -gg -g1 -ke -cg CompGrp__EclipseFeatures -dr Dir__EclipseFeatures -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipseFeaturesSource -out tmp\heated\EclipseFeatures.wxs
-REM "%WIX%bin\heat.exe" dir ..\..\3rdParty5\eclipse\console_plugins -gg -g1 -ke -cg CompGrp__EclipsePlugins -dr Dir__EclipsePlugins -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipsePluginsSource -out tmp\heated\EclipsePlugins.wxs
+REM "%WIX%bin\heat.exe" dir ..\..\3rdPartyX64\eclipse\console_plugins -gg -g1 -ke -cg CompGrp__EclipsePlugins -dr Dir__EclipsePlugins -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipsePluginsSource -out tmp\heated\EclipsePlugins.wxs
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty5\eclipse\p2 -gg -g1 -ke -cg CompGrp__EclipseP2 -dr Dir__EclipseP2 -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipseP2Source -out tmp\heated\EclipseP2.wxs
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty5\eclipse\readme -gg -g1 -ke -cg CompGrp__EclipseReadme -dr Dir__EclipseReadme -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipseReadmeSource -out tmp\heated\EclipseReadme.wxs
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty\eclipse_3ptools -gg -g1 -ke -cg CompGrp__Eclipse3PTools -dr Dir__Eclipse3PTools -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.Eclipse3PToolsSource -out tmp\heated\Eclipse3PTools.wxs

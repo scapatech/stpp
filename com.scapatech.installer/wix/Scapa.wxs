@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
 
-	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.50' Manufacturer='!(loc.CompanyLong)'>
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.100' Manufacturer='!(loc.CompanyLong)'>
 
-		<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine'/>
+		<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine' />
 	
 		<Media	Id='1' Cabinet='Sample.cab' EmbedCab='yes'	DiskPrompt="CD-ROM #1" />
 	
@@ -13,17 +13,20 @@
 	
 		<WixVariable Id="SampleScriptsSource"     Value="../com.scapatech.generic.thinclient/samples/scripts" />
 		<WixVariable Id="SamplesSource"           Value="../com.scapatech.generic.thinclient/samples" />
-		<WixVariable Id="JRE8Source"              Value="../../3rdParty/jre8" />
+		<WixVariable Id="JRE17Source"             Value="../../3rdPartyX64/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038/jre" />
+		<!--
+		<WixVariable Id="JRE8Source"          Value="../../3rdParty/jre8" />
 		<WixVariable Id="JRE8SecExtSource"        Value="../../3rdParty/jre8_security_extensions" />
 		<WixVariable Id="JavaClasspathSource"     Value="../../3rdParty/jvm_classpath" />
 		<WixVariable Id="JavaEndorsedSource"      Value="../../3rdParty/jvm_endorsed" />
+		-->
 		<WixVariable Id="BouncyCastleSource"      Value="../../3rdParty5/bouncycastle" />
-		<WixVariable Id="EclipseSource"           Value="../../3rdParty5/eclipse" />
-		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty5/eclipse/features" />
-		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty5/eclipse/p2" />
-		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty5/eclipse/console_plugins" />
-		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty5/eclipse/readme" />
-		<WixVariable Id="NSSSource"               Value="../../3rdParty5/nss-3.84/dist/WIN954.0_OPT.OBJ" />
+		<WixVariable Id="EclipseSource"           Value="../../3rdPartyX64/eclipse" />
+		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdPartyX64/eclipse/features" />
+		<WixVariable Id="EclipseP2Source"         Value="../../3rdPartyX64/eclipse/p2" />
+		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdPartyX64/eclipse/console_plugins" />
+		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdPartyX64/eclipse/readme" />
+		<WixVariable Id="NSSSource"               Value="../../3rdPartyX64/nss-3.84/dist/WIN954.0_OPT.OBJ" />
 		<WixVariable Id="D3Source"                Value="../../3rdParty/d3" />
 		<WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />
 		<WixVariable Id="ScapaCertSource"         Value="../com.scapatech.hyades.core/certificates" />
@@ -111,6 +114,8 @@
 			<Directory Id="DesktopFolder" />
 
 			<Directory Id="SystemFolder" />
+			
+			<Directory Id='WindowsFolder' Name="Windows" />
 
 			<Directory Id="CommonAppDataFolder">
 				<Directory Id="SCAPA_ALLUSERS_FOLDER" Name="!(loc.Company)" />
@@ -185,7 +190,7 @@
 			<ComponentGroupRef Id='CompGrp__CORE_Application' />
 			<ComponentGroupRef Id='CompGrp__ENGINE_Application' />
 			<ComponentGroupRef Id='CompGrp__UTILS_Application' />
-			<ComponentGroupRef Id='CompGrp__SGI_Application' />
+			<!--<ComponentGroupRef Id='CompGrp__SGI_Application' />-->
 			<ComponentGroupRef Id='CompGrp__SDOM_Application' />
 			<ComponentGroupRef Id='CompGrp__Controller_Application' />
 			<ComponentGroupRef Id='CompGrp__Eclipse' />
@@ -201,7 +206,7 @@
 			<ComponentGroupRef Id='CompGrp__Peoplesoft_Application' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Application' />
 			<ComponentGroupRef Id='CompGrp__UserFiles' />
-			<ComponentGroupRef Id='CompGrp__TestBench' />
+			<!--<ComponentGroupRef Id='CompGrp__TestBench' />-->
 			<ComponentGroupRef Id='CompGrp__Console' />
 		</ComponentGroup>
 	
@@ -270,6 +275,12 @@
 		    <Custom Action="SetMoveLicenseCommand" Before="CreateFolders">$Comp__Console_CONFIG_INI=3</Custom>
 			<Custom Action="MoveLicenseCommand" After="SetMoveLicenseCommand">$Comp__Console_CONFIG_INI=3</Custom>
 			
+			<!-- Copy scapaapi.dll to System32 folder -->
+			<!--
+		    <Custom Action="SetCopyScapaApiToSystemCommand" Before="InstallFinalize">$Comp__X64_SCAPAAPI_DLL=3</Custom>
+			<Custom Action="RunCopyScapaApiToSystemCommand" After="SetCopyScapaApiToSystemCommand">$Comp__X64_SCAPAAPI_DLL=3</Custom>
+			-->
+			
 			<!-- Create ThinClient CRC -->
 			<Custom Action="RunInstallThinClientCommand.SetParam" Before="InstallFinalize">$ThinClientApplicationXML=3</Custom>
 			<Custom Action="RunInstallThinClientCommand" After="RunInstallThinClientCommand.SetParam">$ThinClientApplicationXML=3</Custom>
@@ -277,6 +288,9 @@
 			<!-- Copy 64bit RDPChannel.dll into system32 dir -->
 			<Custom Action="RunInstallThinClientClientCommand.SetParam" After="RunInstallThinClientCommand">$ThinClientRDPChannel64=3</Custom>
 			<Custom Action="RunInstallThinClientClientCommand" After="RunInstallThinClientClientCommand.SetParam">$ThinClientRDPChannel64=3</Custom>
+		
+		
+		<!-- ***** - Should this next action which is on uninstall be move to After="RemoveFiles" -->
 		
 			<!-- Delete 64bit RDPChannel.dll from system32 dir (***UNINSTALL***) -->
 			<Custom Action="RunUninstallThinClientClientCommand.SetParam" After="RunInstallThinClientClientCommand">($ThinClientRDPChannel64=2) AND (?ThinClientRDPChannel64=3)</Custom>
@@ -417,7 +431,13 @@
 			<!-- Cleanup Console (on uninstall) -->
 			<Custom Action="SetCleanupConsoleCommand" Before="RemoveFiles">($Comp__Console_CONFIG_INI = 2) AND (?Comp__Console_CONFIG_INI = 3)</Custom>
 			<Custom Action="RunCleanupConsoleCommand" After="SetCleanupConsoleCommand">($Comp__Console_CONFIG_INI = 2) AND (?Comp__Console_CONFIG_INI = 3)</Custom>
-		
+
+			<!-- Delete scapaapi.dll from Windows System32 folder -->	
+			<!--
+			<Custom Action="SetRemoveScapaApiFromSystemCommand" After="RunCleanupConsoleCommand">($Comp__X64_SCAPAAPI_DLL = 2) AND (?Comp__X64_SCAPAAPI_DLL = 3)</Custom>
+			<Custom Action="RunRemoveScapaApiFromSystemCommand" After="SetRemoveScapaApiFromSystemCommand">($Comp__X64_SCAPAAPI_DLL = 2) AND (?Comp__X64_SCAPAAPI_DLL = 3)</Custom>
+			-->
+			
 		</InstallExecuteSequence> 
 
 	</Product>

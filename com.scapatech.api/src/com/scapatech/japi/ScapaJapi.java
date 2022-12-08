@@ -1,5 +1,7 @@
 package com.scapatech.japi;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 
 public class ScapaJapi
@@ -11,11 +13,32 @@ public class ScapaJapi
 	public static final int LOG_LEVEL_INFO = 2;
 	public static final int LOG_LEVEL_VERBOSE = 3;
 	public static final int LOG_LEVEL_DEBUG = 4;
-	
+
 	static
 	{
-		//System.out.println(System.getProperty("java.library.path"));
-		System.loadLibrary("scapaapi");
+		//System.load("c:\\scapa\\dev5\\com.scapatech.api\\runtime\\x64\\scapaapi.dll");
+		
+		boolean loaded = false;
+		
+		try
+		{
+			String scapaInst = new BufferedReader(new InputStreamReader((Runtime.getRuntime().exec("cmd.exe /c echo %SCAPA_INST%")).getInputStream())).readLine();
+		
+			if (scapaInst != null && scapaInst.trim().length() > 0 && !scapaInst.equals("%SCAPA_INST%"))
+			{
+				String arch = System.getProperty("sun.arch.data.model");
+				String path = scapaInst + "scapaapi\\" + (arch.indexOf("64") >= 0 ? "x64\\" : "") + "scapaapi.dll"; 
+				System.load(path);
+				loaded = true;
+			}
+		}
+		catch (Exception e){}
+		
+		if (!loaded)
+		{
+			//System.out.println(System.getProperty("java.library.path"));
+			System.loadLibrary("scapaapi");
+		}
 	}
 	
 	public ScapaJapiFileSystem Utilities_FileSystem = new ScapaJapiFileSystem();

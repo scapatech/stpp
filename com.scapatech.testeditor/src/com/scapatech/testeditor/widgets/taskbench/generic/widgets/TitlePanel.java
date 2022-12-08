@@ -22,6 +22,7 @@ public class TitlePanel extends Composite
 	{
 		super(parent, SWT.NONE);
 		
+		//setBackground(new Color(getShell().getDisplay(), new RGB(202, 172, 218)));
 		setLayout(new GridLayout(2, false));
 		((GridLayout)getLayout()).marginHeight = 0;
 		//((GridLayout)getLayout()).marginWidth = 0;
@@ -43,7 +44,6 @@ public class TitlePanel extends Composite
 		else
 		{
 			label = new Label(this, SWT.NONE);			
-			//label.setLayoutData(new GridData());
 			
 			titleControl = label;
 		}

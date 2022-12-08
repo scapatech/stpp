@@ -9,7 +9,7 @@ public class ScapaBoost
 {
 	static
 	{
-		System.load(Utilities.stdPath("runtime/scapaboost.dll"));
+		System.load(Utilities.stdPath("runtime/x64/scapaboost.dll"));
 	}
 	
 	/**

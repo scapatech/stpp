@@ -545,7 +545,7 @@ BOOL createJavaCommand(char* callingMethod, SOCKET sock, char ** command, int li
 		{
 			if (GetEnvironmentVariable("SCAPA_JRE_7_HOME", jvmPath, sizeof(jvmPath)))
 			{
-				const int scapaPluginsCount = 7;
+				const int scapaPluginsCount = 12;
 
 				char encoding[] = "-Dfile.encoding=Cp1252";
 
@@ -587,7 +587,12 @@ BOOL createJavaCommand(char* callingMethod, SOCKET sock, char ** command, int li
 					sprintf(classpathPlugins[3], "com.scapatech.ui\\scapaui.jar\0");
 					sprintf(classpathPlugins[4], "com.scapatech.testeditor\\runtime\\testeditor.jar\0");
 					sprintf(classpathPlugins[5], "com.scapatech.testeditor\\applications\\com.scapatech.generic.web\\web.jar\0");
-					sprintf(classpathPlugins[6], "com.scapatech.controller\\runtime\\controller.jar\0");
+					sprintf(classpathPlugins[6], "com.scapatech.controller\\runtime\\controller.jar\0");	
+					sprintf(classpathPlugins[7], "com.scapatech.hyades.core\\runtime\\bcpkix-jdk18on-172.jar\0");
+					sprintf(classpathPlugins[8], "com.scapatech.hyades.core\\runtime\\bcprov-jdk18on-172.jar\0"); 
+					sprintf(classpathPlugins[9], "com.scapatech.hyades.core\\runtime\\bcprov-ext-jdk18on-172.jar\0");
+					sprintf(classpathPlugins[10], "com.scapatech.hyades.core\\runtime\\bctls-jdk18on-172.jar\0");
+					sprintf(classpathPlugins[11], "com.scapatech.hyades.core\\runtime\\bcutil-jdk18on-172.jar\0");
 				}
 				else
 				{
@@ -603,6 +608,11 @@ BOOL createJavaCommand(char* callingMethod, SOCKET sock, char ** command, int li
 						sprintf(classpathPlugins[4], "com.scapatech.testeditor_%d.%d.%d\\runtime\\testeditor.jar\0", ver1, ver2, ver3);
 						sprintf(classpathPlugins[5], "com.scapatech.testeditor_%d.%d.%d\\applications\\com.scapatech.generic.web\\web.jar\0", ver1, ver2, ver3);
 						sprintf(classpathPlugins[6], "com.scapatech.controller_%d.%d.%d\\runtime\\controller.jar\0", ver1, ver2, ver3);
+						sprintf(classpathPlugins[7], "com.scapatech.hyades.core_%d.%d.%d\\runtime\\bcpkix-jdk18on-172.jar\0", ver1, ver2, ver3);
+						sprintf(classpathPlugins[8], "com.scapatech.hyades.core_%d.%d.%d\\runtime\\bcprov-jdk18on-172.jar\0", ver1, ver2, ver3);
+						sprintf(classpathPlugins[9], "com.scapatech.hyades.core_%d.%d.%d\\runtime\\bcprov-ext-jdk18on-172.jar\0", ver1, ver2, ver3);
+						sprintf(classpathPlugins[10], "com.scapatech.hyades.core_%d.%d.%d\\runtime\\bctls-jdk18on-172.jar\0", ver1, ver2, ver3);
+						sprintf(classpathPlugins[11], "com.scapatech.hyades.core_%d.%d.%d\\runtime\\bcutil-jdk18on-172.jar\0", ver1, ver2, ver3);
 					}
 				}
 

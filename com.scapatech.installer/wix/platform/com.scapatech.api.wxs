@@ -4,13 +4,16 @@
   <Fragment>
     <DirectoryRef Id='INSTALLDIR'>
       <Directory Id='SCAPAAPI' Name='scapaapi'>
+        <Directory Id='SCAPAAPI_X64' Name='x64' />
         <Directory Id='SCAPAAPI_SAMPLES' Name='samples'>
           <Directory Id='SCAPAAPI_SAMPLES_AUTOIT' Name='AutoIt' />
           <Directory Id='SCAPAAPI_SAMPLES_JAVA' Name='Java' />
         </Directory>
         <Directory Id='SCAPAAPI_SDK' Name='sdk'>
           <Directory Id='SCAPAAPI_SDK_INCLUDE' Name='include' />
-          <Directory Id='SCAPAAPI_SDK_LIB' Name='lib' />
+          <Directory Id='SCAPAAPI_SDK_LIB' Name='lib' >
+          	<Directory Id='SCAPAAPI_SDK_LIB_X64' Name='x64' />
+          </Directory>
         </Directory>
       </Directory>
     </DirectoryRef>
@@ -20,27 +23,32 @@
     <ComponentGroup Id='CompGrp__ScapaApi'>
       <Component Id='Comp__SCAPAAPI_DLL' Directory='SCAPAAPI' Guid='A2440C69-AE4C-4BF8-AAA7-EBCA98000BE4'>
         <File Id='File__SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
+		<!--<Environment Id='Env__PATH_SCAPAAPI' Action='set' Name='PATH' Part='last' Permanent='no' System='yes' Value='[SCAPAAPI]' />-->
+      </Component>
+      <Component Id='Comp__X64_SCAPAAPI_DLL' Directory='SCAPAAPI_X64' Guid='A5514C9B-A778-4035-A26B-A49EEFEE0A4D'>
+        <File Id='File__X64_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/x64/scapaapi.dll' KeyPath='yes' />
+		<!--<Environment Id='Env__X64_PATH_SCAPAAPI' Action='set' Name='PATH' Part='last' Permanent='no' System='yes' Value='[SCAPAAPI_X64]' />-->
       </Component>
       <Component Id='Comp__SCAPAAPI_LIB' Directory='SCAPAAPI_SDK_LIB' Guid='2CCB0D24-1631-4E5A-BAF5-B80DA6A836E4'>
         <File Id='File__SCAPAAPI_LIB' Source='../!(wix.ScapaApi)/runtime/scapaapi.lib' KeyPath='yes' />
       </Component>
+      <Component Id='Comp__X64_SCAPAAPI_LIB' Directory='SCAPAAPI_SDK_LIB_X64' Guid='20597814-293D-4236-AC8A-2F2473BE7FF9'>
+        <File Id='File__X64_SCAPAAPI_LIB' Source='../!(wix.ScapaApi)/runtime/x64/scapaapi.lib' KeyPath='yes' />
+      </Component>
       <Component Id='Comp__SCAPAAPI_H' Directory='SCAPAAPI_SDK_INCLUDE' Guid='A84170F6-C3B1-47AA-A9EE-1AC809BDDCD6'>
         <File Id='File__SCAPAAPI_H' Source='../!(wix.ScapaApi)/c/scapaapi/scapaapi.h' KeyPath='yes' />
       </Component>
-      <Component Id='Comp__System_SCAPAAPI_DLL' Directory='SystemFolder' Guid='33600BC3-CE77-4EC8-9126-3C9F0526E3CC'>
+	  
+	  <!-- Copy the 32bit version of scapaapi.dll into the SystemFolder (which will be SysWOW64 until we become a 'proper' 64bit installation) -->
+	  <!-- NB: 32bit ThinClient.dll needs 32bit scapaapi.dll to be in the SystemFolder -->
+	  <!--
+	  <Component Id='Comp__System_SCAPAAPI_DLL' Directory='SystemFolder' Guid='E0B66075-AF4D-4DA3-8D88-0827F7A9C1E2'>
         <File Id='File__System_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
       </Component>
+	  -->
+	  
       <Component Id='Comp__SCAPAAPI_JAR' Directory='SCAPAAPI' Guid='0216B279-24DD-42E5-A478-D038F6E5B721'>
         <File Id='File__SCAPAAPI_JAR' Source='../!(wix.ScapaApi)/runtime/scapajapi.jar' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__TASKRUNNER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='4EE6F687-A67A-4E5F-9720-F27DE1980A04'>
-        <File Id='File__TASKRUNNER_EXE' Source='../!(wix.Core)/runtime/TaskRunner.exe' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__SNAPSHOTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='2CE7FF88-E820-49DB-B78C-AA0F43A0B25F'>
-        <File Id='File__SNAPSHOTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/SnapshotLauncher.exe' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__TESTLAUNCHER_EXE' Directory='Dir__PLUGIN_CORE_RUNTIME' Guid='D440675B-CD91-41D7-A551-66676FDCE665'>
-        <File Id='File__TESTLAUNCHER_EXE' Source='../!(wix.Core)/runtime/TestLauncher.exe' KeyPath='yes' />
       </Component>
     </ComponentGroup>
   </Fragment>
@@ -54,6 +62,15 @@
         <File Id='File__SCAPAJAPI_EX1_JAVA' Source='../!(wix.ScapaApi)/samples/Java/ScapaJApi_Ex1.java' KeyPath='yes' />
       </Component>
     </ComponentGroup>
+  </Fragment>
+  
+  <Fragment>
+    <CustomAction Id="SetCopyScapaApiToSystemCommand" Property="RunCopyScapaApiToSystemCommand" Execute="immediate" Value="&quot;cmd&quot; /C copy /B /Y &quot;[SCAPAAPI_X64]scapaapi.dll&quot; &quot;C:\Windows\System32\scapaapi.dll&quot;" />
+    <CustomAction Id="RunCopyScapaApiToSystemCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
+    <CustomAction Id="SetRemoveScapaApiFromSystemCommand" Property="RunRemoveScapaApiFromSystemCommand" Execute="immediate" Value="&quot;cmd&quot; /C del &quot;C:\Windows\System32\scapaapi.dll&quot;" />
+    <CustomAction Id="RunRemoveScapaApiFromSystemCommand" BinaryKey="WixCA" DllEntry="CAQuietExec" Execute="deferred" Return="ignore" Impersonate="no"/>
+
   </Fragment>
 
 </Wix>

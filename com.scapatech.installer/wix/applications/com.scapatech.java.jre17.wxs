@@ -1,0 +1,1626 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+		<DirectoryRef Id="CORE_APPLICATIONS_JAVA">
+			<Directory Id="Dir__APPLICATIONS_JAVA_JRE" Name="jre">
+				<Directory Id="dir4B43C12B061520FCA6C34064F7C663C4" Name="bin" />
+				<Directory Id="dir1E8051D794B68E77D371A70F10ADC49B" Name="conf" />
+				<Directory Id="dirA2325663913C834623698F0B986EFA3F" Name="include" />
+				<Directory Id="dirA86681F5F3B2F6538E6971761C78F66A" Name="legal" />
+				<Directory Id="dir7C967F0011F2099C17C6BE01EA99AB10" Name="lib" />
+			</Directory>
+		</DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="CompGrp__Java_JRE17">
+            <Component Id="cmp833C07DB0D6AAB704C14EB498AE70E92" Directory="Dir__APPLICATIONS_JAVA_JRE" Guid="F7E78C4D-D6EA-4308-9CF8-218ED4EC886A">
+                <File Id="fil6AD3BDFB48B14D2B07B630A05E5D6E8B" KeyPath="yes" Source="!(wix.JRE17Source)\org.eclipse.justj.properties" />
+            </Component>
+            <Component Id="cmpE4025874C3FE3BB5354AF27F313860CA" Directory="Dir__APPLICATIONS_JAVA_JRE" Guid="189FEA65-E712-4350-B3DA-E939509BC8D4">
+                <File Id="fil9FEB0E742E2C550760A3F8230977EA90" KeyPath="yes" Source="!(wix.JRE17Source)\release" />
+            </Component>
+            <Component Id="cmp4A7F2D81EF7FB6D12E14070F86EB1C7F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="79BB5B9A-A196-4BA4-94EB-83EB23AE0286">
+                <File Id="filF5E28CEE5AD9CBE0ACFE61F50FB919F5" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-console-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpB217E36A8822883AB4FEF03410036B8A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="D549158B-BB95-4BA8-B1D3-42D719B2FFC9">
+                <File Id="filDC6204516580AD45B93234E2E34383FF" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-datetime-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpFE4CE5EB15520F27F64513B587AC1A75" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="4CC228D9-96D4-4B39-BD4A-92CA24E920E1">
+                <File Id="fil7638F8D6AB7590AD5DEA69C07AE9DE82" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-debug-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp28DEA4A3C01ED5CA86FAD97C2C75A110" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="A5E3F1A0-D053-4778-98BB-C20CFE90A8A9">
+                <File Id="filF84B9E3936D51CBD1754046095A26C47" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-errorhandling-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpB163E93EFD7DCDB4064240D58E96287A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="90D461CD-3446-4290-9E54-5C72C1F5665C">
+                <File Id="fil2C37315CC98E311CC5B34CA284CBE6F8" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-file-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp3BF87FC246B6E1DDDF30A73C62F062BB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="DB85DC82-62F9-498C-92EC-B1058B7075EF">
+                <File Id="fil3FDCFC9898C1878B19FD008D42EF0B94" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-file-l1-2-0.dll" />
+            </Component>
+            <Component Id="cmp16FAA98772552AA829C644A0AF9318DF" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="9E1F9ED2-A46F-4F31-B3FB-448F847DA07A">
+                <File Id="filAEF9769CE25002A3DFCD87AF13B469F9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-file-l2-1-0.dll" />
+            </Component>
+            <Component Id="cmpEACA069E6141AC75BB4D1EEF3650D270" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="0313112A-0705-46D7-991E-9206796FA0A9">
+                <File Id="fil4F5C62A13BE23B8E363D6FC3D86CF1C8" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-handle-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp26024AC8DF1B2988E22DF6071F3AF316" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="FAFE8BE2-BDCF-43FF-B0DB-0DB7ECF053BB">
+                <File Id="fil46F27939D0923E2FF37795BA197F3F58" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-heap-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpBD8EBA155BB22A4BB1AF27B34E03C5E1" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="8C0EE05F-ABC2-4EF6-A259-24A93E31CA67">
+                <File Id="fil5A58ED6260E422110B616DC665D9DF53" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-interlocked-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp6842D6EBC440862596729B1ECAA55643" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="7BBCAF86-BAA2-48F9-8AEC-DF197CF9E18F">
+                <File Id="fil7F419F5E7606BEE393C047C8F3D8D044" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-libraryloader-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp584AC80563645D4A250483E81E34965B" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="9F96B34A-3520-4C0B-A112-A1683A64BA4E">
+                <File Id="fil93DDC56C648B0B4AD5BB706EACE00712" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-localization-l1-2-0.dll" />
+            </Component>
+            <Component Id="cmp6698327C7D93D081BEFF644CAA881B63" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="DCDD508D-68CA-4FAF-B930-2341E13CC18B">
+                <File Id="filC2C06D16F0E9145559397BE03078A931" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-memory-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp22058BB340C0DD82849030137C95A3C0" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="8C51C4A9-9FA8-4542-ADBB-4425A3222A81">
+                <File Id="fil9891604E04C12B3094DCBF4DC6C0759E" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-namedpipe-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp6E8194BD506C653CF951F4512A6EFE83" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B888C95B-2A29-4C0D-A5C7-E64F2168BE63">
+                <File Id="fil501C5B7DCF2A5E834C2E673AD504E442" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-processenvironment-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp186E98388FC423B50F674F32756AEBF5" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="9D4F9BDB-889F-4C87-A767-BF7148B2710B">
+                <File Id="filA451DBDFF2DC0D0618CD63A409982DFC" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-processthreads-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp17D012E5F1B3B8616257D404FE5B6510" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="559CC895-E204-49C6-990C-C8F8BA80A4EA">
+                <File Id="fil488B59307E4A0CDB0004DADEB06EE997" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-processthreads-l1-1-1.dll" />
+            </Component>
+            <Component Id="cmpE7B24EB36119F2DD65F2F80A1B8FB737" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="4A68B5A7-DFC9-46E8-B607-CE243F446B9C">
+                <File Id="fil6660347CC7BCD5E92EAADC5D8B3FF657" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-profile-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpC150C230D9D92CE6CB89AF5E6CA36D37" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="C6669E23-4458-4BEA-8514-4D7B9F245F50">
+                <File Id="filA710B58B2BFBD5643976F2C46A16E1EA" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-rtlsupport-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpE7693A5BC1B800C8C1019C55A8034452" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="6A071B76-C3D2-490D-96F0-10FE7C98905F">
+                <File Id="filB56C454BED527E4B15F4C94F93A40D08" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-string-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp2463BC43AA7612269357830C2C338A0C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="3DDB1AAE-DAE2-4E29-8152-A7C09984D701">
+                <File Id="filFC4BA6C888AB673CB42FE333D6FAC728" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-synch-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpAE4F9DBB325F80E22AF0EDB32AB1875F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="400957C3-9BE3-40A5-8DC7-6ADBFA712973">
+                <File Id="filC9FA77B877BD700CE8F50A8E0931510B" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-synch-l1-2-0.dll" />
+            </Component>
+            <Component Id="cmpD70836DE10F894413F3D123A272475FB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="F8EC6F6F-A8A8-41A3-8219-793AE9FC85B3">
+                <File Id="fil45DB183B98EBE6BFD1229366F172F8F9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-sysinfo-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp59C9CF505BDE105238629051E784179E" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="787991D4-83EE-4AC7-8A43-853D29CCE5FF">
+                <File Id="filFE4D92833CA99D626A25B1771FEEABDF" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-timezone-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpA2931B46ABBF12EBBF00B6C601115AB6" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="8A0BC2D7-8E55-4729-AB4C-B416C9734C73">
+                <File Id="fil750613F312E82BF4DADB6DF1F31CA60E" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-core-util-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpB80CEEF370194992E451B61B13880459" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="C8A281AD-7D70-42E9-B14E-FB6C07E4C670">
+                <File Id="fil2A1624B65563AC4DD898EBE52DE65D1A" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-conio-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp635CA41291B019D4DE27C4FC82601514" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="0A0D1F25-E713-46D3-84D5-010F67E310B1">
+                <File Id="filE4EF17368226804FBE782BDF81303B5D" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-convert-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp0C403BC93821C8AC0479E59BC5B4F44D" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="DD9833A5-CC11-40FD-AD61-91A251886C6D">
+                <File Id="fil58ACCF576CB179D4C7E68FBD36CA6A5B" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-environment-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpB27B393D2FDD45B25FA621DE58F0EE95" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="31326B0F-04F4-433C-A7C7-D72E4CE95AA2">
+                <File Id="filD716A454C894CD11596053E932EF960D" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-filesystem-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp4FC33CE655B5255FAAD10D57C6C53046" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="5D3D05D1-0261-4A84-9F0F-F941A88A3BC5">
+                <File Id="fil07265F8D502A4B148E0CD78D8FBDA7FA" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-heap-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpB740BE77395A6E89735A8D1996E0D9EC" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="EA858754-454E-495B-9681-D6CEA6B7831C">
+                <File Id="fil7E0307CCAA919E2D441F9B7C293A7BC9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-locale-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp41B78BEE1523EEABB9AF5DCE44FF4CCB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="8CBF6D84-E8FC-4D27-8E02-438ACDFFFA52">
+                <File Id="fil30BFB8739FF30DC26F6C115F45F3957B" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-math-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp0E97DAC64F273DE44E09034ADEC5516A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="68ADEFC7-32B1-4080-9E29-346363E0FD38">
+                <File Id="fil80519A5B53A627AA69638DE3861A8121" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-multibyte-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpF7B81F276DE920FDC22A1D99AD8AAAF5" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E68E73F2-1E8F-4FB8-A412-F22D03F65C96">
+                <File Id="filD52A4CBEE795B4AD1D3B001557A4225D" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-private-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpA2B4109D182BCD968BE3A550A2727CEC" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="C2D4D039-2D8A-43F9-84E4-BA285412545E">
+                <File Id="filD7C4A20343D13A5E120CB766E27E7F69" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-process-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp52F2871DE9C95C9077031BB7B68E9C2A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="0AB61EBF-124A-4DE8-BD0E-4F36B83D04A9">
+                <File Id="filA63B8CCADD3BFCFBCAAEE0B7AA3FA51A" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-runtime-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp6249B02B4A739923C1FD279D54986C22" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="646D3A5C-297E-4F33-B313-63C01A3CD55F">
+                <File Id="fil3B918F6688DD6FBC566CB603979C3B91" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-stdio-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpD96317BBD15E6D2353DB5CE85BD9B1FB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="06896D30-C8CA-4004-9E6E-0C8AB199E6A9">
+                <File Id="fil48EB2217B0E0D48BC2A8CFC21AD446A8" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-string-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp84C794D6406A3644EB054F188BAAA4C6" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="080093AD-8BA2-4765-9D2F-594699F911DB">
+                <File Id="fil261D139D0888AEB1E8272AD050E88948" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-time-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmpAE47449A72104A4CDC1BDD7DB5928566" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="34EC32A3-B164-4B3C-B370-B083FF149AEF">
+                <File Id="fil501D1F385213D4BFBC8645E8D6466285" KeyPath="yes" Source="!(wix.JRE17Source)\bin\api-ms-win-crt-utility-l1-1-0.dll" />
+            </Component>
+            <Component Id="cmp46659FC22605F759B4DCC24362E42FFC" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="1E412B28-E045-46B2-98EC-4E3EA49EC81A">
+                <File Id="filAF304BDF286F3B25099BEF3884BA6097" KeyPath="yes" Source="!(wix.JRE17Source)\bin\attach.dll" />
+            </Component>
+            <Component Id="cmp19E91521EFC78D85E3DD0EA2D2ED6F87" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="63D2E2BD-AB47-44A6-8882-8F713DFC6894">
+                <File Id="fil63854A9C8BFBF8AB9892C7D4AC2315B0" KeyPath="yes" Source="!(wix.JRE17Source)\bin\awt.dll" />
+            </Component>
+            <Component Id="cmpEF8ACFFDF5715F8454F3DABA1E38BB50" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="402313EC-FF26-47CC-93CC-656B9118CE60">
+                <File Id="fil114A6ABA4FCAA59E0155743304BE6AE2" KeyPath="yes" Source="!(wix.JRE17Source)\bin\dt_shmem.dll" />
+            </Component>
+            <Component Id="cmpF9E4080926D57D901DA2E25ADAC0ADD8" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B390416A-204B-4FBA-AC27-CF1E75EAE5A1">
+                <File Id="fil361B94A7F3159DE2F7D02BA395072E84" KeyPath="yes" Source="!(wix.JRE17Source)\bin\dt_socket.dll" />
+            </Component>
+            <Component Id="cmp84C41416116936DF5F3A18B920D1EB7D" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="3459DC4C-B902-4515-AE7D-6D14A1ACD028">
+                <File Id="fil57C420216533F5577EB3ECB801CF19A0" KeyPath="yes" Source="!(wix.JRE17Source)\bin\fontmanager.dll" />
+            </Component>
+            <Component Id="cmp2E44F00FA8D6F6EB8265431DADE420B1" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="37F12FA4-9F7F-4121-A10A-26DA8F923CE7">
+                <File Id="fil2F7B67BED2C2593591C8FD873D95BE6F" KeyPath="yes" Source="!(wix.JRE17Source)\bin\freetype.dll" />
+            </Component>
+            <Component Id="cmpA63CB7E930E1C3CB4569C1B57F9E4259" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B9A42748-9995-4B21-85C0-927DCBD10F77">
+                <File Id="fil65233CA3C1970606CB077D9684A9E456" KeyPath="yes" Source="!(wix.JRE17Source)\bin\instrument.dll" />
+            </Component>
+            <Component Id="cmp9CEFCC6C5EB370F61A387CD57A0BF79E" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="86E61EEA-E714-43E3-A658-036D0112CF69">
+                <File Id="fil0B3403FCAB34C41241DA8935A392B2DC" KeyPath="yes" Source="!(wix.JRE17Source)\bin\j2gss.dll" />
+            </Component>
+            <Component Id="cmp3CC8CE3D81DA1B92F743DFF9E7632692" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B13ED3C8-42CB-43E0-A531-0C7FF74FA0E5">
+                <File Id="fil252A3EA77F24AD336C78DDFEC18BC8D6" KeyPath="yes" Source="!(wix.JRE17Source)\bin\j2pcsc.dll" />
+            </Component>
+            <Component Id="cmp5C24E591151AA5B53BFF7F859BDF8CBB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="D519291D-9C53-45B0-AAFB-2E73781B3601">
+                <File Id="fil6181C6442082977057654702E240CA58" KeyPath="yes" Source="!(wix.JRE17Source)\bin\j2pkcs11.dll" />
+            </Component>
+            <Component Id="cmp5E73130E99A55C0523435FCA57377BDF" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="CFFBA1ED-7E07-48E2-83D0-6A2075569D30">
+                <File Id="fil1D16A01BFC0B709690F3474D8FC87401" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jaas.dll" />
+            </Component>
+            <Component Id="cmpB227731A4456BD0D0F39C30C38308C1C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="33656F46-4049-48DB-9F97-ECC96932215F">
+                <File Id="fil07ED425B333FCD6257765E7D2634CA45" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jabswitch.exe" />
+            </Component>
+            <Component Id="cmp232526BDD4978A29A7A53C346399CD93" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="F07D3BD3-C80C-4FA5-8F17-CE167D1717DE">
+                <File Id="filEF72FB599DB339B5DF4E81BA18C53295" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jaccessinspector.exe" />
+            </Component>
+            <Component Id="cmp6C7BDA691AC1AB102F9FDABD09C48CCB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="087D977C-391A-44A7-A901-61157872FFAE">
+                <File Id="fil727BD79D50EB1DA15C81D8953D202F94" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jaccesswalker.exe" />
+            </Component>
+            <Component Id="cmpBA7018ACD59F6DC18972EF8BD60463F6" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="47883E6A-749E-447C-8EDE-0913871621F4">
+                <File Id="fil80C1764A5622B70A97966736485D58B6" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jar.exe" />
+            </Component>
+            <Component Id="cmp527432B339A01D97A8F0EB47969D9BF6" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="A593C7E9-B586-44DD-ABB9-45F5018FD9F6">
+                <File Id="fil394C3C3CDAE75B479433595836E49EE7" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jarsigner.exe" />
+            </Component>
+            <Component Id="cmp6981FD7E06231E6E3F4033200387E3C7" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="70BE1721-F4DC-44E2-B7B8-7894D8BC735C">
+                <File Id="fil3C07BED9EC535F25FA8CB128945609E8" KeyPath="yes" Source="!(wix.JRE17Source)\bin\java.dll" />
+            </Component>
+            <Component Id="cmp1E3D8D1506CA0398BC48BF6E8CF00D8F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="53BD158E-A815-4CB3-AC88-75E163AFAD98">
+                <File Id="fil0DEB7943E015D11158833F7905D5E9B9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\java.exe" />
+				<Environment Id="Envar__SCAPA_JRE_7_HOME" Action="create" Name="SCAPA_JRE_7_HOME" System="yes" Value="[CORE_APPLICATIONS_JAVA]jre"/>
+            </Component>
+            <Component Id="cmpE65A28340E75B01A1312AEC46559F1FC" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="78F48730-E803-41EF-A972-44A34B921414">
+                <File Id="fil1B149B8E98A4480B55BFBFFE4F282BDC" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javaaccessbridge.dll" />
+            </Component>
+            <Component Id="cmp1D89D359B7D476E6C89F83A359CECC13" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B6A20AA9-5FE0-417E-88CA-CBAEC57A4F1B">
+                <File Id="fil4AD8D5352D93CF080E3BAF34605115B5" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javac.exe" />
+            </Component>
+            <Component Id="cmp9DC2F1BEA57A259C7F026F227D34ED77" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="1A7B95C8-35F8-43B1-9B94-F5688D98F36D">
+                <File Id="filDC63436ACE807602EA2D71151F93014C" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javadoc.exe" />
+            </Component>
+            <Component Id="cmp7CE342F1CB17990CF5301A7EF23EF8AD" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E8005AFE-C117-4174-9ADA-F292C5ACE34E">
+                <File Id="fil103A885B345530D3D56505C9E4A90F8A" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javajpeg.dll" />
+            </Component>
+            <Component Id="cmpA1CDD3FA33697B98F7238196F210FD29" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E418CC6C-E77C-499F-BB20-D68E4A4B68AD">
+                <File Id="filD9AD87A8C8F2A3E71660BE928A793EA3" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javap.exe" />
+            </Component>
+            <Component Id="cmp8491A60309B207ABA00E25C2DF3020DB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="4F2BA4B3-ADB8-49C1-BD0F-CE6B4F4E2213">
+                <File Id="filE95A5E5DE322436A6345432A8108C3F8" KeyPath="yes" Source="!(wix.JRE17Source)\bin\javaw.exe" />
+            </Component>
+            <Component Id="cmpE7308BCF60EE57D0FF4679534D03FA3B" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="152FEF94-D542-4E43-A251-63E3B5DA7E4A">
+                <File Id="fil196E3986FCACD3FC532DCDC1D331CA2B" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jawt.dll" />
+            </Component>
+            <Component Id="cmp0353A175F392ACA45F1D823C9A0588F7" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="CB32864C-5FE9-4278-8A13-6C30B941CB0B">
+                <File Id="filD0F59DD966CD672895DD60EDD51AA8A1" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jcmd.exe" />
+            </Component>
+            <Component Id="cmpA9BDB136B8F5327DE62E9F98B4C22158" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="3950301B-0622-42DC-B559-F2AD009EDCE4">
+                <File Id="fil0C70DB2270FD96AD7A1E1B3F3023DDA1" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jconsole.exe" />
+            </Component>
+            <Component Id="cmp525FBA03185571E6DFCAC870C40AAACB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="C04C0258-4AFC-4CE2-9AA7-1D042651E74B">
+                <File Id="fil7CEB737D63D1B634B82BF0EE7A669E6E" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jdb.exe" />
+            </Component>
+            <Component Id="cmpD0355F3D95940F15B325A682A64EE17D" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="EA5DD355-3F16-404A-BBD3-5B88BDA035FA">
+                <File Id="fil567E1D2124A59ED655FEE6DB96700EB4" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jdeprscan.exe" />
+            </Component>
+            <Component Id="cmpFBBEF8C55A03671FF547A1A690010A1F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="118A6545-C070-462E-BA21-C2F76B846149">
+                <File Id="filE0CBB4C8D05A2C9E5D4680577A233616" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jdeps.exe" />
+            </Component>
+            <Component Id="cmp5A85C163482CFA146D15B3C1F3EB6233" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="8570AC4B-88CA-4438-BEB4-8CA9D0545BF7">
+                <File Id="fil924BE3C0D59BB3342CBBEC21DE011B7F" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jdwp.dll" />
+            </Component>
+            <Component Id="cmp8E706B13A6BFCF3DD3E1E51B991E018A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="D2B46440-DD43-40A2-8235-78B2368FC4E9">
+                <File Id="fil4EF28CC5DFFE797FAB2A8E29C0EDDD9C" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jfr.exe" />
+            </Component>
+            <Component Id="cmp3CF1353F278E17ECBD98BBC2B9DBA105" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="71144F1D-9185-465D-9430-99167F399E51">
+                <File Id="fil4B5DA0321AE1179EF6085D22D43FE2F6" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jhsdb.exe" />
+            </Component>
+            <Component Id="cmp7D5B2F20C802B7E80257F0861916542C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="52C784F4-2A77-4F80-A1E0-3E8A247250B4">
+                <File Id="filA00027B1D9A688A4ABCE0A30E49F0D47" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jimage.dll" />
+            </Component>
+            <Component Id="cmp0A316368D753DF88268A8BC16822A070" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="DA3829CC-3908-47D5-BCCE-58597EC4817F">
+                <File Id="filA631FC04B2FDC0869C018916EE8879CF" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jimage.exe" />
+            </Component>
+            <Component Id="cmp2784CEA3C795E11AE85B6A6B17253FA8" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="C7E62BCB-F7B4-4B0F-83BF-9B6946FAE744">
+                <File Id="filF6E119550BD136333B33EFCB02F62580" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jinfo.exe" />
+            </Component>
+            <Component Id="cmp3A4EB2B534F1B5DE65E506ECA096FB97" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E873D4F3-9C3F-4890-BDC0-D1A422049B47">
+                <File Id="fil94E65E72988202F9981F9A4CEE0BFA8C" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jli.dll" />
+            </Component>
+            <Component Id="cmp6E78C6D9B7DB0499F5E90418C965CDF4" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E14428B1-EF02-46EA-9A43-A3EF4D2B0A5B">
+                <File Id="filEF9650A790821251CDAC6983C88AD45A" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jlink.exe" />
+            </Component>
+            <Component Id="cmp9382070EB31595C187A869149FC94906" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="B2770166-9937-4451-B12E-4637727849FF">
+                <File Id="fil784EE981B79DE1C21040D7BAF20C9FDF" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jmap.exe" />
+            </Component>
+            <Component Id="cmp0169DC1923ECE9998440701265374D1F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="293B953F-8725-4E03-8192-C06F8866FD9F">
+                <File Id="fil54A292372B2E85189118B56A07105813" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jmod.exe" />
+            </Component>
+            <Component Id="cmpA2D53C0F5E10A30E1823E147F790DA1B" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E2B4F74B-39CF-44A0-8E92-3E837363D3DF">
+                <File Id="fil8976519A180473434FDF849D98008EC2" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jpackage.dll" />
+            </Component>
+            <Component Id="cmp36ED5655C38DA75B1921449FF12C3128" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="5CA26463-7102-4169-8339-C3675F8D7B4C">
+                <File Id="fil8674BB7B7790814194B33042BF9D9660" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jpackage.exe" />
+            </Component>
+            <Component Id="cmpF09521E6F51BDC429F7558AE0BCF8A0B" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="44EE1E3E-9A37-4D2C-A686-D55C4FDFD734">
+                <File Id="fil38431E6E1A7E6A0B7A63B83F01763C1B" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jps.exe" />
+            </Component>
+            <Component Id="cmpDF943D5A76D075D7B1D50A261D00E92F" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="EB22C482-5232-4465-A75A-35E9EFFB2BF7">
+                <File Id="fil7C17CD45AF9FA7CC996AB6A1590891E2" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jrunscript.exe" />
+            </Component>
+            <Component Id="cmp48DB3534C122BD16802BA3FAB0AC6F4A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="65128523-044A-47EF-943C-F0F255D69014">
+                <File Id="fil7359329F7422CAAFDB9DA821A8DCF7B5" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jshell.exe" />
+            </Component>
+            <Component Id="cmp439C46E4F67FB104BF33A3BE741AE261" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="398C4414-0C3B-49B9-9A55-6CF40577318C">
+                <File Id="filAAC2D5A52E46ADAB8EBF82E54A27D1F9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jsound.dll" />
+            </Component>
+            <Component Id="cmpF3280259A431D495B203F106225F2AA0" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="D9D0144A-29A1-447D-A7E4-915E4F8A33F5">
+                <File Id="filB375D8B91964FCB9440074A9430A7211" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jstack.exe" />
+            </Component>
+            <Component Id="cmp32F50D89082E176778692164C9CC560D" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="748F65D2-F753-4964-BEEC-E4077CB1C01C">
+                <File Id="fil7F4C998FCF2B2919681579C42A5896BE" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jstat.exe" />
+            </Component>
+            <Component Id="cmp09F5CF2EB15B0DEEF30147019B6BBF49" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="9A436701-54CA-494D-B31A-171A10B22AFC">
+                <File Id="filBB92BA9F1F164CD3B0445EA776012853" KeyPath="yes" Source="!(wix.JRE17Source)\bin\jstatd.exe" />
+            </Component>
+            <Component Id="cmp261BF7CE2912D342A994ABDF1CC85BAD" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="84505323-9017-402A-9739-1997EEEFA3E0">
+                <File Id="fil3FAC7E31F873CE966E1221D9C85F353F" KeyPath="yes" Source="!(wix.JRE17Source)\bin\keytool.exe" />
+            </Component>
+            <Component Id="cmpC0D7D2DB70038614968D487095ECB185" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="02EB07B3-E58F-4A87-B724-5907D67631B4">
+                <File Id="filDD12FE3A289C4828A364F43ADE6054B0" KeyPath="yes" Source="!(wix.JRE17Source)\bin\kinit.exe" />
+            </Component>
+            <Component Id="cmp529D6FCABB580D680DC229DEB1A41A73" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="6AC59B02-9457-43DE-8529-CA9FF652D31E">
+                <File Id="fil0C6AE9AC0B642D46CE696A97247FEE28" KeyPath="yes" Source="!(wix.JRE17Source)\bin\klist.exe" />
+            </Component>
+            <Component Id="cmp2D3924AD440077577F4C12FBD3CFE590" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="F2508AE0-448B-4268-BBBB-72F25BFDAF3A">
+                <File Id="fil3CC6D5A07B8C3BC1AE142C974FD7F2DE" KeyPath="yes" Source="!(wix.JRE17Source)\bin\ktab.exe" />
+            </Component>
+            <Component Id="cmp6EE06E8376B23A6BD06B678DF5311E75" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="57BD343B-3A1E-4582-B252-B562B86BCB04">
+                <File Id="filF648EDA3A72043466B5F18D1E3F6CAEA" KeyPath="yes" Source="!(wix.JRE17Source)\bin\lcms.dll" />
+            </Component>
+            <Component Id="cmp696F74C998B80BC170443AE99D7A2565" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="9B69DA0C-7BA1-4EF6-B8C9-57081E829DC4">
+                <File Id="filC1F112E4B12F4127E082CD59FFB6B9C3" KeyPath="yes" Source="!(wix.JRE17Source)\bin\le.dll" />
+            </Component>
+            <Component Id="cmpD99E4AC202CC352B612E15BE4DC3D35C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="90514972-D90E-49AC-A123-BD39E21B4EB7">
+                <File Id="fil4B4A91ADD97F82D981529DE9082CCB95" KeyPath="yes" Source="!(wix.JRE17Source)\bin\management.dll" />
+            </Component>
+            <Component Id="cmp4E7F19F1F726B37B6DDD4A974A871840" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="450CA962-7646-4E90-A42D-9444EF83A337">
+                <File Id="fil9358734E1B51C774022856999F55AC2F" KeyPath="yes" Source="!(wix.JRE17Source)\bin\management_agent.dll" />
+            </Component>
+            <Component Id="cmp909EA203E2C50528215F7D5565F33B88" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="5CC521DB-F12D-408A-BBC2-E0CA3651A3C0">
+                <File Id="fil359491FC92D5E0E1A10B4D5F8B178381" KeyPath="yes" Source="!(wix.JRE17Source)\bin\management_ext.dll" />
+            </Component>
+            <Component Id="cmpE51FC6DD19CDCEC7C4D32B691B5AAE78" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="80D296A8-02C9-4981-B2D1-876DB947BCAC">
+                <File Id="fil667879BEFB0B846FA47C2A52FA8297AD" KeyPath="yes" Source="!(wix.JRE17Source)\bin\mlib_image.dll" />
+            </Component>
+            <Component Id="cmp9795EFB7D54789233306273A62231E76" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="962A10B1-BF10-4EE1-93CB-2C95A07F8D88">
+                <File Id="filE76B57E08C9D509E87BAE0AA68AA9A3F" KeyPath="yes" Source="!(wix.JRE17Source)\bin\msvcp140.dll" />
+            </Component>
+            <Component Id="cmpFC3277DACDC285ACAAA4D0AF92AFBBA8" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="FC2EBB77-B7DB-41F1-BF6F-C51C727E5C67">
+                <File Id="filD27E8057535EF02D641A2DD23B1EC9C2" KeyPath="yes" Source="!(wix.JRE17Source)\bin\net.dll" />
+            </Component>
+            <Component Id="cmp29C0BCE7A07A52EB43A01AF9DC11C774" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="BCB28221-4D38-40EA-9C75-B656A75A123B">
+                <File Id="fil14CD69D74E93BE132275938B0D03F746" KeyPath="yes" Source="!(wix.JRE17Source)\bin\nio.dll" />
+            </Component>
+            <Component Id="cmp2B1D3057F89DEBB9F9BAC521A649771A" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="7BB50103-D890-4294-93CE-7030987F458A">
+                <File Id="fil0C60CFE3F9F6630FF98B71AE43F4D2B2" KeyPath="yes" Source="!(wix.JRE17Source)\bin\prefs.dll" />
+            </Component>
+            <Component Id="cmp082529ACD4FDE728D96184013E1BACFF" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="AE5D032D-FCC5-4A91-9022-E5BE0F028BF3">
+                <File Id="fil2D0D653E7D398CEFD408EE489422ACA5" KeyPath="yes" Source="!(wix.JRE17Source)\bin\rmi.dll" />
+            </Component>
+            <Component Id="cmpDA1BECDB686F3BDA769ADC7B0B99FA5B" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="5D5F0C32-BEE1-4B9E-8CDC-FD0813976A33">
+                <File Id="fil686034408805F60E7B7FE46070D4797E" KeyPath="yes" Source="!(wix.JRE17Source)\bin\rmiregistry.exe" />
+            </Component>
+            <Component Id="cmpCC67211C4C00C37D6D9B00680DCF7D54" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="EAF52C0A-8738-4011-9411-88E582375333">
+                <File Id="fil2BF4FDA5F07902129057CC99B7C140E9" KeyPath="yes" Source="!(wix.JRE17Source)\bin\saproc.dll" />
+            </Component>
+            <Component Id="cmp9DAEC0FF7101D3918E4F80935851D597" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="E213F8A2-10A6-417E-8AE0-E35722D0FE8E">
+                <File Id="filD9095B212ADB193E732F9691BAFEFCC6" KeyPath="yes" Source="!(wix.JRE17Source)\bin\serialver.exe" />
+            </Component>
+            <Component Id="cmpF320504D33DE564189BC46618B916444" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="ACF9189F-4A50-4A1B-A163-27A6EF0FCB17">
+                <File Id="filDE97D9F3498B45019152E2CD3B2B5B80" KeyPath="yes" Source="!(wix.JRE17Source)\bin\splashscreen.dll" />
+            </Component>
+            <Component Id="cmp6D4545155D0D4CF7DAA96E879EFF1983" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="46E5B7F0-C609-469A-86C3-4916C5268E4F">
+                <File Id="filDCF2B27A9D7190AD79DD7C6F47185B4E" KeyPath="yes" Source="!(wix.JRE17Source)\bin\sspi_bridge.dll" />
+            </Component>
+            <Component Id="cmpF5C7569EFF6E0A11A2990E181F4F3A47" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="1DE449B6-7B21-481C-A180-45B37C768F6F">
+                <File Id="fil1C240AEF26B3FC837F7ACEAA6F25E062" KeyPath="yes" Source="!(wix.JRE17Source)\bin\sunmscapi.dll" />
+            </Component>
+            <Component Id="cmp2F74DFA26B76DBAFADFC8129F7CBE89C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="90BBF2B5-CA35-4E48-9FCA-6C8077966462">
+                <File Id="fil75CBD208F4A392F8BA78E338E02164BC" KeyPath="yes" Source="!(wix.JRE17Source)\bin\ucrtbase.dll" />
+            </Component>
+            <Component Id="cmpFC9DF4AAF932ED85DC02F568383C3ED4" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="F66983D3-78E0-4BB7-8C21-881DA8E92429">
+                <File Id="fil37F67D98E4C1B5F3D6BC8A120CDFD088" KeyPath="yes" Source="!(wix.JRE17Source)\bin\vcruntime140.dll" />
+            </Component>
+            <Component Id="cmpAED40B56BE425467BD64DC3CF96FA00C" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="767833A5-0A82-4A8A-982E-72E27D2A02FD">
+                <File Id="fil87258580BCF70C8E54109FA38140B06A" KeyPath="yes" Source="!(wix.JRE17Source)\bin\vcruntime140_1.dll" />
+            </Component>
+            <Component Id="cmp7663804E51D18EB4B18C3722FD3357ED" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="BF8AFFFF-9619-4763-A08C-09C8321DA7F0">
+                <File Id="filB3CCD733D2A68132D1E672A4C155E3D3" KeyPath="yes" Source="!(wix.JRE17Source)\bin\verify.dll" />
+            </Component>
+            <Component Id="cmpBADE1009100C1650F4145B795A72EC27" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="F8864D99-9E2B-4327-9B42-5F0B32292644">
+                <File Id="fil0B461F4B960C00182ADA900500F89325" KeyPath="yes" Source="!(wix.JRE17Source)\bin\w2k_lsa_auth.dll" />
+            </Component>
+            <Component Id="cmpBFCC0F6F3B2F96B4FF7D9C6A019622AB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="4CC99081-09D9-4B6B-A23E-7FD4C9193605">
+                <File Id="filC3F284FEDD6F2956A0F7770279193141" KeyPath="yes" Source="!(wix.JRE17Source)\bin\windowsaccessbridge-64.dll" />
+            </Component>
+            <Component Id="cmp2C2E9064AC66F34EE0677B7C58E0C1FB" Directory="dir4B43C12B061520FCA6C34064F7C663C4" Guid="308E9873-EF26-4F0B-BE08-C10204FD9393">
+                <File Id="filD1E05CDB687E576CDD0FF86280D14F46" KeyPath="yes" Source="!(wix.JRE17Source)\bin\zip.dll" />
+            </Component>
+            <Component Id="cmpD8E38B64374D033DBFAB5AEC65E8982A" Directory="dirD3AC839582863DEA95079401D80E8959" Guid="2703DC5C-5BAD-4E92-A46D-5940737C275D">
+                <File Id="fil047817B5004DFF6891D2B491A43A1187" KeyPath="yes" Source="!(wix.JRE17Source)\bin\server\jvm.dll" />
+            </Component>
+            <Component Id="cmpE5D0777E35C65520B4186EA71B3879FC" Directory="dir1E8051D794B68E77D371A70F10ADC49B" Guid="4A8A91E1-304B-4568-8BDD-6442DFE8DB7D">
+                <File Id="filD9224F7F6539EA89DA183F3F5A80B3B7" KeyPath="yes" Source="!(wix.JRE17Source)\conf\logging.properties" />
+            </Component>
+            <Component Id="cmp7E83B14733830C45F983781B89E9E0E3" Directory="dir1E8051D794B68E77D371A70F10ADC49B" Guid="4CCB90D8-4447-4C13-AD97-DE3959BA16B1">
+                <File Id="fil769869F3D4AF48FFEBED223C0BEA714F" KeyPath="yes" Source="!(wix.JRE17Source)\conf\net.properties" />
+            </Component>
+            <Component Id="cmpBEF264F6FC2CCFBB76C9C8B49F48AD21" Directory="dir1E8051D794B68E77D371A70F10ADC49B" Guid="C60D4C18-C8BE-4DCD-8FA1-95AE10A3ED51">
+                <File Id="fil5AF21E3428D35BD9E8DA4510BA871CBC" KeyPath="yes" Source="!(wix.JRE17Source)\conf\sound.properties" />
+            </Component>
+            <Component Id="cmp8EA3A61D3BB9F80342E79618FDCCF52C" Directory="dirF7C2FA65AC1525E03E12E8E2BED78248" Guid="F17E22D1-49AC-4112-9FB6-015FE8DF6BDE">
+                <File Id="fil84D9680BF0875E31EB3A28724C2A5F7F" KeyPath="yes" Source="!(wix.JRE17Source)\conf\management\jmxremote.access" />
+            </Component>
+            <Component Id="cmp89DD114AA1771069CC68196ADE17FF76" Directory="dirF7C2FA65AC1525E03E12E8E2BED78248" Guid="6003EC75-B130-4C95-978E-4F0900A18F96">
+                <File Id="filF0DE20D9738696AF3C8D6694EF3FB089" KeyPath="yes" Source="!(wix.JRE17Source)\conf\management\jmxremote.password.template" />
+            </Component>
+            <Component Id="cmp239422562942D1CC64F240EB6435147F" Directory="dirF7C2FA65AC1525E03E12E8E2BED78248" Guid="386505E1-ACAC-41C3-9B31-95B0B98D2C14">
+                <File Id="fil68AE541B3E4B14BCBA744DDA869F8853" KeyPath="yes" Source="!(wix.JRE17Source)\conf\management\management.properties" />
+            </Component>
+            <Component Id="cmp90A0EC99F044B89E809562621016A9D6" Directory="dir20265A1D756E6993ECE139B631E653E1" Guid="3D78074C-4379-4576-B6AA-CFED9B45139F">
+                <File Id="filBD64B2D742A7F4476DF866CFBA83BC39" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\java.policy" />
+            </Component>
+            <Component Id="cmp2B6DB7F0F13E23B82D43ADC57369CEEA" Directory="dir20265A1D756E6993ECE139B631E653E1" Guid="2383906E-6186-482F-92B3-3462452DDE55">
+                <File Id="filF8CC486E1E6E5C23944A7EF350FE11C9" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\java.security" />
+            </Component>
+            <Component Id="cmpF3AADA30D6A4EE16B1FA2AA8FB8D3E87" Directory="dirD8C9528C55056134386A21FA56E88932" Guid="974CE71A-0520-4A7D-9EF5-E670E7F2D048">
+                <File Id="filBA9FA00E0C7D059B87FDF779F4520FBD" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\README.txt" />
+            </Component>
+            <Component Id="cmp31F38605CB7F7D2E132757D08AE6B701" Directory="dir84E841B8F39FC11353E1F9185EA98272" Guid="DAF79D15-8FB5-442A-8926-989BF821273C">
+                <File Id="fil8F66957D5DB1B7A21F38F2AB36192B6E" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\limited\default_local.policy" />
+            </Component>
+            <Component Id="cmp00897967016E39501B133CFB993304F0" Directory="dir84E841B8F39FC11353E1F9185EA98272" Guid="3075E11E-9F4C-4C87-B6A9-8ECD5A12E4FC">
+                <File Id="fil06D92E2CF0DD80BA1A1E57EA4961A34C" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\limited\default_US_export.policy" />
+            </Component>
+            <Component Id="cmp6BD1FA0788133F046DABE01EB8C63806" Directory="dir84E841B8F39FC11353E1F9185EA98272" Guid="E275E2AB-175F-4FCD-9773-1ED985270F25">
+                <File Id="fil202D7530DBA21B9122339C9437E8E3BA" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\limited\exempt_local.policy" />
+            </Component>
+            <Component Id="cmpB8BE34C8BA4A9E44395ED599380C8E91" Directory="dir9BB0D453515731187663F8D11E9A26E4" Guid="A81DB4FE-7EA4-491A-AAE2-462DF12BCEBF">
+                <File Id="filA2D0DADA7814C30A302034621570AEB7" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\unlimited\default_local.policy" />
+            </Component>
+            <Component Id="cmp39C27842AD43F92F157E19E8D36F2477" Directory="dir9BB0D453515731187663F8D11E9A26E4" Guid="131C053A-0CF4-422A-9741-6922CE5FE088">
+                <File Id="fil2CD8ECA3F88C4191AC4F571CF28B6BD8" KeyPath="yes" Source="!(wix.JRE17Source)\conf\security\policy\unlimited\default_US_export.policy" />
+            </Component>
+            <Component Id="cmp3BEAF0E7DBBC21CDEC5112182DA5432F" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="989BD3BE-2A4E-420E-8EDB-137DAD0EA024">
+                <File Id="filFA92E606758FAAB1BE2836AA1EB1CA92" KeyPath="yes" Source="!(wix.JRE17Source)\include\classfile_constants.h" />
+            </Component>
+            <Component Id="cmp3A6A48E72222EE794C4EA3DCA2AFCC3D" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="FA4ABFE0-34D1-4CC9-926C-DF2DB5B5708C">
+                <File Id="fil5A61A2D384F2B64CF0A5457AD5A4121F" KeyPath="yes" Source="!(wix.JRE17Source)\include\jawt.h" />
+            </Component>
+            <Component Id="cmpF32ED8E0E3B085644F2584726B80607C" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="53273643-B62C-4CF9-B50E-5F70419470DF">
+                <File Id="fil7B6CCE063FFE3055AC9B59F151A5B9A9" KeyPath="yes" Source="!(wix.JRE17Source)\include\jdwpTransport.h" />
+            </Component>
+            <Component Id="cmpE093F5CF8D8BBF9E01DBF3CF9C46B45E" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="653B3920-690B-44C0-9C40-66552FA0E871">
+                <File Id="fil90B926B633FC35C8A6670CC80D9A58F1" KeyPath="yes" Source="!(wix.JRE17Source)\include\jni.h" />
+            </Component>
+            <Component Id="cmp6CFF8F22C51C13AF138245AB586E3B4F" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="374DF47C-C9A2-4D0F-B839-11BFC4105550">
+                <File Id="fil5DB7CC26B01F77EB4B74D46251C66A3A" KeyPath="yes" Source="!(wix.JRE17Source)\include\jvmti.h" />
+            </Component>
+            <Component Id="cmpDB20ECD1895522ED9E2749DD8793F6A2" Directory="dirA2325663913C834623698F0B986EFA3F" Guid="216736B9-EA81-4402-9DD5-2A19F1A38083">
+                <File Id="fil9D634235C8445AE487D435FC1ED9DEF8" KeyPath="yes" Source="!(wix.JRE17Source)\include\jvmticmlr.h" />
+            </Component>
+            <Component Id="cmp1317DD1AA56B2B14E7AB20AE3267F6F8" Directory="dir027A67430CAE7F6174276D67BAEEBE43" Guid="A346DC87-DF37-43CA-8F99-58B80A164E90">
+                <File Id="fil9320995145BE7AA9AD630632AADF70C0" KeyPath="yes" Source="!(wix.JRE17Source)\include\win32\jawt_md.h" />
+            </Component>
+            <Component Id="cmpDA800F0AF3C4A07A7F13DC19F8EF5125" Directory="dir027A67430CAE7F6174276D67BAEEBE43" Guid="52F19E9E-99BB-4270-AF9F-D6C6B0FA140E">
+                <File Id="fil3E6FCC33F6E3D156562ECEBBE5035038" KeyPath="yes" Source="!(wix.JRE17Source)\include\win32\jni_md.h" />
+            </Component>
+            <Component Id="cmpEE620998A685843C390F1268A144BACB" Directory="dir79B487AD57A2CD5965859517A51D036C" Guid="D3EBA342-CE64-4967-A2A0-A364F114D000">
+                <File Id="filEE593B49C1EC2C25BB974A6F3E811EAB" KeyPath="yes" Source="!(wix.JRE17Source)\include\win32\bridge\AccessBridgeCallbacks.h" />
+            </Component>
+            <Component Id="cmpE8775A047003897CFA4927424B3B44E5" Directory="dir79B487AD57A2CD5965859517A51D036C" Guid="984B70DB-3EA9-43EC-A335-4795F5D177CC">
+                <File Id="fil93779C5E9E3C7FB30B33BF5042272DE0" KeyPath="yes" Source="!(wix.JRE17Source)\include\win32\bridge\AccessBridgeCalls.h" />
+            </Component>
+            <Component Id="cmp7EA6CF84F6A79C633518653BA7A7B194" Directory="dir79B487AD57A2CD5965859517A51D036C" Guid="BFA222F4-8862-4275-93F4-D85204807B73">
+                <File Id="fil23889C369F9EC5AE148DF62DFD55A692" KeyPath="yes" Source="!(wix.JRE17Source)\include\win32\bridge\AccessBridgePackages.h" />
+            </Component>
+            <Component Id="cmpCA003DF67F095027297AB75427D41E93" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="59F0EA7E-41A6-40EF-8EB5-E803FDD5262F">
+                <File Id="filC80595F1F569AA2889D338249016A9F8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp1F09CAE7DE454313676D1E521A64903E" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="213C8CDD-EAA3-4747-9DEF-BD581126AA15">
+                <File Id="fil37981BD149B47992D655C2A3ED72791C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\aes.md" />
+            </Component>
+            <Component Id="cmp062B57D017AEBBAD37111700446DEE50" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="8F823E15-68D8-4C51-9F73-BA01C4DCB854">
+                <File Id="fil63BB276F866AB43CBFA8895DBD3B74C1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\asm.md" />
+            </Component>
+            <Component Id="cmp1394F01C75C9FC3F652EFFBEE0608C20" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="94A8060E-C9F5-45CF-8417-82468DD4D6C2">
+                <File Id="fil687A1280AAB313CA50105DC25BCB8952" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp98B93600142944A8BE2480DB5F900041" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="6C6C615A-1C05-408C-B512-E6F4692752C8">
+                <File Id="fil4985A5083EB97B1C0B0D1F0742C80647" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\c-libutl.md" />
+            </Component>
+            <Component Id="cmp1B5701D7402DFC34133FEAD66C4866F1" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="99073ACA-3A78-4AFC-9FC1-6CF4915B9FD2">
+                <File Id="fil7BE974BF7A183AEFB9E38743D34E42A0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\cldr.md" />
+            </Component>
+            <Component Id="cmpDDAE51F9203C637F23692266E1487E27" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="3BC886A7-12A1-4B08-A553-692B10AEC292">
+                <File Id="fil57AB65E511B31101C127C49D551D1277" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\icu.md" />
+            </Component>
+            <Component Id="cmpF618384D5994C5A829B10ABBCCFB5E71" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="E3195A5F-9F52-4237-BEC6-5DFCB6EB37DC">
+                <File Id="fil1A4ED4D8813CB05B9BFABE6C193E5D03" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\LICENSE" />
+            </Component>
+            <Component Id="cmpF5F38EA6D5403194FE602F05D9CD3CD8" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="2FEDEB93-5C99-4709-A32A-EE5DF8B09015">
+                <File Id="filDF087F1F7DF6D52CA3A319B7CED50B4F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\public_suffix.md" />
+            </Component>
+            <Component Id="cmp8D87A24618DF99068CE525F41843820E" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="FC7A0462-7CB4-4898-AED4-42C9CE624AD1">
+                <File Id="fil30DEF1B27B04EF9465E2E8EA0AA9167F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\unicode.md" />
+            </Component>
+            <Component Id="cmpF54DC15253E28D71FFF7CBF4842F24AB" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="999CE525-8D06-4D61-809B-354756CE42CF">
+                <File Id="fil2262BB6470DE69A062D3FFB596FE145C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\wepoll.md" />
+            </Component>
+            <Component Id="cmp2F6443E5C8D97186D07B55F8471A0EAE" Directory="dirAA580532BF1A6889A15549A279E60CDC" Guid="D6B0C940-9E65-417D-BBBA-389F83F31727">
+                <File Id="filB94A192E247393FD2DE966F5A2E9312E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.base\zlib.md" />
+            </Component>
+            <Component Id="cmp59C6EAC28720805148811899E2DFD5EA" Directory="dirB35743464AE178496D79F63F395AE36D" Guid="D4AA1EC1-5252-424A-89E0-1643D87F6EA3">
+                <File Id="fil3D6F06EE1077C0B889CB2B8262B900F3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.compiler\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp98B1DA65E6696F637145E82974D92DE9" Directory="dirB35743464AE178496D79F63F395AE36D" Guid="1563E4ED-7A07-407E-A48E-103E094837C0">
+                <File Id="filA118691F6B65E1BF6C3881D391005E00" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.compiler\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpA45EE875617F7EB2D5B78AFE5C9D549B" Directory="dirB35743464AE178496D79F63F395AE36D" Guid="4771D8E1-5948-48E7-AD72-F9BE7A0ACD01">
+                <File Id="fil271653472820EE12AF7DEF54D903EBDC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.compiler\LICENSE" />
+            </Component>
+            <Component Id="cmp67BB18630239C912A306B7B79504B40B" Directory="dirCE03362F8E2C110F848E629EF763D981" Guid="F17328A7-0E79-4B99-87D6-04DFAEA6267C">
+                <File Id="fil656484105921E63BDA323858D9676734" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.datatransfer\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp4F74A719440FFF9A8835CFD253E8611F" Directory="dirCE03362F8E2C110F848E629EF763D981" Guid="FC20E8D2-5CEF-406F-B5C9-B96883EC6ED0">
+                <File Id="filE09A1478F5FFA795C80CDEDB02E886C8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.datatransfer\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpAC6161A82B811452AC024BEAE9D942A2" Directory="dirCE03362F8E2C110F848E629EF763D981" Guid="F9884F15-B018-489D-B682-C0CB4244DFD5">
+                <File Id="filF7FC4E44ADAE4B6914470296DF15B676" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.datatransfer\LICENSE" />
+            </Component>
+            <Component Id="cmp76713151D05ABDBB44A6B4F8F1D57710" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="865F40BB-28D7-4CBE-B5C5-457C4A35E7CE">
+                <File Id="fil8634B76324D678BBC1307A8872DAE89D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp3E5AC289D2A5737693B1EC0B8868A5FD" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="FAAECB67-7D29-474D-BEBC-2DEF1CFE06AA">
+                <File Id="fil0E90598B4DA37232219FC1337B329DA9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp6638CD9219EB6DC6416C796B551B9869" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="C44B0605-F20B-4C76-8641-4EA9CEC078AB">
+                <File Id="filD410F6305D0E124AEE3CB91F32B3C9DA" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\colorimaging.md" />
+            </Component>
+            <Component Id="cmp95F9587F36E4498AC6C76319A9E342FC" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="F5A1B684-5B9D-4B7F-83EC-4EB6F5DA7EA8">
+                <File Id="filED2E7AE385E401934E7246C37862BE61" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\freetype.md" />
+            </Component>
+            <Component Id="cmp2AAAC473883A8D1E77FDCA9A5905EA5D" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="BC57F8E0-871F-454F-B553-8506060CFD0A">
+                <File Id="fil5931D354EFE6293617EDDA421E316E80" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\giflib.md" />
+            </Component>
+            <Component Id="cmp8238D18BC2793BDD6C0FEE224E212B38" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="2478C68E-7F6D-44FC-946E-DD8B717B23C9">
+                <File Id="fil5EE3CFF277A5B29F1AE1115A28CB2B03" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\harfbuzz.md" />
+            </Component>
+            <Component Id="cmpC8B1321F84B2E73726EE594E06974223" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="351F8301-2200-4891-A50F-F366E832CB38">
+                <File Id="filC896B3A19742B28DD8A65FED4F45D270" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\jpeg.md" />
+            </Component>
+            <Component Id="cmpC83862D229E47EF61E9F477A8251A243" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="DF1D3408-CD48-4985-B587-5C25772A7BE6">
+                <File Id="fil798EF556B0E870191E6C2143F8C88E63" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\lcms.md" />
+            </Component>
+            <Component Id="cmpBB5F6EA78583170A64D1249CC7654264" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="6383A981-CFD9-4907-A9B0-D967C30E49BA">
+                <File Id="fil34709C37E405089C1B626E0599306E37" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\libpng.md" />
+            </Component>
+            <Component Id="cmp64100213340AFD03530B00AEC52E2024" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="8A7D5582-8298-4C1E-9ABC-38976AFEE0E8">
+                <File Id="fil483AC791FE54FA2CC818F36CB6D32AA8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\LICENSE" />
+            </Component>
+            <Component Id="cmpBE7EE356D6DC252E859BC5B3F937292A" Directory="dirD3BBE47AC6863AEF98F9DC26D95DA110" Guid="8FF2C095-8745-4443-BC91-072079208CBF">
+                <File Id="fil2C0435ED1E105776DE0CBABA464B6D2D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.desktop\mesa3d.md" />
+            </Component>
+            <Component Id="cmp19D78C963FE70AE5CB3D85DF3E20EC97" Directory="dir0801BD1CDEDF6683B0F0A54EE44B3A9D" Guid="ACA812C2-A167-4024-8883-CD31C511EE6B">
+                <File Id="fil2895A0E5FA28A3E6F8B3749873A8012C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.instrument\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpB5EE291C5EBA3B75C51947F60C75E03B" Directory="dir0801BD1CDEDF6683B0F0A54EE44B3A9D" Guid="A49E7026-5B67-4B31-89CF-1E1F4F8D6B36">
+                <File Id="fil2F0105FC90EA15E424884072BC0853D6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.instrument\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp8AA5D4AADC12EBBB1DF459FA657BDF25" Directory="dir0801BD1CDEDF6683B0F0A54EE44B3A9D" Guid="3EF80482-6C44-4E07-96FA-802FF0D4B136">
+                <File Id="filDB03275C6CC6E56A822874CE52F087C7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.instrument\LICENSE" />
+            </Component>
+            <Component Id="cmp3E2AF422464A5DE51030F3CD9FFFD63C" Directory="dir0F330C76174D15D474E45752644A462A" Guid="A936429C-1B07-4F65-88E3-BF98D688E326">
+                <File Id="fil6D2F93226BFE01F4341BC7BB90847419" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.logging\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp3698F48311F092D49A7538E05F36C82C" Directory="dir0F330C76174D15D474E45752644A462A" Guid="B2A32D57-6A90-4566-9DB7-C34423F84A31">
+                <File Id="fil4D3CAFA291816E5802FAFFC0BA5D2B87" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.logging\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp655838FBFF6A681476B785E1B7D0BD20" Directory="dir0F330C76174D15D474E45752644A462A" Guid="DF37B272-DD67-4DE8-A0A8-C193FDB0EB69">
+                <File Id="filA2346322FE7FA388266A4850089FE2FB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.logging\LICENSE" />
+            </Component>
+            <Component Id="cmp608DE536257E1D0033BF1BD8B36C0D0C" Directory="dirBE38AF79B76DABC6F73ADD6FA71D7280" Guid="6560C16C-C35A-401D-960D-34539AF16CA4">
+                <File Id="filC54954AB5EB7C376DB3CC0CD0FD772D6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp00D866804747319842A81F879BA1CC63" Directory="dirBE38AF79B76DABC6F73ADD6FA71D7280" Guid="DD3563DE-7496-4ED7-B0D6-45E4721C2351">
+                <File Id="fil7068098973A0F40D13B30681073FA1E1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpEF127674AB22883E9588B536D54AF8AF" Directory="dirBE38AF79B76DABC6F73ADD6FA71D7280" Guid="0A49966D-4F71-4CAA-B85A-C5D9245509B1">
+                <File Id="filA597379E515599B52B49EDD685491A24" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management\LICENSE" />
+            </Component>
+            <Component Id="cmp1ED3C98F8E064BCF09B3FD0D5CC055F8" Directory="dir35497BD47D84279779C0F65D274888B4" Guid="E099110A-C1D3-47F6-ADB8-063F7C060F23">
+                <File Id="fil75A8E0CE6E26593E354A723D24BAF92D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management.rmi\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp46E2D91092665045CD4E746EE7754BA0" Directory="dir35497BD47D84279779C0F65D274888B4" Guid="04687C4F-2B58-4A37-9555-956DA65412C5">
+                <File Id="fil75F1432BB3843AE637B641F345313D13" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management.rmi\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpE3ECA961B9ADCFD8301861180D3336BA" Directory="dir35497BD47D84279779C0F65D274888B4" Guid="E9A4C588-5D4F-4631-B674-896D7340C8F1">
+                <File Id="filFAE504E2F90EC48D00B94A1E46D3DDDE" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.management.rmi\LICENSE" />
+            </Component>
+            <Component Id="cmpC68A514565BF2D2DC93B97AFE75ACC05" Directory="dirB4F94500C9FEFD3448B62670680B4FF4" Guid="DAA167FB-D776-4A42-86C9-D905D4C5F22E">
+                <File Id="fil1CB090FF789767BF463E158C6989A486" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.naming\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp80E9566EFB47A13CA604899F13ECC110" Directory="dirB4F94500C9FEFD3448B62670680B4FF4" Guid="102B0FFA-346A-4F48-BA02-18E7364D571A">
+                <File Id="filA1E767825796E25BFD5C425CF982125D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.naming\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp20B9D56F1B3CFF202B6193F28FB99BC2" Directory="dirB4F94500C9FEFD3448B62670680B4FF4" Guid="D43986D1-8CDE-4AF7-9992-FA1FFC73D5E9">
+                <File Id="fil23BF7A6CD95BAAD079E25187473B5F7F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.naming\LICENSE" />
+            </Component>
+            <Component Id="cmpADE32DAAF35A62D31925579C5885CE06" Directory="dir2FCAA146F55020CE8A1E4B2EE06984EA" Guid="F47D7E89-E454-47B1-8397-7A0750DBCA4E">
+                <File Id="filDBAD495C1A86A74E242BBB9EE224A486" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.net.http\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp623012811FB4B501B6A9E259BF6CC2A2" Directory="dir2FCAA146F55020CE8A1E4B2EE06984EA" Guid="D28CA27C-216A-4AB0-ADB7-C03758518341">
+                <File Id="fil9186DF4C67EDE5B375CA4D14E95D97A0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.net.http\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp773B63479F03522AEA11290D7D66AB30" Directory="dir2FCAA146F55020CE8A1E4B2EE06984EA" Guid="14A4CC8E-5358-4B07-BE14-D84CDACCCBB8">
+                <File Id="filAD4FD633081A4394D7C6B57299BE2C71" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.net.http\LICENSE" />
+            </Component>
+            <Component Id="cmpCD432B745EB319A89DE948AC112D12C5" Directory="dirA674440EAB5F6A03C5C5B55CF34892DC" Guid="C6E3A6F0-62EA-4673-9EC4-7D6564EC6B44">
+                <File Id="fil276F04D55A1F4E6D4F66A92A5DDF8FC8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.prefs\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp0962A5C9ED4C48174FEA688CF51F4AE4" Directory="dirA674440EAB5F6A03C5C5B55CF34892DC" Guid="2F3AB2E3-527B-430C-B0B7-A0CD7E68ABB5">
+                <File Id="filE997D65022C54C2D9209CDD11E21EC51" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.prefs\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp21C092F14A098B95EB30269115893FF4" Directory="dirA674440EAB5F6A03C5C5B55CF34892DC" Guid="3696DC8C-E976-4CB0-BA0A-E421B8CBDB13">
+                <File Id="fil5A37BF865C350C055C34C43604BE0FE8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.prefs\LICENSE" />
+            </Component>
+            <Component Id="cmp0A91AC5C19457B9E57C397C3058CF5AB" Directory="dirA66DA4A9139D550D579FA9D2A783188B" Guid="A74D7531-39F0-463B-B5CE-866113A3A549">
+                <File Id="fil8E4AAAFDA858339DB169BA0A3FF8E470" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.rmi\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp39BD92A660299470E12D7CFD5AC4AF22" Directory="dirA66DA4A9139D550D579FA9D2A783188B" Guid="1206CF8A-4CBA-4E99-A49D-06CDE13ED166">
+                <File Id="fil6516024218E7DEE26DF5F5D738614A3C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.rmi\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpC0611B33C34BE489C4BAA7624A3358E8" Directory="dirA66DA4A9139D550D579FA9D2A783188B" Guid="E803BAA6-4AFE-40F9-B1CB-6192F764C443">
+                <File Id="fil6FFB7C3B56F832518F9A304432DF9793" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.rmi\LICENSE" />
+            </Component>
+            <Component Id="cmp3FC1CCCD8C268BBF15AE6633D596EC4A" Directory="dirF1C82EBC655EF5C7DDDCBF1FFDFB8BA6" Guid="33F3CE14-637C-4EA2-A514-D49C3D12C1EE">
+                <File Id="fil83C1889CB2512CA7224C27AAFE2862A4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.scripting\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpADF1F20EB277A16EA24483083FF78780" Directory="dirF1C82EBC655EF5C7DDDCBF1FFDFB8BA6" Guid="70CA0915-6D9F-444D-8F40-68CF97CEADD8">
+                <File Id="fil032BA81F8186A97F2019647C7463D031" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.scripting\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpCD61C91ADF050686FD296B56441EA37B" Directory="dirF1C82EBC655EF5C7DDDCBF1FFDFB8BA6" Guid="F6D168FD-4876-4C65-998B-493D64F8D33B">
+                <File Id="fil60E644F877C291094E699FD7B468B0E9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.scripting\LICENSE" />
+            </Component>
+            <Component Id="cmpFBCD43E81A66280BAD694DEE9D062249" Directory="dir3D992119E7EAFB37C968C7D682F0928F" Guid="901CD003-26A6-41A5-953E-C6B58777955F">
+                <File Id="fil026A282F68ACF9F75DE2A0B76C876E8E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.se\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpBE516780FD9F42E456FC2984F97E9C9A" Directory="dir3D992119E7EAFB37C968C7D682F0928F" Guid="7F61C144-9C33-490F-8B9F-D61BBDCF7BDE">
+                <File Id="filB39F47611C1A3ACAC83303E291501AAC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.se\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp110F2B2E08C80E05FEADB7E7E8428909" Directory="dir3D992119E7EAFB37C968C7D682F0928F" Guid="EA2DCD24-B15B-414B-828D-A5A4EE72BDAC">
+                <File Id="fil997078A65F7F1A82936832E8D6B41C16" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.se\LICENSE" />
+            </Component>
+            <Component Id="cmpA4FE711D5D3DF56535DC7C550C6D3A58" Directory="dirCE2A2B253E853E1F620924D5D446178C" Guid="944F4073-7A9F-49C3-A3DC-FF02D561ADE4">
+                <File Id="fil90F74D602B4938E1C3F1ECD57A138AB4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.jgss\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp69C04C05D42947EA10B37D0616D51A07" Directory="dirCE2A2B253E853E1F620924D5D446178C" Guid="B9842D4B-5822-44AB-AF23-69DC6C505D24">
+                <File Id="fil76E831C621EF491B93BE11C53754BDF5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.jgss\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp63A3C514EB19F05A8C6AD7DFC879E1F6" Directory="dirCE2A2B253E853E1F620924D5D446178C" Guid="B7FBC0FF-01A4-4BE7-8C97-9648E22979CC">
+                <File Id="fil827362FB6BA8567496881A1704798697" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.jgss\LICENSE" />
+            </Component>
+            <Component Id="cmp52039C58FF6D878167FB1188DFA40F54" Directory="dir67E8E49F7D9CCF49603F6E259B2C2D11" Guid="98D54F53-3126-4EBC-897B-304C8E70048E">
+                <File Id="filDD533DEA8ED8CF7B678AFF8B97409559" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.sasl\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpC31C6B060A8AE4FC33588859733AA266" Directory="dir67E8E49F7D9CCF49603F6E259B2C2D11" Guid="2C87D611-A601-424E-808C-FE85133595B7">
+                <File Id="fil63CEA931748E52FAA1B7DED1044B5724" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.sasl\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB055E2B292D15B30D751CA5D99966C88" Directory="dir67E8E49F7D9CCF49603F6E259B2C2D11" Guid="5A993804-487B-4A1C-B527-92D622E507D1">
+                <File Id="fil527D43AE4E38D767E8151806994C506A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.security.sasl\LICENSE" />
+            </Component>
+            <Component Id="cmp0FCCA62A1564D35D4B2E350A9858111B" Directory="dirCA7F65BDC42452F6E9D9325110CFEE33" Guid="3E6BD09E-61F5-47B7-82B4-65799DB9BC63">
+                <File Id="fil30CCA94301DE1ABC5BFD66471C1FD5C4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.smartcardio\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp23DEEF03F98466CDFF9B174C65BB30D4" Directory="dirCA7F65BDC42452F6E9D9325110CFEE33" Guid="A3461255-8C1B-45EF-876A-48EBBCA7908E">
+                <File Id="filEDAB591D8A1A9952430CECCCA963B208" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.smartcardio\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp49EA81C20B3A65DD9736764D5068020B" Directory="dirCA7F65BDC42452F6E9D9325110CFEE33" Guid="E75922E8-2148-44CA-A5FA-C8BE0400DE53">
+                <File Id="filF5F23B89C7FFC70948A1DCFDF6243F11" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.smartcardio\LICENSE" />
+            </Component>
+            <Component Id="cmp049A6D5DBB9A59364418B2F2304954AA" Directory="dirACF8BF05B1001F9722C625DF9D469D76" Guid="02C91A35-1279-4C3F-BC9B-CDEC643C1798">
+                <File Id="fil57AD5F039B575024A4879FDEC139BDD9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpD6A4C24140EBCE341705E814722E4FBF" Directory="dirACF8BF05B1001F9722C625DF9D469D76" Guid="DB1BE598-7A7D-4216-98C2-7B5FBE49D968">
+                <File Id="fil08BDAD006F2009B2E23E30662802092C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp7590376ACB95B31FE33216E0D9FD76B7" Directory="dirACF8BF05B1001F9722C625DF9D469D76" Guid="ABC9D3A4-9A23-482E-BCBD-554A7CE0782E">
+                <File Id="filE19CFC93FEACC378EA82EF827F893F10" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql\LICENSE" />
+            </Component>
+            <Component Id="cmp5F40E9A71130FA9940984822EAA8C3BF" Directory="dir7E820471747AAB2063906EC47DD79463" Guid="A6C1DB5D-2D40-4BF6-B163-C0310383FE28">
+                <File Id="filFA48F3F9FC8164EFF36952567F4ECEF9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql.rowset\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp6E231640F7F2C67A94BC918D728BB425" Directory="dir7E820471747AAB2063906EC47DD79463" Guid="3E56F529-EE06-429B-A85C-8358FCBD7EAF">
+                <File Id="filCF4607782A67115B75DBFC83852E924C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql.rowset\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp4C7BFB399E785154833DF1399218DD3C" Directory="dir7E820471747AAB2063906EC47DD79463" Guid="340B376F-26E1-47A8-A138-DB64380C1452">
+                <File Id="fil21961C0BA0A02206EEE7142017BA67B0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.sql.rowset\LICENSE" />
+            </Component>
+            <Component Id="cmp8E520E4E6EBBB8F7E53CA0892E4BA848" Directory="dirFC1E4AA264968E54DA6840E95D10550A" Guid="6515BEED-3519-4080-9C09-BA083AC05832">
+                <File Id="filA35B3C1526931CDBF19689135A652FBB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.transaction.xa\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpB9A2F9C4990CE500D8D9AC2534233BE6" Directory="dirFC1E4AA264968E54DA6840E95D10550A" Guid="613A9BC7-D02F-4B08-B07C-2DBCBC08F478">
+                <File Id="fil7337ED923EB912443A0FC62FE1505039" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.transaction.xa\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp8652D3C93291DDD21EDEDFFDED3FF511" Directory="dirFC1E4AA264968E54DA6840E95D10550A" Guid="422A4CFF-D0C2-4E72-94B9-E97B3D866F3E">
+                <File Id="filFEDF2CA4E8587F6375842649066B8DCE" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.transaction.xa\LICENSE" />
+            </Component>
+            <Component Id="cmpBA790C61E3A3B4A1F335984E32576865" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="7E35E318-322C-4ECB-96F4-785D38943996">
+                <File Id="filB8B0CA941C1149828447CCE5294CDBAB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpFB41CAA92C02729802938B79F0CAE190" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="D44FF2AB-F6AD-4E67-9621-E59471733259">
+                <File Id="fil1809BC3C372C9972F684FF414B40FCD8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp19C08532AEFB7E55207D1985F4C57E12" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="F6BBA2D8-F216-4C87-A865-EB4FA888AAFD">
+                <File Id="filA7E18FBCD73C8CBB65B99D1BB8AEF1D9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\bcel.md" />
+            </Component>
+            <Component Id="cmp6FF9BBE7FB2BAB90193712C954F8BCA2" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="F1B2A479-4D44-42D5-AEF5-2193F0F53E5D">
+                <File Id="fil84EC26E9B07F2676C19E94D32B6A2893" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\dom.md" />
+            </Component>
+            <Component Id="cmpC671884ABEEF10407AF1C493B401341C" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="E95435A1-0953-4EDC-9CC5-2DF263BDAB7B">
+                <File Id="fil845F21748CA074EBFFD32EB1C0327A21" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\jcup.md" />
+            </Component>
+            <Component Id="cmpD7B894D9D6AC5101D38E3F0858B072E5" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="97A245E2-6B87-4D39-99E9-44F1CF1AF546">
+                <File Id="fil87981836BFEBF54621EE1AC19E7D2C85" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\LICENSE" />
+            </Component>
+            <Component Id="cmp3357232A548F47AD8F4D6147110637C6" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="55743E1E-A18A-410B-837A-B75C318C5D05">
+                <File Id="filDB51A56FF6F0AD2A2327642AD2E59591" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\xalan.md" />
+            </Component>
+            <Component Id="cmp3384ACCDB7081C717AB3B322DD471837" Directory="dir4C964DD3BA6B79B377509AF767D897AC" Guid="587D2CC9-35ED-46C6-951A-645F26E241B5">
+                <File Id="filBB4F1ED5957AF11E1192873DB9CF181D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml\xerces.md" />
+            </Component>
+            <Component Id="cmp3399ED2A70ACE02C37006802F1A6ED20" Directory="dirA54877F57BD977F25E7F80A0E6022CD5" Guid="8DA2E311-809E-4EEA-B04E-181FCDB60174">
+                <File Id="filCC554438C36FD989C26435F936660318" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml.crypto\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp7DB883F6629C74585CDE6561645B382E" Directory="dirA54877F57BD977F25E7F80A0E6022CD5" Guid="2FAE0283-75FA-4BB5-B8B3-0EBE88673917">
+                <File Id="filF57371D2E82A8D69EBEFE26D863F1977" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml.crypto\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpDAFEA02906E8D00FBDCB0FF3FF76B0A8" Directory="dirA54877F57BD977F25E7F80A0E6022CD5" Guid="8A0CB6DF-6509-4ABB-8EDC-048F15E2DF00">
+                <File Id="filB8B1A24CE74A05E280AA4357B3A61BB8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml.crypto\LICENSE" />
+            </Component>
+            <Component Id="cmp1CF55A1CA4E6020376A7835CD0A459D7" Directory="dirA54877F57BD977F25E7F80A0E6022CD5" Guid="B2FE97CA-D60E-48AD-8ACF-DF91600B89B0">
+                <File Id="fil73E63B4E625F1879EF436C9DA526FF5B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\java.xml.crypto\santuario.md" />
+            </Component>
+            <Component Id="cmpBF856D3BE8C3870F99C29A1AD548D0E8" Directory="dirC4E7D3FD263DC2237FC9070368878047" Guid="B846FDA4-30B2-43D7-83E8-BE6C69F45287">
+                <File Id="filBD14660CE3F3873C070E5FEC4553183A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.accessibility\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp0E68C29BF1E70E7C735912E0103E9C7B" Directory="dirC4E7D3FD263DC2237FC9070368878047" Guid="D82B22EA-2E43-4EF3-8BD3-A967C7709C59">
+                <File Id="fil46E7471FC309C66B2598AB35AD5350E8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.accessibility\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp547BDE2D8D25A4146232D7C71A4660E6" Directory="dirC4E7D3FD263DC2237FC9070368878047" Guid="3E343CD5-B9F2-493B-B524-F38C677EBC78">
+                <File Id="fil6341B104CAAE464D3F6122130414218C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.accessibility\LICENSE" />
+            </Component>
+            <Component Id="cmp7505D20A6A862C290E0217F269502C17" Directory="dir72B568F63DEC094A20A93E406E563533" Guid="2216E05B-7FCF-4DBA-B820-F2B39C5C8DE4">
+                <File Id="filEA699F5AD2D721A9F31C9AB1FE2BF6EA" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.attach\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpE44D124C8A24F6DAF5EC1A157C7AFD2E" Directory="dir72B568F63DEC094A20A93E406E563533" Guid="F6CEC724-18DD-4269-A76D-3E2DB2621D28">
+                <File Id="filE1F6C262145D9BDBA003C62C76D1C5F0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.attach\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp473E2E08F6EFA9F287131DE3BE7AAFAD" Directory="dir72B568F63DEC094A20A93E406E563533" Guid="3635BD34-FB10-4BC9-93EC-CDE2D528F093">
+                <File Id="fil6F097FC59EFCF93A371A39CEA46B033A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.attach\LICENSE" />
+            </Component>
+            <Component Id="cmp4A7D70198BE93079C67E0DC39B97F6C3" Directory="dir7B27F6B1BE7ADCEE787C67478794F437" Guid="A2EDA949-F9D8-494B-B5E6-9D09C1E9C5F1">
+                <File Id="fil8E1951F813CC29ABFBA5FE7E28F96FBA" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.charsets\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpB7E48B7C988F3855FD566B22E785F441" Directory="dir7B27F6B1BE7ADCEE787C67478794F437" Guid="11695019-FADB-416C-8149-D580D08D5894">
+                <File Id="fil292825F138EB9B748A69BA1A4A0B7120" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.charsets\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpD22B45B17527C4A61B3B7FE7056D7BEF" Directory="dir7B27F6B1BE7ADCEE787C67478794F437" Guid="F7F612A3-A34D-4113-8F7B-6BE5940DF59D">
+                <File Id="fil3BCD055E6EE2F18755CA44D8DDF89200" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.charsets\LICENSE" />
+            </Component>
+            <Component Id="cmp2DB705906F746EE4D8BBBB802AD5DF9E" Directory="dir0A99A2442FF858A750947A1B7EAE53EB" Guid="E6D5940B-F104-4EB5-B725-D0609D229755">
+                <File Id="filEFE71AB2C5AA53038F5337052810B97D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.compiler\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpFD94685C3ABD0ED852EDF8C96298189E" Directory="dir0A99A2442FF858A750947A1B7EAE53EB" Guid="82E5598A-B58E-483B-984F-9B92FAE57BEA">
+                <File Id="filD9AABDC391C523352CB9135E3FE20D1F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.compiler\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp846427ED0A35218B93064FA73A5CE0FE" Directory="dir0A99A2442FF858A750947A1B7EAE53EB" Guid="25696E49-3665-475C-B3C1-57CD5D9316B1">
+                <File Id="fil90EEA4B32FFF91E760B2038DED60B44A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.compiler\LICENSE" />
+            </Component>
+            <Component Id="cmp83B7B8A74E412FE9BF41AE4B8E9D6755" Directory="dir520548DF22C76992B07BF165DC5A95BB" Guid="5CA7C727-F9AE-4BA9-BBEC-F8BC68EA8D01">
+                <File Id="fil7678B4A59CB0E81A79EFB4C975BD00DC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.cryptoki\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp237A12AAD5548DE08D220550121A1D34" Directory="dir520548DF22C76992B07BF165DC5A95BB" Guid="0A4F17D3-27C0-48F5-8D3F-A83D04996E98">
+                <File Id="fil1AACBEF5FF9C33A14A06B8192A8563C4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.cryptoki\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp88C06C9C96F078A6191DECB24B31A686" Directory="dir520548DF22C76992B07BF165DC5A95BB" Guid="95B80AA0-458F-4255-B7B1-0A9F7BE89D41">
+                <File Id="fil23823E00F3334DAFE4BE9352AFF6156E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.cryptoki\LICENSE" />
+            </Component>
+            <Component Id="cmp0FCDE0BDE6A0832C4211D50184088DC2" Directory="dir520548DF22C76992B07BF165DC5A95BB" Guid="83D42D53-5E6B-4D2F-B2C1-29624C7E8E7B">
+                <File Id="fil60ADB2E0AA21A0159C943771E0C4D910" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.cryptoki\pkcs11cryptotoken.md" />
+            </Component>
+            <Component Id="cmp7B9305F787A40B5E360B62EC373BFE6D" Directory="dir520548DF22C76992B07BF165DC5A95BB" Guid="5185D269-0E54-4426-8232-F672725784AA">
+                <File Id="fil0C74ED2803A663AA32B796A16A019081" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.cryptoki\pkcs11wrapper.md" />
+            </Component>
+            <Component Id="cmp5D8AF073CAAE13EC2BB7298AD2812AC6" Directory="dir51F38B5FFD4C7CC629A9AF8CB0D60671" Guid="D5A28CF9-3B56-47DE-8135-E6C252C22CF5">
+                <File Id="filC01EC0BAC5E92BE66539E04E7C40157B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.ec\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp2F7545E96A7D60EC8BEE22E36F0AC133" Directory="dir51F38B5FFD4C7CC629A9AF8CB0D60671" Guid="6280E3D1-EC06-495F-8447-67C18A7A10C7">
+                <File Id="fil55C360168379A929B4F0574FEB6CEDC0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.ec\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpF3A0F6B29BD615452D70172EA15DC8E3" Directory="dir51F38B5FFD4C7CC629A9AF8CB0D60671" Guid="EA3F4487-2E41-4BDB-9A8D-4FF147A0A80C">
+                <File Id="filB53A353AAED3F315C16E7990CE3C8111" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.ec\LICENSE" />
+            </Component>
+            <Component Id="cmp0C0475E44B1A6B174DB9BFF89B9F297C" Directory="dirE1CB7F71E378BD4115716ADF21111AB1" Guid="21B511AB-7327-473D-9ECC-B19B2E611055">
+                <File Id="fil08D73C95DEC7F61B54B83C5C340673EB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.mscapi\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp1FF9425EB1B59B6999AF71B09AA068AD" Directory="dirE1CB7F71E378BD4115716ADF21111AB1" Guid="81CDFBA0-52B5-46B0-A3BF-8E5C894C64C6">
+                <File Id="filEE772FDD74F1F581FC30FAB38490EFF5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.mscapi\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp01611EBD9FBEC7E0B6F788F26FCF4970" Directory="dirE1CB7F71E378BD4115716ADF21111AB1" Guid="650A64BE-AAF5-490D-96FA-0976EB588A25">
+                <File Id="fil649F8C8DF7AA0D0BFDE518B1BA132613" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.crypto.mscapi\LICENSE" />
+            </Component>
+            <Component Id="cmpB73C2B6D55BA80B441658B38114BB4A3" Directory="dirAEC2BDBA851C0CD37E2D3EC824E913A7" Guid="6B9902BC-1BDA-4FEF-A5D0-AF112CBA75DD">
+                <File Id="fil9B00DD1903C74D50F764392A351799A1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.dynalink\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpDCA2D3BC1A010EA29D9CEC42C8D65CFE" Directory="dirAEC2BDBA851C0CD37E2D3EC824E913A7" Guid="6525D7F3-B1FE-4044-97F9-452E7D4DEE38">
+                <File Id="fil266FE5D5C6D00098D2B5C584D8FEC7AB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.dynalink\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp44BFE566733B0AD3E4567260B3358F29" Directory="dirAEC2BDBA851C0CD37E2D3EC824E913A7" Guid="00500C86-EE86-4201-8493-5354C3B96B32">
+                <File Id="fil1DEEC6395E2F1EF1228C36DBA6147416" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.dynalink\dynalink.md" />
+            </Component>
+            <Component Id="cmpD8B322832FE54BD92553E283D5000F18" Directory="dirAEC2BDBA851C0CD37E2D3EC824E913A7" Guid="785100A5-20A7-497D-8351-7B779F0A4607">
+                <File Id="filA84540FFE4AF2F6B4DC8773F357AC465" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.dynalink\LICENSE" />
+            </Component>
+            <Component Id="cmp4754A08321AC88066321926FE86C1B1A" Directory="dir0D7C8749C1892DEDDA4A6B1E95F89AB0" Guid="D762A796-DD20-481B-BBB6-A60996550592">
+                <File Id="fil8140CD9B11DDAB5713B5F7F24D1EDAA7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.editpad\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpB4610E17B1A2CD368F592FB33EB7D6E7" Directory="dir0D7C8749C1892DEDDA4A6B1E95F89AB0" Guid="648B2B9A-9579-496C-83D8-ADC826796136">
+                <File Id="fil2BE8E14D49608A8B45795F6230383615" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.editpad\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp73DC5C6F352427AD1AEDF355F0FA1C75" Directory="dir0D7C8749C1892DEDDA4A6B1E95F89AB0" Guid="7BE250E7-94F7-4FC8-B951-55D0423A4D0D">
+                <File Id="fil2766D498A068D0E20C1DCA2C060BF34E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.editpad\LICENSE" />
+            </Component>
+            <Component Id="cmpC27A12F1CEF2ED20F0D07CBF81F65DF1" Directory="dir4FB9AFD7004C21371DABA5042F04FE73" Guid="E7A82D18-A7BE-4D47-B175-7CBCDA5B6B09">
+                <File Id="fil1A1B16355E82676E4F6EA14DC209A2B6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.hotspot.agent\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp180638F964806BB6789916B88E39C2DA" Directory="dir4FB9AFD7004C21371DABA5042F04FE73" Guid="64F6622A-264E-45FC-BFE7-22C600FCE463">
+                <File Id="fil4D07F06B5A6E529F909834210A7B75C9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.hotspot.agent\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpD3522685BB6BB95BC58763027D1E4009" Directory="dir4FB9AFD7004C21371DABA5042F04FE73" Guid="7A25BA2D-1652-4CA2-B616-AC71DDB3C2DA">
+                <File Id="fil9D7B351B1F32E59715A0AA4BED1403E8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.hotspot.agent\LICENSE" />
+            </Component>
+            <Component Id="cmp78752E7B8D8C2507C3E4EE71AD224CC0" Directory="dirEBCD1B9681F99477DE1BD370D21FC1E5" Guid="96887995-BE0E-4DEC-9FDD-39FB2CCD2A47">
+                <File Id="fil5C211D57756CBEBA894A488E6E3E6819" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.httpserver\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpD72C67AA0617F0022C67364F050BE5E7" Directory="dirEBCD1B9681F99477DE1BD370D21FC1E5" Guid="D62ADCD0-8CD3-45D8-A785-520BDC3CD5D6">
+                <File Id="filF311725DA795DFED44CBB5E431068872" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.httpserver\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB8E1E60010E8356ECC8043EF5B0A66D1" Directory="dirEBCD1B9681F99477DE1BD370D21FC1E5" Guid="6AB182DE-731E-4172-AEC1-3A07ABF83AA8">
+                <File Id="fil89511A4A6AB66DF16062017B79C20952" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.httpserver\LICENSE" />
+            </Component>
+            <Component Id="cmp0C7FD41F43C271C2B9D5C2C16C3A626D" Directory="dir94EBD90964EBD752E980D6D1CBDE8A53" Guid="A61B1372-BEB2-4173-B6E1-41028CF0400B">
+                <File Id="filF5FDF0EC3B1A7B820A05D3407EE8641B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.ed\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp80B7CC65DFC6409B42A9A88EB8DF5058" Directory="dir94EBD90964EBD752E980D6D1CBDE8A53" Guid="5C99BFC0-C9E5-4A0D-956D-91EA8850F98D">
+                <File Id="filF526809B98E77190F091598DD42FE152" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.ed\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB9894B5EA0256089C5B318D03F9390EA" Directory="dir94EBD90964EBD752E980D6D1CBDE8A53" Guid="70996402-FCAD-477D-AE8F-360AA9B43CE7">
+                <File Id="fil77C62AB1D148BD5654402DD6D5A95346" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.ed\LICENSE" />
+            </Component>
+            <Component Id="cmpC8CA860C29FDCDEB141D14A64B5655D8" Directory="dir6FF9A430AC2BB03E0BAA67504E00EF9A" Guid="F026440A-04D3-4ED7-B07C-714671016364">
+                <File Id="fil60703FA51DC5F360B4A210178A4CD183" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.jvmstat\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp3100F06FC6B58E6CD738E5AE3B9DE96D" Directory="dir6FF9A430AC2BB03E0BAA67504E00EF9A" Guid="FBB993E6-42AE-41A6-9366-C87718A22D1E">
+                <File Id="fil97D2825AE3510718826B95BADE4A3101" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.jvmstat\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp7927B014B3BBEAD1B9583BC7841B4895" Directory="dir6FF9A430AC2BB03E0BAA67504E00EF9A" Guid="477CDB82-6FF0-401F-A736-D71A214F08CB">
+                <File Id="filC866708EA0FD2304600C5F2CD1680112" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.jvmstat\LICENSE" />
+            </Component>
+            <Component Id="cmpB8929316F45789ED094F3F20C26C63BA" Directory="dirF9B57183A4448F5A39F3D125170FCD99" Guid="EED4BAED-2169-4EA6-A9A6-470F6E7CD78D">
+                <File Id="fil5D98A0ABB71A062F0C16356ACBD1A713" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.le\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpFB3895E17504E9E77923BD4A7033AADC" Directory="dirF9B57183A4448F5A39F3D125170FCD99" Guid="283A30B6-6326-47D1-BDED-4079AA025A7D">
+                <File Id="filCF92593A3CE7D4B6B14422801BEE1CED" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.le\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp56DA2285E501B4C6976D1F1821E051E5" Directory="dirF9B57183A4448F5A39F3D125170FCD99" Guid="D8D31F21-9E24-44DE-886F-D816264997B2">
+                <File Id="fil347507BEE6488AEFB491B8039D7A5EDA" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.le\jline.md" />
+            </Component>
+            <Component Id="cmpE9C9F010478DA12633578A5975F36793" Directory="dirF9B57183A4448F5A39F3D125170FCD99" Guid="13622C94-5C52-4C44-AA80-7A8630B18AAB">
+                <File Id="filD9418F9FC176F4102159B7D708EAA2EC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.le\LICENSE" />
+            </Component>
+            <Component Id="cmpAB5D1C820BB4663CEDA91C8DA7AE33BC" Directory="dir968D5456622A68DB389905CF39DED675" Guid="88E18A4A-E5D5-459E-AF6E-6D652760A41F">
+                <File Id="filD9F524E9F38DB09DD336BAC1C43FC1BC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.opt\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp3083391A6BC885731896563392E732EE" Directory="dir968D5456622A68DB389905CF39DED675" Guid="395FFEF4-CF85-4415-8D38-F79BDD601716">
+                <File Id="filFE6B1F71D040BC38897BFB1C61D1F229" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.opt\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpAAF286140311AEB9710A4C6ACE248E4F" Directory="dir968D5456622A68DB389905CF39DED675" Guid="3DDD92DC-4D47-400F-BD2C-BEE9545247EF">
+                <File Id="fil99DC453029C0E9C0C0C23D07E4AA7FE5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.opt\jopt-simple.md" />
+            </Component>
+            <Component Id="cmpAC65CDE274362F5153EBB59EAA9A5EF9" Directory="dir968D5456622A68DB389905CF39DED675" Guid="3607DA07-00EA-40E0-8BF5-CE7F487DBE4A">
+                <File Id="fil971D46697E12E7EB1F826BACA3FDC847" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.opt\LICENSE" />
+            </Component>
+            <Component Id="cmp047B47C6BAE62148EC8249BFE334A844" Directory="dir2A2BC4936085FC033EF9C5FAFDFAF5EC" Guid="5B7EBDC6-B4ED-4A20-91D3-84AD47ED1D2D">
+                <File Id="fil8AE95FE65E308AC89A3BD6A6AC19BE4C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.ci\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp9869326C7156C780D1D9DBFE13811F5D" Directory="dir2A2BC4936085FC033EF9C5FAFDFAF5EC" Guid="0ECC2B8D-B266-485B-9B2C-A39EA724C4E3">
+                <File Id="filAC6E94695CE73A04E3CB9A3003EA29CC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.ci\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp7C438263FFAB24C6CBBC638441798174" Directory="dir2A2BC4936085FC033EF9C5FAFDFAF5EC" Guid="8C0C170F-F3D1-42D6-972A-F74FF1384F29">
+                <File Id="fil47EA34024A476768C494DEBF4CF29DFB" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.ci\LICENSE" />
+            </Component>
+            <Component Id="cmpFB153770F0055478DF70427473C92F42" Directory="dirE03ECFC76FA230766576F8F487653DEF" Guid="39522504-FB2E-4459-8E1B-6CEDF9706E3A">
+                <File Id="filB03B8D22E5D9E1C888ED04EB5D55997C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp45D24A3B5B6E4AFEB6B8B7EBD51FA586" Directory="dirE03ECFC76FA230766576F8F487653DEF" Guid="46605B62-2373-4172-AF76-E73B52EB1A4C">
+                <File Id="filFD4AE325BA53BAC678737CE062E588A3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp5017C52AC5129E8D6C5AE13031DBFB3C" Directory="dirE03ECFC76FA230766576F8F487653DEF" Guid="E601D523-67FD-49A3-8231-7A44CE8B5D21">
+                <File Id="fil69420A272BE34A55A31FA90F17296BE3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler\LICENSE" />
+            </Component>
+            <Component Id="cmpC4E33901BF4C21FADA4A1AF846EBAE42" Directory="dirA09BEBFF538CD61501EEDF74EFE743DF" Guid="D714EB95-A129-4A35-B01E-3A036B55C719">
+                <File Id="fil12A5521666BC8B308A0823546F807B08" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler.management\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp76502D5E50E265C445977015FD8D15BD" Directory="dirA09BEBFF538CD61501EEDF74EFE743DF" Guid="04A606C2-7F6E-4F20-AE52-35565FDF45EE">
+                <File Id="filA2A2B5CD973DB6D596B9B446BF4B40FF" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler.management\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpBD86DDF675879777F209A6C97BB79E42" Directory="dirA09BEBFF538CD61501EEDF74EFE743DF" Guid="AC5F3518-4454-4268-824D-7D585AF6C06C">
+                <File Id="filDED0A3CC4FFD7D6F5A275B7FCABB084C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.internal.vm.compiler.management\LICENSE" />
+            </Component>
+            <Component Id="cmp00761ABDB77F9BEFA6FE9DDDAF3045EC" Directory="dirB60F6BC624F1FCC636568572B9751C9D" Guid="FCC2D561-E32E-43DB-8E33-D18FB12D23CC">
+                <File Id="filC814C69E08B3567CAF34FA36D830A586" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jartool\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpA29364C5493F293F74A6B3DC0EE2B38B" Directory="dirB60F6BC624F1FCC636568572B9751C9D" Guid="7DFCB5CB-76F4-43A2-AC3C-B0FF603DBA0A">
+                <File Id="filDE4DD58D789D423E034E979B043F59B3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jartool\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp0E369CA2E531E06C2C764FE7C7414222" Directory="dirB60F6BC624F1FCC636568572B9751C9D" Guid="6F947CB3-A4B3-47D4-B8EF-E17C4A8F92CF">
+                <File Id="fil373572224F419C44487006C54A43BBD6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jartool\LICENSE" />
+            </Component>
+            <Component Id="cmp11507F97DF846F479E1A697D7D73DBBF" Directory="dirFAFA123972F7BB65448EE6403C708698" Guid="43CD013D-8274-4BF1-99CD-0D159D567FC3">
+                <File Id="fil46DF0B610C8C6520249DFC1AC60F19F7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.javadoc\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpAA37B5BB59F1997B6B226A903BE70E48" Directory="dirFAFA123972F7BB65448EE6403C708698" Guid="3E646548-6802-4BAC-8B4E-3E126D494289">
+                <File Id="filC671C2BA4A261689FDC2EE049E646385" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.javadoc\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB174EF59BEB09B15D3ABB0712B675B4F" Directory="dirFAFA123972F7BB65448EE6403C708698" Guid="A879B8C9-360C-4C3B-B087-BE7FB7DBBE13">
+                <File Id="fil78BE4AF9257A723ECE5193E5097FF4A7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.javadoc\jquery.md" />
+            </Component>
+            <Component Id="cmpBA9419B8CB6CA4FC1BE0FDA2768AE91C" Directory="dirFAFA123972F7BB65448EE6403C708698" Guid="6F4EE50C-B633-4F92-906F-6A65324CFE8B">
+                <File Id="fil14D97E860F0B8BCDD25264C04EB83270" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.javadoc\jqueryUI.md" />
+            </Component>
+            <Component Id="cmp74558C3888879860113FE7A8AD7A88EA" Directory="dirFAFA123972F7BB65448EE6403C708698" Guid="E40654EA-103E-4065-9B87-970E306C8B21">
+                <File Id="filFD26F9379E33860E2C18FCC5D5C818E5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.javadoc\LICENSE" />
+            </Component>
+            <Component Id="cmp431052AFDE41A439D49B99E69FC612BA" Directory="dir6C51445703371482CBF63C1F8D66FBF2" Guid="2D4422C7-43A3-4554-8930-0B8970BE45DA">
+                <File Id="filC5ED24A1B9F15DD0EF7BED6FE520A7D6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jcmd\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp9D060731D5CF919D0B4FBCADA30977A1" Directory="dir6C51445703371482CBF63C1F8D66FBF2" Guid="B3F3178E-BB7F-4C1C-AEFA-361B01888DCA">
+                <File Id="fil796A0986DBC44BE430754F0529E47BA7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jcmd\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpFE22C9EB07CF8F8A1FD08F519ED9B23D" Directory="dir6C51445703371482CBF63C1F8D66FBF2" Guid="A60C293A-EC5D-456E-8950-5CBB5703C6DE">
+                <File Id="fil91BB47898F6773D70475CFAB0C798624" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jcmd\LICENSE" />
+            </Component>
+            <Component Id="cmpDFA8A5A80A94D4DD62A01E9ECAECD6FC" Directory="dirD29E146D080C8E3EE158185953F3444D" Guid="80DCBD6A-D99F-49CA-8C7F-5856D7A6C7CB">
+                <File Id="filE9E169725B98516D77C1DDF2AE430638" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jconsole\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpACACFB2007D2DABB14A9966E57DE1202" Directory="dirD29E146D080C8E3EE158185953F3444D" Guid="27E5BAE7-4E69-40EE-82EA-E26E756DF019">
+                <File Id="fil7298AFA2094C833E5CA016DAD3D2C50A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jconsole\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpEDA50B79E0AD132BCFB4AC7330029B0E" Directory="dirD29E146D080C8E3EE158185953F3444D" Guid="9BB5C41E-B826-44B7-BDA9-F2351E96248F">
+                <File Id="filC69E829DEF4D7818635BDB991FD8A5F8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jconsole\LICENSE" />
+            </Component>
+            <Component Id="cmp3AFCF15645879E8350129B05DDF30729" Directory="dirD491BE9423C6451D5BB8BDD5CABA14FD" Guid="6C69903C-5440-409D-A961-CA1F2E79146E">
+                <File Id="fil4A3C9C413A3950B08082C1D49A39791B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdeps\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp1BA69B0F69D3046D3682544864C1284D" Directory="dirD491BE9423C6451D5BB8BDD5CABA14FD" Guid="8C86321E-5936-4482-8B71-E210E5C11230">
+                <File Id="filA3CE220C2D1C8E8BE8D8C77AAA1BD66E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdeps\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp3DF900CD5CF91B18AB446E20B769192D" Directory="dirD491BE9423C6451D5BB8BDD5CABA14FD" Guid="70E1229A-3B64-45FB-B65F-18DEE4B490B6">
+                <File Id="fil05636C3C661EA65FE8D09ADA8EDC53B9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdeps\LICENSE" />
+            </Component>
+            <Component Id="cmp293BFD7646099DD894BA75A02D5429F9" Directory="dirF1F2C6EF9D8FC58B4B69302F176DD226" Guid="FFA22DEC-8E95-405A-B205-10480B68431B">
+                <File Id="fil599FC608358DF35293939013173D60F0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdi\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpB357445BCF23AEC76FB456D3515F1A24" Directory="dirF1F2C6EF9D8FC58B4B69302F176DD226" Guid="37729835-F1A3-450D-A2F2-0F441A47588E">
+                <File Id="filFD47E3214B67E520E3FBA0647F5335D6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdi\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp384F8C2A65675210EF896DFA031A97D8" Directory="dirF1F2C6EF9D8FC58B4B69302F176DD226" Guid="67E06133-C3B1-4054-8AF5-7E817DDCE5E2">
+                <File Id="fil2DB719534739E99A9205E707ACD01AC4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdi\LICENSE" />
+            </Component>
+            <Component Id="cmp34AEEEFD96F98C8093AAC58E1840363C" Directory="dirD7EAF1D9BF57B463BDE54B00951301C8" Guid="AF99526A-1A5F-47B0-81C5-98A5C8E7770F">
+                <File Id="filB57A7A94536012100030064A0D1101F5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdwp.agent\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp6DCDA03F625AA6D53ADCCF335DD56FE9" Directory="dirD7EAF1D9BF57B463BDE54B00951301C8" Guid="85B37A86-8E05-43F8-9EAA-C7B5AD4B931C">
+                <File Id="filB239297D9FC68D64D510CF91D9CEB342" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdwp.agent\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpA6E10539790D67017666D64BC2EBAFA7" Directory="dirD7EAF1D9BF57B463BDE54B00951301C8" Guid="81270F93-C5D9-431F-9571-201D2C2CABDC">
+                <File Id="fil7CDF83061B4804C5FD101D56C13BA001" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jdwp.agent\LICENSE" />
+            </Component>
+            <Component Id="cmp3BA7E7FE64FF45FCFFC8AB269C40187D" Directory="dirAB6DDF80FF55636BED573568C93ABA81" Guid="8EE94DDE-3760-4228-8D3E-8C2A0CC54253">
+                <File Id="filA2A61AF7C799C0162DFA8F5F57DC2ED3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jfr\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp7F91B5EF6C7A2D75112D5407BED5A9A5" Directory="dirAB6DDF80FF55636BED573568C93ABA81" Guid="65A64C57-1172-4B57-91A3-2AF5E206717C">
+                <File Id="filF492860F7329C2390836D1DDA5A43AC8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jfr\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp41900496BCDAEE9065669E342210E02A" Directory="dirAB6DDF80FF55636BED573568C93ABA81" Guid="88F464C5-83E2-49CA-A90B-59728BDC1C5C">
+                <File Id="filB6DE4B2E30D1CBE4855B0EE9C6A08178" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jfr\LICENSE" />
+            </Component>
+            <Component Id="cmp2B4E7392441A0FF3192326233B48D0B6" Directory="dir84137AFC83F07BE893A785B2FF8B0E0F" Guid="9F6A1F83-C3C0-4CEC-943A-4B96595292F9">
+                <File Id="filD60EC4EBAFBB206E81E65EEA6696890F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jlink\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp4CCEA3DA2E99D494794C6D70D4D4C412" Directory="dir84137AFC83F07BE893A785B2FF8B0E0F" Guid="29C0C940-AF53-472E-9C10-405ACACD209C">
+                <File Id="fil8DD23230C8CD3F9A770E875CCED7505E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jlink\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp8A77AC90D131A6A62E407280AB885E85" Directory="dir84137AFC83F07BE893A785B2FF8B0E0F" Guid="5C075641-4AB3-43FE-B88B-FE8043A5255E">
+                <File Id="filEED97DC8E6949B500ADBB7E0BD6CC335" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jlink\LICENSE" />
+            </Component>
+            <Component Id="cmpDDB12986EF21A4AD7E7AB1708DE6CB48" Directory="dir3346D84E66F8C52664DF2D0D23522847" Guid="CBF8F3EF-5928-4B30-8F28-EB2320C4054A">
+                <File Id="fil4AF8DAF4257A0B7A9A63253A7D49C1E9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jpackage\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpF9BFE1583BC059949D080FF773019285" Directory="dir3346D84E66F8C52664DF2D0D23522847" Guid="E2F21175-29DE-4AB5-A0E5-EEA332BC1D94">
+                <File Id="fil351DEEC6755E7FDBE19B63F8DA87DE05" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jpackage\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpF78FC1A7A060F90EDFFB0B58C7199610" Directory="dir3346D84E66F8C52664DF2D0D23522847" Guid="143E44F1-814C-4341-924E-5F1F62AC53B0">
+                <File Id="filF1E17A1CF865D0787C8AEBDBAE017BBC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jpackage\LICENSE" />
+            </Component>
+            <Component Id="cmpC7113E900D74F1A640D5FB4E0948F845" Directory="dir3A0D29170F53250765640092883E4977" Guid="9167C8CE-A126-41D4-94E9-BCD00FCE36A1">
+                <File Id="filD4FF73F969E4B466F95D5BF52E58CB43" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jshell\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp0AC45778152B12B72B2D080B6728B932" Directory="dir3A0D29170F53250765640092883E4977" Guid="941E3C2B-C838-4672-BBFF-F5E26303205E">
+                <File Id="fil2004330A260A46D32D9CE021F6F3220B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jshell\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp1E8B7B13AC845DAB2AC337939CD76FFA" Directory="dir3A0D29170F53250765640092883E4977" Guid="AD54E975-6ECC-43E3-B6C5-5F2471BF684D">
+                <File Id="fil82F247E4FF1E4141ED91D5A812C19B9C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jshell\LICENSE" />
+            </Component>
+            <Component Id="cmpA493476EA280A6B228F0F8D8DB8055EE" Directory="dir2AF073073689832F9C2048B1F2D1007C" Guid="3CE9C234-475B-4084-8C87-D5E4181A795F">
+                <File Id="fil8D2CFCC7C40B74C3BC465905297C32D5" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jsobject\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp9AC01C366AF5606684ABC8F16728B495" Directory="dir2AF073073689832F9C2048B1F2D1007C" Guid="CB3E5F6F-D0FB-42CB-BACA-D5CBD6D5D5D6">
+                <File Id="fil18C357AA025B06B0C9E807FD6784C3C1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jsobject\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp91BAB9A09F9715F254A1D1AB7B08837D" Directory="dir2AF073073689832F9C2048B1F2D1007C" Guid="F5A917B3-0ABA-43A4-A5FE-2AF5B8FFA3A3">
+                <File Id="filAB7567259C001D3037151891A4972C5C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jsobject\LICENSE" />
+            </Component>
+            <Component Id="cmp31D0F31E30984A7C4217F3AD82B5D372" Directory="dir8A9A5B14FABF66EADAC8FFA13A0816AF" Guid="F1818152-919B-446F-ACD6-1BB64685BE26">
+                <File Id="filB42E078C90D64FF2691F537D1A224704" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jstatd\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpDC7114D52C297FAD8402568D57B21823" Directory="dir8A9A5B14FABF66EADAC8FFA13A0816AF" Guid="443F8E1F-8D34-4F57-BD5C-55BC55DBA57E">
+                <File Id="fil0C0344BEC28C4DE5639984DE8F8CEB47" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jstatd\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp2FD0BED9224DFBFEF5535B2F5B37399E" Directory="dir8A9A5B14FABF66EADAC8FFA13A0816AF" Guid="BBD5590E-8803-41F9-94C1-B0617271C063">
+                <File Id="fil16481DCD4C925F36ED891A0762B604EF" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.jstatd\LICENSE" />
+            </Component>
+            <Component Id="cmp6CD4768E3C7667B949FBF4D814FA22AD" Directory="dir49187E2F8468B4974B5D5C656372F947" Guid="6174AF43-37AF-4E0A-AB2C-AE460DE4953B">
+                <File Id="fil8C373EEA224BE7B0F693D80162CFF6CC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.localedata\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp979D9E9D5986CB6620912967D371EC69" Directory="dir49187E2F8468B4974B5D5C656372F947" Guid="4CAF7B87-71E6-4E29-9949-C013F3C3EC58">
+                <File Id="fil432E4E0FFE3BFC09BAE0478C39914930" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.localedata\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpCB82A326BC0BF4B3EB1B5C74ED129E20" Directory="dir49187E2F8468B4974B5D5C656372F947" Guid="9C9986C2-8033-40A8-B645-25737FCB50CC">
+                <File Id="fil11516CC320C7DC8FFFD0A77161A151D1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.localedata\cldr.md" />
+            </Component>
+            <Component Id="cmp687093DA0E943E1F6F70250CE70DBEA2" Directory="dir49187E2F8468B4974B5D5C656372F947" Guid="20418719-0914-4986-9A7E-AF7298A9CC61">
+                <File Id="fil83B472C965D73B54AA3EF95E4EA88079" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.localedata\LICENSE" />
+            </Component>
+            <Component Id="cmp2B956A1D6D80C3EC084DC7A705AF9E33" Directory="dir49187E2F8468B4974B5D5C656372F947" Guid="15DA462C-6228-4476-ABBA-E30FC7D554F2">
+                <File Id="filFD7074DEF095C56E1F339503AF1819FC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.localedata\thaidict.md" />
+            </Component>
+            <Component Id="cmp7FE5308B39ECEEF197D63AB8C01BDE9A" Directory="dirF4A4F441670693BD2CBFA8FDD1008D4A" Guid="B3E89820-4C15-42B7-8856-557356030DEA">
+                <File Id="filC874B046CDEF66091E7411471920623B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp8C609EEE04547AC5927E2D33C7B5C74F" Directory="dirF4A4F441670693BD2CBFA8FDD1008D4A" Guid="14E4037E-FAF5-4C66-8F9A-2DD6131CA520">
+                <File Id="fil9F7B3B2EB0FA7B1F057C45CF43CD5E3C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB909FDBE84BD4D923053B30764286193" Directory="dirF4A4F441670693BD2CBFA8FDD1008D4A" Guid="124F1E93-9BD2-4D57-AF41-3A03688EF9B3">
+                <File Id="fil79EB9892D1FEA57F7AACC0120653F02C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management\LICENSE" />
+            </Component>
+            <Component Id="cmp2A88BF833DEB2C681D19738160BD8D5C" Directory="dirEF67937975A5DAB6F2160C8B9ADE5D73" Guid="A218A40E-6690-449D-A8CC-888A26FD0E74">
+                <File Id="filC1365E3B6477CBCEBB1E08C13F1B43BF" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.agent\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpF276DCE731F851CD87F9B28B14C8C62C" Directory="dirEF67937975A5DAB6F2160C8B9ADE5D73" Guid="0B4892CA-37CF-437A-841B-1C8AD6AF75CF">
+                <File Id="filCD31CB7E1DAA1B1FA51165EC96097B26" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.agent\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpC9F9C6D6FFC48F5411792B54D10CAB80" Directory="dirEF67937975A5DAB6F2160C8B9ADE5D73" Guid="EE1AF840-E815-41DC-8E2A-7600304AA353">
+                <File Id="filC7331402023B41978256F4A9A528AB3D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.agent\LICENSE" />
+            </Component>
+            <Component Id="cmpBB2EE8870AB267C9548857800E6CDEEB" Directory="dirCBDB449542194F8E8E9674C9EF002718" Guid="D91F516A-4F54-4A2B-9448-F982F66BCF3F">
+                <File Id="fil971D24633840D9B38F4695D199D79281" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.jfr\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp183AA298C7DF5D2E3528AABC5C6AB4A3" Directory="dirCBDB449542194F8E8E9674C9EF002718" Guid="5FED0915-34F4-466B-91DD-655F454BA627">
+                <File Id="fil80806D6CC6B029303E0EFB4BD47574FC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.jfr\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpB1E7DB3BCD7524B25205C58DA47AFE09" Directory="dirCBDB449542194F8E8E9674C9EF002718" Guid="298A7665-E106-44CB-BCBE-2E0E449358A9">
+                <File Id="fil115BC651949CA61AAD390E092DF94F1B" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.management.jfr\LICENSE" />
+            </Component>
+            <Component Id="cmpD6E0478AC0EF596BF0C2CCBD711FCFA9" Directory="dir2C86EF3C6870D159A38D49FD64BBED35" Guid="AA20B409-04E5-41E1-A95A-04132684589D">
+                <File Id="fil3A90819F2F5E31C756FD4D27B326FA98" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.dns\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpE67F3A625D30CB4A3F54E9F3860E9268" Directory="dir2C86EF3C6870D159A38D49FD64BBED35" Guid="3E6B2E38-965D-4059-B91C-B7CBE0D05B01">
+                <File Id="fil5F9899E32D5D6946FF09D6872F691A72" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.dns\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp65D418D50AE65D376D7C41275CDB2CB7" Directory="dir2C86EF3C6870D159A38D49FD64BBED35" Guid="557D657A-8F48-41C2-A82C-528F9B0651DA">
+                <File Id="filFA4D37AC9A0877E8B6115D4F3E200149" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.dns\LICENSE" />
+            </Component>
+            <Component Id="cmp8FD54A4AFABE4F4D8E33C6DC9F8FC8F3" Directory="dir34DB949964460CDFC93471C1540793F3" Guid="4E479462-940F-4EF6-AD52-1BFF6678BE63">
+                <File Id="filC14A7074940EC8B6DF06C96B397BD033" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.rmi\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpE7866453C83E18E8F23503DD948DF531" Directory="dir34DB949964460CDFC93471C1540793F3" Guid="469A5BD3-87D4-4136-80A0-83F126FB36D7">
+                <File Id="fil1483F78FA714BAAF22C736A6D6D205B0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.rmi\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp85495013D615BCE7E905F5836B7807EB" Directory="dir34DB949964460CDFC93471C1540793F3" Guid="4533A032-7542-4C89-9015-EAE3D3FEECAF">
+                <File Id="fil7646D86775DA74622256CB01D447C6B9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.naming.rmi\LICENSE" />
+            </Component>
+            <Component Id="cmp4D84FAC31C920DF3ACBB0D10803A7866" Directory="dirB19ADFEA83913B8D4C8DE3FB1E02CC52" Guid="E973B8D6-9D2B-4CBE-B86D-85F2B0FA092E">
+                <File Id="fil0EAB5D3856BBA34E0CDB092BD1BC613E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.net\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp8A592620EC6CB0111B81CB1226C79137" Directory="dirB19ADFEA83913B8D4C8DE3FB1E02CC52" Guid="7DD4AD8A-03CB-4591-8EB5-517873E48405">
+                <File Id="fil75B6B379D19E76E52EFB2913AFD8C1B0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.net\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp27A6EB695AB16B8761F78896BDF9BDAC" Directory="dirB19ADFEA83913B8D4C8DE3FB1E02CC52" Guid="D15964AF-769A-43AD-BD60-39A729400C65">
+                <File Id="fil5408491A0DE8BB6993E49BBFF7010B6E" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.net\LICENSE" />
+            </Component>
+            <Component Id="cmpCE641270D6A6EB5ACD11A0A0C53FD1B9" Directory="dir3228280FAF6F5694B08B17C24B237AE4" Guid="C4064B90-1067-4016-B764-97164948FA16">
+                <File Id="fil44C9A41B957C019FBD7BB92F3D18F4D9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.nio.mapmode\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpADA102E1AB318B38D83585EB55703B30" Directory="dir3228280FAF6F5694B08B17C24B237AE4" Guid="1E16B0F6-9357-4ECB-9C8C-FE2FCD62C412">
+                <File Id="fil6CE0EF141A15DFAE568A839E124A795C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.nio.mapmode\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp9DE0227640D3F7F3774829FCF33A020B" Directory="dir3228280FAF6F5694B08B17C24B237AE4" Guid="84288F92-4F9B-4F29-B3BE-71FF3B96F225">
+                <File Id="fil0C07F0CAA5E00B92AA1A2B5680E9C168" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.nio.mapmode\LICENSE" />
+            </Component>
+            <Component Id="cmpE33B3C3D2A78F0404BF1C691558225E1" Directory="dir2B397C28195A805628A2F872450DF2A3" Guid="4E1F56CF-DA43-4F49-BC40-AE1A1388D2EB">
+                <File Id="fil3415547F41062CBB4AF0F484CC3CD302" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.random\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpE2DEA995EB19BB4E0B415EDBD1AFF33A" Directory="dir2B397C28195A805628A2F872450DF2A3" Guid="E21F6775-523A-49ED-BD5D-50DDF7037A3E">
+                <File Id="fil9EF5BC4236A86FEB70FBED775C1E7EA6" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.random\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp0F9BB30AE7F6994D261A8D3ABB8A7C08" Directory="dir2B397C28195A805628A2F872450DF2A3" Guid="945D3771-038C-4886-8A1A-9D71C3EA6007">
+                <File Id="fil920DE475CDA071DCBB5FB7C1264C8268" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.random\LICENSE" />
+            </Component>
+            <Component Id="cmpAA84FC4D24563D04F2FA5BA65D23E98C" Directory="dirE27B0D1D21CEEAFAFDD47C90417DD39A" Guid="B768E5D2-44CA-4636-B93D-DBBD0EBF416C">
+                <File Id="filCE7E21B46433DC7172B0F582947553C8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.sctp\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpC68E07EA0E743E4FE3211EEB86781818" Directory="dirE27B0D1D21CEEAFAFDD47C90417DD39A" Guid="9D4FB6D6-003F-4DD4-89F2-E20644C278AB">
+                <File Id="filA64195113838C9177FDD020F958426B9" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.sctp\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpD45F0CE40C109AC4849729A3118B5C2C" Directory="dirE27B0D1D21CEEAFAFDD47C90417DD39A" Guid="5F43550C-82B0-4F18-B096-B666986A40CB">
+                <File Id="filD8881CB6580C570125F70E9688B29D3C" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.sctp\LICENSE" />
+            </Component>
+            <Component Id="cmp90287DA1DD5D32D4405E26ADD3A9AB14" Directory="dirFE8D5F1417C8C1240FAB4F85F0CCEBBE" Guid="4CFF8E15-EB3C-45CF-8E22-E5036183137E">
+                <File Id="fil48195E9A3DA23DF98ED6AD4C7A2CC02F" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.auth\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpD4158770293D27C4A3414DF0FDF6AA68" Directory="dirFE8D5F1417C8C1240FAB4F85F0CCEBBE" Guid="29059A66-CF4A-4959-9181-CE1E2171010D">
+                <File Id="filB468D5272A9AB6482E10BA5966FB05D7" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.auth\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpEA26936568696D39ACF9EB8D96F08CEC" Directory="dirFE8D5F1417C8C1240FAB4F85F0CCEBBE" Guid="64EAC1EE-8235-403F-A9F4-713E2B29C3FB">
+                <File Id="fil1149FC68C7F78D5B551BDE93692C1745" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.auth\LICENSE" />
+            </Component>
+            <Component Id="cmpBDDCD84BD8474776F98BBB036A7364DF" Directory="dir52379EB20BB3529558428C0AAF4E6E3B" Guid="4F8F4E4B-DE4C-46A5-AF0C-3ED55818EC42">
+                <File Id="filBF57B64F0A59757714F92C25F23F1BD3" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.jgss\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp2E436EEB0C2722DD244229F9E5407E57" Directory="dir52379EB20BB3529558428C0AAF4E6E3B" Guid="DDC5F868-A00A-44F3-80B3-82288FD4EC1A">
+                <File Id="fil2831621D196AF33963794E78635612B4" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.jgss\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpA5AF4A8F5BA2B427AF567BC451533994" Directory="dir52379EB20BB3529558428C0AAF4E6E3B" Guid="DE494F04-904E-44CF-81A2-D03695FF0E34">
+                <File Id="filAD7EB38DCDF2203AFCA0F03DA8D99841" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.security.jgss\LICENSE" />
+            </Component>
+            <Component Id="cmpE5CD7E214DA1D1A42FCA9A3E13F36D22" Directory="dir1D1941DD2E0F2520BF77A3197EE62FF5" Guid="B1BA3F75-9927-4AEF-97F2-02982369DD2B">
+                <File Id="fil4A3A5CCBDFEE8903C6344AF988721628" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp02E1907080C946CBEEA05A829C91FD8C" Directory="dir1D1941DD2E0F2520BF77A3197EE62FF5" Guid="B0DFBFDE-FCAF-4A32-8B16-EB3798415B08">
+                <File Id="filFC7757E381ACE0C4CEB1FDC63BC733C8" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmpAFDEBB7D482AF1DE623302A657E8ABBE" Directory="dir1D1941DD2E0F2520BF77A3197EE62FF5" Guid="5355A9A5-DB4F-4F94-9A8D-9A4A4D6852A4">
+                <File Id="filD0021784A5209D8C5774D3C65FE80E57" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported\LICENSE" />
+            </Component>
+            <Component Id="cmpCB61485C37CC940AA4AE1888C74D005F" Directory="dir243E21BE198C6A24B28C7CFE2C4ACA57" Guid="53C4EFBD-9558-4DC0-A82F-11B858A82B69">
+                <File Id="fil949973A2A343DFD20F47F41472A2B12D" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported.desktop\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmpE682E0848662181B7DFD2E49DCDB784D" Directory="dir243E21BE198C6A24B28C7CFE2C4ACA57" Guid="67BECC4B-E088-44E8-B970-34FE3F55F911">
+                <File Id="fil938B035E0E0556BF2AB5D5EA2F369FA0" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported.desktop\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp87929BE82DF0DA6ECA76F7ED5AA93511" Directory="dir243E21BE198C6A24B28C7CFE2C4ACA57" Guid="400265AA-DC46-4B06-AEC1-8C964B883E80">
+                <File Id="filBF6447216EE021A99F28A1D1CE5DE8BC" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.unsupported.desktop\LICENSE" />
+            </Component>
+            <Component Id="cmpAE37ADA94CFBCA289656825122C2379F" Directory="dirBB477C633ED5050ADECDE8074BC1ACBE" Guid="6E06448D-9B0D-447E-9860-B32A3ABA43E4">
+                <File Id="filCCA59B64B79AB532FD41BBE6AD231C97" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.xml.dom\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp2E552BF7442FD0DCEF10414329C04086" Directory="dirBB477C633ED5050ADECDE8074BC1ACBE" Guid="4602FCF7-2D1C-4724-A234-E6D7A703A309">
+                <File Id="fil0095D14A5643260BF1004ED057FB1782" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.xml.dom\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp89690EB4A86506D6130AC466D3E3AE80" Directory="dirBB477C633ED5050ADECDE8074BC1ACBE" Guid="BA7B2865-0D8D-4F59-B11B-A127B811AAAF">
+                <File Id="filCE2664799B0A216B3F7D000F1025AB4A" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.xml.dom\LICENSE" />
+            </Component>
+            <Component Id="cmp1BB228172B7333ADF71566070FF46142" Directory="dir53CED2521EBE9E06C617E4F2F4EBC6F8" Guid="C3C4900F-5F41-46E1-9862-84F453829625">
+                <File Id="fil921B81B2CA2462D5B378AFAE61B08C78" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.zipfs\ADDITIONAL_LICENSE_INFO" />
+            </Component>
+            <Component Id="cmp09B6AAA5FC2E0705899AB7261B20695D" Directory="dir53CED2521EBE9E06C617E4F2F4EBC6F8" Guid="30101413-6551-4E92-ACE1-468BF10D918E">
+                <File Id="filBF27456AD8CE2AFE59B22FB24A54A994" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.zipfs\ASSEMBLY_EXCEPTION" />
+            </Component>
+            <Component Id="cmp4F50362B40A9DF3874B1D1E54F997B6A" Directory="dir53CED2521EBE9E06C617E4F2F4EBC6F8" Guid="9CB1FAE6-CB94-415A-964F-B3ECE61C60C0">
+                <File Id="fil83CF279DC2AD7B80BAA91383043126A1" KeyPath="yes" Source="!(wix.JRE17Source)\legal\jdk.zipfs\LICENSE" />
+            </Component>
+            <Component Id="cmp18BDD0B1AB8E747E0D122FE1BF3F0556" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="C62400F6-25CC-41C8-A394-B7970B5DE4D2">
+                <File Id="fil4585C762533D0E2DE17263E328B275CE" KeyPath="yes" Source="!(wix.JRE17Source)\lib\classlist" />
+            </Component>
+            <Component Id="cmp6CCFBFC8379BA43806F57E931F63BB4F" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="EF3EEA25-E32F-4313-8E6E-343A86B04DF4">
+                <File Id="fil1A2B5D540C6EA57FCC3A8A2D5EECAF14" KeyPath="yes" Source="!(wix.JRE17Source)\lib\ct.sym" />
+            </Component>
+            <Component Id="cmp28D602B0EA9ADDCC87A3F0287B5C804E" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="47C99A99-A5AF-4979-AD43-B60442136928">
+                <File Id="filEDC41AFFB94BA94A8F0AA303D849A97C" KeyPath="yes" Source="!(wix.JRE17Source)\lib\fontconfig.bfc" />
+            </Component>
+            <Component Id="cmp5C7FB55ED6ECBCB37F42EBD2F8F7F2BB" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="E0739C9D-212B-40A4-A80E-20AEECEE459B">
+                <File Id="fil7E9FA7EDD04B4BD4C93E73A11FF7EA6E" KeyPath="yes" Source="!(wix.JRE17Source)\lib\fontconfig.properties.src" />
+            </Component>
+            <Component Id="cmp4F04A4531324C4249C094F0FE2509D58" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="82C3E2EC-2F7C-4581-8FC3-5BF9E2B223C0">
+                <File Id="fil33A68C2335E0AD920B7E33D46C4EDB66" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jawt.lib" />
+            </Component>
+            <Component Id="cmp824427938D38CCC57002AD923A13DD1D" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="EADE821E-F719-4906-8125-1E1C764AFC48">
+                <File Id="fil90127C152C977A7A8673828D060680AF" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jrt-fs.jar" />
+            </Component>
+            <Component Id="cmpEB9E3956695D1C7D3B5FDE1E6155DD9C" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="60E062EE-8BF1-4C32-AC80-7B8C29C38075">
+                <File Id="fil6D2AC92196DFCD0D11207F6AABD06748" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jvm.cfg" />
+            </Component>
+            <Component Id="cmp8D3CE4DBCF4D56090ECC04A5DFD2C00A" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="97F51E24-C266-4F71-9F38-ED8981D9ECF9">
+                <File Id="filE435FD9DFA1D8149E5B9E8E0C75CCA06" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jvm.lib" />
+            </Component>
+            <Component Id="cmpDE663447C06AB226CC46FFD13F3EC8D3" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="5651887C-F25E-466C-AD8C-017970C49BB6">
+                <File Id="fil7A46B9602D47244FBD54A72D8063C94B" KeyPath="yes" Source="!(wix.JRE17Source)\lib\modules" />
+            </Component>
+            <Component Id="cmp2D230A6FFECFD3D36FE464A8D43AF3DB" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="09FAA9E0-2504-44AD-BEED-62F243BD7746">
+                <File Id="fil6F15253A05C69B1BC086027B78CCD962" KeyPath="yes" Source="!(wix.JRE17Source)\lib\psfont.properties.ja" />
+            </Component>
+            <Component Id="cmp67B2207A044048A7C3924A2469ADCBAD" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="95455897-1440-4105-BD58-A5A871A00FA9">
+                <File Id="fil348D5BFE434EAB549BCC5D0BAD6A72DE" KeyPath="yes" Source="!(wix.JRE17Source)\lib\psfontj2d.properties" />
+            </Component>
+            <Component Id="cmp262DC8BD8479DFAEC114E2F33FE151E4" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="4B9C1A86-49AD-43F1-B724-B77445406342">
+                <File Id="filF1F67B76D26D4392BD08BEB8E911D1C2" KeyPath="yes" Source="!(wix.JRE17Source)\lib\src.zip" />
+            </Component>
+            <Component Id="cmpF961D0BA1C24EFC0E699243E6061A6F9" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="8AFDF1D5-C09A-4B0F-A9F4-768988A5DA7E">
+                <File Id="fil325303192AC8309D5CAC2FD866965D33" KeyPath="yes" Source="!(wix.JRE17Source)\lib\tzdb.dat" />
+            </Component>
+            <Component Id="cmp1B7AB269BCC2D5558E29C441CC9D9162" Directory="dir7C967F0011F2099C17C6BE01EA99AB10" Guid="14457D29-2DF0-481A-9DD8-650A7C560DF8">
+                <File Id="fil538F2B415151CE9CC666671F481B11AC" KeyPath="yes" Source="!(wix.JRE17Source)\lib\tzmappings" />
+            </Component>
+            <Component Id="cmp87450A107F94B7DF71569811F6CF084C" Directory="dir541118501407FE675E68E30A08F5E8ED" Guid="F11C8B09-E9E9-422B-A4F1-47F0F63D2F0B">
+                <File Id="filB14FC9F216ED5177DAA093DACC74E0E1" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jfr\default.jfc" />
+            </Component>
+            <Component Id="cmp554282891B7AB79E02486F3D2D8AFACA" Directory="dir541118501407FE675E68E30A08F5E8ED" Guid="5BB2B2DF-8DD5-41D4-A959-DC89DA22A329">
+                <File Id="fil38B335DD87021FFB09163ACD448B2B95" KeyPath="yes" Source="!(wix.JRE17Source)\lib\jfr\profile.jfc" />
+            </Component>
+            <Component Id="cmpF706B0D8646D4A2262B69CE0B264761F" Directory="dir37E6DE981CDFFF02D9EA935037DA09C0" Guid="FEBFED52-A872-4912-AE0E-99E662677E82">
+                <File Id="fil7933E084DCAFA515EE5FA042003B0F2E" KeyPath="yes" Source="!(wix.JRE17Source)\lib\security\blocked.certs" />
+            </Component>
+            <Component Id="cmpF351D73754E9143F27E3117D87F9D4C1" Directory="dir37E6DE981CDFFF02D9EA935037DA09C0" Guid="55DD3E71-31C8-49F9-9990-65533AC48042">
+                <File Id="fil83379115C82D71F595F284FADCA4A890" KeyPath="yes" Source="!(wix.JRE17Source)\lib\security\cacerts" />
+            </Component>
+            <Component Id="cmp59D2E05B8531BCE4610433F9DE054012" Directory="dir37E6DE981CDFFF02D9EA935037DA09C0" Guid="38BB9EA2-FA12-4CF4-9FFD-F36D0450978F">
+                <File Id="filC8183FBCC0966D08F09DAB972757220B" KeyPath="yes" Source="!(wix.JRE17Source)\lib\security\default.policy" />
+            </Component>
+            <Component Id="cmp12EA071E638EBCCC51EC63391F4467F6" Directory="dir37E6DE981CDFFF02D9EA935037DA09C0" Guid="D6421E3D-C668-444D-B009-AD6534591626">
+                <File Id="filB23A572E5923CE4AC1491AF37A1D8011" KeyPath="yes" Source="!(wix.JRE17Source)\lib\security\public_suffix_list.dat" />
+            </Component>
+        </ComponentGroup>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA2325663913C834623698F0B986EFA3F">
+            <Directory Id="dir027A67430CAE7F6174276D67BAEEBE43" Name="win32" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir0801BD1CDEDF6683B0F0A54EE44B3A9D" Name="java.instrument" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir0A99A2442FF858A750947A1B7EAE53EB" Name="jdk.compiler" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir0D7C8749C1892DEDDA4A6B1E95F89AB0" Name="jdk.editpad" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir0F330C76174D15D474E45752644A462A" Name="java.logging" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir1D1941DD2E0F2520BF77A3197EE62FF5" Name="jdk.unsupported" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir1E8051D794B68E77D371A70F10ADC49B">
+            <Directory Id="dir20265A1D756E6993ECE139B631E653E1" Name="security" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir243E21BE198C6A24B28C7CFE2C4ACA57" Name="jdk.unsupported.desktop" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir2A2BC4936085FC033EF9C5FAFDFAF5EC" Name="jdk.internal.vm.ci" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir2AF073073689832F9C2048B1F2D1007C" Name="jdk.jsobject" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir2B397C28195A805628A2F872450DF2A3" Name="jdk.random" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir2C86EF3C6870D159A38D49FD64BBED35" Name="jdk.naming.dns" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir2FCAA146F55020CE8A1E4B2EE06984EA" Name="java.net.http" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir3228280FAF6F5694B08B17C24B237AE4" Name="jdk.nio.mapmode" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir3346D84E66F8C52664DF2D0D23522847" Name="jdk.jpackage" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir34DB949964460CDFC93471C1540793F3" Name="jdk.naming.rmi" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir35497BD47D84279779C0F65D274888B4" Name="java.management.rmi" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir7C967F0011F2099C17C6BE01EA99AB10">
+            <Directory Id="dir37E6DE981CDFFF02D9EA935037DA09C0" Name="security" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir3A0D29170F53250765640092883E4977" Name="jdk.jshell" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir3D992119E7EAFB37C968C7D682F0928F" Name="java.se" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir49187E2F8468B4974B5D5C656372F947" Name="jdk.localedata" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir4C964DD3BA6B79B377509AF767D897AC" Name="java.xml" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir4FB9AFD7004C21371DABA5042F04FE73" Name="jdk.hotspot.agent" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir51F38B5FFD4C7CC629A9AF8CB0D60671" Name="jdk.crypto.ec" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir520548DF22C76992B07BF165DC5A95BB" Name="jdk.crypto.cryptoki" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir52379EB20BB3529558428C0AAF4E6E3B" Name="jdk.security.jgss" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir53CED2521EBE9E06C617E4F2F4EBC6F8" Name="jdk.zipfs" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir7C967F0011F2099C17C6BE01EA99AB10">
+            <Directory Id="dir541118501407FE675E68E30A08F5E8ED" Name="jfr" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir67E8E49F7D9CCF49603F6E259B2C2D11" Name="java.security.sasl" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir6C51445703371482CBF63C1F8D66FBF2" Name="jdk.jcmd" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir6FF9A430AC2BB03E0BAA67504E00EF9A" Name="jdk.internal.jvmstat" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir72B568F63DEC094A20A93E406E563533" Name="jdk.attach" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir027A67430CAE7F6174276D67BAEEBE43">
+            <Directory Id="dir79B487AD57A2CD5965859517A51D036C" Name="bridge" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir7B27F6B1BE7ADCEE787C67478794F437" Name="jdk.charsets" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir7E820471747AAB2063906EC47DD79463" Name="java.sql.rowset" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir84137AFC83F07BE893A785B2FF8B0E0F" Name="jdk.jlink" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirD8C9528C55056134386A21FA56E88932">
+            <Directory Id="dir84E841B8F39FC11353E1F9185EA98272" Name="limited" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir8A9A5B14FABF66EADAC8FFA13A0816AF" Name="jdk.jstatd" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir94EBD90964EBD752E980D6D1CBDE8A53" Name="jdk.internal.ed" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dir968D5456622A68DB389905CF39DED675" Name="jdk.internal.opt" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirD8C9528C55056134386A21FA56E88932">
+            <Directory Id="dir9BB0D453515731187663F8D11E9A26E4" Name="unlimited" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirA09BEBFF538CD61501EEDF74EFE743DF" Name="jdk.internal.vm.compiler.management" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirA54877F57BD977F25E7F80A0E6022CD5" Name="java.xml.crypto" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirA66DA4A9139D550D579FA9D2A783188B" Name="java.rmi" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirA674440EAB5F6A03C5C5B55CF34892DC" Name="java.prefs" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirAA580532BF1A6889A15549A279E60CDC" Name="java.base" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirAB6DDF80FF55636BED573568C93ABA81" Name="jdk.jfr" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirACF8BF05B1001F9722C625DF9D469D76" Name="java.sql" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirAEC2BDBA851C0CD37E2D3EC824E913A7" Name="jdk.dynalink" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirB19ADFEA83913B8D4C8DE3FB1E02CC52" Name="jdk.net" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirB35743464AE178496D79F63F395AE36D" Name="java.compiler" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirB4F94500C9FEFD3448B62670680B4FF4" Name="java.naming" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirB60F6BC624F1FCC636568572B9751C9D" Name="jdk.jartool" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirBB477C633ED5050ADECDE8074BC1ACBE" Name="jdk.xml.dom" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirBE38AF79B76DABC6F73ADD6FA71D7280" Name="java.management" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirC4E7D3FD263DC2237FC9070368878047" Name="jdk.accessibility" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirCA7F65BDC42452F6E9D9325110CFEE33" Name="java.smartcardio" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirCBDB449542194F8E8E9674C9EF002718" Name="jdk.management.jfr" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirCE03362F8E2C110F848E629EF763D981" Name="java.datatransfer" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirCE2A2B253E853E1F620924D5D446178C" Name="java.security.jgss" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirD29E146D080C8E3EE158185953F3444D" Name="jdk.jconsole" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir4B43C12B061520FCA6C34064F7C663C4">
+            <Directory Id="dirD3AC839582863DEA95079401D80E8959" Name="server" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirD3BBE47AC6863AEF98F9DC26D95DA110" Name="java.desktop" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirD491BE9423C6451D5BB8BDD5CABA14FD" Name="jdk.jdeps" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirD7EAF1D9BF57B463BDE54B00951301C8" Name="jdk.jdwp.agent" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir20265A1D756E6993ECE139B631E653E1">
+            <Directory Id="dirD8C9528C55056134386A21FA56E88932" Name="policy" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirE03ECFC76FA230766576F8F487653DEF" Name="jdk.internal.vm.compiler" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirE1CB7F71E378BD4115716ADF21111AB1" Name="jdk.crypto.mscapi" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirE27B0D1D21CEEAFAFDD47C90417DD39A" Name="jdk.sctp" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirEBCD1B9681F99477DE1BD370D21FC1E5" Name="jdk.httpserver" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirEF67937975A5DAB6F2160C8B9ADE5D73" Name="jdk.management.agent" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirF1C82EBC655EF5C7DDDCBF1FFDFB8BA6" Name="java.scripting" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirF1F2C6EF9D8FC58B4B69302F176DD226" Name="jdk.jdi" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirF4A4F441670693BD2CBFA8FDD1008D4A" Name="jdk.management" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dir1E8051D794B68E77D371A70F10ADC49B">
+            <Directory Id="dirF7C2FA65AC1525E03E12E8E2BED78248" Name="management" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirF9B57183A4448F5A39F3D125170FCD99" Name="jdk.internal.le" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirFAFA123972F7BB65448EE6403C708698" Name="jdk.javadoc" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirFC1E4AA264968E54DA6840E95D10550A" Name="java.transaction.xa" />
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <DirectoryRef Id="dirA86681F5F3B2F6538E6971761C78F66A">
+            <Directory Id="dirFE8D5F1417C8C1240FAB4F85F0CCEBBE" Name="jdk.security.auth" />
+        </DirectoryRef>
+    </Fragment>
+</Wix>

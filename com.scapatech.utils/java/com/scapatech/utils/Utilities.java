@@ -49,8 +49,6 @@ import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-import sun.management.VMManagement;
-
  public class Utilities
  {
 	 public static final String SCAPA_VER = "3.5.0";
@@ -465,7 +463,9 @@ import sun.management.VMManagement;
     	int pid = 0;
 		try
 		{
-	    	RuntimeMXBean runtime =	ManagementFactory.getRuntimeMXBean();
+			pid = (int)ManagementFactory.getRuntimeMXBean().getPid();
+	    	/*
+			RuntimeMXBean runtime =	ManagementFactory.getRuntimeMXBean();
 			
 			Field jvm = runtime.getClass().getDeclaredField("jvm");
 			jvm.setAccessible(true);
@@ -474,6 +474,7 @@ import sun.management.VMManagement;
 			pid_method.setAccessible(true);
 	
 			pid = ((Integer)pid_method.invoke(mgmt)).intValue();
+			*/
 		}
 		catch (Throwable t){}
 		

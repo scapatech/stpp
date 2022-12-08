@@ -1,2 +1,2 @@
 cd /d %SCAPA_DEV%
-"%SCAPA_DEV%\..\3rdParty\jre8\bin\java.exe" -Dscapa.root="%SCAPA_DEV%\com.scapatech.hyades.core"  -cp "%SCAPA_DEV%\com.scapatech.utils\bin;%SCAPA_DEV%\com.scapatech.sdom\bin" com.scapatech.utils.license.ApplicationCRC
+"%SCAPA_DEV%\..\3rdPartyX64\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038\jre\bin\java.exe" -Dscapa.root="%SCAPA_DEV%\com.scapatech.hyades.core"  -cp "%SCAPA_DEV%\com.scapatech.utils\bin;%SCAPA_DEV%\com.scapatech.sdom\bin;%SCAPA_DEV%\com.scapatech.hyades.core\runtime\xml.jar;%SCAPA_DEV%\com.scapatech.hyades.core\runtime\jaxp.jar;%SCAPA_DEV%\com.scapatech.hyades.core\runtime\crimson.jar" com.scapatech.utils.license.ApplicationCRC

@@ -618,7 +618,26 @@ UINT installConsole(char* installDir, char* version)
 			WcaLog(LOGMSG_STANDARD, "%s - JavaExe-\"%s\"", methodDesc, java7Exe);
 
 			if ((result = amendString(methodDesc, java7Exe, "\\\\", "\\\\\\\\", &path_good)) == S_OK)	// Ready the jvm-path for amendFile (a lot of backslash escape levels)
-				result = amendFile(methodDesc, consoleIniFile, regex, path_good);
+			{
+				if ((result = amendFile(methodDesc, consoleIniFile, regex, path_good)) == S_OK)
+				{
+					/*
+					char* scapaApiPath = nullptr;
+
+					sprintf(regex, "<SCAPA_API_PLACEHOLDER>\0");
+					WcaLog(LOGMSG_STANDARD, "%s - ScapaApiRegex-\"%s\"", methodDesc, regex);
+
+					// C:\Program Files (x86)\Scapa Platform\scapaapi\x64
+					scapaApiPath = (char*)malloc((sizeof(char) * (strlen(installDir) + 16)));
+					sprintf(scapaApiPath, "%sscapaapi\\x64\0", installDir);
+
+					if ((result = amendString(methodDesc, scapaApiPath, "\\\\", "\\\\\\\\", &path_good)) == S_OK)	// Ready the jvm-path for amendFile (a lot of backslash escape levels)
+						result = amendFile(methodDesc, consoleIniFile, regex, path_good);
+
+					free(scapaApiPath);
+					*/
+				}
+			}
 
 			free(java7Exe);
 		}
@@ -816,7 +835,15 @@ UINT installService(char* service, char* installDir, char* version)
 	{
 		WcaLog(LOGMSG_STANDARD, "%s - SCAPA_ROOT -\"%s\"", methodDesc, scapaRootGood);
 
-		result = amendFile(methodDesc, servicefile, "%%%SCAPA_ROOT%%%", scapaRootGood);
+		if ((result = amendFile(methodDesc, servicefile, "%%%SCAPA_ROOT%%%", scapaRootGood)) == S_OK)
+		{
+			char* installDirGood = nullptr;
+
+			if ((result = amendString(methodDesc, installDir, "\\\\", "\\\\\\\\", &installDirGood)) == S_OK)
+				result = amendFile(methodDesc, servicefile, "%%%SCAPA_INST%%%", installDirGood);
+
+			free(installDirGood);
+		}
 	}
 
 	WcaLog(LOGMSG_STANDARD, "%s - %s", methodDesc, result == S_OK ? "Succeeded" : "Failed");

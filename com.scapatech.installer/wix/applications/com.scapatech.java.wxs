@@ -23,7 +23,7 @@
           <Component Id="cmp7E99457068BA31D3305C67E077013333" Directory="CORE_APPLICATIONS_JAVA" Guid="D574AEF0-C329-43F4-A679-A5C859370546">
             <File Id="filE7EAD3B11F5D438ED015B78414E76EDD" KeyPath="yes" Source="../!(wix.Core)/applications/!(wix.Java)/JavaConnector.dll" />
           </Component>
-          <ComponentGroupRef Id="CompGrp__Java_JRE"/>
+          <ComponentGroupRef Id="CompGrp__Java_JRE17"/>
         </ComponentGroup>
       </Fragment>
 
@@ -49,7 +49,7 @@
           <Component Id="Comp__JAVA_APPLICATION_PNG" Directory="TESTEDITOR_APPLICATIONS_JAVA" Guid="DC1B743E-B2D0-4B1A-92E4-9F245E166668">
             <File Id="File__JAVA_APPLICATION_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\applications\!(wix.Java)\application.png" />
           </Component>
-          <ComponentGroupRef Id="CompGrp__Java_Application_Classpath"/>
+          <!--<ComponentGroupRef Id="CompGrp__Java_Application_Classpath"/>-->
         </ComponentGroup>
       </Fragment>
   

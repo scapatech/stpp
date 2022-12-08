@@ -5,3 +5,4 @@ Bundle-SymbolicName: com.scapatech.scapapapi;singleton=true
 Require-Bundle: org.eclipse.jface,
  org.eclipse.ui.workbench,
  org.eclipse.core.runtime
+

@@ -66,8 +66,6 @@ public class DeclareNavigator extends Composite
         this.test = usecase.getTest();
         this.displayer = displayer;
 
-		//setBackground(Display.getDefault().getSystemColor(SWT.COLOR_YELLOW));
-        
         setLayout(new GridLayout(4, false));
 		((GridLayout)getLayout()).marginHeight = 0;
 		((GridLayout)getLayout()).marginWidth = 0;

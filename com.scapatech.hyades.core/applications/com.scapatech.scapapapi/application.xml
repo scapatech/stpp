@@ -4,7 +4,7 @@
 <application 
 	name="com.scapatech.scapapapi" 
 	image="applications/com.scapatech.scapapapi/cli.gif"
-	wrapper="../../../com.scapatech.api/runtime/scapaapi"
+	wrapper="../runtime/scapaapi"
 	baseVersion="2.0"
 	connectorVersion="2.0">
 

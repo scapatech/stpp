@@ -5,3 +5,9 @@ Bundle-SymbolicName: com.scapatech.generic.web;singleton=true
 Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.jface,
  org.eclipse.ui
+Bundle-ClassPath: external:$SCAPA_DEV$/com.scapatech.hyades.core/runtime/bcpkix-jdk18on-172.jar,
+ external:$SCAPA_DEV$/com.scapatech.hyades.core/runtime/bcprov-ext-jdk18on-172.jar,
+ external:$SCAPA_DEV$/com.scapatech.hyades.core/runtime/bcprov-jdk18on-172.jar,
+ external:$SCAPA_DEV$/com.scapatech.hyades.core/runtime/bctls-jdk18on-172.jar,
+ external:$SCAPA_DEV$/com.scapatech.hyades.core/runtime/bcutil-jdk18on-172.jar
+ 
