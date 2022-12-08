@@ -130,7 +130,7 @@ Global
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Release|Mixed Platforms.Build.0 = Release|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Release|Win32.ActiveCfg = Release|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Release|Win32.Build.0 = Release|Win32
-		{39D2F744-2BFB-429B-A232-684360C66BCB}.Release|x64.ActiveCfg = Release|Win32
+		{39D2F744-2BFB-429B-A232-684360C66BCB}.Release|x64.ActiveCfg = Release|x64
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Template|Any CPU.ActiveCfg = Template|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Template|Mixed Platforms.ActiveCfg = Template|Win32
 		{39D2F744-2BFB-429B-A232-684360C66BCB}.Template|Mixed Platforms.Build.0 = Template|Win32
@@ -156,7 +156,7 @@ Global
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Release|Mixed Platforms.Build.0 = Release|Win32
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Release|Win32.ActiveCfg = Release|Win32
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Release|Win32.Build.0 = Release|Win32
-		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Release|x64.ActiveCfg = Release|Win32
+		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Release|x64.ActiveCfg = Release|x64
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Template|Any CPU.ActiveCfg = Template|Win32
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Template|Mixed Platforms.ActiveCfg = Template|Win32
 		{68C69742-70F7-4351-AB45-057AC02DF7FD}.Template|Mixed Platforms.Build.0 = Template|Win32

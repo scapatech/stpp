@@ -19,59 +19,55 @@ SE_TRACE_HOST SE_TraceHost;
 int	loadJavaConnector(SE_HANDLE* engine, char* methodDesc, LogData logData);
 void decorateLastResponseFunction(char** pseudoApiCall, HttpRequest* lastRequest, char* argName, char* argVal);
 
-#ifdef WIN32
-	
-	BOOL APIENTRY DllMain( HANDLE hModule, DWORD dwReason, LPVOID lpReserved )
-	{		
-		switch(dwReason)
+BOOL APIENTRY DllMain( HANDLE hModule, DWORD dwReason, LPVOID lpReserved )
+{		
+	switch(dwReason)
+	{
+		case DLL_PROCESS_ATTACH:
 		{
-			case DLL_PROCESS_ATTACH:
-			{
-				TCHAR computerName[MAX_COMPUTERNAME_LENGTH + 1];
-				DWORD size = MAX_COMPUTERNAME_LENGTH + 1;
+			TCHAR computerName[MAX_COMPUTERNAME_LENGTH + 1];
+			DWORD size = MAX_COMPUTERNAME_LENGTH + 1;
 				
-				GetLocalTime(&startupTime);
+			GetLocalTime(&startupTime);
 
-				InitializeCriticalSection(&loggingCriticalSection);
+			InitializeCriticalSection(&loggingCriticalSection);
 
-				if (GetComputerName(computerName, &size) > 0)
-				{
-					host = (char*)malloc(sizeof(char) * (strlen(computerName) + 1));
-					sprintf(host, "%s\0", computerName);
-				}
-				else
-				{
-					host = (char*)malloc(sizeof(char) * 10);
-					sprintf(host, "Unknown\0");
-				}
-
-				nullData.user = -1;
-				nullData.client = NULL;
-
-				initialiseLogFile(NULL, "DllMain", nullData, NULL); 
-
-				break;
-			}
-			case DLL_THREAD_ATTACH:
-				break;
-
-			case DLL_THREAD_DETACH:
-				break;
-
-			case DLL_PROCESS_DETACH:
+			if (GetComputerName(computerName, &size) > 0)
 			{
-				DeleteCriticalSection(&loggingCriticalSection);
-				free(wrapperLogFile);
-				break;
+				host = (char*)malloc(sizeof(char) * (strlen(computerName) + 1));
+				sprintf(host, "%s\0", computerName);
 			}
-			default:
-				break;
-		}		
+			else
+			{
+				host = (char*)malloc(sizeof(char) * 10);
+				sprintf(host, "Unknown\0");
+			}
 
-		return TRUE;
-	}
-	
-#endif
+			nullData.user = -1;
+			nullData.client = NULL;
+
+			initialiseLogFile(NULL, "DllMain", nullData, NULL); 
+
+			break;
+		}
+		case DLL_THREAD_ATTACH:
+			break;
+
+		case DLL_THREAD_DETACH:
+			break;
+
+		case DLL_PROCESS_DETACH:
+		{
+			DeleteCriticalSection(&loggingCriticalSection);
+			free(wrapperLogFile);
+			break;
+		}
+		default:
+			break;
+	}		
+
+	return TRUE;
+}
 
 SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDLE *handle, SE_INT method, SE_BYTE *special, SE_INT n_argument, SE_REFER *arguments)
 {

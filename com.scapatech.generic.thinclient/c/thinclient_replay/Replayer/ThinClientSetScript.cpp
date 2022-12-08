@@ -1,4 +1,4 @@
-#include "replayer.hpp"
+	#include "replayer.hpp"
 
 int Replayer::ThinClientSetScript(char *methodDesc, SE_HANDLE *handle, char *scriptExecutable, char *scriptFile, char *initializeCommand, char *supportFiles, int type, BOOL bList, int listStartIndex)
 {
@@ -201,7 +201,7 @@ int Replayer::ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, 
 		char* colon = NULL;
 		char* keyId = NULL;
 		char* keyVal = NULL;
-		size_t keyValDecLen = 0;
+		unsigned int keyValDecLen = 0;
 		char* keyValDec = NULL;
 		int keyIndex = 0;
 		int idLen = 0;

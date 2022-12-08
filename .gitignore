@@ -64,6 +64,7 @@ com.scapatech.hyades.core/runtime/standard.dll
 com.scapatech.hyades.core/runtime/system.dll
 com.scapatech.hyades.core/runtime/engineutils.dll
 com.scapatech.api/runtime/scapaapi.dll
+com.scapatech.api/runtime/x64/scapaapi.dll
 com.scapatech.hyades.core/runtime/XenAppTool.dll
 com.scapatech.hyades.core/runtime/XenAppTool.exe
 com.scapatech.hyades.core/runtime/sniffconfig.dll
@@ -75,6 +76,8 @@ com.scapatech.hyades.core/runtime/TaskRunner.exe
 com.scapatech.hyades.core/runtime/TestLauncher.exe
 com.scapatech.hyades.core/runtime/ServiceInstaller.exe
 com.scapatech.hyades.core/runtime/scapaboost.dll
+com.scapatech.hyades.core/runtime/scapaapi.dll
+com.scapatech.hyades.core/runtime/x64/scapaboost.dll
 com.scapatech.hyades.core/runtime/scapa_helper.dll
 com.scapatech.hyades.core/runtime/DCPerfmonProxy.dll
 com.scapatech.hyades.core/runtime/LibraryProxy.exe
@@ -110,7 +113,11 @@ com.scapatech.hyades.core/runtime/httpcore-4.4.15.jar
 com.scapatech.hyades.core/runtime/httpmime-4.5.13.jar
 com.scapatech.hyades.core/runtime/jna-5.12.1.jar
 com.scapatech.hyades.core/runtime/jna-platform-5.12.1.jar
-
+com.scapatech.hyades.core/runtime/bcpkix-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-ext-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bctls-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcutil-jdk18on-172.jar
 
 
 #3rdParty Native
