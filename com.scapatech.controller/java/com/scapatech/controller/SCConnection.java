@@ -371,15 +371,17 @@ public class SCConnection implements Runnable
 				}
 				else
 				{
-					ScapaProcess sp = new ScapaProcess(new String[]{	"cmd",
-																		"/c",
-																		"start",
-																		"Scapa Test Controller",
+					ScapaProcess sp = new ScapaProcess(new String[]{	//"cmd",
+																		//"/c",
+																		//"start",
+																		//"ScapaTestController",
 																		//"\"" + Utilities.getEnvironmentVariable("SCAPA_INST", "C:\\Program Files\\Scapa Platform\\") + "eclipse\\jre\\bin\\javaw\"",
 																		//"\"" + Utilities.stdPath("applications\\com.scapatech.java\\jre\bin\\java.exe") + "\"",
 																		"\"" + Utilities.getEnvironmentVariable("SCAPA_JRE_7_HOME", Utilities.stdPath("applications\\com.scapatech.java\\jre")) + "\\bin\\javaw.exe\"",
 																		"-Xms40m",
 																		"-Xmx" + Runtime.getRuntime().maxMemory()/1024/1024 + "m",
+																		//"-Djava.library.path=\"" + System.getProperty("java.library.path") + ";;.\"",
+																		//"-Djava.library.path=\"%SystemRoot%\\system32;%SystemRoot%;C:\\Program Files (x86)\\Scapa Platform\\scapaapi\\x64;;.\"",
 																		"-classpath", 
 																		controller.getTestControllerClasspath(), 
 																		STCTestController.class.getName(), 
@@ -394,7 +396,8 @@ public class SCConnection implements Runnable
 					if (getLogger().getLogLevel() >= Logger.DEBUG)
 						getLogger().debug(methodDesc, "TestController-Launch-Command:[" + sp.getArgsString() + "]");
 
-					sp.run(ScapaProcess.SYNC_MODE_EXIT);
+					//sp.run(ScapaProcess.SYNC_MODE_EXIT);
+					sp.run(ScapaProcess.SYNC_MODE_LAUNCH);
 					
 					if (!(success = sp.getReturnCode() == 0))
 						throw new SCException(SCProtocol.INTERNAL_ERR, "TestController Creation Failed - Launch Command:[" + sp.getArgsString() + "] completed with non-zero exit code: " + sp.getReturnCode());
