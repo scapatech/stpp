@@ -21,6 +21,7 @@
 		<describe>Http Browser</describe>
 	</complex>
 	
+	<!--
    <invoke name="Capture and auto-process HTTP session" image="record.gif" detail="standard">
 		<describe>Capture and auto-process HTTP session</describe>
 		<collator class="com.scapatech.collator.http_1_1.Http_1_1InterceptorInvoker" />
@@ -54,6 +55,7 @@
 		<describe>A. Capture HTTP session</describe>
 		<collator class="com.scapatech.collator.http_1_1.Http_1_1InterceptorInvoker" />
     </invoke>
+    -->
     
     <invoke name="Process HTTP session" image="process.gif" detail="standard">
 		<describe>B. Process HTTP session</describe>		
