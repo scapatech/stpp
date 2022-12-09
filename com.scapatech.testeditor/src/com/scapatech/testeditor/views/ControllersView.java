@@ -270,9 +270,7 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 				else
 					controllersTree.fireSelectionChange();
 				
-				updateFrame();							// Refreshes the window title
-				
-				super.selectionChanged(event);			// Refreshes the actions
+				super.selectionChanged(event);
 				
 				if (conchRequested)
 					controllersTree.getCtmControllers().relinquishConch(methodDesc, true);

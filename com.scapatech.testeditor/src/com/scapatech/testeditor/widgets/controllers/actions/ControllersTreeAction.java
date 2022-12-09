@@ -58,8 +58,6 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	
 	public abstract void run(String commandName, ControllersTree controllersTree) throws Exception;
 	
-	Boolean enabledCache = null;	// Framework seems to call isEnabled() a lot - so we'll cache our enabled state. Cache is flushed on re-selections.
-	
 	public boolean enabled(ControllersTree controllersTree)
 	{
 		return getApplicableSelection(controllersTree).size() > 0;
@@ -180,18 +178,31 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 		
 		return null;
 	}
-
+	
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
-		enabledCache = null;
-		
-		//fireHandlerChanged(new HandlerEvent(this, true, true));
-		
-		//ControllersView cv = getControllersView();
-		//setBaseEnabled(cv != null && enabled(cv.getControllersTree()));
+		try
+		{
+			ControllersView cv = getControllersView();
+			
+			if (cv != null)
+				setBaseEnabled(enabled(cv.getControllersTree()));
+		}
+		catch (Exception e)
+		{
+			e.printStackTrace();
+		}
 	}
-
+	
+	/*
+	Boolean enabledCache = null;	// Framework seems to call isEnabled() a lot - so we'll cache our enabled state. Cache is flushed on re-selections.
+	 
+	public void updateElement(UIElement element, Map map)
+	{
+		enabledCache = null;
+	} 
+	
 	public boolean isEnabled()
 	{
 		if (enabledCache == null)
@@ -204,7 +215,8 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 		
 		return enabledCache.booleanValue();
 	}
-		
+	*/
+	
 	protected ArrayList<CtmElement> getApplicableSelection(ControllersTree controllersTree)
 	{
 		ArrayList<CtmElement> applicableSelection = new ArrayList<CtmElement>();
@@ -388,14 +400,12 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 			
 			IViewPart view = page.findView(viewId);
 			
-			/*
 			if (view == null)
 			{
 				page.resetPerspective();
 				
 				view = page.findView(viewId);
 			}
-			*/
 			
 			if (view == null)
 			{
