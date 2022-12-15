@@ -28,7 +28,7 @@ public class RefreshAction extends ControllersTreeAction
 		{
 			CtmController controller = controllers.get(i);
 			
-			controller.scan(controller.getScapaJapiController(), null, true, controllersTree, runningTests);
+			controller.scan(controller.getScapaJapiController(), null, true, controllersTree, runningTests, null);
 		}
 		
 		// This one would be be bad here, because it would utlimately invoke configure() on ControllersTree

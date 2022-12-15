@@ -227,7 +227,7 @@ public abstract class CtmProjectUserFolder extends CtmElement implements ICtmPro
 		markChildrenCached(true);
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		if (!(isDirty()))
 		{
@@ -276,7 +276,7 @@ public abstract class CtmProjectUserFolder extends CtmElement implements ICtmPro
 				}
 			}
 			
-			handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests);
+			handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests, autoSelect);
 		}
 	}
 	

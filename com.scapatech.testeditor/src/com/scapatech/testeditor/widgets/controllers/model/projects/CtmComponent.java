@@ -198,7 +198,7 @@ public abstract class CtmComponent extends CtmElement implements ITestComponentW
 		return dirty;
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		if (!isDirty())
 		{
@@ -208,7 +208,7 @@ public abstract class CtmComponent extends CtmElement implements ITestComponentW
 			if (changed = !latestDigest.equals(digestCache))
 				refreshPresentation(cntrlr);
 			
-			handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, null);
+			handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, null, autoSelect);
 		}
 	}
 

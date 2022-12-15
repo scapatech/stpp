@@ -42,7 +42,7 @@ public class UpgradeAction extends ControllersTreeAction
 				{
 					controllerApi.upgrade();
 					
-					controller.scan(controllerApi, null, true, controllersTree, null);
+					controller.scan(controllerApi, null, true, controllersTree, null, null);
 					
 					postActionFullRefresh = true;
 				}

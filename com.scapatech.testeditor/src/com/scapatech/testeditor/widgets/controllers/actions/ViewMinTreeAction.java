@@ -33,5 +33,7 @@ public class ViewMinTreeAction extends ControllersTreeAction
 		controllersTree.getSettings().save();
 		
 		postActionFullRefresh = true;
+		
+		postActionSelection = controllersTree.getViewer().getSelection();
 	}
 }

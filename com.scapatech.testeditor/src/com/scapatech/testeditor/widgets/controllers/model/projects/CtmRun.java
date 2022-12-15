@@ -303,15 +303,19 @@ public abstract class CtmRun extends CtmElement
 	protected abstract CtmRunState getCachedRunState();
 	protected abstract ArrayList<String> getCachedChildRuns();
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		//String methodDesc = getClass().getSimpleName() + "('" + getName() + "').scan(" + (fullScan ? "FULL" : "PARTIAL") + ")";
 		
 		CtmRunState cache = getCachedRunState();
 		if (cache != null)
 		{
-			boolean changed = runState == null || !runState.equalsRunState(cache);
+			boolean changed = runState == null || !runState.equalsRunState(cache, false);
 			boolean childrenChanged = false;
+			
+			if (autoSelect != null)
+				if (runState == null || !runState.equalsRunState(cache, true))
+					autoSelect.add(this); // This node has changed significantly enough that we want/need to automatically re-select it (to properly update the main window's menus and toolbars) if it's currently selected.  
 			
 			if (cache.testControllerPort > 0)
 			{
@@ -361,7 +365,7 @@ public abstract class CtmRun extends CtmElement
 				}
 			}
 			
-			handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests);
+			handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests, autoSelect);
 		}
 	}
 	

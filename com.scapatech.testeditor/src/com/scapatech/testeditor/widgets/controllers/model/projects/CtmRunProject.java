@@ -105,7 +105,7 @@ public class CtmRunProject extends CtmProject
 		return names;
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		boolean changed = false;
 		
@@ -123,7 +123,7 @@ public class CtmRunProject extends CtmProject
 				}
 		}
 		
-		handleScanChange(cntrlr, changed, changed, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, changed, changed, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 	
 	public String getInformation()

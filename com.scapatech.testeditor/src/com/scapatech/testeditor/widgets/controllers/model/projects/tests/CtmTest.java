@@ -393,7 +393,7 @@ public class CtmTest extends CtmElement implements IDirtiable, IRunOneUserOnce
 		return dirty;
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		boolean nameChanged = false;
 		
@@ -402,7 +402,7 @@ public class CtmTest extends CtmElement implements IDirtiable, IRunOneUserOnce
 		if ((nameChanged = !getPresentationName().equals(latestName)))
 			presentationName = latestName;
 		
-		handleScanChange(cntrlr, nameChanged, false, changedNodes, fullScan, pollee, null);
+		handleScanChange(cntrlr, nameChanged, false, changedNodes, fullScan, pollee, null, autoSelect);
 	}
 	
 	public String getInformation()

@@ -117,7 +117,7 @@ public class CtmFolder extends CtmElement
 		return (filesList != null && filesList.length() > 0) ? filesList.split(",") : new String[0];
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		boolean changed = false;
 		boolean childrenChanged = false;
@@ -151,7 +151,7 @@ public class CtmFolder extends CtmElement
 			}
 		}
 		
-		handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 	
 	public boolean hasNonFolderDescendants()

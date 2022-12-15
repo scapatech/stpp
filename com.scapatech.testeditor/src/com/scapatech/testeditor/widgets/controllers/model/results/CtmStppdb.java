@@ -48,15 +48,15 @@ public class CtmStppdb extends CtmFile
 		runState = runsModel.getCachedRunState();
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		if (run != null && isRunning())
 		{
 			cache();
 			
-			run.scan(cntrlr, changedNodes, fullScan, pollee, null);
+			run.scan(cntrlr, changedNodes, fullScan, pollee, null, autoSelect);
 			
-			handleScanChange(cntrlr, changedNodes.contains(run), false, changedNodes, false, pollee, null);
+			handleScanChange(cntrlr, changedNodes.contains(run), false, changedNodes, false, pollee, null, autoSelect);
 		}
 	}
 	

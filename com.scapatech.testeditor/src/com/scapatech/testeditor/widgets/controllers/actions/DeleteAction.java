@@ -336,7 +336,7 @@ public class DeleteAction extends EditorAction
 						try
 						{
 							CtmElement refreshNode = nodesToRefresh.get(i);
-							refreshNode.scan(refreshNode.getScapaJapiController(), null, false, null, null);
+							refreshNode.scan(refreshNode.getScapaJapiController(), null, false, null, null, null);
 							controllersTree.getViewer().refresh(controllersTree.getVisibleAncestor(refreshNode), false);
 						}
 						catch (Exception e)

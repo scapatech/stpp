@@ -194,7 +194,7 @@ public class CtmResultsDb extends CtmElement
 		markChildrenCached(true);
 	}
 
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		String methodDesc = getClass().getSimpleName() + "('" + getName() + "').scan(" + (fullScan ? "FULL" : "PARTIAL") + ")";
 		
@@ -257,6 +257,6 @@ public class CtmResultsDb extends CtmElement
 			}
 		}
 		
-		handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 }

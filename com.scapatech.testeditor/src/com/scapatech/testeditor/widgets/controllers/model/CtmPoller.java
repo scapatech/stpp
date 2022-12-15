@@ -31,6 +31,7 @@ public class CtmPoller implements Runnable
 	boolean immediateEffect;
 	
 	ArrayList<CtmElement> refreshNodes = new ArrayList<CtmElement>(); // The nodes to refresh after each scan (those in which structural model changes have been detected).
+	ArrayList<CtmElement> autoSelect = new ArrayList<CtmElement>();
 	
 	ScannerRefresher scannerRefresher = new ScannerRefresher();	// This is the Runnable we run with the main UI thread that scans/updates the model and refreshes the tree
 	
@@ -117,7 +118,8 @@ public class CtmPoller implements Runnable
 			if (running())
 			{
 				long start = System.currentTimeMillis();
-				pollee.refreshElements(refreshNodes);
+				pollee.refreshElements(refreshNodes, autoSelect);
+				
 				TestEditorPlugin.debugger.debug(getClass().getSimpleName() + ".run", "Refreshed UI in " + (System.currentTimeMillis() - start) + " ms");
 			}
 		}
@@ -128,6 +130,7 @@ public class CtmPoller implements Runnable
 		methodDesc += ".scan#" + scanCount;
 		
 		refreshNodes.clear();
+		autoSelect.clear();
 		
 		long start = System.currentTimeMillis();
 		
@@ -144,7 +147,7 @@ public class CtmPoller implements Runnable
 				try
 				{
 					TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + child.getPresentationName() + "...");
-					child.scan(refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(null));
+					child.scan(refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(null), autoSelect);
 					TestEditorPlugin.DBG.debug(methodDesc, "Scan " + child.getPresentationName() + " complete");
 				}
 				catch (ScapaJapiException e)
@@ -158,7 +161,7 @@ public class CtmPoller implements Runnable
 			try
 			{
 				TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + visibleRoot.getPresentationName() + "...");
-				visibleRoot.scan(visibleRoot.getScapaJapiController(), refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(visibleRoot));
+				visibleRoot.scan(visibleRoot.getScapaJapiController(), refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(visibleRoot), autoSelect);
 				TestEditorPlugin.DBG.debug(methodDesc, "Scan " + visibleRoot.getPresentationName() + " complete");
 			}
 			catch (ScapaJapiException e)

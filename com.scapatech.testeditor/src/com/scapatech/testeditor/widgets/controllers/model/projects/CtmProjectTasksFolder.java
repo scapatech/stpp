@@ -125,8 +125,8 @@ public class CtmProjectTasksFolder extends CtmProjectUserFolder
 		return cntrlr.projectFolderGetComponentsCount(getCtmProject().getName(), getDatabaseId());
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
-		super.scan(cntrlr, changedNodes, fullScan, pollee, null);
+		super.scan(cntrlr, changedNodes, fullScan, pollee, null, autoSelect);
 	}
 }

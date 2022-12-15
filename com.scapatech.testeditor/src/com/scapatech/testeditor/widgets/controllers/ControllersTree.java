@@ -264,7 +264,7 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			if (item != null && !item.getExpanded())
 				item.setExpanded(true);
 			
-			element.scan(element.getScapaJapiController(), null, fullScan, null, null);
+			element.scan(element.getScapaJapiController(), null, fullScan, null, null, null);
 			
 			CtmElement visibleAncestor = getVisibleAncestor(element);
 			if (visibleAncestor == null)
@@ -365,41 +365,40 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		return (CtmResultsDb)((CtmControllers)element).getModelElementFromTreeAdapterPath(fullPath);
 	}
 
-	public void refreshElements(ArrayList<CtmElement> elements)
+	public void refreshElements(ArrayList<CtmElement> elements, ArrayList<CtmElement> autoSelect)
 	{
 		boolean refreshActions = false;	// We'll refresh the View's actions if any of the changed elements are currently selected.
 		
 		List selectionBefore = ((StructuredSelection)getTreeViewer().getSelection()).toList();
 		
-		for (int i=0; i<elements.size(); i++)
+		if (elements != null)
 		{
-			CtmElement element = elements.get(i);
-			
-			if (element == visibleRoot)
+			for (int i=0; i<elements.size(); i++)
 			{
-				// There is no tree node for the visibleRoot (should probably be called the invisible root),
-				// but we still want to update its caches, so...
-				if (element.hasChildren())
-					element.getChildren();
+				CtmElement element = elements.get(i);
 				
-				// Also, update the column title
-				getTreeViewer().getTree().getColumn(0).setImage(element.getImage());
-				getTreeViewer().getTree().getColumn(0).setText(element.getTypeLabel() + " - " + element.getTreeLabel());
-				getTreeViewer().getTree().getColumn(0).setToolTipText(element.getTreeLabelPath());
+				if (element == visibleRoot)
+				{
+					// There is no tree node for the visibleRoot (should probably be called the invisible root),
+					// but we still want to update its caches, so...
+					if (element.hasChildren())
+						element.getChildren();
+					
+					// Also, update the column title
+					getTreeViewer().getTree().getColumn(0).setImage(element.getImage());
+					getTreeViewer().getTree().getColumn(0).setText(element.getTypeLabel() + " - " + element.getTreeLabel());
+					getTreeViewer().getTree().getColumn(0).setToolTipText(element.getTreeLabelPath());
+				}
+	
+				if (!refreshActions && selectionBefore.contains(element))
+					refreshActions = true;
+				
+				viewer.refresh(getVisibleAncestor(element), true);
 			}
-
-			if (!refreshActions && selectionBefore.contains(element))
-				refreshActions = true;
-			
-			viewer.refresh(getVisibleAncestor(element), true);
 		}
 		
 		if (refreshActions)
 		{
-			ControllersView view = ControllersTreeAction.getControllersView();
-			if (view != null)
-				view.doSelectionChange();
-			
 			if (actionPlatform != null)
 				actionPlatform.refreshActions();
 		}
@@ -423,9 +422,19 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			if (!(selectionChanged = selectionAfter.size() != selectionBefore.size()))
 				for (int i=0; i<selectionAfter.size() && !selectionChanged; i++)
 					selectionChanged = selectionAfter.get(i) != selectionBefore.get(i);
+			
+			if (!selectionChanged && autoSelect != null)
+				for (int i=0; i<autoSelect.size() && !selectionChanged; i++)
+					selectionChanged = selectionBefore.contains(autoSelect.get(i));
 
 			if (selectionChanged)
+			{
 				selectionDisplayer.selectionChanged(getTreeViewer().getSelection());
+				
+				ControllersView view = ControllersTreeAction.getControllersView();
+				if (view != null)
+					view.doSelectionChange();
+			}
 			else
 				selectionDisplayer.update();
 		}

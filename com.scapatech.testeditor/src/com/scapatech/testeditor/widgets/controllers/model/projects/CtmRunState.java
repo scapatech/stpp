@@ -41,10 +41,10 @@ public class CtmRunState
 		return newRunState;
 	}
 	
-	public boolean equalsRunState(CtmRunState runState)
+	public boolean equalsRunState(CtmRunState runState, boolean ignoreLastUpdateTime)
 	{
 		int i = 0;
-		while (i < times.length && (runState.times[i] == times[i]))
+		while (i < times.length && ((ignoreLastUpdateTime && i == LAST_UPDATE_TIME) || runState.times[i] == times[i]))
 			i++;
 		
 		if (i == times.length)

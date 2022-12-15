@@ -253,7 +253,7 @@ public class CtmController extends CtmElement
 		return info.toString();
 	}
 	
-	public void scan(ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		boolean changed = false;
 		boolean childrenChanged = false;
@@ -281,7 +281,7 @@ public class CtmController extends CtmElement
 				
 				containsRunningTests = runningTests != null;
 				
-				handleScanChange(scapaJapiController, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests);
+				handleScanChange(scapaJapiController, changed, childrenChanged, changedNodes, fullScan, pollee, runningTests, autoSelect);
 			}
 		}
 		else if (changed)
@@ -293,7 +293,7 @@ public class CtmController extends CtmElement
 		}
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		boolean changed = false;
 		
@@ -305,7 +305,7 @@ public class CtmController extends CtmElement
 		
 		containsRunningTests = runningTests != null;
 		
-		handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 
 	protected boolean shouldScanChildren(CtmIPollee pollee)

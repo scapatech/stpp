@@ -33,7 +33,6 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
-import com.scapatech.testeditor.widgets.controllers.model.CtmException;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
@@ -159,7 +158,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								{
 									CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmControllers().getCtmTestControllers().createTreeModel(postActionRefreshee);
 									
-									postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests);
+									postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests, null);
 									controllersTree.getViewer().refresh(postActionRefreshee, true);
 									controllersTree.applyExpansion(postActionRefreshee);
 								}

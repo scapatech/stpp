@@ -294,9 +294,9 @@ public abstract class CtmElement extends UITreeElementIPropertySource implements
 		return children.size();
 	}
 	
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
-		handleScanChange(cntrlr, false, false, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, false, false, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 
 	protected boolean shouldScanChildren(CtmIPollee pollee)
@@ -306,7 +306,7 @@ public abstract class CtmElement extends UITreeElementIPropertySource implements
 		return shouldScan;
 	}
 	
-	protected void handleScanChange(ScapaJapiController cntrlr, boolean changed, boolean childrenChanged, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	protected void handleScanChange(ScapaJapiController cntrlr, boolean changed, boolean childrenChanged, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		if ((changed || childrenChanged) && changedNodes != null && !changedNodes.contains(this))
 			changedNodes.add(this);
@@ -316,7 +316,7 @@ public abstract class CtmElement extends UITreeElementIPropertySource implements
 
 		if (fullScan && !childrenChanged && shouldScanChildren(pollee))
 			for (int i=0; i<children.size(); i++)
-				((CtmElement)children.get(i)).scan(cntrlr, changedNodes, fullScan, pollee, runningTests);
+				((CtmElement)children.get(i)).scan(cntrlr, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 	
 	public boolean isVisibleInMinimalTree()

@@ -12,7 +12,7 @@ public interface CtmIPollee
 	
 	public Display getDisplay();
 	
-	public void refreshElements(ArrayList<CtmElement> modelElements);
+	public void refreshElements(ArrayList<CtmElement> modelElements, ArrayList<CtmElement> autoSelect);
 	
 	public boolean isPolleeExpanded(CtmElement modelElement);
 	

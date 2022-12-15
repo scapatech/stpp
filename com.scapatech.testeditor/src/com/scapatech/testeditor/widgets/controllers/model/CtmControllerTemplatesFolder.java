@@ -25,8 +25,8 @@ public class CtmControllerTemplatesFolder extends CtmControllerSpecialFolder
 		markChildrenCached(true);
 	}
 
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
-		handleScanChange(cntrlr, false, false, changedNodes, fullScan, pollee, null);
+		handleScanChange(cntrlr, false, false, changedNodes, fullScan, pollee, null, autoSelect);
 	}
 }

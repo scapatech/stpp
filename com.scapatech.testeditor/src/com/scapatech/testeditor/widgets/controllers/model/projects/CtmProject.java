@@ -85,7 +85,7 @@ public class CtmProject extends CtmFolder
 		return testsFolder;
 	}
 
-	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests) throws ScapaJapiException
+	public void scan(ScapaJapiController cntrlr, ArrayList<CtmElement> changedNodes, boolean fullScan, CtmIPollee pollee, CtmRunningTestsTreeNode runningTests, ArrayList<CtmElement> autoSelect) throws ScapaJapiException
 	{
 		if (runningTests != null)
 			runningTests = runningTests.getChild(CtmRunningTestsTreeNode.TYPE_PROJECT, name);
@@ -94,7 +94,7 @@ public class CtmProject extends CtmFolder
 		
 		containsRunningTests = runningTests != null;
 
-		handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, runningTests);
+		handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, runningTests, autoSelect);
 	}
 	
 	public void configureTestController(ScapaJapiTestController testController, boolean readOnly) throws ScapaJapiException
