@@ -14,7 +14,9 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.commands.IElementUpdater;
 import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.menus.UIElement;
@@ -45,9 +47,10 @@ import com.scapatech.ui.widgets.Debugger;
 
 public abstract class ControllersTreeAction extends AbstractHandler implements IElementUpdater
 {
+	protected boolean refreshCommand = false;
+	
 	protected boolean postActionFullRefresh = false;
 	protected CtmElement postActionRefreshee = null;
-	
 	
 	protected ISelection postActionSelection = null;
 	//or
@@ -81,141 +84,150 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	public Object execute(ExecutionEvent event) throws ExecutionException 
 	{
 		String commandName = getCommandName(event);
+		String commandId = getCommandId(event);
 		String methodDesc = getClass().getSimpleName() + "(" + commandName + ").execute";
 		ExecutionException exc = null;
 		
-		ControllersTree controllersTree = getControllersView(event).getControllersTree(); 
-		
-		try
-		{
-			boolean gotConch = false;
-			boolean immediateConchRefresh = true;
-			
-			CtmControllers controllers = controllersTree.getCtmControllers();
-			
-			if (requiresConch())
-			{
-				controllers.requestConch(methodDesc);
-				gotConch = true;
-			}
-			
-			postActionFullRefresh = false;
-			postActionRefreshee = null;
-			
-			postActionSelection = null;
-			postActionSelectionParent = null;
-			postActionSelectionId = null;
-			postActionSelectionExpanded = false;
-			postActionSelectionFullScan = false;
+		ControllersView controllersView = getControllersView(event);
 
-			try
-			{
-				run(commandName, controllersTree);
-			}
-			catch (Exception e)
-			{
-				Debugger.showErrorDialog(controllersTree.getShell(), getCommandName(event) + " Failed", null, e);	//MessageDialog.openError(ui.getShell(), getCommandName(event), e.getClass().getSimpleName() + " - " + e.getMessage());
-				
-				if (e instanceof ExecutionException)
-					exc = (ExecutionException)e;
-				else
-					exc = new ExecutionException(getCommandName(event) + " Failed");
-			}
+		if (controllersView != null)
+		{
+			ControllersTree controllersTree = controllersView.getControllersTree();
 			
-			if (postActionFullRefresh || postActionRefreshee != null || postActionSelection != null || (postActionSelectionParent != null && postActionSelectionId != null))
+			if (controllersTree != null)
 			{
-				if (postActionFullRefresh)
+				CtmControllers controllers = controllersTree.getCtmControllers();
+				
+				if (controllers != null)
 				{
-					controllersTree.getViewer().refresh();
-					controllersTree.applySettings(false);
-				}
-				else if (postActionRefreshee != null)
-				{
+					boolean gotConch = false;
+					boolean immediateConchRefresh = true;
+					
 					try
 					{
-						CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmControllers().getCtmTestControllers().createTreeModel(postActionRefreshee);
+						if (requiresConch())
+						{
+							controllers.requestConch(methodDesc);
+							gotConch = true;
+						}
 						
-						postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests);
-						controllersTree.getViewer().refresh(postActionRefreshee, true);
-						controllersTree.applyExpansion(postActionRefreshee);
+						refreshCommand = false;
+						
+						postActionFullRefresh = false;
+						postActionRefreshee = null;
+						
+						postActionSelection = null;
+						postActionSelectionParent = null;
+						postActionSelectionId = null;
+						postActionSelectionExpanded = false;
+						postActionSelectionFullScan = false;
+			
+						try
+						{
+							run(commandName, controllersTree);
+						}
+						catch (Exception e)
+						{
+							Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", null, e);
+							
+							if (e instanceof ExecutionException)
+								exc = (ExecutionException)e;
+							else
+								exc = new ExecutionException(commandName + " Failed", e);
+						}
+						
+						if (refreshCommand)
+						{
+							IWorkbenchWindow win = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+							
+							ICommandService cs = (ICommandService)win.getService(ICommandService.class);
+							
+							if (cs != null)
+								cs.refreshElements(commandId, null);
+						}
+						
+						if (postActionFullRefresh || postActionRefreshee != null || postActionSelection != null || (postActionSelectionParent != null && postActionSelectionId != null))
+						{
+							if (postActionFullRefresh)
+							{
+								controllersTree.getViewer().refresh();
+								controllersTree.applySettings(false);
+							}
+							else if (postActionRefreshee != null)
+							{
+								try
+								{
+									CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmControllers().getCtmTestControllers().createTreeModel(postActionRefreshee);
+									
+									postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests);
+									controllersTree.getViewer().refresh(postActionRefreshee, true);
+									controllersTree.applyExpansion(postActionRefreshee);
+								}
+								catch (ScapaJapiException e)
+								{
+									TestEditorPlugin.debugger.warning(commandName, "Failed to refresh " + postActionRefreshee.getClass().getSimpleName() + " model upon command completion.", e);
+								}
+							}
+							
+							if (postActionSelection != null)
+							{
+								controllersTree.getTreeViewer().setSelection(postActionSelection, true);
+								controllersTree.fireSelectionChange(postActionSelection);
+								controllersView.doSelectionChange();
+							}
+							else if (postActionSelectionParent != null && postActionSelectionId != null)
+							{
+								try
+								{
+									controllersTree.setSelected(postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
+									controllersView.doSelectionChange();
+								}
+								catch (ScapaJapiException e)
+								{
+									TestEditorPlugin.debugger.warning(commandName, "Failed to set selection on " + controllersTree.getClass().getSimpleName() + " widget upon command completion.", e);
+								}
+							}
+			
+							immediateConchRefresh = false;
+						}
 					}
-					catch (ScapaJapiException ignore){}
-				}
-				
-				if (postActionSelection != null)
-				{
-					controllersTree.getTreeViewer().setSelection(postActionSelection, true);
-					controllersTree.fireSelectionChange(postActionSelection);
-				}
-				else if (postActionSelectionParent != null && postActionSelectionId != null)
-				{
-					try
+					catch (InterruptedException ignore){}
+					catch (Throwable t)
 					{
-						controllersTree.setSelected(postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
+						exc = new ExecutionException("Unexpected User-Action Problem", t);
 					}
-					catch (ScapaJapiException e)
-					{
-						TestEditorPlugin.debugger.warning(commandName, "Failed to set selection on " + controllersTree.getClass().getSimpleName() + " widget upon command completion.", e);
-					}
+					
+					if (gotConch)
+						controllers.relinquishConch(methodDesc, immediateConchRefresh);
 				}
-				
-				getControllersView().refreshActions();
-				
-				immediateConchRefresh = false;
+				else
+					exc = new ExecutionException(CtmControllers.class.getSimpleName() + " not found");
 			}
-
-			if (gotConch)
-				controllersTree.getCtmControllers().relinquishConch(methodDesc, immediateConchRefresh);
+			else
+				exc = new ExecutionException(ControllersTree.class.getSimpleName() + " not found");
 		}
-		catch (CtmException e)
-		{
-			exc = new ExecutionException("Unexpected User-Action Problem", e);
-		}
-		catch (InterruptedException ignore){}
+		else
+			exc = new ExecutionException(ControllersView.class.getSimpleName() + " not found");
 		
 		if (exc != null)
 			throw exc;
 		
 		return null;
 	}
-	
+
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
-		try
-		{
-			ControllersView cv = getControllersView();
-			
-			if (cv != null)
-				setBaseEnabled(enabled(cv.getControllersTree()));
-		}
-		catch (Exception e)
-		{
-			e.printStackTrace();
-		}
+		//setBaseEnabled(isSelectedRunnable());
 	}
-	
-	/*
-	Boolean enabledCache = null;	// Framework seems to call isEnabled() a lot - so we'll cache our enabled state. Cache is flushed on re-selections.
-	 
-	public void updateElement(UIElement element, Map map)
-	{
-		enabledCache = null;
-	} 
 	
 	public boolean isEnabled()
 	{
-		if (enabledCache == null)
-		{
-			ControllersView cv = getControllersView();
-			enabledCache = new Boolean(cv != null && enabled(cv.getControllersTree()));
-			
-			//System.out.println(getClass().getSimpleName() + " - isEnabled() - " + (enabledCache.booleanValue()?"YES":"NO"));
-		}
-		
-		return enabledCache.booleanValue();
+		ControllersView cv = getControllersView();
+		if (cv != null)
+			return enabled(cv.getControllersTree());
+		return false;
 	}
-	*/
 	
 	protected ArrayList<CtmElement> getApplicableSelection(ControllersTree controllersTree)
 	{
@@ -363,6 +375,11 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 		}
 	}
 	
+	protected String getCommandId(ExecutionEvent event)
+	{
+		return event.getCommand().getId();
+	}
+
 	public static CtmControllers getCtmControllers()
 	{
 		ControllersView cv = getControllersView();

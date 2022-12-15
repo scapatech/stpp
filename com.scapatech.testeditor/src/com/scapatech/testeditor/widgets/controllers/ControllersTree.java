@@ -22,6 +22,8 @@ import com.scapatech.controller.SCProtocol;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.models.dirtiable.IDirtiable;
 import com.scapatech.testeditor.models.dirtiable.IEdit;
+import com.scapatech.testeditor.views.ControllersView;
+import com.scapatech.testeditor.widgets.controllers.actions.ControllersTreeAction;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.CtmIPollee;
@@ -392,8 +394,15 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			viewer.refresh(getVisibleAncestor(element), true);
 		}
 		
-		if (refreshActions && actionPlatform != null)
-			actionPlatform.refreshActions();
+		if (refreshActions)
+		{
+			ControllersView view = ControllersTreeAction.getControllersView();
+			if (view != null)
+				view.doSelectionChange();
+			
+			if (actionPlatform != null)
+				actionPlatform.refreshActions();
+		}
 		
 		if (selectionDisplayer != null)
 		{

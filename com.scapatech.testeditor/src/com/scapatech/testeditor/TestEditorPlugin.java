@@ -524,6 +524,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 		
 		win.getShell().setText(titleText);
 		
+		/*
 		// Refresh actions
 		ICommandService cs = (ICommandService)win.getService(ICommandService.class);
 		
@@ -544,6 +545,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.setType", null);
 			cs.refreshElements("com.scapatech.console.commands.setHint", null);
 			cs.refreshElements("com.scapatech.console.commands.info", null);
+			cs.refreshElements("com.scapatech.console.commands.viewMinTree", null);
 			cs.refreshElements("com.scapatech.console.commands.viewTree", null);
 			cs.refreshElements("com.scapatech.console.commands.zoom", null);
 			
@@ -558,8 +560,8 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.newFolder", null);
 			cs.refreshElements("com.scapatech.console.commands.newProject", null);
 			cs.refreshElements("com.scapatech.console.commands.newTest", null);
-			cs.refreshElements("com.scapatech.console.commands.newWorkflow", null);
-			cs.refreshElements("com.scapatech.console.commands.newScenario", null);
+			//cs.refreshElements("com.scapatech.console.commands.newWorkflow", null);
+			//cs.refreshElements("com.scapatech.console.commands.newScenario", null);
 			cs.refreshElements("com.scapatech.console.commands.newTask", null);
 			cs.refreshElements("com.scapatech.console.commands.newTemplate", null);
 			cs.refreshElements("com.scapatech.console.commands.newResultsDb", null);
@@ -577,6 +579,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			cs.refreshElements("com.scapatech.console.commands.changePwd", null);
 			cs.refreshElements("com.scapatech.console.commands.debug", null);
 		}
+		*/
 	}
     
     public static String cryptBlock(ScapaJapiController cntrlr, TEMTestComponent usecase)

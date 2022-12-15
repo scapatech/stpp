@@ -2,31 +2,28 @@ package com.scapatech.testeditor.widgets.controllers.actions;
 
 import java.util.Map;
 
-import org.eclipse.core.commands.ExecutionEvent;
-import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.ui.IPartListener2;
 import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.menus.UIElement;
 
 import com.scapatech.testeditor.views.ConsoleView;
+import com.scapatech.testeditor.views.ControllersView;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 
 public class ViewTreeAction extends ControllersTreeAction implements IPartListener2
 {
 	IWorkbenchPage activePage;
-	IViewReference viewRef;
+	IViewReference consoleViewRef;
+	IViewReference controllersViewRef;
 	
 	public ViewTreeAction()
 	{
 		activePage = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-		viewRef = activePage.findViewReference(ConsoleView.VIEW_ID);
-		
-		//IViewPart view = activePage.findView(ConsoleView.VIEW_ID);
-		
+		consoleViewRef = activePage.findViewReference(ConsoleView.VIEW_ID);
+		controllersViewRef = activePage.findViewReference(ControllersView.VIEW_ID);
 		activePage.addPartListener(this);
 	}
 	
@@ -35,24 +32,17 @@ public class ViewTreeAction extends ControllersTreeAction implements IPartListen
 		return true;
 	}
 
-	public Object execute(ExecutionEvent event) throws ExecutionException 
-	{
-		super.execute(event);
-
-		HandlerUtil.toggleCommandState(event.getCommand());
-		
-		return null;
-	}
-	
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
-		element.setChecked(activePage.getPartState(viewRef) != IWorkbenchPage.STATE_MAXIMIZED);
+		element.setChecked(activePage.getPartState(consoleViewRef) != IWorkbenchPage.STATE_MAXIMIZED);
 	}
 
 	public void run(String commandName, ControllersTree controllersTree) throws Exception
 	{
-		activePage.toggleZoom(viewRef);
+		//getConsoleView().toggleViewState();
+		activePage.toggleZoom(consoleViewRef);	// Why is this not working? - In the Eclipse code, WorkbenchPage calls getActiveElement which returns null for some reason???
+		//activePage.toggleZoom(controllersViewRef);
 	}
 
 	public void partActivated(IWorkbenchPartReference partRef) {}

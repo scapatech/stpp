@@ -57,9 +57,7 @@ public class ConsoleWorkbenchAdvisor extends WorkbenchAdvisor
 		}
 		consoleWidget.selectionChanged(controllersView, selection);
 		
-		controllersView.updateFrame();	// Update Window title, and forces enablement/disablement re-evaluation of plugin.xml commands, based on current selection.
-		
-		controllersView.refreshActions(); // Refresh all commands
+		controllersView.refreshActions(); // Refresh all commands and frame title
 		
 		controllersView.startPolling();	// Start the main UI-auto-refresh polling thread
 	}

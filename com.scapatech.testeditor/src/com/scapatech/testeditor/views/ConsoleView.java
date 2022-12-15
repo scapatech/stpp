@@ -1,6 +1,8 @@
 package com.scapatech.testeditor.views;
 
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
 
 import com.scapatech.testeditor.models.dirtiable.IEdit;
@@ -35,5 +37,16 @@ public class ConsoleView extends ViewPart implements IEditProvider
 	public ConsoleWidget getConsoleWidget()
 	{
 		return widget;
+	}
+	
+	/**
+	 * @param state  one of the IWorkbenchPage STATE_* values: STATE_MAXIMIZED, STATE_MINIMIZED, STATE_RESTORED
+	 */
+	public void toggleViewState()
+	{
+		IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+		int state = page.getPartState(page.getReference(this));
+		page.activate(this);
+		page.setPartState(page.getReference(this), state != IWorkbenchPage.STATE_MINIMIZED ? IWorkbenchPage.STATE_MINIMIZED : IWorkbenchPage.STATE_MAXIMIZED);
 	}
 }

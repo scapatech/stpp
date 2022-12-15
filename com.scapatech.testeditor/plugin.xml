@@ -4,81 +4,51 @@
 	
 	<extension point="org.eclipse.ui.commands">
 		<category id="com.scapatech.console.commands" name="Scapa Console Commands" description="All Scapa Console Commands" />
-		<command id="com.scapatech.console.commands.newController"	name="%COMMAND_NEW_CONTROLLER_NAME"	description="%COMMAND_NEW_CONTROLLER_DESC"	categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newProject"		name="%COMMAND_NEW_PROJECT_NAME"	description="%COMMAND_NEW_PROJECT_DESC"		categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.importProject"	name="%COMMAND_IMPORT_PROJECT_NAME"	description="%COMMAND_IMPORT_PROJECT_DESC"	categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.upgrade"		name="%COMMAND_UPGRADE_NAME"		description="%COMMAND_UPGRADE_DESC"			categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newTest"		name="%COMMAND_NEW_TEST_NAME"		description="%COMMAND_NEW_TEST_DESC"		categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newTask"		name="%COMMAND_NEW_TASK_NAME"		description="%COMMAND_NEW_TASK_DESC"		categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newFolder"		name="%COMMAND_NEW_FOLDER_NAME"		description="%COMMAND_NEW_FOLDER_DESC"		categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newTemplate"	name="%COMMAND_NEW_TEMPLATE_NAME"	description="%COMMAND_NEW_TEMPLATE_DESC"	categoryId="com.scapatech.console.commands" />
-	    <command id="com.scapatech.console.commands.newResultsDb"	name="%COMMAND_NEW_RESULTSDB_NAME"	description="%COMMAND_NEW_RESULTSDB_DESC"	categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.delete"			name="%COMMAND_DELETE_NAME"			description="%COMMAND_DELETE_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.rename"			name="%COMMAND_RENAME_NAME"			description="%COMMAND_RENAME_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.move"			name="%COMMAND_MOVE_NAME"			description="%COMMAND_MOVE_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.setType"		name="%COMMAND_SET_TYPE_NAME"		description="%COMMAND_SET_TYPE_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.setHint"		name="%COMMAND_SET_HINT_NAME"		description="%COMMAND_SET_HINT_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.describe"		name="%COMMAND_DESCRIBE_NAME"		description="%COMMAND_DESCRIBE_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.info"			name="%COMMAND_INFO_NAME"			description="%COMMAND_INFO_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.find"			name="%COMMAND_FIND_NAME"			description="%COMMAND_FIND_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.import"			name="%COMMAND_IMPORT_NAME"			description="%COMMAND_IMPORT_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.export"			name="%COMMAND_EXPORT_NAME"			description="%COMMAND_EXPORT_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.debug"			name="%COMMAND_SLL_CNTRLR_NAME"		description="%COMMAND_SLL_CNTRLR_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_SLL_API_NAME"		description="%COMMAND_SLL_API_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.licensing" 		name="%COMMAND_LICENSING_NAME"		description="%COMMAND_LICENSING_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.vacuum"			name="%COMMAND_VACUUM_NAME"			description="%COMMAND_VACUUM_DESC"			categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.enabEditCrypt"	name="%COMMAND_ENABLE_EDIT_CRYPTO_NAME"	description="%COMMAND_ENABLE_EDIT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-		<command id="com.scapatech.console.commands.enabExeCrypt"	name="%COMMAND_ENABLE_RT_CRYPTO_NAME"	description="%COMMAND_ENABLE_RT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-   		<command id="com.scapatech.console.commands.mngKeys"		name="%COMMAND_MNG_KEYS_NAME"		description="%COMMAND_MNG_KEYS_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.pwdFileSts"		name="%COMMAND_PWDFILESTS_NAME"		description="%COMMAND_PWDFILESTS_DESC"		categoryId="com.scapatech.console.commands" />
-		<command id="com.scapatech.console.commands.changePwd"		name="%COMMAND_CHANGE_PWD_NAME"		description="%COMMAND_CHANGE_PWD_DESC"		categoryId="com.scapatech.console.commands" />
-		
+		<command id="com.scapatech.console.commands.newController"	name="%COMMAND_NEW_CONTROLLER_NAME"		description="%COMMAND_NEW_CONTROLLER_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newProject"		name="%COMMAND_NEW_PROJECT_NAME"		description="%COMMAND_NEW_PROJECT_DESC"			categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.importProject"	name="%COMMAND_IMPORT_PROJECT_NAME"		description="%COMMAND_IMPORT_PROJECT_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.upgrade"		name="%COMMAND_UPGRADE_NAME"			description="%COMMAND_UPGRADE_DESC"				categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTest"		name="%COMMAND_NEW_TEST_NAME"			description="%COMMAND_NEW_TEST_DESC"			categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTask"		name="%COMMAND_NEW_TASK_NAME"			description="%COMMAND_NEW_TASK_DESC"			categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newFolder"		name="%COMMAND_NEW_FOLDER_NAME"			description="%COMMAND_NEW_FOLDER_DESC"			categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newTemplate"	name="%COMMAND_NEW_TEMPLATE_NAME"		description="%COMMAND_NEW_TEMPLATE_DESC"		categoryId="com.scapatech.console.commands" />
+	    <command id="com.scapatech.console.commands.newResultsDb"	name="%COMMAND_NEW_RESULTSDB_NAME"		description="%COMMAND_NEW_RESULTSDB_DESC"		categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.delete"			name="%COMMAND_DELETE_NAME"				description="%COMMAND_DELETE_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.rename"			name="%COMMAND_RENAME_NAME"				description="%COMMAND_RENAME_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.move"			name="%COMMAND_MOVE_NAME"				description="%COMMAND_MOVE_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.setType"		name="%COMMAND_SET_TYPE_NAME"			description="%COMMAND_SET_TYPE_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.setHint"		name="%COMMAND_SET_HINT_NAME"			description="%COMMAND_SET_HINT_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.describe"		name="%COMMAND_DESCRIBE_NAME"			description="%COMMAND_DESCRIBE_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.info"			name="%COMMAND_INFO_NAME"				description="%COMMAND_INFO_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.find"			name="%COMMAND_FIND_NAME"				description="%COMMAND_FIND_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.import"			name="%COMMAND_IMPORT_NAME"				description="%COMMAND_IMPORT_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.export"			name="%COMMAND_EXPORT_NAME"				description="%COMMAND_EXPORT_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debug"			name="%COMMAND_SLL_CNTRLR_NAME"			description="%COMMAND_SLL_CNTRLR_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.debugAPI"		name="%COMMAND_SLL_API_NAME"			description="%COMMAND_SLL_API_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.licensing" 		name="%COMMAND_LICENSING_NAME"			description="%COMMAND_LICENSING_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.vacuum"			name="%COMMAND_VACUUM_NAME"				description="%COMMAND_VACUUM_DESC"				categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.enabEditCrypt"	name="%COMMAND_ENABLE_EDIT_CRYPTO_NAME"	description="%COMMAND_ENABLE_EDIT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+		<command id="com.scapatech.console.commands.enabExeCrypt"	name="%COMMAND_ENABLE_RT_CRYPTO_NAME"	description="%COMMAND_ENABLE_RT_CRYPTO_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+   		<command id="com.scapatech.console.commands.mngKeys"		name="%COMMAND_MNG_KEYS_NAME"			description="%COMMAND_MNG_KEYS_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.pwdFileSts"		name="%COMMAND_PWDFILESTS_NAME"			description="%COMMAND_PWDFILESTS_DESC"			categoryId="com.scapatech.console.commands" />
+		<command id="com.scapatech.console.commands.changePwd"		name="%COMMAND_CHANGE_PWD_NAME"			description="%COMMAND_CHANGE_PWD_DESC"			categoryId="com.scapatech.console.commands" />
 	</extension>
 
 	<extension point="org.eclipse.ui.commands">
 		<category id="com.scapatech.testeditor.gui.commands" name="Scapa View Commands" description="Scapa commands concerning the Controllers graphical user interface" />
-	    <command id="com.scapatech.console.commands.viewProjects"	name="%COMMAND_VIEW_PROJECTS_NAME"	description="%COMMAND_VIEW_PROJECTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewTasks"		name="%COMMAND_VIEW_TASKS_NAME"		description="%COMMAND_VIEW_TASKS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewStdTemplates"	name="%COMMAND_VIEW_STD_TEMPLATES_NAME"	description="%COMMAND_VIEW_STD_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewCusTemplates"	name="%COMMAND_VIEW_CUS_TEMPLATES_NAME"	description="%COMMAND_VIEW_CUS_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewResults"	name="%COMMAND_VIEW_RESULTS_NAME"	description="%COMMAND_VIEW_RESULTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewRuntime"	name="%COMMAND_VIEW_RUNTIME_NAME"	description="%COMMAND_VIEW_RUNTIME_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:false" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewMinTree"	name="%COMMAND_VIEW_MIN_TREE_NAME"	description="%COMMAND_VIEW_MIN_TREE_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-	    <command id="com.scapatech.console.commands.viewTree"		name="%COMMAND_VIEW_TREE_NAME"		description="%COMMAND_VIEW_TREE_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-	    <command id="com.scapatech.console.commands.zoom"			name="%COMMAND_ZOOM_NAME"			description="%COMMAND_ZOOM_DESC"			categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
+	    <command id="com.scapatech.console.commands.viewProjects"	name="%COMMAND_VIEW_PROJECTS_NAME"	description="%COMMAND_VIEW_PROJECTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewTasks"		name="%COMMAND_VIEW_TASKS_NAME"		description="%COMMAND_VIEW_TASKS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewStdTemplates"	name="%COMMAND_VIEW_STD_TEMPLATES_NAME"	description="%COMMAND_VIEW_STD_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewCusTemplates"	name="%COMMAND_VIEW_CUS_TEMPLATES_NAME"	description="%COMMAND_VIEW_CUS_TEMPLATES_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewResults"	name="%COMMAND_VIEW_RESULTS_NAME"	description="%COMMAND_VIEW_RESULTS_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewRuntime"	name="%COMMAND_VIEW_RUNTIME_NAME"	description="%COMMAND_VIEW_RUNTIME_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewMinTree"	name="%COMMAND_VIEW_MIN_TREE_NAME"	description="%COMMAND_VIEW_MIN_TREE_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.viewTree"		name="%COMMAND_VIEW_TREE_NAME"		description="%COMMAND_VIEW_TREE_DESC"		categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.zoom"			name="%COMMAND_ZOOM_NAME"			description="%COMMAND_ZOOM_DESC"			categoryId="com.scapatech.testeditor.gui.commands" />
 		<command id="com.scapatech.console.commands.refresh"		name="%COMMAND_REFRESH_NAME"		description="%COMMAND_REFRESH_DESC"			categoryId="com.scapatech.testeditor.gui.commands" />
-		<command id="com.scapatech.console.commands.autoRefresh"	name="%COMMAND_AUTO_REFRESH_NAME"	description="%COMMAND_AUTO_REFRESH_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-		<command id="com.scapatech.console.commands.useAdvRunView"	name="%COMMAND_USE_ADV_RUN_VIEW_NAME"	description="%COMMAND_USE_ADV_RUN_VIEW_DESC"	categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-	    <command id="com.scapatech.console.commands.showIds"		name="%COMMAND_SHOW_IDS_NAME"		description="%COMMAND_SHOW_IDS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" >
-	    	<state id="org.eclipse.ui.commands.toggleState" class="org.eclipse.ui.handlers.RegistryToggleState:true" />
-   		</command>
-
+		<command id="com.scapatech.console.commands.autoRefresh"	name="%COMMAND_AUTO_REFRESH_NAME"	description="%COMMAND_AUTO_REFRESH_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+		<command id="com.scapatech.console.commands.useAdvRunView"	name="%COMMAND_USE_ADV_RUN_VIEW_NAME"	description="%COMMAND_USE_ADV_RUN_VIEW_DESC"	categoryId="com.scapatech.testeditor.gui.commands" />
+	    <command id="com.scapatech.console.commands.showIds"		name="%COMMAND_SHOW_IDS_NAME"		description="%COMMAND_SHOW_IDS_DESC"		categoryId="com.scapatech.testeditor.gui.commands" />
 	</extension>
 	
 	<extension point="org.eclipse.ui.commands">

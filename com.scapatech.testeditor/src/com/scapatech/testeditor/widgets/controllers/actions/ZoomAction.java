@@ -2,11 +2,8 @@ package com.scapatech.testeditor.widgets.controllers.actions;
 
 import java.util.Map;
 
-import org.eclipse.core.commands.ExecutionEvent;
-import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.StructuredSelection;
-import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.menus.UIElement;
 
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
@@ -22,8 +19,6 @@ public class ZoomAction extends ControllersTreeAction
 			return getSingleSelected(controllersTree) != null;
 		else
 			return true;
-		//CtmElement selected = getSingleSelected(controllersTree);
-		//return selected != null;// && (selected instanceof CtmProject || selected instanceof CtmProjectTaskTypeFolder || selected instanceof CtmProjectTask);
 	}
 	
 	public boolean supportsMultiple()
@@ -31,15 +26,6 @@ public class ZoomAction extends ControllersTreeAction
 		return false;
 	}
 
-	public Object execute(ExecutionEvent event) throws ExecutionException 
-	{
-		super.execute(event);
-
-		HandlerUtil.toggleCommandState(event.getCommand());
-		
-		return null;
-	}
-	
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
@@ -77,22 +63,6 @@ public class ZoomAction extends ControllersTreeAction
 
 				
 				postActionSelection = new StructuredSelection(sel);
-				/*
-				TreeItem [] rootItems = controllersTree.getTreeViewer().getTree().getItems();
-				if (rootItems.length > 0 && rootItems[0].getData() != null)
-				{
-					postActionSelectionParent = sel;
-					postActionSelectionId = new String[]{((CtmElement)rootItems[0].getData()).getName()};
-				}
-				else
-				{
-					//postActionSelection = new TreeSelection(sel.getTreePath());
-					postActionSelection = new StructuredSelection(sel);
-					
-					//((TreeSelection)postActionSelection)
-					//getControllersView().updateFrame();
-				}
-				*/
 			}
 			else
 				zoomee = null;
@@ -130,7 +100,5 @@ public class ZoomAction extends ControllersTreeAction
 			controllersTree.setUIElement(ctmControllers, null, controllersTree.getUniqueSettingsId());
 
 		}
-		
-		//postActionFullRefresh = true;
 	}
 }

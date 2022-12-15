@@ -283,6 +283,11 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 		}
 	}
 	
+	public boolean isDirty()
+	{
+		return false;
+	}
+	
 	public void updateFrame()
 	{
 		ControllersTree controllersTree = getControllersTree();
@@ -290,47 +295,19 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 			TestEditorPlugin.updateFrame(controllersTree.getSelectionTypeLabel(), controllersTree.getSelectionDescription());
 	}
 	
-	public boolean isDirty()
-	{
-		return false;
-	}
-	
 	public void updateFrame(String selectionType, String selectionDescription)
 	{
 		ControllersTree controllersTree = getControllersTree();
 		if (controllersTree != null)
 			TestEditorPlugin.updateFrame(selectionType, controllersTree.getSelectionDescription() + ((selectionDescription == null || selectionDescription.trim().equals("")) ? "" : ("\\\\" + selectionDescription)));
-		refreshFrameActions();
 	}
 	
 	public void refreshActions()
 	{
 		super.refreshActions();
-		
-		refreshFrameActions();
-		
 		updateFrame();
 	}
 	
-	void refreshFrameActions()
-	{
-		/*
-		frame.clear();
-		
-		IContributionProvider cp = controllersTree.getContributionProvider();
-		if (cp != null)
-		{
-			if (frame.componentMenu != null)
-				cp.fillContributionManager(frame.componentMenu);
-			
-			if (frame.componentToolbar != null)
-				cp.fillContributionManager(frame.componentToolbar);
-		}
-		controllersTree.createActions(frame);
-		frame.refresh();
-		*/
-	}
-
 	public void refresh()
 	{
 		ControllersTree controllersTree = getControllersTree();

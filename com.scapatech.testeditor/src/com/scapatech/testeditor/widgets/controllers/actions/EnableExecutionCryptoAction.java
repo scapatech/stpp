@@ -2,12 +2,9 @@ package com.scapatech.testeditor.widgets.controllers.actions;
 
 import java.util.Map;
 
-import org.eclipse.core.commands.ExecutionEvent;
-import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.menus.UIElement;
 
 import com.scapatech.japi.ScapaJapiController;
@@ -27,15 +24,6 @@ public class EnableExecutionCryptoAction extends ControllersTreeAction
 		return (controller = getParentControllerFromSelection(controllersTree)) != null;
 	}
 
-	public Object execute(ExecutionEvent event) throws ExecutionException 
-	{
-		super.execute(event);
-
-		HandlerUtil.toggleCommandState(event.getCommand());
-		
-		return null;
-	}
-	
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
@@ -46,10 +34,6 @@ public class EnableExecutionCryptoAction extends ControllersTreeAction
 			{
 				ScapaJapiController cntrlr = controller.getScapaJapiController();
 				
-				//boolean locked = cntrlr.getSecurityStatus(true) != 2;
-				//element.setIcon(TestEditorPlugin.img.getImageDescriptor(locked?TestEditorImageManager.IMG_LOCK_CLOSED_EX:TestEditorImageManager.IMG_LOCK_OPEN_EX));
-				//element.setText("Crypto for Runtime - " + (locked?"L":"Unl") + "ocked");
-
 				element.setChecked(cntrlr.getSecurityStatus(true) == 2 || cntrlr.getPwdFileStatus() != 0);
 			}
 			catch (ScapaJapiException ignore)
