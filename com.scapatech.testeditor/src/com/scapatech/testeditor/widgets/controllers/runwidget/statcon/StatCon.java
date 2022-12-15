@@ -195,7 +195,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		boolean scalesChanged = valueScales.updateUI();	// 
 		
-		if (browser != null && !browser.getBounds().isEmpty())
+		if (browser != null /*&& !browser.getBounds().isEmpty()*/)
 		{
 			if (refreshReport)
 			{
