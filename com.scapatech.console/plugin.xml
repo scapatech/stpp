@@ -164,7 +164,7 @@
 	    	</toolbar>
 	    	
 	    	<toolbar id="com.scapatech.console.toolbar.view">
-		    	<command	id="com.scapatech.console.toolbaritem.viewTree"			commandId="com.scapatech.console.commands.viewTree"		style="toggle" />
+		    	<!--<command	id="com.scapatech.console.toolbaritem.viewTree"			commandId="com.scapatech.console.commands.viewTree"		style="toggle" />-->
 		    	<command	id="com.scapatech.console.toolbaritem.zoom"				commandId="com.scapatech.console.commands.zoom"		style="toggle" />
 		    	<command	id="com.scapatech.console.toolbaritem.info"			commandId="com.scapatech.console.commands.info" />
 		    	<!--<command	id="com.scapatech.console.toolbaritem.find"			commandId="com.scapatech.console.commands.find" />-->
@@ -187,7 +187,7 @@
 		
 			<menu	id="com.scapatech.console.menu.view" label="%VIEW_MENU_NAME">
 	 			
-	 			<command	id="com.scapatech.console.menuitem.viewTree"		commandId="com.scapatech.console.commands.viewTree"		style="toggle" />
+	 			<!--<command	id="com.scapatech.console.menuitem.viewTree"		commandId="com.scapatech.console.commands.viewTree"		style="toggle" />-->
 	 			<command	id="com.scapatech.console.menuitem.zoom"			commandId="com.scapatech.console.commands.zoom"			style="toggle" />
 	 			<command	id="com.scapatech.console.menuitem.viewProjects"	commandId="com.scapatech.console.commands.viewProjects"	style="toggle" />
 				<!--<command	id="com.scapatech.console.menuitem.viewTasks"		commandId="com.scapatech.console.commands.viewTasks"	style="toggle" />-->
