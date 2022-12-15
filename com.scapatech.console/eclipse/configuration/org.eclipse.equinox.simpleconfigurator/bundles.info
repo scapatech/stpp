@@ -11,7 +11,7 @@ ch.qos.logback.classic,1.1.2.v20171220-1825,plugins/ch.qos.logback.classic_1.1.2
 ch.qos.logback.core,1.1.2.v20160208-0839,plugins/ch.qos.logback.core_1.1.2.v20160208-0839.jar,4,false
 ch.qos.logback.slf4j,1.1.2.v20160301-0943,plugins/ch.qos.logback.slf4j_1.1.2.v20160301-0943.jar,4,false
 com.google.guava,30.1.0.v20210127-2300,plugins/com.google.guava_30.1.0.v20210127-2300.jar,4,false
-com.ibm.icu,67.1.0.v20200706-1749,plugins/com.ibm.icu_67.1.0.v20200706-1749.jar,4,false
+com.ibm.icu,72.1.0.v20221115-2007,plugins/com.ibm.icu_72.1.0.v20221115-2007.jar,4,false
 com.sun.jna,5.8.0,plugins/com.sun.jna_5.8.0.jar,4,false
 com.sun.jna.platform,5.8.0,plugins/com.sun.jna.platform_5.8.0.jar,4,false
 jakarta.servlet-api,4.0.0,plugins/jakarta.servlet-api_4.0.0.jar,4,false

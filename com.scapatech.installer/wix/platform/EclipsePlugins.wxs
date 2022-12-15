@@ -22,7 +22,7 @@
                 <File Id="fil5EA4A4F33FA82B2B9EE3088066DCB789" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\com.google.guava_30.1.0.v20210127-2300.jar" />
             </Component>
             <Component Id="cmp4EDEB75CFE100B84A1AA6BDE621B3B50" Directory="Dir__EclipsePlugins" Guid="5852B1E6-EA73-42A3-82BD-A594242B3EC2">
-                <File Id="filF0D5A4FBF6136C551A6F74F95F408E01" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\com.ibm.icu_67.1.0.v20200706-1749.jar" />
+                <File Id="filF0D5A4FBF6136C551A6F74F95F408E01" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\com.ibm.icu_72.1.0.v20221115-2007.jar" />
             </Component>
             <Component Id="cmpC70A9A1BCAC37A34334E9A115A6C7B1C" Directory="Dir__EclipsePlugins" Guid="F689ED86-E21D-4E4C-9B40-72A7B9255FCB">
                 <File Id="fil3A15F0DBB592FCDE1736DE44DD6DCB89" KeyPath="yes" Source="!(wix.EclipsePluginsSource)\com.sun.jna.platform_5.8.0.jar" />
