@@ -375,13 +375,13 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		loopedScriptEditor.setEnabled(!task.isReadOnly() && !task.getIsScriptList());
 		
 		clientPathEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.MANUAL_STDPROP));
-		clientPathEditor.setEnabled(!task.isReadOnly());
+		//clientPathEditor.setEnabled(!task.isReadOnly());
 		
 		preLaunchPathEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.PRECONNECT_STDPROP));
-		preLaunchPathEditor.setEnabled(!task.isReadOnly());
+		//preLaunchPathEditor.setEnabled(!task.isReadOnly());
 		
 		connectionFileEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.CONNECTION_FILE_STDPROP));
-		connectionFileEditor.setEnabled(!task.isReadOnly());
+		//connectionFileEditor.setEnabled(!task.isReadOnly());
 		
 		useExtraKeystrokesEditor.setUIProperty(task.getUIProperty(ThinClientTask.USE_EXTRA_KEYSTROKES_STDPROP));
 		useExtraKeystrokesEditor.setEnabled(!task.isReadOnly() && task.getUIProperty(ThinClientTask.USE_EXTRA_KEYSTROKES_STDPROP).getVisible());
@@ -389,44 +389,44 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		if (initialisationFileEditor != null)
 		{
 			initialisationFileEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SESSION_INITIALISATION_STDPROP));
-			initialisationFileEditor.setEnabled(!task.isReadOnly());
+			//initialisationFileEditor.setEnabled(!task.isReadOnly());
 		}
 		
 		if (finalisationFileEditor != null)
 		{
 			finalisationFileEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SESSION_FINALISATION_STDPROP));
-			finalisationFileEditor.setEnabled(!task.isReadOnly());
+			//finalisationFileEditor.setEnabled(!task.isReadOnly());
 		}
 		
 		if (scriptExecutableEditor != null)
 		{
 			scriptExecutableEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SCRIPT_EXECUTABLE_STDPROP));
-			scriptExecutableEditor.setEnabled(!task.isReadOnly());
+			//scriptExecutableEditor.setEnabled(!task.isReadOnly());
 		}
 		else if (scriptListEditor != null)
 		{
 			scriptListEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SCRIPT_EXECUTABLE_STDPROP));
-			scriptListEditor.setEnabled(!task.isReadOnly());
+			//scriptListEditor.setEnabled(!task.isReadOnly());
 		}
 		
 		if (scriptArgumentsEditor != null)
 		{
 			scriptArgumentsEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SCRIPT_ARGUMENTS_STDPROP));
-			scriptArgumentsEditor.setEnabled(!task.isReadOnly());
+			//scriptArgumentsEditor.setEnabled(!task.isReadOnly());
 		}
 		
 		scriptSupportFilesEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.SCRIPT_GENERALISATION_STDPROP));
-		scriptSupportFilesEditor.setEnabled(!task.isReadOnly());
+		//scriptSupportFilesEditor.setEnabled(!task.isReadOnly());
 		
 		if (task.recoveryConfigOk())
 		{
 			scriptRecoveryCommandEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.RECOVERY_SCRIPT_RCPROP));
-			scriptRecoveryCommandEditor.setEnabled(!task.isReadOnly());
+			//scriptRecoveryCommandEditor.setEnabled(!task.isReadOnly());
 		}
 		else
 		{
 			recoveryConfigEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.RECOVERY_FILE_STDPROP));
-			recoveryConfigEditor.setEnabled(!task.isReadOnly());
+			//recoveryConfigEditor.setEnabled(!task.isReadOnly());
 		}
 		
 		layout(true);
