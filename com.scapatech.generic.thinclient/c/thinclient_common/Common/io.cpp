@@ -209,6 +209,8 @@ BOOL ReadFromPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 
 	if(PeekNamedPipe(pipe, NULL, 0, NULL, &available, NULL))
 	{
+		//logger->Log(se, LOG_DEBUG_PLUS, 0, methodDesc, logData, "PeekNamedPipe - %lu bytes available", available);
+
 		if(available)
 		{
 			if(maxDataSize && available > maxDataSize)
@@ -216,6 +218,10 @@ BOOL ReadFromPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 
 			if((*data = (unsigned char *)malloc(available)))
 			{
+				if (!(success = (IO(TRUE, pipe, se, logger, logData, methodDesc, *data, available, sz, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == IO_SUCCESS)))
+					*sz = 0;
+
+				/******* ORIGINAL ********
 				if(!(success = ReadFile(pipe, *data, available, sz, NULL)))
 				{
 					logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "System.ReadFile() failed");
@@ -223,6 +229,7 @@ BOOL ReadFromPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 				}
 				else
 					logger->Log(se, LOG_DEBUG, GetLastError(), methodDesc, logData, "ReadFile Complete - %lu bytes read", available);
+				****************************/
 			}
 			else
 				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "System.malloc() failed" );
