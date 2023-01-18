@@ -350,6 +350,7 @@
     <ClCompile Include="TestControllerMarshalling.cpp" />
     <ClCompile Include="TestControllerQueryMarshalling.cpp" />
     <ClCompile Include="UtilitiesFile.cpp" />
+    <ClCompile Include="UtilitiesHash.cpp" />
     <ClCompile Include="UtilitiesPdh.cpp" />
     <ClCompile Include="UtilitiesProtocolObject.cpp" />
     <ClCompile Include="TestController.cpp" />

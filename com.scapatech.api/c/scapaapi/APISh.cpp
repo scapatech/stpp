@@ -923,6 +923,18 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 
 		if (rtn == SUCCESS && (rtn = shNewKey(methodDesc, sec, key, &keySize, errId, errMsgLen)) == SUCCESS)
 		{
+			char* id = (char*)malloc(32);
+			
+			stdHash(methodDesc, errId, errMsgLen, key, id);
+
+			if ((rtn = shCacheKey(methodDesc, errId, errMsgLen, id, key, ik)) == SUCCESS)
+				*gik = *ik;
+
+			free(id);
+
+			/*
+			 * We were using BCryptHash to hash our key, but it's not supported on Windows Server 2012 R2.
+			 *
 			NTSTATUS status;
 			char* ntStatusMsg = NULL;
 			unsigned char* id = (unsigned char*)malloc(AesHashLen + 1);
@@ -931,6 +943,8 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 
 			if ((status = BCryptHash(hHashAlg, NULL, 0, (unsigned char*)key, keySize, id, AesHashLen)) == 0)
 			{
+				//rtn = logger->Log(NULL, LOG_WARNING, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "BCryptHash - %s", id);
+
 				if ((rtn = shCacheKey(methodDesc, errId, errMsgLen, (char*)id, key, ik)) == SUCCESS)
 					*gik = *ik;
 			}
@@ -939,6 +953,7 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 
 			free(id);
 			free(ntStatusMsg);
+			*/
 		}
 
 		free(key);
