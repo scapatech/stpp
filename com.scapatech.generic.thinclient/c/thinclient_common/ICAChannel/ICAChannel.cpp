@@ -55,6 +55,8 @@ extern "C"
 
 static void WFCAPI Channel_ICADataArrival(PVOID, USHORT, LPBYTE, USHORT);
 
+DWORD WINAPI ClientPoller(LPVOID lpParameter);
+
 
 /*=============================================================================
 ==   Data
@@ -83,6 +85,10 @@ USHORT gusMaxDataSize;
 BOOL connected = FALSE;
 int sleepTime = 10;
 BOOL throttle = FALSE;
+HANDLE hThread = NULL;
+
+void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len);
+int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo, BOOL checkThrottle);
 
 /*******************************************************************************
  *
@@ -195,17 +201,27 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 
 					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "HPC (or later) Virtual Driver detected");
 
-					// We don't yet support the new V1, no-polling way
+					// If the client is not the legacy version then we'll set HPC_VD_OPTIONS_NO_POLLING, and start our own client-polling thread (ClientPoller)
 
-					//hpcProperties.usVersion = HPC_VD_API_VERSION_V1;
-					hpcProperties.usVersion = HPC_VD_API_VERSION_LEGACY;
+					hpcProperties.usVersion = HPC_VD_API_VERSION_V1; // HPC_VD_API_VERSION_LEGACY
 					hpcProperties.pWdData = channelInfo.pWd;
-					//hpcProperties.ulVdOptions = HPC_VD_OPTIONS_NO_POLLING;
+					hpcProperties.ulVdOptions = HPC_VD_OPTIONS_NO_POLLING;
 					wdSetInfo.WdInformationClass = WdHpcProperties;
 					wdSetInfo.pWdInformation = &hpcProperties;
 					wdSetInfo.WdInformationLength = sizeof(WDSET_HPC_PROPERITES);
 
-					if ((sts = VdCallWd(pVd, WDxSETINFORMATION, &wdSetInfo, &uiSize)) != CLIENT_STATUS_SUCCESS)
+					if ((sts = VdCallWd(pVd, WDxSETINFORMATION, &wdSetInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
+					{
+						if (connected)
+						{	
+							DWORD tid = 0;
+
+							// Start ClientPoller thread
+							if (!(connected = (hThread = CreateThread(NULL, 0, &ClientPoller, NULL, 0, &tid)) != NULL))
+								logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Scapa ICA virtual channel '%s' - ClientPoller initialisation failed - System.CreateThread() failed", CHANNEL_NAME);
+						}
+					}
+					else
 						logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation (hpc detection) failed - Virtual driver call VdCallWd(WDSETINFORMATION) failed - ErrCode:[%d]", sts);
 				}
 				else
@@ -250,99 +266,6 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 	}
 
     return sts;
-}
-
-void cleanup(char* methodDesc)
-{
-	if (shmem)
-	{
-		UnmapSharedMemory(shmem);
-		shmem = NULL;
-	}
-
-	if (clientPipe)
-	{
-		CloseHandle(clientPipe);
-		clientPipe = NULL;
-	}
-
-	if (logger && logData)
-	{
-		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Scapa ICA virtual channel driver finished");
-
-		logger->finalise(logData);
-		delete logData;
-		delete(logger);
-	}
-}
-
-void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len)
-{
-	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
-	DWORD written = 0;
-
-	sprintf(methodDesc, "Server2Client(%s)\0", channelDesc);
-
-	if (IO(FALSE, pipe, NULL, logger, logData, methodDesc, pBuf, len, &written, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == MESSAGE_SUCCESS)
-		logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %d bytes from server to client", len);
-
-	free(methodDesc);
-}
-
-int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo, BOOL checkThrottle)
-{
-	int result = CLIENT_ERROR_VCDRIVER;
-	DWORD available = 0;
-	BYTE *data = NULL;
-	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
-
-	sprintf(methodDesc, "Client2Server(%s)\0", channelDesc);
-
-	SetLastError(0);
-
-	// Read data off pipe from client (test engine)
-	if (ReadFromPipe(methodDesc, NULL, logger, logData, pipe, &available, &data, gusMaxDataSize - 4))
-	{
-		if (available)
-		{
-			if (checkThrottle)
-				CheckThrottle(available, data, &throttle, &sleepTime);
-
-			// Send data across ICA virtual channel to server (metagent)
-			if (vcInfo.pOutBufReserve(vcInfo.pWd, (USHORT)(available + 4)))
-			{
- 				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufReserve() failed", available);
-				result = CLIENT_STATUS_ERROR_RETRY;
-			}
-			else
-			{
-				// Append ICA Virtual write header
-				if ((result = vcInfo.pAppendVdHeader(vcInfo.pWd, vcInfo.gusVirtualChannelNum, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
-				{
-					// Append the ping packet
-					if ((result = vcInfo.pOutBufAppend(vcInfo.pWd, (LPBYTE)data, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
-					{
-						// Write the buffer
-						if ((result = vcInfo.pOutBufWrite(vcInfo.pWd)) == CLIENT_STATUS_SUCCESS)
-							logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from client to server", available);
-						else
- 							logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufWrite() failed", available);
-					}
-					else
- 						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufAppend() failed", available);
-				}
-				else
- 					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pAppendVdHeader() failed", available);
-			}
-		}
-		else
-			result = CLIENT_STATUS_SUCCESS;
-	}
-
-	free(data);
-	free(methodDesc);
-	
-	return result;
 }
 
 /*******************************************************************************
@@ -403,8 +326,12 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 {
     int result = CLIENT_STATUS_NO_DATA;
 
+	logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Started.");
+
 	if(connected)
 	{
+		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Sleeping for %d ms...", sleepTime ? sleepTime : 10);
+
 		Sleep(sleepTime?sleepTime:10);
 
 		if ((connected = (shmem == NULL || *shmem != 0)))
@@ -420,7 +347,6 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 	
 	return result;
 }
-
 
 /*******************************************************************************
  *
@@ -440,7 +366,39 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
  ******************************************************************************/
 int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
 {
-	cleanup("DriverClose");
+	char methodDesc[] = "DriverClose";
+	
+	if (logger && logData)
+		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Cleaning up Client connection (connected = %s)", connected?"true":"false");
+
+	connected = FALSE;
+
+	if (hThread && WaitForSingleObject(hThread, 1000) != WAIT_OBJECT_0)
+	{
+		TerminateThread(hThread, 0);
+		hThread = NULL;
+	}
+
+	if (shmem)
+	{
+		UnmapSharedMemory(shmem);
+		shmem = NULL;
+	}
+
+	if (clientPipe)
+	{
+		CloseHandle(clientPipe);
+		clientPipe = NULL;
+	}
+
+	if (logger && logData)
+	{
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Closing ICAChannel log file.");
+
+		logger->finalise(logData);
+		delete logData;
+		delete(logger);
+	}
 
 	return CLIENT_STATUS_SUCCESS;
 }
@@ -462,7 +420,6 @@ int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
  *    CLIENT_STATUS_SUCCESS - no error
  *
  ******************************************************************************/
-
 int DriverInfo(PVD pVd, PDLLINFO pVdInfo, PUINT16 puiSize)
 {
     USHORT ByteCount;
@@ -483,7 +440,7 @@ int DriverInfo(PVD pVd, PDLLINFO pVdInfo, PUINT16 puiSize)
 	{
         pVdInfo->ByteCount = ByteCount;
 
-		logger->Log(NULL, LOG_DEBUG, 0, "DriverInfo", logData, "Buffer too small.");
+		logger->Log(NULL, LOG_DEBUG, 0, "DriverInfo", logData, "Buffer too small (caller is probably trying to determine size).");
 
         return( CLIENT_ERROR_BUFFER_TOO_SMALL );
     }
@@ -534,7 +491,6 @@ int DriverInfo(PVD pVd, PDLLINFO pVdInfo, PUINT16 puiSize)
  *    CLIENT_STATUS_SUCCESS - no error
  *
  ******************************************************************************/
-
 int DriverQueryInformation(PVD pVd, PVDQUERYINFORMATION pVdQueryInformation, PUINT16 puiSize)
 {
     *puiSize = sizeof(VDQUERYINFORMATION);
@@ -543,7 +499,6 @@ int DriverQueryInformation(PVD pVd, PVDQUERYINFORMATION pVdQueryInformation, PUI
 
     return CLIENT_STATUS_SUCCESS;
 }
-
 
 /*******************************************************************************
  *
@@ -561,14 +516,13 @@ int DriverQueryInformation(PVD pVd, PVDQUERYINFORMATION pVdQueryInformation, PUI
  *    CLIENT_STATUS_SUCCESS - no error
  *
  ******************************************************************************/
-
 int DriverSetInformation(PVD pVd, PVDSETINFORMATION pVdSetInformation, PUINT16 puiSize)
 {
-	logger->Log(NULL, LOG_DEBUG, 0, "DriverSetInformation", logData, "Success.");
+	if (logger && logData)
+		logger->Log(NULL, LOG_DEBUG, 0, "DriverSetInformation", logData, "Success - VdInformationClass:%d%s", pVdSetInformation->VdInformationClass, pVdSetInformation->VdInformationClass == _VDINFOCLASS::VdDisableModule ? " (Connection Closing)" : "");
 
 	return CLIENT_STATUS_SUCCESS;
 }
-
 
 /*******************************************************************************
  *
@@ -588,7 +542,6 @@ int DriverSetInformation(PVD pVd, PVDSETINFORMATION pVdSetInformation, PUINT16 p
  *    CLIENT_STATUS_SUCCESS - no error
  *
  ******************************************************************************/
-
 int DriverGetLastError(PVD pVd, PVDLASTERROR pLastError)
 {
 	logger->Log(NULL, LOG_INFO, 0, "DriverGetLastError", logData, "DriverGetLastError:[%d]", pVd->LastError);
@@ -599,3 +552,119 @@ int DriverGetLastError(PVD pVd, PVDLASTERROR pLastError)
 
 	return CLIENT_STATUS_SUCCESS;
 }
+
+void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len)
+{
+	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
+	DWORD written = 0;
+
+	sprintf(methodDesc, "Server2Client(%s)\0", channelDesc);
+
+	if (IO(FALSE, pipe, NULL, logger, logData, methodDesc, pBuf, len, &written, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == MESSAGE_SUCCESS)
+		logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %d bytes from server to client", len);
+
+	free(methodDesc);
+}
+
+int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo, BOOL checkThrottle)
+{
+	int result = CLIENT_ERROR_VCDRIVER;
+	DWORD available = 0;
+	BYTE *data = NULL;
+	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
+
+	sprintf(methodDesc, "Client2Server(%s)\0", channelDesc);
+
+	SetLastError(0);
+
+	// Read data off pipe from client (test engine)
+	if (ReadFromPipe(methodDesc, NULL, logger, logData, pipe, &available, &data, gusMaxDataSize - 4))
+	{
+		if (available)
+		{
+			if (checkThrottle)
+				CheckThrottle(available, data, &throttle, &sleepTime);
+
+			// Send data across ICA virtual channel to server (metagent)
+			if (vcInfo.pOutBufReserve(vcInfo.pWd, (USHORT)(available + 4)))
+			{
+				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufReserve() failed", available);
+				result = CLIENT_STATUS_ERROR_RETRY;
+			}
+			else
+			{
+				// Append ICA Virtual write header
+				if ((result = vcInfo.pAppendVdHeader(vcInfo.pWd, vcInfo.gusVirtualChannelNum, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
+				{
+					// Append the ping packet
+					if ((result = vcInfo.pOutBufAppend(vcInfo.pWd, (LPBYTE)data, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
+					{
+						// Write the buffer
+						if ((result = vcInfo.pOutBufWrite(vcInfo.pWd)) == CLIENT_STATUS_SUCCESS)
+							logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from client to server", available);
+						else
+							logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufWrite() failed", available);
+					}
+					else
+						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufAppend() failed", available);
+				}
+				else
+					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pAppendVdHeader() failed", available);
+			}
+		}
+		else
+			result = CLIENT_STATUS_SUCCESS;
+	}
+
+	free(data);
+	free(methodDesc);
+
+	return result;
+}
+
+DWORD WINAPI ClientPoller(LPVOID lpParameter)
+{
+	char methodDesc[] = "ClientPoller";
+
+	if (connected)
+	{
+		DWORD available = 0;
+		int pollsSinceLastData = 0;
+		BOOL clientConnected = FALSE;
+
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Started");
+
+		while (connected)
+		{
+			clientConnected = FALSE;
+
+			if ((clientConnected = (shmem == NULL || *shmem != 0)))	// Any problem accessing shared memory here is taken as indication that engine has died.
+			{
+				available = 0;
+
+				// Failure while reading from named-pipe connection to engine is taken as indication that engine has died.
+
+				if ((clientConnected = (Client2Server(CHANNEL_NAME, clientPipe, channelInfo, TRUE) == CLIENT_STATUS_SUCCESS)))
+					if ((pollsSinceLastData = available ? 0 : (pollsSinceLastData >= 10 ? 10 : (pollsSinceLastData + 1))))
+						Sleep(10 * pollsSinceLastData); // Sleep for between 0 and 100 ms
+			}
+
+			if (!clientConnected)
+			{
+				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Connection to client (Scapa engine) has failed unexpectedly.");
+
+				//logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Connection to client (Scapa engine) has failed unexpectedly. Closing Scapa ICA virtual channel");
+				//CloseVirtualChannels(methodDesc);
+
+				connected = clientConnected;
+			}
+		}
+
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Finished!");
+	}
+	else
+		logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Started, but not connected to client - so finished immediately!");
+
+	return 0;
+}
+
