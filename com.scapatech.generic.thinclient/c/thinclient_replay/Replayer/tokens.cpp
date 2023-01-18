@@ -192,7 +192,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 										prot = "TCP";
 								}
 								//validSettings = ReplaceToken(methodDesc, handle, stristr(logData->protocol, "RDP") ? "RDP" : logData->protocol, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
-								validSettings = ReplaceToken(methodDesc, handle, prot, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, prot, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
@@ -201,38 +201,38 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 								char tmp[16];
 								sprintf(tmp, "%d\0", sessionIdleTimeout);
 
-								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 
 								break;
 							}
 
 							case TOKEN_SERVER:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, logData->address, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, logData->address, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_DOMAIN:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, logData->domain, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, logData->domain, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_APPLICATION:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, serverStartupProgram, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, serverStartupProgram, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_USERNAME:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, logData->username, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, logData->username, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_PASSWORD:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, password, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, password, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, TRUE);
 								break;
 							}
 
@@ -242,7 +242,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 									validSettings = EncryptRDPPassword(methodDesc, handle, password, &password51);
 
 								if (validSettings)
-									validSettings = ReplaceToken(methodDesc, handle, password51, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+									validSettings = ReplaceToken(methodDesc, handle, password51, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 
 								break;
 							}
@@ -252,7 +252,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 								char tmp[16];
 								sprintf(tmp, "%d\0", hres);
 
-								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
@@ -261,31 +261,31 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 								char tmp[16];
 								sprintf(tmp, "%d\0", vres);
 
-								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_WEB_SERVER:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, webserver, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, webserver, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_WEB_HOME:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, webhome, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, webhome, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_WEB_PROVIDER:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, webprovider, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, webprovider, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
 							case TOKEN_WEB_SECURE:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, websecure ? "true" : "false", token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, websecure ? "true" : "false", token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
@@ -294,7 +294,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 								char tmp[16];
 								sprintf(tmp, "%d\0", preLaunchToolRetriesInternal);
 
-								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								validSettings = ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
@@ -303,7 +303,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 								char tmp[16];
 								sprintf(tmp, "%d\0", preLaunchToolRetryDelayInternal);
 
-								ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep);
+								ReplaceToken(methodDesc, handle, tmp, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, FALSE);
 								break;
 							}
 
@@ -335,27 +335,41 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 	return validSettings;
 }
 
-int Replayer::ReplaceToken(char* methodDesc, SE_HANDLE *handle, char* replacement, int token, int tokenSpecific, char** cmdOut, int *indexIn, int *indexOut, int *outLen, BOOL numeric, BOOL sizingSweep)
+int Replayer::ReplaceToken(char* methodDesc, SE_HANDLE *handle, char* replacement, int token, int tokenSpecific, char** cmdOut, int *indexIn, int *indexOut, int *outLen, BOOL numeric, BOOL sizingSweep, BOOL hide)
 {
 	int result = TRUE;
 
 	if (isValid(replacement))
 	{
+		size_t replen = strlen(replacement);
+
+		char* replog = (char*)malloc(replen + 1);
+
+		memset(replog, 0, replen + 1);
+
+		if (hide)
+		{
+			memset(replog, '*', replen);
+		}
+		else
+			memcpy(replog, replacement, replen);
+
 		if (sizingSweep)
 		{
-			logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "%s token \"<%s>\" found in sizing sweep - Replacement:[%s] - Len:[%d]", cmdTokens[token][0], cmdTokens[token][tokenSpecific], replacement, strlen(replacement));
+			logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "%s token \"<%s>\" found in sizing sweep - Replacement:[%s] - Len:[%d]", cmdTokens[token][0], cmdTokens[token][tokenSpecific], replog, replen);
 
-			*outLen += strlen(replacement);
+			*outLen += replen;
 		}
 		else
 		{
-
-			logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "%s token \"<%s>\" found - Replacement:[%s]", cmdTokens[token][0], cmdTokens[token][tokenSpecific], replacement);
+			logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "%s token \"<%s>\" found - Replacement:[%s]", cmdTokens[token][0], cmdTokens[token][tokenSpecific], replog);
 
 			strcat(*cmdOut, replacement);
 
-			*indexOut += strlen(replacement);
+			*indexOut += replen;
 		}
+
+		free(replog);
 	}
 	else if (!sizingSweep)
 		logger->Log(handle, LOG_WARNING, 0, methodDesc, logData, "%s token \"<%s>\" found, but no corresponding %s value is specified. Replacing token with empty string.", cmdTokens[token][0], cmdTokens[token][tokenSpecific], cmdTokens[token][0]);
