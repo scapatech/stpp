@@ -33,7 +33,4 @@ typedef struct _ClientInfo
 
 #pragma pack()
 
-//BOOL connectClient(char* callingMethod);
-void cleanup(char* callingMethod);
-
 #endif /* __VCDRIVER_H__ */
