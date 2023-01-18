@@ -1532,6 +1532,8 @@ char* hexToBytes(char* hexdata, int hexsize);
 char* base64Encode(const unsigned char *input, size_t inlen);
 size_t base64Decode(const char *input, unsigned char **output);
 
+void stdHash(char* methodDesc, int* errId, int* errMsgLen, char* str, char* result);
+
 int shIni(char* methodDesc, int* errId, int* errMsgLen);
 int shFin(char* methodDesc, int* errId, int* errMsgLen);
 int shNewKey(char* methodDesc, char* secret, char* key, unsigned int* keyCap, int* errId, int* errMsgLen);
