@@ -368,7 +368,7 @@ class Replayer
 
 		int isFileReference(char* methodDesc, SE_HANDLE* handle, char* file);
 
-		BOOL ResolveTokens(char* methodDesc, SE_HANDLE *handle, char* cmdIn, char** cmdOut, BOOL initialise, BOOL ignoreCF);
+		BOOL ResolveTokens(char* methodDesc, SE_HANDLE *handle, char* cmdIn, char** cmdOut, BOOL initialise, BOOL ignoreCF, BOOL hide);
 		int ReplaceToken(char* methodDesc, SE_HANDLE *handle, char* replacement, int token, int tokenSpecific, char** cmdOut, int *indexIn, int *indexOut, int* outLen, BOOL numeric, BOOL sizingSweep, BOOL hide);
 		int EncryptRDPPassword(char* methodDesc, SE_HANDLE *handle, char* in, char** out);
 

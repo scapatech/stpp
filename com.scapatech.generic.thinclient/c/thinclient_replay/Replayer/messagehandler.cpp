@@ -1402,7 +1402,7 @@ int Replayer::ScapaRunClientCommand(char *callingMethod, Message *response, SE_H
 		{
 			DWORD exitCode = 0;
 
-			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, cmd, "command", wait!=0, timeout, "Script-Defined-Timeout", &errorMsg, &exitCode);
+			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, cmd, cmd, "command", wait!=0, timeout, "Script-Defined-Timeout", &errorMsg, &exitCode);
 
 			if (isValid(errorMsg))
 				logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Command %s failed - Cmd:[%s], Wait:[%s], Timeout:[%s] - %s", wait?"execution":"launch", cmd, wait?"TRUE":"FALSE", timeoutValDesc, errorMsg);

@@ -449,8 +449,9 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 
 		FileUtil::replaceEnvironmentVars((const char *)preConnectionCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE))
+		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE, FALSE))
 		{
+			char* cmdLog = NULL;
 			char* cmdDesc = (char*)malloc(sizeof(char) * (strlen(SESSION_CLIENT_PRELAUNCH_CMD_DESC) + 24));
 			char* errorMsg = NULL;
 			char* timeoutDesc = NULL;
@@ -461,9 +462,11 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 
 			sprintf(cmdDesc, "%s%s\0", SESSION_CLIENT_PRELAUNCH_CMD_DESC, isScapaXenTool?" (ScapaXenTool)":"");
 
-			logger->Log(handle, preConnectionTimeout>0?LOG_INFO:LOG_WARNING, 0, methodDesc, logData, "Run %s:[%s] - %s", cmdDesc, preConnectionCommand, timeoutDesc);
+			ResolveTokens(methodDesc, handle, envResolved, &cmdLog, TRUE, FALSE, TRUE);	// Create version of cmd with any <PWD> value hidden (for logging). 
 
-			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, commandLine, cmdDesc, TRUE, preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
+			logger->Log(handle, preConnectionTimeout>0?LOG_INFO:LOG_WARNING, 0, methodDesc, logData, "Run %s:[%s] - %s", cmdDesc, cmdLog, timeoutDesc);
+
+			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, commandLine, cmdLog, cmdDesc, TRUE, preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
 
 			if (errorMsg)
 				preconnected = FALSE;
@@ -475,6 +478,7 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 						preconnected = FALSE;
 					}
 
+			free(cmdLog);
 			free(errorMsg);
 			free(cmdDesc);
 			free(timeoutDesc);
@@ -572,7 +576,7 @@ BOOL Replayer::AnalyzeSessionClientLaunchCommand(char* callingMethod, SE_HANDLE 
 
 		FileUtil::replaceEnvironmentVars((const char *)sessionClientLaunchCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, TRUE))
+		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, TRUE, TRUE))
 		{
 			if (sessionType == SESSIONTYPE_STM || sessionType == SESSIONTYPE_FAT)
 			{
@@ -758,7 +762,7 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 	{
 		FileUtil::replaceEnvironmentVars((const char *)sessionClientLaunchCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE))
+		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, FALSE))
 		{
 			STARTUPINFO si;
 			PROCESS_INFORMATION pi;
@@ -777,12 +781,17 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 
 				*launchedPid = pi.dwProcessId;
 
-				logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] after %lu ms - Process ID:[%d]", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine, GetTickCount() - startTime, *launchedPid);
+				if (logData->logLevel >= LOG_INFO)
+				{
+					ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, TRUE); // Hide any <PWD> token values
+					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] after %lu ms - Process ID:[%d]", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine, GetTickCount() - startTime, *launchedPid);
+				}
 
 				CloseHandle(pi.hThread);
 			}
 			else
 			{
+				ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, TRUE); // Hide any <PWD> token values
 				logger->Log(handle, LOG_ERROR, GetLastError(), methodDesc, logData, "%s - CreateProcess(%s) failed.", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine);
 			}
 
@@ -791,8 +800,6 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 		}
 		else
 			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Invalid Scapa token values in %s:[%s]", SESSION_CLIENT_LAUNCH_CMD_DESC, sessionClientLaunchCommand);	
-
-			
 	}
 	else
 		logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "%s is empty", SESSION_CLIENT_LAUNCH_CMD_DESC);	
@@ -803,7 +810,6 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 
 	return launched;
 }
-
 
 BOOL Replayer::LaunchLauncherSession(char* callingMethod, SE_HANDLE *handle)
 {
@@ -921,7 +927,7 @@ int Replayer::ValidateSession(char *callingMethod, SE_HANDLE* handle)
 
 		sprintf(methodDesc, "%s::ValidateSession\0", callingMethod);
 
-		ResolveTokens(methodDesc, handle, sessionValidationWindowTitle, &sessionValidationWindowTitleDetok, FALSE, FALSE);
+		ResolveTokens(methodDesc, handle, sessionValidationWindowTitle, &sessionValidationWindowTitleDetok, FALSE, FALSE, FALSE);
 
 		if ((status = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_ERROR, METAFRAME_CLIENT_RQ_VALIDATE_SESSION, "ZZZI", denull(sessionValidationWindowTitleDetok), denull(sessionValidationWindowClass), denull(sessionValidationWindowProcess), sessionValidationTimeout))) == REPLAYER_SUCCESS)
 			if ((status = AwaitMessage(methodDesc, METAFRAME_AGENT_RS_VALIDATE_SESSION, handle)) == REPLAYER_SUCCESS)

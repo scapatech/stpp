@@ -45,7 +45,7 @@ BOOL Replayer::FindSessionClientWindow(char *callingMethod, SE_HANDLE *handle)
 		else
 			sprintf(timeoutValDesc, "INFINITE\0");
 
-		ResolveTokens(methodDesc, handle, sessionClientWindowTitle, &sessionClientWindowTitleDetok, FALSE, FALSE);
+		ResolveTokens(methodDesc, handle, sessionClientWindowTitle, &sessionClientWindowTitleDetok, FALSE, FALSE, FALSE);
 
 		logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Searching for %s handle using PID:[%d] - Timeout:[%s (%s)]", cliwindesc, sessionClientPID, timeoutValDesc, SESSION_CLIENT_STARTUP_TIMEOUT_DESC);
 
