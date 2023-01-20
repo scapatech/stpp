@@ -79,16 +79,33 @@ public class CitrixWebInterface
 		xt.url = xt.httpHost + xt.home + "/auth/login." + (xt.jsp?"jsp":"aspx");
 
 		ArrayList<BasicNameValuePair> loginFormValues = new ArrayList<BasicNameValuePair>();
-		if (authenticatedLogin)
-			loginFormValues.add(new BasicNameValuePair("LoginType", "Explicit"));
-		if (xt.username != null)
-			loginFormValues.add(new BasicNameValuePair("user", xt.username));
-		if (xt.password != null)
-			loginFormValues.add(new BasicNameValuePair("password", xt.password));
-		if (xt.domain != null)
-			loginFormValues.add(new BasicNameValuePair("domain", xt.domain));
+		ArrayList<BasicNameValuePair> loginFormValuesLogSafe = new ArrayList<BasicNameValuePair>();
 		
-		res = xt.runRequest(xt.sub, xt.url, authenticatedLogin?new UrlEncodedFormEntity(loginFormValues, HTTP.UTF_8):null, true);
+		if (authenticatedLogin)
+		{
+			loginFormValues.add(new BasicNameValuePair("LoginType", "Explicit"));
+			loginFormValuesLogSafe.add(new BasicNameValuePair("LoginType", "Explicit"));
+		}
+		if (xt.username != null)
+		{
+			loginFormValues.add(new BasicNameValuePair("user", xt.username));
+			loginFormValuesLogSafe.add(new BasicNameValuePair("user", xt.username));
+		}
+		if (xt.password != null)
+		{
+			loginFormValues.add(new BasicNameValuePair("password", xt.password));
+			loginFormValuesLogSafe.add(new BasicNameValuePair("password", xt.redact(xt.password)));
+		}
+		if (xt.domain != null)
+		{
+			loginFormValues.add(new BasicNameValuePair("domain", xt.domain));
+			loginFormValuesLogSafe.add(new BasicNameValuePair("domain", xt.domain));
+		}
+		
+		UrlEncodedFormEntity formEntity = authenticatedLogin ? new UrlEncodedFormEntity(loginFormValues, HTTP.UTF_8) : null;
+		UrlEncodedFormEntity formEntityLogSafe =  authenticatedLogin ? new UrlEncodedFormEntity(loginFormValuesLogSafe, HTTP.UTF_8) : null;
+
+		res = xt.runRequest(xt.sub, xt.url, formEntity, formEntityLogSafe, true);
 		xt.logger.log(xt.sub, "Succeeded.");
 		
 		

@@ -121,26 +121,46 @@ public class StoreFrontWebAuthentication
 		// POST https://HOST/Citrix/Authentication/ExplicitForms/AuthenticateAttempt
 		xt.sub = methodDesc + "-" + sectionCounter++ + "::LoginAttempt";
 		ArrayList<BasicNameValuePair> formValues = new ArrayList<BasicNameValuePair>();
+		ArrayList<BasicNameValuePair> formValuesLogSafe = new ArrayList<BasicNameValuePair>();
+		
 		formValues.add(new BasicNameValuePair("StateContext", ""));
+		formValuesLogSafe.add(new BasicNameValuePair("StateContext", ""));
+		
 		formValues.add(new BasicNameValuePair("loginBtn", "Log On"));
+		formValuesLogSafe.add(new BasicNameValuePair("loginBtn", "Log On"));
+		
 		formValues.add(new BasicNameValuePair("password", xt.password));
+		formValuesLogSafe.add(new BasicNameValuePair("password", xt.redact(xt.password)));
+
 		formValues.add(new BasicNameValuePair("saveCredentials", "false"));
+		formValuesLogSafe.add(new BasicNameValuePair("saveCredentials", "false"));
+		
 		if (explicitDomain)
 		{
 			formValues.add(new BasicNameValuePair("username", xt.username));
+			formValuesLogSafe.add(new BasicNameValuePair("username", xt.username));
+			
 			formValues.add(new BasicNameValuePair("domain", xt.domain==null||xt.domain.length()==0 ? "" : xt.domain));
+			formValuesLogSafe.add(new BasicNameValuePair("domain", xt.domain==null||xt.domain.length()==0 ? "" : xt.domain));
 		}
 		else
+		{
 			formValues.add(new BasicNameValuePair("username", ((xt.domain==null||xt.domain.length()==0) ? "" : (xt.domain + "\\")) + xt.username));
+			formValuesLogSafe.add(new BasicNameValuePair("username", ((xt.domain==null||xt.domain.length()==0) ? "" : (xt.domain + "\\")) + xt.username));
+		}
 		
 		Enumeration<String> customPairNames = xt.loginCustom.keys();
 		while (customPairNames.hasMoreElements())
 		{
 			String name = customPairNames.nextElement();
 			formValues.add(new BasicNameValuePair(name, xt.loginCustom.get(name)));
+			formValuesLogSafe.add(new BasicNameValuePair(name, xt.loginCustom.get(name)));
 		}
+		
+		UrlEncodedFormEntity formEntity = new UrlEncodedFormEntity(formValues, HTTP.UTF_8);
+		UrlEncodedFormEntity formEntityLogSafe = new UrlEncodedFormEntity(formValuesLogSafe, HTTP.UTF_8);
 
-		element = xt.runRequestGetElement(xt.sub, xt.url, new UrlEncodedFormEntity(formValues, HTTP.UTF_8), true);
+		element = xt.runRequestGetElement(xt.sub, xt.url, formEntity, formEntityLogSafe, true);
 		
 		if (element.getNodeName().equalsIgnoreCase("AuthenticationStatus"))
 			authenticated = xt.getTextNodeValue(xt.sub, element, "Result").equalsIgnoreCase("success");

@@ -50,7 +50,7 @@ public class StoreFrontServicesApi
 			// GET https://HOST/Citrix/STORE/discovery
 			xt.sub = methodDesc + "-" + sectionCounter++ + "::Discovery";
 			xt.url = xt.httpHost + xt.home + LANDING_URL;
-			element = xt.runRequestGetElement(xt.sub, xt.url, null, true, CONTENT_TYPE_DISCOVERY);
+			element = xt.runRequestGetElement(xt.sub, xt.url, null, null, true, CONTENT_TYPE_DISCOVERY);
 			xt.url = xt.getTextNodeValue(xt.sub, element, "End-point");
 			xt.logger.log(xt.sub, "Succeeded. EndPointsURL:[" + xt.url + "]");
 		}
@@ -64,7 +64,7 @@ public class StoreFrontServicesApi
 		
 		// GET https://HOST/Citrix/ACCOUNT/endpoints/v1
 		xt.sub = methodDesc + "-" + sectionCounter++ +"::EndPoints";
-		element = xt.runRequestGetElement(xt.sub, xt.url, null, true, CONTENT_TYPE_ENDPOINTS);
+		element = xt.runRequestGetElement(xt.sub, xt.url, null, null, true, CONTENT_TYPE_ENDPOINTS);
 		resourcesURL = xt.getTextNodeValue(xt.sub,xt.getElementByAttributeValue(xt.sub, element, "endpoint", "id", "ListResourcesWithAutoProvision"), "url");
 		xt.logger.log(xt.sub, "Succeeded. ResourcesURL:[" + resourcesURL + "]");
 		
