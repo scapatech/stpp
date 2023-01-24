@@ -232,12 +232,12 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 
 							case TOKEN_PASSWORD:
 							{
-								char* hiddenPassword = NULL;
 								int pwdLen = isValid(password) ? strlen(password) : 0;
 
 								if (pwdLen && hide)
 								{ 
-									hiddenPassword = (char*)malloc(pwdLen + 1);
+									char* hiddenPassword = (char*)malloc(pwdLen + 1);
+
 									memset(hiddenPassword, '*', pwdLen);
 									memset(hiddenPassword + pwdLen, 0, 1);
 

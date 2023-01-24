@@ -345,6 +345,8 @@ class Replayer
 		BOOL LaunchManualSession(char *methodDesc, SE_HANDLE *handle, int *launchedPid);
 		BOOL LaunchLauncherSession(char* methodDesc, SE_HANDLE *handle);
 
+		BOOL ShPwd(char* methodDesc, SE_HANDLE *handle, BOOL hide);
+
 		int StartScript(char *methodDesc, SE_HANDLE *handle);
 
 		void InitialiseStartupData(char *methodDesc, SE_HANDLE *handle);

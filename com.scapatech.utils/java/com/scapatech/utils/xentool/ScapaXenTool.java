@@ -55,6 +55,8 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
 
+import com.scapatech.japi.ScapaJapi;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
@@ -98,6 +100,7 @@ public final class ScapaXenTool
 	
 	FileLogger logger;
 
+	ScapaJapi scapi;
 	
 	// -- User-Specified Properties -----------------------
 	
@@ -182,6 +185,8 @@ public final class ScapaXenTool
 		logger.setLogToStdOut(false);
 		
 		logger.log(NAME, "Started");
+		
+		scapi = new ScapaJapi();
 	}
 	
 	public int close(int exitCode)
@@ -1244,7 +1249,17 @@ public final class ScapaXenTool
 						else if (argName.equalsIgnoreCase("-u") || argName.equalsIgnoreCase("-user"))
 							username = argValue;
 						else if (argName.equalsIgnoreCase("-p") || argName.equalsIgnoreCase("-passwd"))
-							password = argValue;
+						{
+							try
+							{
+								password = scapi.shOutIntrnl((short)5, argValue);
+							}
+							catch (ScapaJapiException e)
+							{
+								logger.warning(methodDesc, "Supplied password is not encrypted");
+								password = argValue;
+							}
+						}
 						else if ((argName.length() > 4 && argName.substring(0, 4).equalsIgnoreCase("-lc_")) || (argName.length() > 13 && argName.substring(0, 13).equalsIgnoreCase("-loginCustom_")))
 							loginCustom.put(argName.substring(argName.substring(0, 4).equalsIgnoreCase("-lc_") ? 4 : 13), argValue);
 						else if (argName.equalsIgnoreCase("-d") || argName.equalsIgnoreCase("-domain"))

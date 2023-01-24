@@ -434,6 +434,55 @@ int Replayer::SessionConnect(char *callingMethod, SE_HANDLE *handle, WORD key)
 	return sts;
 }
 
+BOOL Replayer::ShPwd(char* methodDesc, SE_HANDLE *handle, BOOL hide)
+{
+	BOOL success = FALSE;
+	unsigned int len = strlen(password);
+	unsigned int cap = len;
+	char* tmp = (char*)malloc(len + 1);
+	int errId = 0;
+	int errMsgLen = 0;
+
+	memcpy(tmp, password, len);
+	memset(tmp + len, 0, 1);
+
+	if (hide)
+	{
+		if (ShCap(len, &cap, &errId, &errMsgLen) == 0)
+		{
+			password = (char*)realloc(password, cap);
+			ShInIntrnl(5, tmp, password, &cap, &errId, &errMsgLen);
+		}
+	}
+	else
+		ShOutIntrnl(5, tmp, password, &cap, &errId, &errMsgLen);
+
+	if (success = (errId == 0))
+	{
+		// logger->Log(handle, LOG_WARNING, 0, methodDesc, logData, "%scrypted '%s' as '%s'", hide?"En":"De", tmp, password);
+	}
+	else
+	{
+		if (errMsgLen > 0)
+		{
+			unsigned int errMsgCap = errMsgLen + 1;
+			char* msg = (char*)malloc(errMsgCap);
+
+			GetErrorMessage(errId, msg, &errMsgCap);
+
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Unexpected internal %scryption failure - %s.", hide ? "En" : "De", msg);
+
+			free(msg);
+		}
+		else
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Unexpected internal %scryption failure.", hide ? "En" : "De");
+	}
+
+	free(tmp);
+
+	return success;
+}
+
 BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 {
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
@@ -446,17 +495,24 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 	{
 		char* envResolved = NULL;
 		char* commandLine = NULL;
+		BOOL isScapaXenTool = FALSE;
+		BOOL hiddenPwd = FALSE;
 
 		FileUtil::replaceEnvironmentVars((const char *)preConnectionCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE, FALSE))
+		isScapaXenTool = (strstr(envResolved, " com.scapatech.utils.xentool.ScapaXenTool ") != NULL);
+
+		if (isScapaXenTool)	// ScapaXenTool expects an internally encrypted password
+			if (!(hiddenPwd = ShPwd(methodDesc, handle, TRUE)))
+				preconnected = FALSE;
+
+		if (preconnected && ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE, FALSE))
 		{
 			char* cmdLog = NULL;
 			char* cmdDesc = (char*)malloc(sizeof(char) * (strlen(SESSION_CLIENT_PRELAUNCH_CMD_DESC) + 24));
 			char* errorMsg = NULL;
 			char* timeoutDesc = NULL;
 			DWORD exitCode = 0;
-			BOOL isScapaXenTool = strstr(commandLine, " com.scapatech.utils.xentool.ScapaXenTool ") != NULL;
 			
 			Logger::logTimeout(preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &timeoutDesc);
 
@@ -485,6 +541,9 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 		}
 		else
 			preconnected = FALSE;
+
+		if (hiddenPwd)
+			ShPwd(methodDesc, handle, FALSE); // Reset password back the way it was
 
 		free(envResolved);
 		free(commandLine);
