@@ -90,9 +90,8 @@ public class SptTestWidget extends Composite implements IEdit, IEditorFrame
         
         testComponentWidget = new TestComponentToggleWidget(sash.getSashForm(), this);
 
-		sash.sashesAdded();
-		
 		sash.setDisabledAutoResizeControl(controlComposite);
+		sash.sashesAdded();		
 	}
 	
 	public void setScapaPAPITask(SptTest task, String settingsId)

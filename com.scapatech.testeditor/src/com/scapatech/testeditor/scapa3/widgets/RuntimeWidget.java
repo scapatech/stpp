@@ -69,9 +69,8 @@ public class RuntimeWidget extends PersistedSashForm implements ControllerPollee
 		
 		selectionViewer = new SelectionViewer(getSashForm());
 		
-		sashesAdded();
-		
 		setDisabledAutoResizeControl(mainViewer.getControl());
+		sashesAdded();
 		
 		DragSource dragSource = new DragSource(mainViewer.getControl(), DND.DROP_COPY);
 		

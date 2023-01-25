@@ -199,8 +199,8 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		tables[ThinClientTask.SESSION_STARTUP_SECTION].setLayoutData(new GridData(GridData.FILL_BOTH));
 		if (task.getScriptCallName().equals(ThinClientTask.SCRIPT_CALL) || task.getInitializeCallName().equals(ThinClientTask.SESSIONSTART_CALL))
 			initialisationFileEditor = new DataBigTextPropertyEditor(this, sessionStartupSash.getSashForm(), true);
-		sessionStartupSash.sashesAdded();
 		sessionStartupSash.setDisabledAutoResizeControl(sessionStartupComposite);
+		sessionStartupSash.sashesAdded();
 		tabItem.setControl(sessionStartupSash);
 
 		tabItem = new CTabItem(sessionTabber.getTabFolder(), SWT.NONE);
@@ -210,8 +210,8 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			PersistedSashForm sessionRecoverySash = new PersistedSashForm(sessionTabber.getTabFolder(), SWT.VERTICAL, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Session\\Recovery"), new int[]{60,40});
 			tables[ThinClientTask.SESSION_RECOVERY_SECTION] = new PropertiesTable(this, sessionRecoverySash.getSashForm(), ThinClientTask.SESSION_RECOVERY_SECTION);
 			finalisationFileEditor = new DataBigTextPropertyEditor(this, sessionRecoverySash.getSashForm(), true);
-			sessionRecoverySash.sashesAdded();
 			sessionRecoverySash.setDisabledAutoResizeControl(tables[ThinClientTask.SESSION_RECOVERY_SECTION]);
+			sessionRecoverySash.sashesAdded();
 			tabItem.setControl(sessionRecoverySash);
 		}
 		else
@@ -238,8 +238,8 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			scriptListEditor = new ScriptListEditor(scriptExecutableSash.getSashForm());
 		
 		scriptSupportFilesEditor = new ListTextPropertyEditor(this, scriptExecutableSash.getSashForm(), ";", false, false);
-		scriptExecutableSash.sashesAdded();
 		scriptExecutableSash.setDisabledAutoResizeControl(scriptSupportFilesEditor);
+		scriptExecutableSash.sashesAdded();
 		tabItem.setControl(scriptExecutableSash);
 
 		tabItem = new CTabItem(scriptTabber.getTabFolder(), SWT.NONE);
@@ -264,14 +264,15 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		
 		setShowVariance(showVariance);
 		
-		clientSash.sashesAdded();
-		clientSash.setDisabledAutoResizeControl(tables[ThinClientTask.CLIENT_SECTION]);
-		
-		loginSash.sashesAdded();
 		loginSash.setDisabledAutoResizeControl(tables[ThinClientTask.LOGIN_SECTION]);
-
-		scriptRecoverySash.sashesAdded();
+		loginSash.sashesAdded();
+		
+		clientSash.setDisabledAutoResizeControl(tables[ThinClientTask.CLIENT_SECTION]);
+		clientSash.sashesAdded();
+		
 		scriptRecoverySash.setDisabledAutoResizeControl(tables[ThinClientTask.SCRIPT_RECOVERY_SECTION]);
+		scriptRecoverySash.sashesAdded();
+		
 		
 		refreshVDI();
 		

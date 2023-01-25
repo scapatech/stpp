@@ -59,8 +59,8 @@ public class ResultsDbSnapshotWidget extends Composite
 		
 		testComponentWidget = new TestComponentToggleWidget(sash.getSashForm(), editor);
 		
-		sash.sashesAdded();
 		sash.setDisabledAutoResizeControl(behaviourTree);
+		sash.sashesAdded();
 	}
 	
 	public void setResultsDbSnapshot(CtmResultsDbSnapshot result)
