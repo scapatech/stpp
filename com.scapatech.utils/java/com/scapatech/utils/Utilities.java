@@ -856,6 +856,16 @@ import sun.management.VMManagement;
 		return scriptNames.toArray(new String[scriptNames.size()]);
 	}
 
+    public static String redact(String str)
+    {
+    	int len = str.length();
+    	char redacted[] = new char[len];
+		
+		for (int i=0; i<len; i++)
+			redacted[i] ='*';
+		
+		return new String(redacted);
+    }
     
     public static String escapeQuotes(String str)
     {

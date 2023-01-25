@@ -4,7 +4,6 @@ import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.swt.graphics.Image;
 
-import com.scapatech.controller.testeditmodel.testcase.TEMTestCaseElement;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElement;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentsContainerTest;

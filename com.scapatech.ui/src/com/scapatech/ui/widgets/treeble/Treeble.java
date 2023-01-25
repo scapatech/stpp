@@ -669,7 +669,6 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			case LABEL:
 			case TEXT:
 			case FILE:
-			case ENC:
 			{
 				String str = getStringValue(element, columnIndex);
 				if (str != null)
@@ -726,16 +725,11 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 				break;
 			}
 			case SECURE_TEXT:
+			case ENC:
 			{
 				String str = getStringValue(element, columnIndex);
 				if (str != null)
-				{
-					char [] chars = new char[str.length()];
-					for (int i=0; i<chars.length; i++)
-						chars[i] = '*';
-					
-					return new String(chars);
-				}
+					return Utilities.redact(str);
 					
 				break;
 			}

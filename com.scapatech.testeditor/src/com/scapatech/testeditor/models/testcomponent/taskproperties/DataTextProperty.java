@@ -11,6 +11,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.fragments.FragmentedCellEditor;
 import com.scapatech.ui.widgets.treeble.Treeble;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.iui.properties.UITextProperty;
 
 public class DataTextProperty extends UITextProperty implements ITaskProperty
@@ -66,14 +67,8 @@ public class DataTextProperty extends UITextProperty implements ITaskProperty
 			{
 				TEMParameter p = getTaskProperty().getData().getParameter();
 				
-				if (p == null || !p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
-				{
-					char [] secured = new char[s.length()];
-					for (int i=0; i<secured.length; i++)
-						secured[i] = '*';
-					
-					s = String.valueOf(secured);
-				}
+				if (p != null && p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+					s = Utilities.redact(s);
 			}
 		}
 		catch (TEMInvalidTestException e)

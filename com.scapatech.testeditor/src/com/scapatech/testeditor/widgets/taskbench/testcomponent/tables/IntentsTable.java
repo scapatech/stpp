@@ -30,6 +30,7 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareD
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.utils.Utilities;
 
 public class IntentsTable extends TableAdapter implements DeclareDisplayer
 {
@@ -240,7 +241,8 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 						}
 						else
 						{
-							return value; 
+							int type = getColumnType(element, columnIndex);
+							return type == CNTRLRPWD || type == ENC ? Utilities.redact(value) : value;
 						}
 					}
 					else return TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");

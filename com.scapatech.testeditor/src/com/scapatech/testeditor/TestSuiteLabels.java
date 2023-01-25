@@ -30,7 +30,9 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIn;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMOut;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
+import com.scapatech.utils.Utilities;
 
 public class TestSuiteLabels
 {
@@ -45,16 +47,23 @@ public class TestSuiteLabels
 				if (((TEMVariant)element).getValue().equals(""))
 					return "" + ((TEMVariant)element).getIndex() + " - " + TestEditorPlugin.getString("GENERIC_RETURN_EMPTY_STRING");
 				else
-					try
+				{
+					String value = ((TEMVariant)element).getValue();
+					int len = value.length();
+					
+					if (len > 0)
 					{
-							return "" + ((TEMVariant)element).getIndex() + " - " + ((TEMVariant)element).getValue().substring(0, 64) + "...";
+						TEMElement parent = ((TEMVariant)element).getParent();
+						
+						if (parent instanceof TEMParameter && ((TEMParameter)parent).getType().equals("SCAPA_ENCRYPTED"))
+							value = Utilities.redact(value);
+						
+						if (len > 64)
+							return "" + ((TEMVariant)element).getIndex() + " - " + value.substring(0, 64) + "...";
+							
 					}
-					catch (Exception e)
-					{
-						return "" + ((TEMVariant)element).getIndex() + " - " + ((TEMVariant)element).getValue();
-					}
-
-				//return "" + ((TEMVariant)element).getIndex() + " - " + (((TEMVariant)element).getValue().equals("") ? TestEditorPlugin.getString("GENERIC_RETURN_EMPTY_STRING") : ((TEMVariant)element).getValue());
+					return "" + ((TEMVariant)element).getIndex() + " - " + value;
+				}
 			}
 		}
 		else if (element instanceof TEMApiCall)
@@ -163,15 +172,23 @@ public class TestSuiteLabels
 				if (((TEMSampled)element).getValue().equals(""))
 					return TestEditorPlugin.getString("GENERIC_RETURN_EMPTY_STRING");
 				else
-					try
+				{
+					String value = ((TEMSampled)element).getValue();
+					int len = value.length();
+					
+					if (len > 0)
 					{
-							return ((TEMSampled)element).getValue().substring(0, 64) + "...";
+						TEMElement parent = ((TEMSampled)element).getParent();
+						
+						if (parent instanceof TEMParameter && ((TEMParameter)parent).getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+							value = Utilities.redact(value);
+						
+						if (len > 64)
+							return value.substring(0, 64) + "...";
 					}
-					catch (Exception e)
-					{
-						return ((TEMSampled)element).getValue();
-					}
-					//return (((TEMSampled)element).getValue().equals("") ? TestEditorPlugin.getString("GENERIC_RETURN_EMPTY_STRING") : ((TEMSampled)element).getValue());
+					
+					return value;
+				}
 			}
 		}
 		else if (element instanceof TEMExecute)

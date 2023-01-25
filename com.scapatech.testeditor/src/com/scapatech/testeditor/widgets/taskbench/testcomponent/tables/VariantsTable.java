@@ -20,6 +20,7 @@ import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
 import com.scapatech.ui.widgets.table.ShowPTAction;
 import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.utils.Utilities;
 
 public class VariantsTable extends TableAdapter
 {
@@ -161,6 +162,12 @@ public class VariantsTable extends TableAdapter
 						if (i < (((TEMParameter)parameters.get(columnIndex - 1)).getVariants()).size())
 							if ((value = ((TEMParameterChild)((TEMParameter)parameters.get(columnIndex - 1)).getVariants().get(i)).getValue()).length() == 0)
 								value = TestEditorPlugin.getString("VARIANTS_TABLE_EMPTY_STRING");
+							else
+							{
+								int type = getColumnType(element, columnIndex);
+								if (type == CNTRLRPWD || type == ENC)
+									value = Utilities.redact(value);
+							}
 					}
 					catch (IndexOutOfBoundsException e)
 					{
