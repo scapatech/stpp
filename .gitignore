@@ -100,7 +100,7 @@ com.scapatech.console/help/
 
 #3rdParty Jars
 com.scapatech.sdom/runtime/comsunxml.jar
-com.scapatech.utils/runtime/sqlite-jdbc-3.23.1.jar
+com.scapatech.utils/runtime/sqlite-jdbc-3.39.4.0.jar
 com.scapatech.hyades.core/runtime/commons-codec-1.15.jar
 com.scapatech.hyades.core/runtime/commons-logging-1.2.jar
 com.scapatech.hyades.core/runtime/httpclient-4.5.13.jar
@@ -109,7 +109,11 @@ com.scapatech.hyades.core/runtime/httpcore-4.4.15.jar
 com.scapatech.hyades.core/runtime/httpmime-4.5.13.jar
 com.scapatech.hyades.core/runtime/jna-5.12.1.jar
 com.scapatech.hyades.core/runtime/jna-platform-5.12.1.jar
-
+com.scapatech.hyades.core/runtime/bcpkix-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-ext-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bctls-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcutil-jdk18on-172.jar
 
 
 #3rdParty Native
