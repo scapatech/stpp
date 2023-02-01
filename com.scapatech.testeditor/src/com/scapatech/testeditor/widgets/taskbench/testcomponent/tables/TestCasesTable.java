@@ -15,9 +15,9 @@ import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
-public class TestCasesTable extends TableAdapter
+public class TestCasesTable extends LegacyTableAdapter
 {
 	public static final int NAME_COLUMN = 0;
 	public static final int FILE_COLUMN = 1;

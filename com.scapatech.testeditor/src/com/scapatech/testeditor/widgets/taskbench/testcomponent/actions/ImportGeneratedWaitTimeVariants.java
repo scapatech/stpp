@@ -40,7 +40,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.testeditor.widgets.taskbench.generic.actions.TestSuiteElementAction;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 /**
  * <code>ImportGeneratedWaitTimeVariants</code>
@@ -424,7 +424,7 @@ public class ImportGeneratedWaitTimeVariants extends TestSuiteElementAction {
 	}
     
     
-    class WaitGeneratorSettingsTable extends TableAdapter {
+    class WaitGeneratorSettingsTable extends LegacyTableAdapter {
         public final String[] fModeDescriptions;
         
         private static final int COLUMN_COUNT = 6;
@@ -451,12 +451,12 @@ public class ImportGeneratedWaitTimeVariants extends TestSuiteElementAction {
     		colNames[5] = TestEditorPlugin.getString("MODE_WAIT_TIME_GENERATE_TABLE_COLUMN");
     		
     		int[] colTypes = new int[ COLUMN_COUNT ];
-    		colTypes[0] = TableAdapter.LABEL;
-    		colTypes[1] = TableAdapter.LABEL;
-    		colTypes[2] = TableAdapter.INTEGER;
-    		colTypes[3] = TableAdapter.INTEGER;
-    		colTypes[4] = TableAdapter.INTEGER;
-    		colTypes[5] = TableAdapter.CHOICE;
+    		colTypes[0] = LegacyTableAdapter.LABEL;
+    		colTypes[1] = LegacyTableAdapter.LABEL;
+    		colTypes[2] = LegacyTableAdapter.INTEGER;
+    		colTypes[3] = LegacyTableAdapter.INTEGER;
+    		colTypes[4] = LegacyTableAdapter.INTEGER;
+    		colTypes[5] = LegacyTableAdapter.CHOICE;
     		
     		setColumnNames(colNames);			
     		setColumnTypes(colTypes);

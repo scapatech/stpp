@@ -56,7 +56,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 import com.scapatech.utils.ScapaProcess;
 import com.scapatech.utils.ScapaProcessException;
 import com.scapatech.utils.Utilities;
@@ -3290,7 +3290,7 @@ public class ThinClientTaskProcessorDialog extends Dialog implements RequiredFil
 		}
 	}
 
-	class SourceFilesTable extends TableAdapter
+	class SourceFilesTable extends LegacyTableAdapter
 	{
 		public static final int PRIMARY_COLUMN = 0;
 		public static final int LOCAL_COLUMN = 1;
@@ -3452,7 +3452,7 @@ public class ThinClientTaskProcessorDialog extends Dialog implements RequiredFil
 
 	}
 	
-	class LoginsTable extends TableAdapter
+	class LoginsTable extends LegacyTableAdapter
 	{
 		public static final int INDEX_COLUMN = 0;
 		public static final int USERNAME_COLUMN = 1;

@@ -21,6 +21,7 @@ import com.scapatech.testeditor.models.testcomponent.taskproperties.DataTextProp
 import com.scapatech.testeditor.models.testcomponent.taskproperties.ITaskProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.TaskProperty;
 import com.scapatech.ui.ScapaUIImageManager;
+import com.scapatech.ui.iui.properties.IFileProperty;
 import com.scapatech.ui.widgets.iui.UIElementTable2;
 import com.scapatech.ui.widgets.treeble.ShowPTAction;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
@@ -38,7 +39,7 @@ public class VariantsTable extends TableAdapter
 	
 	ArrayList<IUIProperty> parameterisedProperties = new ArrayList<IUIProperty>();
 	
-	boolean encryptedParamExists = false;
+	boolean showPTAction = false;
 	
 	public VariantsTable(Composite parent, ThinClientTask tct, String uniqueSettingsId)
 	{
@@ -56,7 +57,7 @@ public class VariantsTable extends TableAdapter
 	
 	public void setSource(Object src)
 	{
-		encryptedParamExists = false;
+		showPTAction = false;
 		source = src;
 		
 		if (source instanceof TEMGroup)
@@ -238,12 +239,23 @@ public class VariantsTable extends TableAdapter
 			
 			if (p instanceof DataTextProperty)
 			{
+				if (!(p instanceof IFileProperty) && ((DataTextProperty)p).isSecure())
+					showPTAction = true;
+
 				TEMParameter param = ((DataTextProperty)p).getTaskProperty().getParameter();
 				
-				if (param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				if (param != null)
 				{
-					encryptedParamExists = true;
-					return Treeble.ENC;
+					if (param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+					{
+						showPTAction = true;
+						return Treeble.ENC;
+					}
+					else if (param.getType().equals(ThinClientTask.THINCLIENT_PASSWORD))
+					{
+						showPTAction = true;
+						return Treeble.SECURE_TEXT;
+					}
 				}
 			}
 			
@@ -375,7 +387,7 @@ public class VariantsTable extends TableAdapter
 	
 	public void fillContributionManager(IContributionManager manager)
 	{
-		if (encryptedParamExists)
+		if (showPTAction)
 			manager.add(new ShowPTAction(this));
 	}
 	

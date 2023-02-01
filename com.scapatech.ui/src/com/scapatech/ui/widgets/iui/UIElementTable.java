@@ -6,13 +6,11 @@ import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.ui.ScapaUIImageManager;
 import com.scapatech.ui.ScapaUIPlugin;
-import com.scapatech.ui.iui.element.UIElementIPropertySource;
 import com.scapatech.ui.iui.element.UITreeElementIPropertySource;
 import com.scapatech.ui.iui.properties.IFileProperty;
 import com.scapatech.ui.widgets.treeble.InvalidTreeTableValueException;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
-import com.scapatech.utils.iui.element.IUIElement;
 import com.scapatech.utils.iui.properties.IUIProperty;
 import com.scapatech.utils.iui.properties.UICheckProperty;
 import com.scapatech.utils.iui.properties.UIDocumentProperty;

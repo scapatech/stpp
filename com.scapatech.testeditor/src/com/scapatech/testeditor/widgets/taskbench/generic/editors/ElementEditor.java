@@ -43,6 +43,8 @@ import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 
 public class ElementEditor extends Composite 
 {
+	protected static final int MAX_WRAP = 5120;
+	
 	protected TEMElement element;
 	
 	protected Label imageLabel;
@@ -481,8 +483,11 @@ public class ElementEditor extends Composite
 	
 	public void dispose()
 	{
-		if (boldFont != null)
+		if (boldFont != null && !boldFont.isDisposed())
+		{
 			boldFont.dispose();
+			boldFont = null;
+		}
 		
 		super.dispose();
 	}

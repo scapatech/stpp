@@ -31,7 +31,7 @@ import org.eclipse.ui.IWorkbenchPreferencePage;
 
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.properties.HTTPPropertyManager;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 
 //$$$$$$$$$$$$$$$$$$$$$$$$ Main PrefTest Class $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
@@ -119,7 +119,7 @@ public class PrefTest  extends PreferencePage  implements IWorkbenchPreferencePa
 	 * @author jim
 	 */
 	
-	public class BasicPropertiesTable extends TableAdapter
+	public class BasicPropertiesTable extends LegacyTableAdapter
 	{
 		
 		public BasicPropertiesTable(Composite parent)
@@ -228,7 +228,7 @@ public class PrefTest  extends PreferencePage  implements IWorkbenchPreferencePa
 		}
 	}
 // ----------------------------preference table class------------------------
-	public class AdvancedPropertiesTable extends TableAdapter
+	public class AdvancedPropertiesTable extends LegacyTableAdapter
 	{
 		public AdvancedPropertiesTable(Composite parent)
 		{

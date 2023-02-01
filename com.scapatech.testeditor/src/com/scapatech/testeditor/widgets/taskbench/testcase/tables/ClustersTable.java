@@ -14,9 +14,9 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
-public class ClustersTable extends TableAdapter
+public class ClustersTable extends LegacyTableAdapter
 {
 	public static final int NAME_COLUMN = 0;
 	

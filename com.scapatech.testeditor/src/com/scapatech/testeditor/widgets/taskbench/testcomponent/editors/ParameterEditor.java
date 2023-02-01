@@ -36,7 +36,7 @@ import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.tables.VariantsTable;
 import com.scapatech.ui.widgets.dialogs.YesNoCancel;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 import com.scapatech.utils.Utilities;
 
 public class ParameterEditor extends ElementEditor
@@ -355,7 +355,7 @@ public class ParameterEditor extends ElementEditor
 								
 								if (switchType && table != null)
 								{
-									table.setColumnTypes(new int[]{TableAdapter.LABEL, encrypt?TableAdapter.ENC:TableAdapter.TEXT});
+									table.setColumnTypes(new int[]{LegacyTableAdapter.LABEL, encrypt?LegacyTableAdapter.ENC:LegacyTableAdapter.TEXT});
 									table.getViewer().refresh();
 								}
 

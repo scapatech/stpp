@@ -64,10 +64,12 @@ public class DataTextProperty extends UITextProperty implements ITaskProperty
 			else if (s.length() == 0)
 				s = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
 			else if (isSecure())
+				s = Utilities.redact(s);
+			else
 			{
-				TEMParameter p = getTaskProperty().getData().getParameter();
+				TEMParameter p = getTaskProperty().getParameter();
 				
-				if (p != null && p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				if (p != null && (p.getType().equals(XMLHolder.SCAPA_ENC_TYPE) || p.getType().equals("ThinClient_PASSWORD")))
 					s = Utilities.redact(s);
 			}
 		}

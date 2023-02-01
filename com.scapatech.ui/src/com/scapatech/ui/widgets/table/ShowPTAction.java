@@ -4,9 +4,9 @@ import org.eclipse.jface.action.Action;
 
 public 	class ShowPTAction extends Action
 {
-	TableAdapter table;
+	LegacyTableAdapter table;
 	
-	public ShowPTAction(TableAdapter table)
+	public ShowPTAction(LegacyTableAdapter table)
 	{
 		super("Show plaintext when editing", Action.AS_CHECK_BOX);
 		
