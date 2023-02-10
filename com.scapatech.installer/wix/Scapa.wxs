@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
 
-	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.102' Manufacturer='!(loc.CompanyLong)'>
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.6' Manufacturer='!(loc.CompanyLong)'>
 
 		<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine' />
 	
@@ -13,19 +13,18 @@
 	
 		<WixVariable Id="SampleScriptsSource"     Value="../com.scapatech.generic.thinclient/samples/scripts" />
 		<WixVariable Id="SamplesSource"           Value="../com.scapatech.generic.thinclient/samples" />
-		<WixVariable Id="JRE17Source"             Value="../../3rdPartyX64/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038/jre" />
-		<!--
-		<WixVariable Id="JRE8Source"          Value="../../3rdParty/jre8" />
+		<!--<WixVariable Id="JRE17Source"             Value="../../3rdPartyX64/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038/jre" />-->
+
+		<WixVariable Id="JRE8Source"          	  Value="../../3rdParty/jre8" />
 		<WixVariable Id="JRE8SecExtSource"        Value="../../3rdParty/jre8_security_extensions" />
 		<WixVariable Id="JavaClasspathSource"     Value="../../3rdParty/jvm_classpath" />
 		<WixVariable Id="JavaEndorsedSource"      Value="../../3rdParty/jvm_endorsed" />
-		-->
 		<WixVariable Id="BouncyCastleSource"      Value="../../3rdParty5/bouncycastle" />
-		<WixVariable Id="EclipseSource"           Value="../../3rdPartyX64/eclipse" />
-		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdPartyX64/eclipse/features" />
-		<WixVariable Id="EclipseP2Source"         Value="../../3rdPartyX64/eclipse/p2" />
-		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdPartyX64/eclipse/console_plugins" />
-		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdPartyX64/eclipse/readme" />
+		<WixVariable Id="EclipseSource"           Value="../../3rdParty5/eclipse" />
+		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty5/eclipse/features" />
+		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty5/eclipse/p2" />
+		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty5/eclipse/console_plugins" />
+		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty5/eclipse/readme" />
 		<WixVariable Id="NSSSource"               Value="../../3rdPartyX64/nss-3.84/dist/WIN954.0_OPT.OBJ" />
 		<WixVariable Id="D3Source"                Value="../../3rdParty/d3" />
 		<WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />

@@ -418,7 +418,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 			
 			if (view == null)
 			{
-				page.resetPerspective();
+				//page.resetPerspective();
 				
 				view = page.findView(viewId);
 			}

@@ -22,14 +22,26 @@ public class ScapaJapi
 		
 		try
 		{
-			String scapaInst = new BufferedReader(new InputStreamReader((Runtime.getRuntime().exec("cmd.exe /c echo %SCAPA_INST%")).getInputStream())).readLine();
-		
-			if (scapaInst != null && scapaInst.trim().length() > 0 && !scapaInst.equals("%SCAPA_INST%"))
+			String arch = System.getProperty("sun.arch.data.model");
+
+			String scapaRoot = new BufferedReader(new InputStreamReader((Runtime.getRuntime().exec("cmd.exe /c echo %SCAPA_ROOT%")).getInputStream())).readLine();
+			
+			if (scapaRoot != null && scapaRoot.trim().length() > 0 && !scapaRoot.equals("%SCAPA_ROOT%"))
 			{
-				String arch = System.getProperty("sun.arch.data.model");
-				String path = scapaInst + "scapaapi\\" + (arch.indexOf("64") >= 0 ? "x64\\" : "") + "scapaapi.dll"; 
+				String path = scapaRoot + "runtime\\" + (arch.indexOf("64") >= 0 ? "x64\\" : "") + "scapaapi.dll"; 
 				System.load(path);
 				loaded = true;
+			}
+			else
+			{
+				String scapaInst = new BufferedReader(new InputStreamReader((Runtime.getRuntime().exec("cmd.exe /c echo %SCAPA_INST%")).getInputStream())).readLine();
+			
+				if (scapaInst != null && scapaInst.trim().length() > 0 && !scapaInst.equals("%SCAPA_INST%"))
+				{
+					String path = scapaInst + "scapaapi\\" + (arch.indexOf("64") >= 0 ? "x64\\" : "") + "scapaapi.dll"; 
+					System.load(path);
+					loaded = true;
+				}
 			}
 		}
 		catch (Exception e){}

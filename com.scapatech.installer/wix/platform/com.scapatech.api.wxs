@@ -25,16 +25,15 @@
         <File Id='File__SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/scapaapi.dll' KeyPath='yes' />
 		<!--<Environment Id='Env__PATH_SCAPAAPI' Action='set' Name='PATH' Part='last' Permanent='no' System='yes' Value='[SCAPAAPI]' />-->
       </Component>
-      <Component Id='Comp__X64_SCAPAAPI_DLL' Directory='SCAPAAPI_X64' Guid='A5514C9B-A778-4035-A26B-A49EEFEE0A4D'>
-        <File Id='File__X64_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/x64/scapaapi.dll' KeyPath='yes' />
-		<!--<Environment Id='Env__X64_PATH_SCAPAAPI' Action='set' Name='PATH' Part='last' Permanent='no' System='yes' Value='[SCAPAAPI_X64]' />-->
-      </Component>
       <Component Id='Comp__SCAPAAPI_LIB' Directory='SCAPAAPI_SDK_LIB' Guid='2CCB0D24-1631-4E5A-BAF5-B80DA6A836E4'>
         <File Id='File__SCAPAAPI_LIB' Source='../!(wix.ScapaApi)/runtime/scapaapi.lib' KeyPath='yes' />
       </Component>
+      <!--<Component Id='Comp__X64_SCAPAAPI_DLL' Directory='SCAPAAPI_X64' Guid='A5514C9B-A778-4035-A26B-A49EEFEE0A4D'>
+        <File Id='File__X64_SCAPAAPI_DLL' Source='../!(wix.ScapaApi)/runtime/x64/scapaapi.dll' KeyPath='yes' />
+      </Component>
       <Component Id='Comp__X64_SCAPAAPI_LIB' Directory='SCAPAAPI_SDK_LIB_X64' Guid='20597814-293D-4236-AC8A-2F2473BE7FF9'>
         <File Id='File__X64_SCAPAAPI_LIB' Source='../!(wix.ScapaApi)/runtime/x64/scapaapi.lib' KeyPath='yes' />
-      </Component>
+      </Component>-->
       <Component Id='Comp__SCAPAAPI_H' Directory='SCAPAAPI_SDK_INCLUDE' Guid='A84170F6-C3B1-47AA-A9EE-1AC809BDDCD6'>
         <File Id='File__SCAPAAPI_H' Source='../!(wix.ScapaApi)/c/scapaapi/scapaapi.h' KeyPath='yes' />
       </Component>

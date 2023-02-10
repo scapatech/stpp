@@ -53,9 +53,9 @@
             <Component Id="Comp__SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E82EDD39-19C8-4BDC-949A-D67B490CB92F">
                 <File Id="File__SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/scapaboost.dll" />
             </Component>
-            <Component Id="Comp__X64_SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME_X64" Guid="C2E2B918-C107-49F3-B2B5-2936B8F4359A">
+            <!--<Component Id="Comp__X64_SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME_X64" Guid="C2E2B918-C107-49F3-B2B5-2936B8F4359A">
                 <File Id="File__X64_SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/x64/scapaboost.dll" />
-            </Component>
+            </Component>-->
 			<Component Id="Cmp__BCPKIX_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="952E06F5-D465-4B7E-80E0-427F163BB6B5">
 				<File Id="File__BCPKIX_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcpkix-jdk18on-172.jar" />
 			</Component>
