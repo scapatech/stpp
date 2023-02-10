@@ -177,11 +177,10 @@ public class VariantsUI extends Composite
         removeVariantItem.addSelectionListener(selectionListener);
         removeVariantItem.setToolTipText(REMOVE_VARIANTS_TOOLTIP);
         
-        sash.sashesAdded();
-        
         selectProperty();
         
         sash.setDisabledAutoResizeControl(leftGroup);
+        sash.sashesAdded();
 	}
 	
 	class VariantsUISelectionListener extends SelectionAdapter

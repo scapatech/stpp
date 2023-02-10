@@ -42,7 +42,7 @@ import org.eclipse.swt.widgets.Text;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 import com.scapatech.utils.ScapaProcess;
 import com.scapatech.utils.ScapaProcessException;
 import com.scapatech.utils.Utilities;
@@ -753,7 +753,7 @@ public class ThinClientFileTransferWidget extends Composite
 
 	}
 	
-	class FilesTable extends TableAdapter
+	class FilesTable extends LegacyTableAdapter
 	{
 		public static final int LOCK_COLUMN = 0;
 		public static final int REMOTE_COLUMN = 1;
@@ -919,7 +919,7 @@ public class ThinClientFileTransferWidget extends Composite
 		}
 	}
 
-	class MachinesTable extends TableAdapter
+	class MachinesTable extends LegacyTableAdapter
 	{
 		public static final int NAME_COLUMN = 0;
 		public static final int SDM_COLUMN = 1;

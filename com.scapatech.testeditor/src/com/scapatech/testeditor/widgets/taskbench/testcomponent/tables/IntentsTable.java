@@ -29,9 +29,10 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.ShowPTAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
+import com.scapatech.utils.Utilities;
 
-public class IntentsTable extends TableAdapter implements DeclareDisplayer
+public class IntentsTable extends LegacyTableAdapter implements DeclareDisplayer
 {
 	public static final int DESCRIPTION_COLUMN = 0;
 	public static final int VALUE_COLUMN = 1;
@@ -145,7 +146,7 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 		manager.add(new ExportToCSVAction(this));
 		
 		for (int i=0; i<intents.size() && !foundEnc; i++)
-			if (foundEnc = (getColumnType(intents.get(i), VALUE_COLUMN) == ENC || getColumnType(intents.get(i), VALUE_COLUMN) == CNTRLRPWD))
+			if (foundEnc = (getColumnType(intents.get(i), VALUE_COLUMN) == ENC))
 				manager.add(new ShowPTAction(this));
 	}
 
@@ -235,15 +236,12 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					if (value != null)
 					{
 						if (value.length() == 0)
-						{
 							return TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
-						}
 						else
-						{
-							return value; 
-						}
+							return getColumnType(element, columnIndex) == ENC ? Utilities.redact(value) : value;
 					}
-					else return TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");
+					else
+						return TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");
 			}
 		}
 		TestEditorPlugin.DBG.warning("Unable to get Intents Table column text");
@@ -301,24 +299,23 @@ public class IntentsTable extends TableAdapter implements DeclareDisplayer
 					return CHOICE;
 
 				case VALUE_COLUMN:
-					if (intent instanceof TEMIn)
+				{
+					int type = TEXT;
+
+					if (intent instanceof TEMIn || intent instanceof TEMStringFragment)
 					{
 						TEMParameter p;
 						
-						if (((TEMIn)intent).getData().getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
-							return ENC;
-						else if (((TEMIn)intent).getData().getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE))
-							return CNTRLRPWD;
+						if (intent.getData().getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
+							type = ENC;
 						
 						if ((p = intent.getParameter()) != null)
-						{
 							if (p.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE))
-								return ENC;
-							else if (p.getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE))
-								return CNTRLRPWD;
-						}
+								type = ENC;
 					}
-					return TEXT;
+
+					return type;
+				}
 
 				default:
 					return LABEL;

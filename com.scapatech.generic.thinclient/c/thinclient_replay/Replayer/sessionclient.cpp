@@ -434,6 +434,55 @@ int Replayer::SessionConnect(char *callingMethod, SE_HANDLE *handle, WORD key)
 	return sts;
 }
 
+BOOL Replayer::ShPwd(char* methodDesc, SE_HANDLE *handle, BOOL hide)
+{
+	BOOL success = FALSE;
+	unsigned int len = strlen(password);
+	unsigned int cap = len;
+	char* tmp = (char*)malloc(len + 1);
+	int errId = 0;
+	int errMsgLen = 0;
+
+	memcpy(tmp, password, len);
+	memset(tmp + len, 0, 1);
+
+	if (hide)
+	{
+		if (ShCap(len, &cap, &errId, &errMsgLen) == 0)
+		{
+			password = (char*)realloc(password, cap);
+			ShInIntrnl(5, tmp, password, &cap, &errId, &errMsgLen);
+		}
+	}
+	else
+		ShOutIntrnl(5, tmp, password, &cap, &errId, &errMsgLen);
+
+	if (success = (errId == 0))
+	{
+		// logger->Log(handle, LOG_WARNING, 0, methodDesc, logData, "%scrypted '%s' as '%s'", hide?"En":"De", tmp, password);
+	}
+	else
+	{
+		if (errMsgLen > 0)
+		{
+			unsigned int errMsgCap = errMsgLen + 1;
+			char* msg = (char*)malloc(errMsgCap);
+
+			GetErrorMessage(errId, msg, &errMsgCap);
+
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Unexpected internal %scryption failure - %s.", hide ? "En" : "De", msg);
+
+			free(msg);
+		}
+		else
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Unexpected internal %scryption failure.", hide ? "En" : "De");
+	}
+
+	free(tmp);
+
+	return success;
+}
+
 BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 {
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
@@ -446,24 +495,34 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 	{
 		char* envResolved = NULL;
 		char* commandLine = NULL;
+		BOOL isScapaXenTool = FALSE;
+		BOOL hiddenPwd = FALSE;
 
 		FileUtil::replaceEnvironmentVars((const char *)preConnectionCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE))
+		isScapaXenTool = (strstr(envResolved, " com.scapatech.utils.xentool.ScapaXenTool ") != NULL);
+
+		if (isScapaXenTool)	// ScapaXenTool expects an internally encrypted password
+			if (!(hiddenPwd = ShPwd(methodDesc, handle, TRUE)))
+				preconnected = FALSE;
+
+		if (preconnected && ResolveTokens(methodDesc, handle, envResolved, &commandLine, TRUE, FALSE, FALSE))
 		{
+			char* cmdLog = NULL;
 			char* cmdDesc = (char*)malloc(sizeof(char) * (strlen(SESSION_CLIENT_PRELAUNCH_CMD_DESC) + 24));
 			char* errorMsg = NULL;
 			char* timeoutDesc = NULL;
 			DWORD exitCode = 0;
-			BOOL isScapaXenTool = strstr(commandLine, " com.scapatech.utils.xentool.ScapaXenTool ") != NULL;
 			
 			Logger::logTimeout(preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &timeoutDesc);
 
 			sprintf(cmdDesc, "%s%s\0", SESSION_CLIENT_PRELAUNCH_CMD_DESC, isScapaXenTool?" (ScapaXenTool)":"");
 
-			logger->Log(handle, preConnectionTimeout>0?LOG_INFO:LOG_WARNING, 0, methodDesc, logData, "Run %s:[%s] - %s", cmdDesc, preConnectionCommand, timeoutDesc);
+			ResolveTokens(methodDesc, handle, envResolved, &cmdLog, TRUE, FALSE, TRUE);	// Create version of cmd with any <PWD> value hidden (for logging). 
 
-			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, commandLine, cmdDesc, TRUE, preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
+			logger->Log(handle, preConnectionTimeout>0?LOG_INFO:LOG_WARNING, 0, methodDesc, logData, "Run %s:[%s] - %s", cmdDesc, cmdLog, timeoutDesc);
+
+			CmdUtil::RunWaitKillCommand(handle, logger, logData, methodDesc, commandLine, cmdLog, cmdDesc, TRUE, preConnectionTimeout, SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
 
 			if (errorMsg)
 				preconnected = FALSE;
@@ -475,12 +534,16 @@ BOOL Replayer::SessionClientPreLaunch(char* callingMethod, SE_HANDLE *handle)
 						preconnected = FALSE;
 					}
 
+			free(cmdLog);
 			free(errorMsg);
 			free(cmdDesc);
 			free(timeoutDesc);
 		}
 		else
 			preconnected = FALSE;
+
+		if (hiddenPwd)
+			ShPwd(methodDesc, handle, FALSE); // Reset password back the way it was
 
 		free(envResolved);
 		free(commandLine);
@@ -572,7 +635,7 @@ BOOL Replayer::AnalyzeSessionClientLaunchCommand(char* callingMethod, SE_HANDLE 
 
 		FileUtil::replaceEnvironmentVars((const char *)sessionClientLaunchCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, TRUE))
+		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, TRUE, TRUE))
 		{
 			if (sessionType == SESSIONTYPE_STM || sessionType == SESSIONTYPE_FAT)
 			{
@@ -758,7 +821,7 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 	{
 		FileUtil::replaceEnvironmentVars((const char *)sessionClientLaunchCommand, &envResolved);
 
-		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE))
+		if (ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, FALSE))
 		{
 			STARTUPINFO si;
 			PROCESS_INFORMATION pi;
@@ -777,12 +840,17 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 
 				*launchedPid = pi.dwProcessId;
 
-				logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] after %lu ms - Process ID:[%d]", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine, GetTickCount() - startTime, *launchedPid);
+				if (logData->logLevel >= LOG_INFO)
+				{
+					ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, TRUE); // Hide any <PWD> token values
+					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] after %lu ms - Process ID:[%d]", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine, GetTickCount() - startTime, *launchedPid);
+				}
 
 				CloseHandle(pi.hThread);
 			}
 			else
 			{
+				ResolveTokens(methodDesc, handle, envResolved, &commandLine, FALSE, FALSE, TRUE); // Hide any <PWD> token values
 				logger->Log(handle, LOG_ERROR, GetLastError(), methodDesc, logData, "%s - CreateProcess(%s) failed.", SESSION_CLIENT_LAUNCH_CMD_DESC, commandLine);
 			}
 
@@ -791,8 +859,6 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 		}
 		else
 			logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "Invalid Scapa token values in %s:[%s]", SESSION_CLIENT_LAUNCH_CMD_DESC, sessionClientLaunchCommand);	
-
-			
 	}
 	else
 		logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, "%s is empty", SESSION_CLIENT_LAUNCH_CMD_DESC);	
@@ -803,7 +869,6 @@ BOOL Replayer::LaunchManualSession(char *callingMethod, SE_HANDLE *handle, int *
 
 	return launched;
 }
-
 
 BOOL Replayer::LaunchLauncherSession(char* callingMethod, SE_HANDLE *handle)
 {
@@ -921,7 +986,7 @@ int Replayer::ValidateSession(char *callingMethod, SE_HANDLE* handle)
 
 		sprintf(methodDesc, "%s::ValidateSession\0", callingMethod);
 
-		ResolveTokens(methodDesc, handle, sessionValidationWindowTitle, &sessionValidationWindowTitleDetok, FALSE, FALSE);
+		ResolveTokens(methodDesc, handle, sessionValidationWindowTitle, &sessionValidationWindowTitleDetok, FALSE, FALSE, FALSE);
 
 		if ((status = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(writeChannel, handle, logger, logData, methodDesc, channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_ERROR, METAFRAME_CLIENT_RQ_VALIDATE_SESSION, "ZZZI", denull(sessionValidationWindowTitleDetok), denull(sessionValidationWindowClass), denull(sessionValidationWindowProcess), sessionValidationTimeout))) == REPLAYER_SUCCESS)
 			if ((status = AwaitMessage(methodDesc, METAFRAME_AGENT_RS_VALIDATE_SESSION, handle)) == REPLAYER_SUCCESS)

@@ -48,7 +48,7 @@ int MetaFrameAgent::SessionInitialisationCmdRunner()
 	char* errorMsg = NULL;
 	DWORD exitCode = 0;
 
-	CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, initializeCommand, "Session Initialisation Command", TRUE, initScriptTimeout, SESSION_INITIALISATION_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
+	CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, initializeCommand, initializeCommand, "Session Initialisation Command", TRUE, initScriptTimeout, SESSION_INITIALISATION_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
 
 	if (doSessionInitialisationCmdRunner)
 	{

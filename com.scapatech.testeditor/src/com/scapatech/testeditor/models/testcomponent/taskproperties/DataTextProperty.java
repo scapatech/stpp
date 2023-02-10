@@ -11,6 +11,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.fragments.FragmentedCellEditor;
 import com.scapatech.ui.widgets.treeble.Treeble;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.iui.properties.UITextProperty;
 
 public class DataTextProperty extends UITextProperty implements ITaskProperty
@@ -63,17 +64,13 @@ public class DataTextProperty extends UITextProperty implements ITaskProperty
 			else if (s.length() == 0)
 				s = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
 			else if (isSecure())
+				s = Utilities.redact(s);
+			else
 			{
-				TEMParameter p = getTaskProperty().getData().getParameter();
+				TEMParameter p = getTaskProperty().getParameter();
 				
-				if (p == null || !p.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
-				{
-					char [] secured = new char[s.length()];
-					for (int i=0; i<secured.length; i++)
-						secured[i] = '*';
-					
-					s = String.valueOf(secured);
-				}
+				if (p != null && (p.getType().equals(XMLHolder.SCAPA_ENC_TYPE) || p.getType().equals("ThinClient_PASSWORD")))
+					s = Utilities.redact(s);
 			}
 		}
 		catch (TEMInvalidTestException e)

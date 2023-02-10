@@ -23,9 +23,9 @@ public class ExportToCSVAction extends Action
 {
 	static char separator = ',';
 	
-	TableAdapter tableAdapter;
+	LegacyTableAdapter tableAdapter;
 		
-	public ExportToCSVAction(TableAdapter adapter)
+	public ExportToCSVAction(LegacyTableAdapter adapter)
 	{
 		super("Export table contents to CSV file...");
 		tableAdapter = adapter;

@@ -12,7 +12,7 @@ class CmdUtil
 		CmdUtil(void);
 		~CmdUtil(void);
 
-		static void RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logData, char* callingMethod, char* cmd, char* cmdDesc, BOOL wait, DWORD timeout, char* timeoutDesc, char **errorMsg, LPDWORD exitCode);
+		static void RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logData, char* callingMethod, char* cmd, char* cmdLog, char* cmdDesc, BOOL wait, DWORD timeout, char* timeoutDesc, char **errorMsg, LPDWORD exitCode);
 };
 
 #endif

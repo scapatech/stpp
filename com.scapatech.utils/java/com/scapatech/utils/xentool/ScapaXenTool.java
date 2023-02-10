@@ -55,6 +55,8 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
 
+import com.scapatech.japi.ScapaJapi;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
@@ -98,6 +100,7 @@ public final class ScapaXenTool
 	
 	FileLogger logger;
 
+	ScapaJapi scapi;
 	
 	// -- User-Specified Properties -----------------------
 	
@@ -168,7 +171,6 @@ public final class ScapaXenTool
 	
 	String cookiePolicy = null;
 	
-
 	//	---- Main/Constructor/Destructor --------------------------------------
 	
 	public static final void main(String[] args)
@@ -183,6 +185,8 @@ public final class ScapaXenTool
 		logger.setLogToStdOut(false);
 		
 		logger.log(NAME, "Started");
+		
+		scapi = new ScapaJapi();
 	}
 	
 	public int close(int exitCode)
@@ -337,6 +341,11 @@ public final class ScapaXenTool
 	
 	String [] runRequest(String methodDesc, String url, HttpEntity entity, boolean validate) throws ScapaXenToolCommsException
 	{
+		return runRequest(methodDesc, url, entity, null, validate);
+	}
+
+	String [] runRequest(String methodDesc, String url, HttpEntity entity, HttpEntity logSafeEntity, boolean validate) throws ScapaXenToolCommsException
+	{
 		methodDesc += "::runRequest";
 		
 		HttpRequestBase request = null;
@@ -364,7 +373,7 @@ public final class ScapaXenTool
 
 		setHeaders(request, customHeaders);
 		
-		String requestString = getHttpRequestAsString(request);
+		String requestString = getHttpRequestAsString(request, logSafeEntity);
 		
 		if (logger.getLogLevel() >= Logger.DEBUG)
 			logger.debug(methodDesc, "Web Request...\r\n" + requestString);
@@ -417,13 +426,13 @@ public final class ScapaXenTool
 		}
 	}
 	
-	Element runRequestGetElement(String methodDesc, String url, HttpEntity entity, boolean validate, String xmlType) throws ScapaXenToolCommsException, ScapaXenToolParseException
+	Element runRequestGetElement(String methodDesc, String url, HttpEntity entity, HttpEntity logSafeEntity, boolean validate, String xmlType) throws ScapaXenToolCommsException, ScapaXenToolParseException
 	{
 		String existingType = customHeaders.get("Accept");
 		
 		customHeaders.put("Accept", xmlType);
 		
-		String [] res = runRequest(methodDesc, url, entity, validate);
+		String [] res = runRequest(methodDesc, url, entity, logSafeEntity, validate);
 		
 		if (existingType == null)
 			customHeaders.remove("Accept");
@@ -440,7 +449,12 @@ public final class ScapaXenTool
 	
 	Element runRequestGetElement(String methodDesc, String url, HttpEntity entity, boolean validate) throws ScapaXenToolCommsException, ScapaXenToolParseException
 	{
-		return runRequestGetElement(methodDesc, url, entity, validate, "Accept: application/xml, text/xml, */*; q=0.01");
+		return runRequestGetElement(methodDesc, url, entity, null, validate);
+	}
+
+	Element runRequestGetElement(String methodDesc, String url, HttpEntity entity, HttpEntity logSafeEntity, boolean validate) throws ScapaXenToolCommsException, ScapaXenToolParseException
+	{
+		return runRequestGetElement(methodDesc, url, entity, logSafeEntity, validate, "Accept: application/xml, text/xml, */*; q=0.01");
 	}
 	
 	JSONObject runRequestGetJSON(String methodDesc, String url, HttpEntity entity, boolean validate) throws ScapaXenToolCommsException, ScapaXenToolParseException
@@ -496,13 +510,13 @@ public final class ScapaXenTool
 	
 	//	---- Web Request/Response Serialization -------------------------------------	
 	
-	String getHttpRequestAsString(HttpRequestBase req) throws ScapaXenToolCommsException
+	String getHttpRequestAsString(HttpRequestBase req, HttpEntity logSafeEntity) throws ScapaXenToolCommsException
 	{
 		StringBuffer buf = new StringBuffer(req.getRequestLine().toString());
 		buf.append("\r\n" + getHTTPHeadersAsString(req));
 		if (req instanceof HttpPost)
-			buf.append("\r\n" + getHttpEntityAsString(((HttpPost)req).getEntity()));
-		
+			buf.append("\r\n" + getHttpEntityAsString(logSafeEntity != null ? logSafeEntity : ((HttpPost)req).getEntity()));
+
 		return buf.toString();
 	}
 	
@@ -706,6 +720,20 @@ public final class ScapaXenTool
 		return "SXT_P" + Integer.toHexString(Utilities.getPID()) + "O" +  Integer.toHexString(hashCode());
 	}
 	
+	String redact(String s)
+	{
+		if (s != null)
+		{
+			int len = s.length();
+			char redacted[] = new char[len];
+			for (int i=0; i<len; i++)
+				redacted[i]= '*';
+			
+			return new String(redacted);
+		}
+		
+		return s;
+	}
 	
 	
 	//	---- ICA Connection File -------------------------------------------
@@ -1221,7 +1249,17 @@ public final class ScapaXenTool
 						else if (argName.equalsIgnoreCase("-u") || argName.equalsIgnoreCase("-user"))
 							username = argValue;
 						else if (argName.equalsIgnoreCase("-p") || argName.equalsIgnoreCase("-passwd"))
-							password = argValue;
+						{
+							try
+							{
+								password = scapi.shOutIntrnl((short)5, argValue);
+							}
+							catch (ScapaJapiException e)
+							{
+								logger.warning(methodDesc, "Supplied password is not encrypted");
+								password = argValue;
+							}
+						}
 						else if ((argName.length() > 4 && argName.substring(0, 4).equalsIgnoreCase("-lc_")) || (argName.length() > 13 && argName.substring(0, 13).equalsIgnoreCase("-loginCustom_")))
 							loginCustom.put(argName.substring(argName.substring(0, 4).equalsIgnoreCase("-lc_") ? 4 : 13), argValue);
 						else if (argName.equalsIgnoreCase("-d") || argName.equalsIgnoreCase("-domain"))
@@ -1321,10 +1359,14 @@ public final class ScapaXenTool
 			if (username != null)
 			{
 				logger.log(methodDesc, "Explicit Citrix login");
+				
 				logger.log(methodDesc, "Username:[" + username + "]");
-				logger.log(methodDesc, "Password:[" + password + "]");
+
+				logger.log(methodDesc, "Password:[" + redact(password) + "]");
+
 				logger.log(methodDesc, "Domain:[" + domain + "]");
-				int i = 0;
+				
+				int i=0;
 				customPairNames = loginCustom.keys();
 				while (customPairNames.hasMoreElements())
 				{

@@ -93,12 +93,11 @@ import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareE
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.ExecuteEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.GroupEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.PairedMarkerEditor;
+import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.ParameterChildEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.ParameterEditor;
-import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.SampledEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.StringEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.TestEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.UsecaseEditor;
-import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.VariantEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.WaitEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.mediator.EclipseDisplayer;
 import com.scapatech.utils.document.DocumentHelperException;
@@ -640,11 +639,11 @@ public class TestComponentEditorWidget extends Composite implements ScapaTreeSec
 					}
 					else if (domain instanceof TEMVariant)
 					{
-						editor = new VariantEditor(composite, (TEMVariant)domain, this);
+						editor = new ParameterChildEditor(composite, (TEMVariant)domain, this);
 					}						
 					else if (domain instanceof TEMSampled)
 					{
-						editor = new SampledEditor(composite, (TEMSampled)domain, this);
+						editor = new ParameterChildEditor(composite, (TEMSampled)domain, this);
 					}						
 					else if (domain instanceof TEMExecute)
 					{

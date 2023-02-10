@@ -52,7 +52,7 @@ import com.scapatech.ui.widgets.treeble.ICrypt;
 import com.scapatech.ui.widgets.treeble.PwdCellEditor;
 import com.scapatech.utils.Utilities;
 
-public abstract class TableAdapter extends Composite implements IStructuredContentProvider, ITableLabelProvider, ICellModifier, ICrypt
+public abstract class LegacyTableAdapter extends Composite implements IStructuredContentProvider, ITableLabelProvider, ICellModifier, ICrypt
 {
 	public static final int LABEL = 0;
 	public static final int TEXT = 1;
@@ -63,8 +63,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	public static final int DOUBLE = 6;	
 	public static final int COLOR = 7;	
 	public static final int ENC = 8;
-	public static final int CNTRLRPWD = 9;
-	public static final int CUSTOM = 10;	//the entire element is passed in
+	public static final int CUSTOM = 9;	//the entire element is passed in
 	
 	public static int EXTRA_COLUMN_WIDTH = 23;
 	//public static int MAX_COLUMN_WIDTH = 500;
@@ -88,14 +87,12 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	
 	protected MenuManager popupMenuManager;
 	
-	static CntrlrPwd cntrlrPwd = null;
-	
-	public TableAdapter(Composite parent)
+	public LegacyTableAdapter(Composite parent)
 	{
 		this(parent, SWT.FULL_SELECTION | SWT.SINGLE | SWT.HIDE_SELECTION);
 	}
 
-	public TableAdapter(Composite parent, int tableStyle)
+	public LegacyTableAdapter(Composite parent, int tableStyle)
 	{
 		super(parent, SWT.BORDER);
 
@@ -115,16 +112,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		viewer.getColumnViewerEditor().addEditorActivationListener(activationListener);
 		
 		addControlListener(controlListener);
-		
-		if (cntrlrPwd == null)
-			try
-			{
-				cntrlrPwd = new CntrlrPwd();
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-			}
 	}
 	
 	public void enablePopupMenu()
@@ -340,9 +327,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				case ENC:
 					editors[i] = new PwdCellEditor(viewer.getTable(), this, showDecrypted);
 					break;
-				case CNTRLRPWD:
-					editors[i] = new PwdCellEditor(viewer.getTable(), cntrlrPwd, showDecrypted);
-					break;
 			}
 		}
 
@@ -428,7 +412,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 			case TEXT:
 			case INTEGER:
 			case ENC:
-			case CNTRLRPWD:
 				return getColumnText(element, column);
 			case FLOAT:
 			case DOUBLE:
@@ -486,8 +469,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				return true;
 			case ENC:
 				return true;
-			case CNTRLRPWD:
-				return true;
 			case CUSTOM:
 				return true;
 			default:
@@ -510,7 +491,6 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 				case LABEL:
 				case TEXT:
 				case ENC:
-				case CNTRLRPWD:
 					valueChanged(((TableItem)element).getData(), column, (String)value);
 					break;
 				case INTEGER:
@@ -635,7 +615,7 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 		{
 			Object source = event.getSource();
 			
-			if (source == TableAdapter.this)
+			if (source == LegacyTableAdapter.this)
 			{
 				expandColumns();
 			}
@@ -663,9 +643,10 @@ public abstract class TableAdapter extends Composite implements IStructuredConte
 	{
 		CellEditor[] cellEditors = viewer.getCellEditors();
 		
-		for (int i=0; i<cellEditors.length; i++)
-			if (cellEditors[i] instanceof PwdCellEditor)
-				cellEditors[i] = new PwdCellEditor(viewer.getTable(), ((PwdCellEditor)cellEditors[i]).getCryptor(), showDecrypted);
+		if (cellEditors != null)
+			for (int i=0; i<cellEditors.length; i++)
+				if (cellEditors[i] instanceof PwdCellEditor)
+					cellEditors[i] = new PwdCellEditor(viewer.getTable(), ((PwdCellEditor)cellEditors[i]).getCryptor(), showDecrypted);
 		
 		this.showDecrypted = showDecrypted;
 	}

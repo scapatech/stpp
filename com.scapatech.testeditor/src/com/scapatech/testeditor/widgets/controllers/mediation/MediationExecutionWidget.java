@@ -79,8 +79,8 @@ public class MediationExecutionWidget extends Composite implements SelectionList
 		    stopTimerButton.setToolTipText(STOP_TIMER_TOOLTIP);
 		    stopTimerButton.setEnabled(enabled);
 
-			sash.sashesAdded();
 			sash.setDisabledAutoResizeControl(timersComposite);
+			sash.sashesAdded();
 		}
 		else
 		{

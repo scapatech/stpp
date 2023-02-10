@@ -48,7 +48,7 @@ int MetaFrameAgent::SessionFinalisationCmdRunner()
 	char* errorMsg = NULL;
 	DWORD exitCode = 0;
 
-	CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, finalizeCommand, "Session Finalisation Command", TRUE, finiScriptTimeout, SESSION_FINALISATION_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
+	CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, finalizeCommand, finalizeCommand, "Session Finalisation Command", TRUE, finiScriptTimeout, SESSION_FINALISATION_CMD_TIMEOUT_DESC, &errorMsg, &exitCode);
 
 	if (doSessionFinalisationCmdRunner)
 	{

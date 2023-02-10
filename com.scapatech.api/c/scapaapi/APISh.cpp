@@ -924,7 +924,7 @@ int shIntrnlIk(char* methodDesc, JNIEnv* env, short type, int* ik, int* errId, i
 		if (rtn == SUCCESS && (rtn = shNewKey(methodDesc, sec, key, &keySize, errId, errMsgLen)) == SUCCESS)
 		{
 			char* id = (char*)malloc(32);
-			
+
 			stdHash(methodDesc, errId, errMsgLen, key, id);
 
 			if ((rtn = shCacheKey(methodDesc, errId, errMsgLen, id, key, ik)) == SUCCESS)

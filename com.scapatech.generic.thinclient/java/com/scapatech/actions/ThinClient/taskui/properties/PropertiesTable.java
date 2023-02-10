@@ -17,6 +17,7 @@ import com.scapatech.testeditor.models.testcomponent.taskproperties.DataCheckPro
 import com.scapatech.testeditor.models.testcomponent.taskproperties.DataTextProperty;
 import com.scapatech.testeditor.models.testcomponent.taskproperties.ITaskProperty;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
+import com.scapatech.ui.iui.properties.IFileProperty;
 import com.scapatech.ui.widgets.iui.UIElementTable2;
 import com.scapatech.ui.widgets.treeble.InvalidTreeTableValueException;
 import com.scapatech.ui.widgets.treeble.ShowPTAction;
@@ -31,7 +32,7 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 	
 	ThinClientTaskUI taskUI;
 	
-	boolean encryptedPropertyExists = false;
+	boolean showPTAction = false;
 	
 	public PropertiesTable(ThinClientTaskUI taskUI, Composite parent, int section)
 	{
@@ -64,27 +65,40 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 	
 	public Object[] getElements(Object object)
 	{
-		encryptedPropertyExists = false;
+		showPTAction = false;
 		
 		try
 		{
 			ArrayList<IUIProperty> allProps = ((ThinClientTask)element).getProperties(section);
 			ArrayList<ITaskProperty> visibleProps = new ArrayList<ITaskProperty>();
 			TEMParameter param;
+			IUIProperty uiProperty;
+			ITaskProperty taskProperty;
 			
 			for (int i=0; i<allProps.size(); i++)
-				if (!((ITaskProperty)allProps.get(i)).getTaskProperty().isCustomUI())
-					if (((IUIProperty)allProps.get(i)).getVisible())
+			{
+				uiProperty = allProps.get(i);
+				
+				if (!(taskProperty = (ITaskProperty)uiProperty).getTaskProperty().isCustomUI())
+					if (uiProperty.getVisible())
 					{
-						visibleProps.add((ITaskProperty)allProps.get(i));
+						visibleProps.add(taskProperty);
 						
-						if (!encryptedPropertyExists)
+						if (!showPTAction)
 						{
-							param = ((ITaskProperty)allProps.get(i)).getTaskProperty().getParameter();
-							
-							encryptedPropertyExists = param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE);
+							if (uiProperty instanceof DataTextProperty)
+								if (!(uiProperty instanceof IFileProperty))
+									if (((DataTextProperty)uiProperty).isSecure())
+										showPTAction = true;
+						
+							if (!showPTAction)
+							{
+								param = taskProperty.getTaskProperty().getParameter();
+								showPTAction = param != null && (param.getType().equals(XMLHolder.SCAPA_ENC_TYPE) || param.getType().equals(ThinClientTask.THINCLIENT_PASSWORD));
+							}
 						}
 					}
+			}
 			
 			return visibleProps.toArray(); 
 		}
@@ -130,8 +144,13 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 				{
 					TEMParameter param = ((DataTextProperty)object).getTaskProperty().getParameter();
 					
-					if (param != null && param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
-						return Treeble.ENC;
+					if (param != null)
+					{
+						if (param.getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+							return Treeble.ENC;
+						else if (param.getType().equals(ThinClientTask.THINCLIENT_PASSWORD))
+							return Treeble.SECURE_TEXT;
+					}
 				}
 				
 				return ((ITaskProperty)object).getTreebleColumnType();
@@ -209,7 +228,7 @@ public class PropertiesTable extends UIElementTable2 implements DeclareDisplayer
 
 	public void fillContributionManager(IContributionManager manager)
 	{
-		if (encryptedPropertyExists)
+		if (showPTAction)
 			manager.add(new ShowPTAction(this));
 	}
     

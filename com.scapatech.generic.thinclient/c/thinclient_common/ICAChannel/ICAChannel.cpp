@@ -24,7 +24,7 @@
 #include "vdapi.h"
 extern "C"
 {
-	#include "vd.h"
+#include "vd.h"
 }
 #include "ctxdebug.h"
 #include "logapi.h"
@@ -123,16 +123,16 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 	logger->initialise(methodDesc, logData, "Scapa_ICAChannel", "SCAPA_VCD_LOGLEVEL", LOG_ERROR);
 
 	connected = ConnectClient(methodDesc, NULL, logger, logData, &clientPipe, &shmem, PROTOCOL_ICA);
-	logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "%sScapa client (test engine) detected.", connected?"":"No ");
+	logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "%sScapa client (test engine) detected.", connected ? "" : "No ");
 
 	*puiSize = sizeof(VDOPEN);
 
 	memset(&channelInfo, 0, sizeof(VCInfo));
-		
+
 	wdQueryInfo.WdInformationClass = WdOpenVirtualChannel;
 	wdQueryInfo.pWdInformation = &openVirtualChannel;
 	wdQueryInfo.WdInformationLength = sizeof(OPENVIRTUALCHANNEL);
-    		
+
 	openVirtualChannel.pVCName = ICA_CHANNEL_NAME;
 
 	uiSize = sizeof(WDQUERYINFORMATION);
@@ -145,21 +145,21 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 		channelInfo.gusVirtualChannelNum = openVirtualChannel.Channel;
 
 		pVdOpen->ChannelMask = (1L << channelInfo.gusVirtualChannelNum);
-			
+
 		pVd->pPrivate = NULL; // pointer to private data, if needed
 
 		//
 		//	Register write hooks for our virtual channel
 		//
 
-		vdWriteHook.Type  = channelInfo.gusVirtualChannelNum;
+		vdWriteHook.Type = channelInfo.gusVirtualChannelNum;
 		vdWriteHook.pVdData = pVd;
-		vdWriteHook.pProc = (PVDWRITEPROCEDURE) Channel_ICADataArrival;
-			
-		wdSetInfo.WdInformationClass  = WdVirtualWriteHook;
-		wdSetInfo.pWdInformation      = &vdWriteHook;
+		vdWriteHook.pProc = (PVDWRITEPROCEDURE)Channel_ICADataArrival;
+
+		wdSetInfo.WdInformationClass = WdVirtualWriteHook;
+		wdSetInfo.pWdInformation = &vdWriteHook;
 		wdSetInfo.WdInformationLength = sizeof(VDWRITEHOOK);
-    
+
 		uiSize = sizeof(WDSETINFORMATION);
 
 		if ((sts = VdCallWd(pVd, WDxSETINFORMATION, &wdSetInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
@@ -168,12 +168,12 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 
 			// Grab pointers to functions to use to send data to the host
 
-			channelInfo.pWd						= vdWriteHook.pWdData;
-			channelInfo.pQueueVirtualWriteProc	= vdWriteHook.pQueueVirtualWriteProc;
-			channelInfo.pOutBufReserve			= vdWriteHook.pOutBufReserveProc;
-			channelInfo.pOutBufAppend			= vdWriteHook.pOutBufAppendProc;
-			channelInfo.pOutBufWrite			= vdWriteHook.pOutBufWriteProc;
-			channelInfo.pAppendVdHeader			= vdWriteHook.pAppendVdHeaderProc;
+			channelInfo.pWd = vdWriteHook.pWdData;
+			channelInfo.pQueueVirtualWriteProc = vdWriteHook.pQueueVirtualWriteProc;
+			channelInfo.pOutBufReserve = vdWriteHook.pOutBufReserveProc;
+			channelInfo.pOutBufAppend = vdWriteHook.pOutBufAppendProc;
+			channelInfo.pOutBufWrite = vdWriteHook.pOutBufWriteProc;
+			channelInfo.pAppendVdHeader = vdWriteHook.pAppendVdHeaderProc;
 
 			//
 			//  ALL MEMORY MUST BE ALLOCATED DURING INITIALIZATION.
@@ -262,10 +262,10 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 		if (sts == CLIENT_STATUS_SUCCESS)
 			logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Success - Scapa ICA virtual channel driver intialised successfully - %sScapa test engine detected%s", connected ? "" : "No ", connected ? " and informed" : "");
 		else
-			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Failure - Scapa ICA virtual channel driver initialisation failed - %sScapa test engine detected%s", connected?"":"No ", connected?" and informed":"");
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Failure - Scapa ICA virtual channel driver initialisation failed - %sScapa test engine detected%s", connected ? "" : "No ", connected ? " and informed" : "");
 	}
 
-    return sts;
+	return sts;
 }
 
 /*******************************************************************************
@@ -293,7 +293,7 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
  ******************************************************************************/
 void WFCAPI Channel_ICADataArrival(PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT Length)
 {
-	if(connected)
+	if (connected)
 		Server2Client(CHANNEL_NAME, clientPipe, pVd, uChan, pBuf, Length);
 	else if ((logData->logLevel >= LOG_DEBUG))
 		logger->Log(NULL, LOG_DEBUG, 0, "Channel_ICADataArrival", logData, "Scapa client (test engine) is not connected.");
@@ -324,15 +324,15 @@ void WFCAPI Channel_ICADataArrival(PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT 
  ******************************************************************************/
 int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 {
-    int result = CLIENT_STATUS_NO_DATA;
+	int result = CLIENT_STATUS_NO_DATA;
 
 	logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Started.");
 
-	if(connected)
+	if (connected)
 	{
 		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Sleeping for %d ms...", sleepTime ? sleepTime : 10);
 
-		Sleep(sleepTime?sleepTime:10);
+		Sleep(sleepTime ? sleepTime : 10);
 
 		if ((connected = (shmem == NULL || *shmem != 0)))
 			result = Client2Server(CHANNEL_NAME, clientPipe, channelInfo, TRUE);
@@ -344,7 +344,7 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 	}
 	else if ((logData->logLevel >= LOG_DEBUG))
 		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Scapa client (test engine) is not connected.");
-	
+
 	return result;
 }
 
@@ -367,9 +367,9 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
 {
 	char methodDesc[] = "DriverClose";
-	
+
 	if (logger && logData)
-		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Cleaning up Client connection (connected = %s)", connected?"true":"false");
+		logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Cleaning up Client connection (connected = %s)", connected ? "true" : "false");
 
 	connected = FALSE;
 
@@ -422,57 +422,57 @@ int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
  ******************************************************************************/
 int DriverInfo(PVD pVd, PDLLINFO pVdInfo, PUINT16 puiSize)
 {
-    USHORT ByteCount;
-    PClientInfo pVdData;
-    PMODULE_C2H pHeader;
-    PVDFLOW pFlow;
+	USHORT ByteCount;
+	PClientInfo pVdData;
+	PMODULE_C2H pHeader;
+	PVDFLOW pFlow;
 
-    ByteCount = sizeof(ClientInfo);
+	ByteCount = sizeof(ClientInfo);
 
-    *puiSize = sizeof(DLLINFO);
+	*puiSize = sizeof(DLLINFO);
 
-    /*
-     *  Check if buffer is big enough
-     *  If not, the caller is probably trying to determine the required
-     *  buffer size, so return it in ByteCount.
-     */
-    if ( pVdInfo->ByteCount < ByteCount ) 
+	/*
+	 *  Check if buffer is big enough
+	 *  If not, the caller is probably trying to determine the required
+	 *  buffer size, so return it in ByteCount.
+	 */
+	if (pVdInfo->ByteCount < ByteCount)
 	{
-        pVdInfo->ByteCount = ByteCount;
+		pVdInfo->ByteCount = ByteCount;
 
 		logger->Log(NULL, LOG_DEBUG, 0, "DriverInfo", logData, "Buffer too small (caller is probably trying to determine size).");
 
-        return( CLIENT_ERROR_BUFFER_TOO_SMALL );
-    }
+		return(CLIENT_ERROR_BUFFER_TOO_SMALL);
+	}
 
-    /* Initialize default data */
-    pVdInfo->ByteCount = ByteCount;
-    pVdData = (PClientInfo) pVdInfo->pBuffer;
-    memset( pVdData, 0, ByteCount );
+	/* Initialize default data */
+	pVdInfo->ByteCount = ByteCount;
+	pVdData = (PClientInfo)pVdInfo->pBuffer;
+	memset(pVdData, 0, ByteCount);
 
-    /* Initialize module header */
-    pHeader = &pVdData->Header.Header;
-    pHeader->ByteCount = ByteCount;
-    pHeader->ModuleClass = Module_VirtualDriver;
+	/* Initialize module header */
+	pHeader = &pVdData->Header.Header;
+	pHeader->ByteCount = ByteCount;
+	pHeader->ModuleClass = Module_VirtualDriver;
 
-    pHeader->VersionL = VCDRIVER_VER_LO;
-    pHeader->VersionH = VCDRIVER_VER_HI;
-    //strcpy((char*)(pHeader->HostModuleName), "ICA"); /* max 8 characters */	// unsafe
+	pHeader->VersionL = VCDRIVER_VER_LO;
+	pHeader->VersionH = VCDRIVER_VER_HI;
+	//strcpy((char*)(pHeader->HostModuleName), "ICA"); /* max 8 characters */	// unsafe
 	strcpy_s((char*)(pHeader->HostModuleName), sizeof(pHeader->HostModuleName), "ICA"); // max 8 characters
 
-    /* Initialize virtual driver header */
-   	pVdData->Header.ChannelMask = pVd->ChannelMask;
+	/* Initialize virtual driver header */
+	pVdData->Header.ChannelMask = pVd->ChannelMask;
 
-    pFlow = &pVdData->Header.Flow;
-    pFlow->BandwidthQuota = 0;
-    pFlow->Flow = VirtualFlow_None;
+	pFlow = &pVdData->Header.Flow;
+	pFlow->BandwidthQuota = 0;
+	pFlow->Flow = VirtualFlow_None;
 
-    /* add our own data */
-    pVdData->usMaxDataSize = gusMaxDataSize;
+	/* add our own data */
+	pVdData->usMaxDataSize = gusMaxDataSize;
 
 	logger->Log(NULL, LOG_DEBUG, 0, "DriverInfo", logData, "Success.");
 
-    return CLIENT_STATUS_SUCCESS;
+	return CLIENT_STATUS_SUCCESS;
 }
 
 /*******************************************************************************
@@ -493,11 +493,11 @@ int DriverInfo(PVD pVd, PDLLINFO pVdInfo, PUINT16 puiSize)
  ******************************************************************************/
 int DriverQueryInformation(PVD pVd, PVDQUERYINFORMATION pVdQueryInformation, PUINT16 puiSize)
 {
-    *puiSize = sizeof(VDQUERYINFORMATION);
+	*puiSize = sizeof(VDQUERYINFORMATION);
 
 	logger->Log(NULL, LOG_DEBUG, 0, "DriverQueryInformation", logData, "Success.");
 
-    return CLIENT_STATUS_SUCCESS;
+	return CLIENT_STATUS_SUCCESS;
 }
 
 /*******************************************************************************
@@ -546,9 +546,9 @@ int DriverGetLastError(PVD pVd, PVDLASTERROR pLastError)
 {
 	logger->Log(NULL, LOG_INFO, 0, "DriverGetLastError", logData, "DriverGetLastError:[%d]", pVd->LastError);
 
-    /* Interpret last error and pass back code and string data */
-    pLastError->Error = pVd->LastError;
-    pLastError->Message[0] = '\0';
+	/* Interpret last error and pass back code and string data */
+	pLastError->Error = pVd->LastError;
+	pLastError->Message[0] = '\0';
 
 	return CLIENT_STATUS_SUCCESS;
 }
@@ -667,4 +667,3 @@ DWORD WINAPI ClientPoller(LPVOID lpParameter)
 
 	return 0;
 }
-

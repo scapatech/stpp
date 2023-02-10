@@ -1,8 +1,5 @@
 package com.scapatech.testeditor.widgets.taskbench.testcomponent.tables;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Composite;
@@ -12,7 +9,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.invokerconfiguration.InvokerConfig;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.actions.invokerconfiguration.InvokerConfigParam;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 /**
  * @author stefan
@@ -20,24 +17,20 @@ import com.scapatech.ui.widgets.table.TableAdapter;
  * To change the template for this generated type comment go to
  * Window&gt;Preferences&gt;Java&gt;Code Generation&gt;Code and Comments
  */
-public class InvokerConfigurationTable extends TableAdapter {
-	//private ArrayList invokerParameters;
+public class InvokerConfigurationTable extends LegacyTableAdapter
+{
 	private InvokerConfig invokerConfiguration;
-	//private ScapaBehaviourSection section;
-	private List indices = new ArrayList();
 
 	private static final int COLUMN_COUNT = 3;
 	
 	boolean editable = true;
 
-	// pass in an InvokerConfiguration instead of ArrayList
-	public InvokerConfigurationTable(Composite parent, InvokerConfig invokerConfig) { //, ScapaBehaviourSection behaviourSection)	{
+	public InvokerConfigurationTable(Composite parent, InvokerConfig invokerConfig)
+	{
 		super(parent);
 		TestEditorPlugin.DBG.info("Invoker Configuration Table constructor");		
 		
-		//this.invokerParameters = parameters;
-		invokerConfiguration = invokerConfig;
-		//this.section = behaviourSection;
+		this.invokerConfiguration = invokerConfig;
 		
 		String[] names = new String[ COLUMN_COUNT ];
 		int[] types = new int[ COLUMN_COUNT ];
@@ -78,7 +71,8 @@ public class InvokerConfigurationTable extends TableAdapter {
 		return invokerConfiguration.getParameterArray();
 	}
 	
-	public String getColumnText(Object element, int columnIndex) {
+	public String getColumnText(Object element, int columnIndex)
+	{
 		String result = "<>";
 		
 		InvokerConfigParam configItem = (InvokerConfigParam)element;

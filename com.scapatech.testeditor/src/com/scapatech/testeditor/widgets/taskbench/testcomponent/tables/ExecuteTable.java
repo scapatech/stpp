@@ -27,6 +27,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMApiC
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMIntent;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMStringFragment;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -34,9 +35,10 @@ import com.scapatech.testeditor.TestSuiteLabels;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.DeclareDisplayer;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
+import com.scapatech.utils.Utilities;
 
-public class ExecuteTable extends TableAdapter implements DeclareDisplayer
+public class ExecuteTable extends LegacyTableAdapter implements DeclareDisplayer
 {
 	ElementEditor editor;
 	TEMTestComponentsContainerTest test;
@@ -261,7 +263,8 @@ public class ExecuteTable extends TableAdapter implements DeclareDisplayer
 	
 	String getVariantLabel(TEMIntent intent)
 	{
-		if (intent == null) return "";
+		if (intent == null)
+			return "";
 		
 		if (intent.hasChildren())
 		{
@@ -269,26 +272,22 @@ public class ExecuteTable extends TableAdapter implements DeclareDisplayer
 			ArrayList fragments = intent.getStringFragments();
 			
 			for (int i=0; i<fragments.size(); i++)
-			{
-				String value = ((TEMIntent)fragments.get(i)).getVariantValue(index);
-				//if (value == null) value = "<No more variants>";
-				if (value == null) value = TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");
-				//else if (value.length() == 0) value = "<empty string>";
-				else if (value.length() == 0) value = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
-				
-				buffer.append(value);
-			}
+				buffer.append(getVariantLabel((TEMIntent)fragments.get(i)));
+			
 			return buffer.toString();
 		}
 		else
 		{
 			String value = intent.getVariantValue(index);
-			//if (value == null) value = "<No more variants>";
-			//if (value == null) value = TestEditorPlugin.getString("EXECUTE_TABLE_NO_MORE_VARIANTS1");
-			if (value == null) value = TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");
-			//else if (value.length() == 0) value = "<empty string>";
-			//else if (value.length() == 0) value = TestEditorPlugin.getString("EXECUTE_TABLE_EMPTY_STRING1");
-			else if (value.length() == 0) value = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
+			
+			if (value == null)
+				value = TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS");
+			else if (value.length() == 0)
+				value = TestEditorPlugin.getString("GENERIC_TABLE_EMPTY_STRING");
+			
+			if (intent.getParameter() != null && intent.getParameter().getType().equals(XMLHolder.SCAPA_ENC_TYPE))
+				value = Utilities.redact(value);
+			
 			return value;
 		}
 	}

@@ -50,7 +50,7 @@ static char *cmdTokens[TOKEN_COUNT][TOKEN_MAX_ALIASES] =
 int isToken(char *string, int *token, int *size, int *specific);
 int isToken(char *string, char *token);
 
-BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn, char** cmdOut, BOOL initialise, BOOL ignoreCF)
+BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn, char** cmdOut, BOOL initialise, BOOL ignoreCF, BOOL hide)
 {
 	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
 	BOOL validSettings = TRUE;
@@ -134,7 +134,7 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 													char* resolvedContent = NULL;
 
 													if (GetContentFromPathOrContent(methodDesc, handle, connectionFile, desc, &content))
-														if (ResolveTokens(methodDesc, handle, content, &resolvedContent, FALSE, TRUE))
+														if (ResolveTokens(methodDesc, handle, content, &resolvedContent, FALSE, TRUE, FALSE))
 															CreateTempUserFile(methodDesc, handle, desc, ext, resolvedContent, &resolvedConnectionFile);
 
 													free(content);
@@ -232,7 +232,22 @@ BOOL Replayer::ResolveTokens(char* callingMethod, SE_HANDLE *handle, char* cmdIn
 
 							case TOKEN_PASSWORD:
 							{
-								validSettings = ReplaceToken(methodDesc, handle, password, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, TRUE);
+								int pwdLen = isValid(password) ? strlen(password) : 0;
+
+								if (pwdLen && hide)
+								{ 
+									char* hiddenPassword = (char*)malloc(pwdLen + 1);
+
+									memset(hiddenPassword, '*', pwdLen);
+									memset(hiddenPassword + pwdLen, 0, 1);
+
+									validSettings = ReplaceToken(methodDesc, handle, hiddenPassword, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, TRUE);
+
+									free(hiddenPassword);
+								}
+								else
+									validSettings = ReplaceToken(methodDesc, handle, password, token, tokenSpecific, cmdOut, &i, &j, &outLen, FALSE, sizingSweep, TRUE);
+
 								break;
 							}
 

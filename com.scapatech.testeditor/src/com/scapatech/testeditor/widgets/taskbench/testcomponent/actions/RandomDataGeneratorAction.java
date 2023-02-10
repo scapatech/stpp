@@ -32,7 +32,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.testeditor.widgets.taskbench.generic.actions.TestSuiteElementAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 public class RandomDataGeneratorAction extends TestSuiteElementAction
 {
@@ -175,7 +175,7 @@ public class RandomDataGeneratorAction extends TestSuiteElementAction
 			return groupComposite;
 		}
 		
-		class GroupTable extends TableAdapter
+		class GroupTable extends LegacyTableAdapter
 		{
 			public static final int GENERATOR_COLUMN = 0;
 			public static final int NUMBER_COLUMN = 1;

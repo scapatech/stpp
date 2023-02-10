@@ -26,7 +26,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 public class VariantsMappingPage extends WizardPage
 {
@@ -107,7 +107,7 @@ public class VariantsMappingPage extends WizardPage
 		parametersTable.getViewer().refresh();
 	}
 	
-	class VariantsTable extends TableAdapter
+	class VariantsTable extends LegacyTableAdapter
 	{
 		ArrayList rows = new ArrayList();
 		
@@ -289,7 +289,7 @@ public class VariantsMappingPage extends WizardPage
 		}
 	}
 
-	class ParametersTable extends TableAdapter
+	class ParametersTable extends LegacyTableAdapter
 	{
 		public static final int GROUP_COLUMN = 0;
 		public static final int PARAMETER_COLUMN = 1;

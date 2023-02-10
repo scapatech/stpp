@@ -192,6 +192,7 @@ public class ThinClientTask extends UIElementAdapter
 	
 	static final String DEFGRP = "users";
 	public static final String VDI_CUSTOM_GROUP = "VDI_Customisations";
+	public static final String THINCLIENT_PASSWORD = "ThinClient_PASSWORD";
 
 	static ArrayList<String>thinClientProcedureNames = new ArrayList<String>();
 	static

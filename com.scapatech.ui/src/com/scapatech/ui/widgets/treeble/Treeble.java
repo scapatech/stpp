@@ -26,7 +26,6 @@ import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.CheckboxCellEditor;
-import org.eclipse.jface.viewers.ColorCellEditor;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationListener;
@@ -39,9 +38,7 @@ import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.ITableLabelProvider;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
-import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TextCellEditor;
-import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.swt.SWT;
@@ -52,8 +49,6 @@ import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.events.VerifyEvent;
 import org.eclipse.swt.events.VerifyListener;
-import org.eclipse.swt.graphics.FontMetrics;
-import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.PaletteData;
@@ -108,6 +103,8 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	public static String SELECTED_ITEM = "SelectedItem";
 	public static String ITEM_INDEX_PREFIX = "__[";
 	public static String ITEM_INDEX_POSTFIX = "]";
+	
+	static PlainRedactor plainRedactor = new PlainRedactor();
 	
 	protected int [] columnTypes = new int[0];
 	
@@ -511,8 +508,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 					break;
 				
 				case SECURE_TEXT:
-					editors[i] = new TextCellEditor((Composite)viewer.getControl());
-					((Text) editors[i].getControl()).setEchoChar('*'); 
+					editors[i] = new PwdCellEditor((Composite)viewer.getControl(), plainRedactor, showDecrypted);
 					break;
 				
 				case ENC:
@@ -669,7 +665,6 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			case LABEL:
 			case TEXT:
 			case FILE:
-			case ENC:
 			{
 				String str = getStringValue(element, columnIndex);
 				if (str != null)
@@ -726,16 +721,11 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 				break;
 			}
 			case SECURE_TEXT:
+			case ENC:
 			{
 				String str = getStringValue(element, columnIndex);
 				if (str != null)
-				{
-					char [] chars = new char[str.length()];
-					for (int i=0; i<chars.length; i++)
-						chars[i] = '*';
-					
-					return new String(chars);
-				}
+					return Utilities.redact(str);
 					
 				break;
 			}
@@ -1145,9 +1135,10 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	{
 		CellEditor[] cellEditors = viewer.getCellEditors();
 		
-		for (int i=0; i<cellEditors.length; i++)
-			if (cellEditors[i] instanceof PwdCellEditor)
-				cellEditors[i] = new PwdCellEditor((Composite)viewer.getControl(), this, showDecrypted);
+		if (cellEditors != null)
+			for (int i=0; i<cellEditors.length; i++)
+				if (cellEditors[i] instanceof PwdCellEditor)
+					cellEditors[i] = new PwdCellEditor((Composite)viewer.getControl(), ((PwdCellEditor)cellEditors[i]).getCryptor(), showDecrypted);
 		
 		this.showDecrypted = showDecrypted;
 	}

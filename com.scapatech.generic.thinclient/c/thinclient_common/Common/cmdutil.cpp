@@ -18,7 +18,7 @@ CmdUtil::~CmdUtil(void)
 {
 }
 
-void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logData, char* callingMethod, char* cmd, char* cmdDesc, BOOL wait, DWORD timeout, char* timeoutDesc, char **errorMsg, LPDWORD exitCode)
+void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logData, char* callingMethod, char* cmd, char* cmdLog, char* cmdDesc, BOOL wait, DWORD timeout, char* timeoutDesc, char **errorMsg, LPDWORD exitCode)
 {
 	char *methodDesc = callingMethod;
 	char *stMethodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
@@ -53,18 +53,18 @@ void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logDa
 
 			if (wait)
 			{
-				logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Launched %s:[%s] synchronously - Await process completion - %s", cmdDesc, cmd, tmpTimeoutDesc);
+				logger->Log(handle, LOG_VERBOSE, 0, methodDesc, logData, "Launched %s:[%s] synchronously - Await process completion - %s", cmdDesc, cmdLog, tmpTimeoutDesc);
 				
 				if (WaitForSingleObject(pi.hProcess, timeout) != WAIT_TIMEOUT)
 				{
 					GetExitCodeProcess(pi.hProcess, exitCode);
 					
-					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "%s:[%s] process completed after %lu ms - ExitCode:[%lu]", cmdDesc, cmd, GetTickCount() - startTime, *exitCode);
+					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "%s:[%s] process completed after %lu ms - ExitCode:[%lu]", cmdDesc, cmdLog, GetTickCount() - startTime, *exitCode);
 				}
 				else
 				{
-					*errorMsg = (char*)realloc(*errorMsg, sizeof(char) * (strlen(tmpTimeoutDesc) + strlen(cmd) + strlen(cmdDesc) + 128));
-					sprintf(*errorMsg, "%s triggered - Timed-out after %lu ms waiting for process completion - %s:[%s]\0", tmpTimeoutDesc, GetTickCount() - startTime, cmdDesc, cmd);
+					*errorMsg = (char*)realloc(*errorMsg, sizeof(char) * (strlen(tmpTimeoutDesc) + strlen(cmdLog) + strlen(cmdDesc) + 128));
+					sprintf(*errorMsg, "%s triggered - Timed-out after %lu ms waiting for process completion - %s:[%s]\0", tmpTimeoutDesc, GetTickCount() - startTime, cmdDesc, cmdLog);
 					logger->Log(handle, LOG_ERROR, 0, methodDesc, logData, *errorMsg);
 
 					if (TerminateProcess(pi.hProcess, PROCESS_TERMINATE))
@@ -80,7 +80,7 @@ void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logDa
 			{
 				if (timeout == INFINITE)
 				{
-					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] asynchronously, with no timeout - %s", cmdDesc, cmd, tmpTimeoutDesc);
+					logger->Log(handle, LOG_INFO, 0, methodDesc, logData, "Launched %s:[%s] asynchronously, with no timeout - %s", cmdDesc, cmdLog, tmpTimeoutDesc);
 				}
 				else
 				{
@@ -96,14 +96,14 @@ void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logDa
 					{
 						Sleep(50);
 
-						logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Launched %s:[%s] asynchronously, along with an associated timeout thread - %s", cmdDesc, cmd, tmpTimeoutDesc);
+						logger->Log(handle, LOG_DEBUG, 0, methodDesc, logData, "Launched %s:[%s] asynchronously, along with an associated timeout thread - %s", cmdDesc, cmdLog, tmpTimeoutDesc);
 					}
 					else
 					{
 						int lastError = GetLastError();
 
-						*errorMsg = (char*)realloc(*errorMsg, sizeof(char) * (strlen(cmd) + strlen(cmdDesc) + 256));
-						sprintf(*errorMsg, "Launched %s:[%s], but then failed to create an associated timeout thread - System.CreateThread() failed with error code:[%d]\0", cmdDesc, cmd, lastError);
+						*errorMsg = (char*)realloc(*errorMsg, sizeof(char) * (strlen(cmdLog) + strlen(cmdDesc) + 256));
+						sprintf(*errorMsg, "Launched %s:[%s], but then failed to create an associated timeout thread - System.CreateThread() failed with error code:[%d]\0", cmdDesc, cmdLog, lastError);
 
 						logger->Log(handle, LOG_ERROR, lastError, methodDesc, logData, *errorMsg);
 					}
@@ -117,7 +117,7 @@ void CmdUtil::RunWaitKillCommand(void* handle, Logger* logger, LoggerUser *logDa
 			int lastError = GetLastError();
 
 			*errorMsg = (char*)realloc(*errorMsg, sizeof(char) * (strlen(cmd) + strlen(cmdDesc) + 128));
-			sprintf(*errorMsg, "Failed to launch %s:[%s]. System.CreateProcess() failed with error code:[%d]\0", cmdDesc, cmd, lastError);
+			sprintf(*errorMsg, "Failed to launch %s:[%s]. System.CreateProcess() failed with error code:[%d]\0", cmdDesc, cmdLog, lastError);
 
 			logger->Log(handle, LOG_ERROR, lastError, methodDesc, logData, *errorMsg);
 		}

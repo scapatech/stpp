@@ -22,6 +22,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentElem
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentsContainerTest;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMParameter;
 import com.scapatech.controller.testeditmodel.testcomponent.execute.call.TEMData;
+import com.scapatech.controller.testruntimemodel.XMLHolder;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.TestSuiteImages;
@@ -29,11 +30,13 @@ import com.scapatech.testeditor.TestSuiteLabels;
 import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.GrabbingTitlePanel;
+import com.scapatech.testeditor.widgets.taskbench.generic.widgets.IShEdit;
+import com.scapatech.testeditor.widgets.taskbench.generic.widgets.ShEditor;
 import com.scapatech.testeditor.widgets.taskbench.generic.widgets.TitlePanel;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.ConnectorLabels;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.tables.IntentsTable;
 
-public class DataEditor extends ElementEditor implements DeclareDisplayer
+public class DataEditor extends ElementEditor implements DeclareDisplayer, IShEdit
 {
 	Text descriptionText;
 	Text intentText;
@@ -41,9 +44,9 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 	Combo parameterCombo;
 	Combo typeCombo;
 	
-	Text inText;
-	Text outText;
-	
+	ShEditor inSheditor;
+	ShEditor outSheditor;
+
 	IntentsTable inIntentsTable;
 	IntentsTable outIntentsTable;
 	
@@ -55,8 +58,9 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 	TEMTestComponentsContainerTest test;
 	TEMTestComponent usecase;
 	boolean readOnly;
+	boolean encrypted;
 	
-	Hashtable parameterNamesHashtable = new Hashtable();
+	Hashtable<String,String> parameterNamesHashtable = new Hashtable<String,String>();
 	String [] parameterNames;
 	
 	String [] types;
@@ -70,6 +74,9 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
         test = data.getTest();
         usecase = data.getUsecase();
         readOnly = usecase.isReadOnly();
+        
+		TEMParameter parameter = ((TEMData)element).getParameter();
+		encrypted = parameter != null && parameter.getType().equals(XMLHolder.SCAPA_ENC_TYPE);
 
         // Set the declare navigator index to zero when the ScapaSearchDialog is visible.
         // Searching a data element means searhing its own value, not those of any referenced variants. 
@@ -80,13 +87,15 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 
 		
 		int style = SWT.FULL_SELECTION | SWT.SINGLE | SWT.BORDER | SWT.READ_ONLY;
-		if (((TEMData)element).isExtra()) style = SWT.FULL_SELECTION | SWT.SINGLE | SWT.BORDER;
+		if (((TEMData)element).isExtra())
+			style = SWT.FULL_SELECTION | SWT.SINGLE | SWT.BORDER;
 		
 		descriptionText = new Text(new TitlePanel(northPanel, TestEditorPlugin.getString("GENERIC_DESCRIPTION")), style);
 		descriptionText.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		descriptionText.setText(((TEMData)element).getDescription());
 		
-		if (((TEMData)element).isExtra()) descriptionText.addModifyListener(modifyListener);
+		if (((TEMData)element).isExtra())
+			descriptionText.addModifyListener(modifyListener);
 		
 		intentText = new Text(new TitlePanel(northPanel, TestEditorPlugin.getString("GENERIC_INTENT_COMBO")), SWT.FULL_SELECTION | SWT.SINGLE | SWT.BORDER | SWT.READ_ONLY);
 		intentText.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
@@ -153,20 +162,11 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 				GrabbingTitlePanel intentsTitlePanel = new GrabbingTitlePanel(valuesEditor, TestEditorPlugin.getString(((TEMData)element).getOut() != null ? "GENERIC_TEXT_TITLE_PANEL_VALUE_IN": "GENERIC_VALUE_TEXT"));
 				//((GridLayout)intentsTitlePanel.getLayout()).marginHeight = 0;
 				((GridLayout)intentsTitlePanel.getLayout()).marginWidth = 0;
-
-				//magic number 5120 - max lenght that we will try to display in "wrap" mode
-				int maxWrap = 5120;
-				int lenValue =  ((TEMData)element).getIn().getVariantValue(test.getDeclareNavigationIndex(usecase)).length();
-				style =  ( lenValue > maxWrap ? SWT.H_SCROLL : SWT.WRAP) | SWT.V_SCROLL | SWT.BORDER | SWT.MULTI;
-
-				if (readOnly)
-					style = style | SWT.READ_ONLY;
-				inText = new Text(intentsTitlePanel, style);
-				inText.setLayoutData(new GridData(GridData.FILL_BOTH));
-				displayInValue();
 				
-				if (!readOnly)
-					inText.addModifyListener(modifyListener);
+				inSheditor = new ShEditor(intentsTitlePanel, this);
+				inSheditor.setLayoutData(new GridData(GridData.FILL_BOTH));
+				
+				displayInValue();
 			}
 		}
 
@@ -189,19 +189,10 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 				//((GridLayout)intentsTitlePanel.getLayout()).marginHeight = 0;
 				((GridLayout)intentsTitlePanel.getLayout()).marginWidth = 0;
 				
-				int maxWrap = 5120;
-				int lenValue =  ((TEMData)element).getOut().getVariantValue(test.getDeclareNavigationIndex(usecase)).length();
-				style =  ( lenValue > maxWrap ? SWT.H_SCROLL : SWT.WRAP) | SWT.V_SCROLL | SWT.BORDER | SWT.MULTI;
+				outSheditor = new ShEditor(intentsTitlePanel, this);
+				outSheditor.setLayoutData(new GridData(GridData.FILL_BOTH));
 				
-				if (readOnly)
-					style = style | SWT.READ_ONLY;
-
-				outText = new Text(intentsTitlePanel, style);
-				outText.setLayoutData(new GridData(GridData.FILL_BOTH));
 				displayOutValue();
-				
-				if (!readOnly)
-					outText.addModifyListener(modifyListener);
 			}
 		}
 		
@@ -242,10 +233,8 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
     	
 		String dataType = ((TEMData)element).getType();
 		if (dataType != null)
-		{
-			//if (dataType.equals("") || dataType.equals("<none>")) dataType = null;
-			if (dataType.equals("") || dataType.equals(TestEditorPlugin.getString("DATA_EDITOR_DATATYPE_NONE"))) dataType = null;	
-		}
+			if (dataType.equals("") || dataType.equals(TestEditorPlugin.getString("DATA_EDITOR_DATATYPE_NONE")))
+				dataType = null;	
 
 		parameterNames = ((TEMTestComponentElement)element).getDeclare().getSortedParameterNamesPlusNone(dataType);
 	
@@ -256,7 +245,7 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 			else
 				parameterNamesHashtable.put(parameterNames[i], parameterNames[i] + " (" + ConnectorLabels.getType(usecase, ((TEMTestComponentElement)element).getDeclare().getParameter(parameterNames[i]).getType()) + ")");
 		
-			parameterCombo.add((String)parameterNamesHashtable.get(parameterNames[i]));
+			parameterCombo.add(parameterNamesHashtable.get(parameterNames[i]));
 		}
 		
 		TEMParameter parameter = ((TEMData)element).getParameter();
@@ -266,7 +255,7 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 		}
 		else
 		{
-			parameterCombo.select(parameterCombo.indexOf((String)parameterNamesHashtable.get(parameter.getName())));
+			parameterCombo.select(parameterCombo.indexOf(parameterNamesHashtable.get(parameter.getName())));
 		}
 		
 		parameterCombo.addSelectionListener(selectionListener);
@@ -285,7 +274,7 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
     
     void displayInValue()
     {
-		if (((TEMData)element).getIn() != null && inText != null)
+		if (((TEMData)element).getIn() != null && inSheditor != null)
 		{
 			String value =  ((TEMData)element).getIn().getVariantValue(test.getDeclareNavigationIndex(usecase));
     	
@@ -298,33 +287,23 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 					value = value.substring(0, 20000) + "...(truncated for display)";
 				*/
 				
-				inText.setEnabled(true);
-				inText.setText(value);
+				inSheditor.setText(value, encrypted, readOnly);
 			}
 			else
-			{
-				inText.setEnabled(false);
-				inText.setText(TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS"));
-			}
+				inSheditor.setText(TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS"), false, true);
 		}
     }
     
 	void displayOutValue()
 	{
-		if (((TEMData)element).getOut() != null && outText != null)
+		if (((TEMData)element).getOut() != null && outSheditor != null)
 		{
 			String value =  ((TEMData)element).getOut().getVariantValue(test.getDeclareNavigationIndex(usecase));
     	
 			if (value != null)
-			{
-				outText.setEnabled(true);
-				outText.setText(value);
-			}
+				outSheditor.setText(value, encrypted, readOnly);
 			else
-			{
-				outText.setEnabled(false);
-				outText.setText(TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS"));
-			}
+				outSheditor.setText(TestEditorPlugin.getString("GENERIC_TABLE_NO_MORE_VARIANTS"), false, true);
 		}
 	}
 
@@ -333,19 +312,49 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 		Text text = null;
 		
 		if (searchProperty.propertyName.equals("value_in"))
-		{
-			text = inText;
-		}
+			text = inSheditor.getTextControl();
 		else if (searchProperty.propertyName.equals("value_out"))
-		{
-			text = outText;
-		}
+			text = outSheditor.getTextControl();
 
 		if (text != null)
-		{
 			showSearchResult(searchProperty, text);
+	}
+	
+	public void shEdited(String value, ShEditor source) 
+	{
+		try
+		{
+			if (value != null)
+			{
+				if (source == inSheditor)
+				{
+					String oldValue = ((TEMData)element).getIn().getVariantValue(test.getDeclareNavigationIndex(usecase));
+					if (oldValue != null && !oldValue.equals(value))
+					{
+						((TEMData)element).getIn().setVariantValue(test.getDeclareNavigationIndex(usecase), value);
+						markDirty();
+					}
+				}
+				else if (source == outSheditor)
+				{
+					String oldValue = ((TEMData)element).getOut().getVariantValue(test.getDeclareNavigationIndex(usecase));
+					if (oldValue != null && !oldValue.equals(value))
+					{
+						((TEMData)element).getOut().setVariantValue(test.getDeclareNavigationIndex(usecase), value);
+						markDirty();
+					}
+				}
+			}
+			else
+				throw new TEMInvalidTestException(getClass().getSimpleName() + ".shEdited() - Supplied String arg 'value' is null.");
+		}
+		catch (TEMInvalidTestException ex)
+		{
+			TestEditorPlugin.DBG.error("Cannot update Component");				
+			MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), ex.getMessage());
 		}
 	}
+
 
 	class DataEditorModifyListener implements ModifyListener
 	{
@@ -356,31 +365,7 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 			{
 				Object source = event.getSource();
 				
-				if (source == inText)
-				{
-					String oldValue = ((TEMData)element).getIn().getVariantValue(test.getDeclareNavigationIndex(usecase));
-					if (oldValue != null)
-					{
-						if (!oldValue.equals(inText.getText()))
-						{
-							((TEMData)element).getIn().setVariantValue(test.getDeclareNavigationIndex(usecase), inText.getText());
-							markDirty();
-						}
-					}
-				}
-				else if (source == outText)
-				{
-					String oldValue = ((TEMData)element).getOut().getVariantValue(test.getDeclareNavigationIndex(usecase));
-					if (oldValue != null)
-					{
-						if (!((TEMData)element).getOut().getVariantValue(test.getDeclareNavigationIndex(usecase)).equals(outText.getText()))
-						{
-							((TEMData)element).getOut().setVariantValue(test.getDeclareNavigationIndex(usecase), outText.getText());
-							markDirty();
-						}
-					}
-				}
-				else if (source == descriptionText)
+				if (source == descriptionText)
 				{
 					if (!((TEMData)element).getDescription().equals(descriptionText.getText()))
 					{
@@ -393,10 +378,9 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 					}
 				}
 			}
-			catch (TEMInvalidTestException ex)
+			catch (Exception ex)
 			{
-				//TestEditorPlugin.DBG.logVisibleError(ex,"Cannot update TestComponent",false);
-				TestEditorPlugin.DBG.error("Cannot update TestComponent");				
+				TestEditorPlugin.DBG.error("Cannot update Component");				
 				MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), ex.getMessage());
 			}
 		}
@@ -417,7 +401,6 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 					String newType = types[typeCombo.getSelectionIndex()];
 					if (!((TEMData)element).getType().equals(newType))
 					{
-						//System.out.println("Setting Type to " + newType);
 						System.out.println(TestEditorPlugin.getString("GENERIC_SETTING_TYPE_TO") + newType);
 						
 						((TEMData)element).setType(newType);
@@ -432,57 +415,32 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
 				else if (source == parameterCombo)
 				{
 					TEMParameter newParameter = null;
+
 					if (parameterCombo.getSelectionIndex() != 0)
-					{
 						newParameter = ((TEMTestComponentElement)element).getDeclare().getParameter(parameterNames[parameterCombo.getSelectionIndex()]);
-							
-					}
+
 					TEMParameter oldParameter = ((TEMData)element).getParameter();
-					
-					//System.out.println("New Parameter = " + newParameter);
-					System.out.println(TestEditorPlugin.getString("DATA_EDITOR_PRINTLN_NEW_PARAMETER")+ " " + newParameter);
 					
 					if (!(oldParameter == null && newParameter == null))
 					{
 						if ((oldParameter != null && newParameter == null) || (newParameter != null && oldParameter == null) || !oldParameter.getName().equals(newParameter.getName()))
 						{
-							//System.out.println("Setting Parameter to " + newParameter);
-							System.out.println(TestEditorPlugin.getString("GENERIC_SETTING_PARAMETER_TO") + newParameter);
-							
 							((TEMData)element).setParameter(newParameter);
-
+							
+							encrypted = newParameter != null && newParameter.getType().equals(XMLHolder.SCAPA_ENC_TYPE);
+							
 							markDirty();
 							refreshTree(element);
-							//section.getViewer().setSelection(new StructuredSelection((Data)element));
 							
 							imageLabel.setImage(TestSuiteImages.getImage(element));
 							displayParameter();
 						}
 					}
-
-					/*
-					Parameter parameter = null;
-					int selectedIndex = parameterCombo.getSelectionIndex();
-					if (selectedIndex != 0)
-					{
-						parameter = ((UsecaseElement)element).getDeclare().getParameter(parameterNames[selectedIndex]);
-							
-					}
-					
-					((Data)element).setParameter(parameter);
-					
-					markDirty();
-					refreshTree(element);
-					
-					imageLabel.setImage(element.getImage());
-					displayParameter();
-					*/
 				}
 			}
 			catch (TEMInvalidTestException ex)
 			{
-				//TestEditorPlugin.DBG.logVisibleError(ex,"Cannot update TestComponent",false);
-				TestEditorPlugin.DBG.error("Cannot update TestComponent");
+				TestEditorPlugin.DBG.error("Cannot update Component");
 				MessageDialog.openError(getShell(), TestEditorPlugin.getString("GENERIC_OPEN_ERROR"), ex.getMessage());
 			}
 		}
@@ -491,7 +449,10 @@ public class DataEditor extends ElementEditor implements DeclareDisplayer
     public void dispose()
     {
     	if (declareNavigator != null && !declareNavigator.isDisposed())
+    	{
     		declareNavigator.dispose();
+    		declareNavigator = null;
+    	}
     	
     	super.dispose();
     }

@@ -1055,7 +1055,7 @@ int MetaFrameAgent::CleanupScript(char* callingMethod)
 		char *recoveryCmdErrorMsg = NULL;
 		DWORD exitCode = 0;
 
-		CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, recoveryCommand, SCRIPT_CLEANUP_CMD_DESC, TRUE, recoveryCommandTimeout, SCRIPT_CLEANUP_CMD_TIMEOUT_DESC, &recoveryCmdErrorMsg, &exitCode);
+		CmdUtil::RunWaitKillCommand(NULL, logger, logData, methodDesc, recoveryCommand, recoveryCommand, SCRIPT_CLEANUP_CMD_DESC, TRUE, recoveryCommandTimeout, SCRIPT_CLEANUP_CMD_TIMEOUT_DESC, &recoveryCmdErrorMsg, &exitCode);
 
 		if (recoveryCmdErrorMsg)
 		{

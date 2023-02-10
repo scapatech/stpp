@@ -116,8 +116,8 @@ public class FragmentsUI extends Composite implements IDialogSettingsProvider, C
 		
         //sash.setWeights(new int[]{100-weight, weight});
 		
-		sash.sashesAdded();
 		sash.setDisabledAutoResizeControl(fragmentsComposite);
+		sash.sashesAdded();
         
         variantLabel = new Label(this, SWT.NONE);
         

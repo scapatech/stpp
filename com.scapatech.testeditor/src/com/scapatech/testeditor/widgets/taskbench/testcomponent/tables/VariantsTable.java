@@ -19,15 +19,16 @@ import com.scapatech.testeditor.widgets.taskbench.generic.ScapaTreeSection;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
 import com.scapatech.ui.widgets.table.InvalidTableValueException;
 import com.scapatech.ui.widgets.table.ShowPTAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
+import com.scapatech.utils.Utilities;
 
-public class VariantsTable extends TableAdapter
+public class VariantsTable extends LegacyTableAdapter
 {
 	TEMTestComponentElement element;
 	
 	ArrayList parameters;
 	
-	Vector indices = new Vector();
+	Vector<Integer> indices = new Vector<Integer>();
 	
 	ScapaTreeSection section;
 	
@@ -50,7 +51,7 @@ public class VariantsTable extends TableAdapter
 		{
 			TEMParameter temP = (TEMParameter)parameters.get(i-1);
 			names[i] = temP.getName();
-			types[i] = temP.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE) ? ENC : (temP.getType().equalsIgnoreCase(XMLHolder.CONTROLLER_PWD_TYPE) ? CNTRLRPWD : TEXT);
+			types[i] = temP.getType().equalsIgnoreCase(XMLHolder.SCAPA_ENC_TYPE) ? ENC : TEXT;
 		} 
 		setColumnNames(names);			
 		setColumnTypes(types);
@@ -90,7 +91,7 @@ public class VariantsTable extends TableAdapter
 		manager.add(new ExportToCSVAction(this));
 		
 		for (int i=0; i<columnTypes.length && !encFound; i++)
-			if (encFound = (columnTypes[i] == ENC || columnTypes[i] == CNTRLRPWD))
+			if (encFound = (columnTypes[i] == ENC))
 				manager.add(new ShowPTAction(this));
 	}
 
@@ -155,18 +156,20 @@ public class VariantsTable extends TableAdapter
 					return (i==0 ? TestEditorPlugin.getString("VARIANTS_TABLE_DEFAULT") : TestEditorPlugin.getString("VARIANTS_TABLE_VARIANT")+" " + (i - 1));
 				}
 				default:
-					String value = "";
+					String txt = "";
 					try
 					{
 						if (i < (((TEMParameter)parameters.get(columnIndex - 1)).getVariants()).size())
-							if ((value = ((TEMParameterChild)((TEMParameter)parameters.get(columnIndex - 1)).getVariants().get(i)).getValue()).length() == 0)
-								value = TestEditorPlugin.getString("VARIANTS_TABLE_EMPTY_STRING");
+							if ((txt = ((TEMParameterChild)((TEMParameter)parameters.get(columnIndex - 1)).getVariants().get(i)).getValue()).length() == 0)
+								txt = TestEditorPlugin.getString("VARIANTS_TABLE_EMPTY_STRING");
+							else if (getColumnType(element, columnIndex) == ENC)
+								txt = Utilities.redact(txt);
 					}
 					catch (IndexOutOfBoundsException e)
 					{
 						TestEditorPlugin.DBG.error("getColumnText Variants Table column index out of bounds");
 					}
-					return value; 
+					return txt; 
 			}
 		}
 		return TestEditorPlugin.getString("VARIANTS_TABLE_RETURN_NOT_AN_INTEGER");

@@ -16,9 +16,9 @@ import com.scapatech.testeditor.widgets.taskbench.generic.editors.ElementEditor;
 import com.scapatech.testeditor.widgets.taskbench.testcase.editors.DistributionPollee;
 import com.scapatech.testeditor.widgets.taskbench.testcase.editors.IDistributionEditor;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
-public class HostsTable extends TableAdapter implements DistributionPollee
+public class HostsTable extends LegacyTableAdapter implements DistributionPollee
 {
 	public static final int NAME_COLUMN = 0;
 	public static final int ROLE_COLUMN = 1;

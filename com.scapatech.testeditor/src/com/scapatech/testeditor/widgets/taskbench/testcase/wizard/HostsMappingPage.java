@@ -30,7 +30,7 @@ import com.scapatech.controller.testeditmodel.testcase.distribution.hosts.TEMHos
 import com.scapatech.controller.testeditmodel.testcase.distribution.hosts.TEMMachineHost;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.ui.widgets.table.ExportToCSVAction;
-import com.scapatech.ui.widgets.table.TableAdapter;
+import com.scapatech.ui.widgets.table.LegacyTableAdapter;
 
 public class HostsMappingPage extends WizardPage
 {
@@ -176,7 +176,7 @@ public class HostsMappingPage extends WizardPage
 		enablePortControls();
 	}
 	
-	class VariantsTable extends TableAdapter
+	class VariantsTable extends LegacyTableAdapter
 	{
 		ArrayList rows = new ArrayList();
 		
