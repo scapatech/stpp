@@ -13,19 +13,17 @@
 	
 		<WixVariable Id="SampleScriptsSource"     Value="../com.scapatech.generic.thinclient/samples/scripts" />
 		<WixVariable Id="SamplesSource"           Value="../com.scapatech.generic.thinclient/samples" />
-		<!--<WixVariable Id="JRE17Source"             Value="../../3rdPartyX64/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.4.v20220903-1038/jre" />-->
-
 		<WixVariable Id="JRE8Source"          	  Value="../../3rdParty/jre8" />
 		<WixVariable Id="JRE8SecExtSource"        Value="../../3rdParty/jre8_security_extensions" />
 		<WixVariable Id="JavaClasspathSource"     Value="../../3rdParty/jvm_classpath" />
 		<WixVariable Id="JavaEndorsedSource"      Value="../../3rdParty/jvm_endorsed" />
-		<WixVariable Id="BouncyCastleSource"      Value="../../3rdParty5/bouncycastle" />
-		<WixVariable Id="EclipseSource"           Value="../../3rdParty5/eclipse" />
-		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty5/eclipse/features" />
-		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty5/eclipse/p2" />
-		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty5/eclipse/console_plugins" />
-		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty5/eclipse/readme" />
-		<WixVariable Id="NSSSource"               Value="../../3rdPartyX64/nss-3.84/dist/WIN954.0_OPT.OBJ" />
+		<WixVariable Id="BouncyCastleSource"      Value="../../3rdParty/bouncycastle" />
+		<WixVariable Id="EclipseSource"           Value="../../3rdParty/eclipse" />
+		<WixVariable Id="EclipseFeaturesSource"   Value="../../3rdParty/eclipse/features" />
+		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty/eclipse/p2" />
+		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty/eclipse/console_plugins" />
+		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty/eclipse/readme" />
+		<WixVariable Id="NSSSource"               Value="../../3rdParty/nss-3.84/dist/WIN954.0_OPT.OBJ" />
 		<WixVariable Id="D3Source"                Value="../../3rdParty/d3" />
 		<WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />
 		<WixVariable Id="ScapaCertSource"         Value="../com.scapatech.hyades.core/certificates" />

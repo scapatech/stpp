@@ -21,9 +21,9 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
-import org.eclipse.ui.dialogs.ResourceSelectionDialog;
 
 import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.ui.widgets.file.FileSelection;
 
 public class AddSourceFileDialog extends Dialog
 {
@@ -236,30 +236,12 @@ public class AddSourceFileDialog extends Dialog
 			
 			if (source == workspacePathButton)
 			{
-			    ResourceSelectionDialog dialog = new ResourceSelectionDialog(getShell(), ResourcesPlugin.getWorkspace().getRoot(), TestEditorPlugin.getString("ADD_SRC_FILE_DIAL_SCRIPT"));
-			    dialog.open();
-			    Object[] result = dialog.getResult();
-			    
-			    if (dialog.getReturnCode() == ResourceSelectionDialog.OK)
-			    {
-			    	if (result != null)
-			    	{
-					    if (result.length > 0)
-					    {
-					    	if (result.length > 1)
-					    	{
-					    		MessageDialog.openError(getShell(), TestEditorPlugin.getString("ADD_SRC_FILE_DIAL_OPEN_ERR_CANT_SEL_SRC"), TestEditorPlugin.getString("ADD_SRC_FILE_DIAL_OPEN_ERR_CANT_SEL_SRC1"));
-					    	}
-					    	else
-					    	{
-					    		if (result[0] instanceof IFile)
-						    	{
-									setPaths((IFile)result[0]);
-						    	}
-					    	}
-					    }
-			    	}	
-			    }
+				String desc = TestEditorPlugin.getString("ADD_SRC_FILE_DIAL_SCRIPT");
+				
+				IFile f = FileSelection.chooseWorkspaceIFile(getShell(), "Select " + desc, desc, "", null, null);
+				
+				if (f != null)
+					setPaths(f);
 			}
 		}
 	}

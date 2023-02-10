@@ -36,7 +36,7 @@ msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Pla
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Rebuild
 
 REM ### BUILD percentile.dll ###
-cl "%SCAPA_DEV%\..\3rdParty5\sqlite-3.40\sqlite\ext\misc\percentile.c" -I "%SCAPA_DEV%\..\3rdParty5\sqlite-3.40\sqlite-amalgamation-3400000" -link -dll -out:runtime\percentile.dll
+cl "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite\ext\misc\percentile.c" -I "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite-amalgamation-3400000" -link -dll -out:runtime\percentile.dll
 
 REM ### CLEANUP percentile.dll ###
 cd runtime

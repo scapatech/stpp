@@ -71,7 +71,7 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>..\common;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\shared\inc\citrix;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\inc;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\inc\win32;..\..\..\..\..\3rdParty5\Citrix\vcsdk\src\inc\windos;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\common;..\..\..\..\..\3rdParty\Citrix\vcsdk\src\shared\inc\citrix;..\..\..\..\..\3rdParty\Citrix\vcsdk\src\inc;..\..\..\..\..\3rdParty\Citrix\vcsdk\src\inc\win32;..\..\..\..\..\3rdParty\Citrix\vcsdk\src\inc\windos;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;WIN32;_WINDOWS;_USRDLL;ICACHANNEL_EXPORTS;SE_LOGGER_STANDALONE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -100,7 +100,7 @@
       <LinkDLL>true</LinkDLL>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>..\..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalDependencies>..\..\..\..\..\3rdParty5\Citrix\vcsdk\binaries\lib\win32\Retail\clibdll.lib;..\..\..\..\..\3rdParty5\Citrix\vcsdk\binaries\lib\win32\Retail\vdapi.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\..\..\3rdParty\Citrix\vcsdk\binaries\lib\win32\Retail\clibdll.lib;..\..\..\..\..\3rdParty\Citrix\vcsdk\binaries\lib\win32\Retail\vdapi.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ModuleDefinitionFile>.\ICAChannel.def</ModuleDefinitionFile>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>

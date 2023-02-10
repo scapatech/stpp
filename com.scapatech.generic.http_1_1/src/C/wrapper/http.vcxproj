@@ -95,7 +95,7 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.45\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.45\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.84\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>SCAPA_HTTP;WIN32;NDEBUG;_WINDOWS;_USRDLL;HTTP_EXPORTS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -124,7 +124,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.45\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>scapa_helper.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;component.lib;system.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OptimizeReferences>true</OptimizeReferences>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
@@ -139,7 +139,7 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>..\..\..\..\..\3rdPartyX64\nss-3.84\dist\public\nss;..\..\..\..\..\3rdPartyX64\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.84\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>SCAPA_HTTP;WIN32;NDEBUG;_WINDOWS;_USRDLL;HTTP_EXPORTS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -167,7 +167,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdPartyX64\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>scapa_helper.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;component.lib;system.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OptimizeReferences>true</OptimizeReferences>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
@@ -183,7 +183,7 @@
       <WarningLevel>Level3</WarningLevel>
       <MinimalRebuild>true</MinimalRebuild>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.34\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.34\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.84\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>SCAPA_HTTP;WIN32;_DEBUG;_WINDOWS;_USRDLL;HTTP_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Debug\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -216,7 +216,7 @@
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
       <AdditionalDependencies>scapa_helper.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;component.lib;system.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
-      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.34\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -228,7 +228,7 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.34\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.34\dist\WIN954.0_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\..\3rdParty\nss-3.84\dist\public\nss;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\include;..\..\..\..\com.scapatech.engine\C\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>SCAPA_HTTP;WIN32;_DEBUG;_WINDOWS;_USRDLL;HTTP_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>.\Debug\</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
@@ -260,7 +260,7 @@
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
       <AdditionalDependencies>scapa_helper.lib;ssl3.lib;nss3.lib;smime3.lib;nspr4.lib;plds4.lib;plc4.lib;component.lib;system.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
-      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.34\dist\WIN954.0_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\..\com.scapatech.engine\C\lib;..\..\..\..\com.scapatech.helper\src\cpp\lib;..\..\..\..\..\3rdParty\nss-3.84\dist\WIN954.0_x86_64_64_OPT.OBJ\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

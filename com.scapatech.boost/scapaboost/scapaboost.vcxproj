@@ -87,7 +87,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>..\..\..\3rdParty\boost_1_58_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\3rdParty\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>true</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -98,7 +98,7 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_58_0\bin.v2\standalone\zlib\msvc-12.0\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_69_0\bin.v2\libs\iostreams\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_69_0\bin.v2\libs\regex\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>.\scapaboost.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -120,7 +120,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>..\..\..\3rdParty\boost_1_58_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\com.scapatech.engine\C\include;..\..\..\3rdParty\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -130,7 +130,7 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_58_0\bin.v2\standalone\zlib\msvc-12.0\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_69_0\bin.v2\libs\iostreams\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_69_0\bin.v2\libs\regex\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>.\scapaboost.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -150,7 +150,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\com.scapatech.engine\C\include;..\..\..\3rdParty5\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\com.scapatech.engine\C\include;..\..\..\3rdParty\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_USRDLL;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;_AFX_NO_AFXCMN_SUPPORT</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
@@ -159,7 +159,7 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>..\..\..\3rdParty5\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty5\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty5\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\address-model-32\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ProgramDatabaseFile>..\..\pdbs\$(TargetName).pdb</ProgramDatabaseFile>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
       <SubSystem>Windows</SubSystem>
@@ -178,7 +178,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\com.scapatech.engine\C\include;..\..\..\3rdParty5\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\com.scapatech.engine\C\include;..\..\..\3rdParty\boost_1_80_0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_USRDLL;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;_AFX_NO_AFXCMN_SUPPORT</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
@@ -187,7 +187,7 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>..\..\..\3rdParty5\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty5\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty5\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\..\3rdParty\boost_1_80_0\bin.v2\standalone\zlib\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\iostreams\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;..\..\..\3rdParty\boost_1_80_0\bin.v2\libs\regex\build\msvc-14.1\release\link-static\runtime-link-static\threading-multi;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ProgramDatabaseFile>..\..\pdbs\$(TargetName).pdb</ProgramDatabaseFile>
       <ImportLibrary>..\lib\x64\$(TargetName).lib</ImportLibrary>
       <SubSystem>Windows</SubSystem>

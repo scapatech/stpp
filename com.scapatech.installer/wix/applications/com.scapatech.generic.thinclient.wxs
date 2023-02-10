@@ -45,23 +45,6 @@
       <Component Id='ThinClientBBExternalJava' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='7A38C86F-0E63-4B59-AA86-0953F2EF99C2'>
         <File Id='THINCLIENT_BBEXTERNAL_JAR' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/bbexternal.jar' KeyPath='yes' />
       </Component>
-	  <!--
-      <Component Id='Comp__VMWARE_RDPVCBRIDGE_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_BIN' Guid='3CE628F6-27C1-469A-B22B-8B6F06FEBD4A'>
-        <File Id='File__VMWARE_RDPVCBRIDGE_DLL' Source='../../3rdParty/VMware-rdpvcbridge-sdk-6570438/rdpvcbridge/bin/win32/x86/release/vdp_rdpvcbridge.dll' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp_ThinClientServer_VC90CRT_MANIFEST' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='D033FA32-E95B-441F-971D-2249AF7491FF'>
-        <File Id='File_ThinClientServer_VC90CRT_MANIFEST' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/microsoft.vc90.crt.manifest' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCM90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='9DD71612-321B-4E40-8E20-220BA2C16EE2'>
-        <File Id='File_ThinClientServer_VC90CRT_MSVCM90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcm90.dll' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCP90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='6ED3681A-D9CF-43A2-B23A-DC8307B4CC80'>
-        <File Id='File_ThinClientServer_VC90CRT_MSVCP90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcp90.dll' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp_ThinClientServer_VC90CRT_MSVCR90_DLL' Directory='APPLICATIONS_THINCLIENT_SERVER_VC9CRT' Guid='DFF3A946-1ED9-42AD-8D8F-EB7AFAAF58CB'>
-        <File Id='File_ThinClientServer_VC90CRT_MSVCR90_DLL' Source='../!(wix.Core)/applications/!(wix.ThinClient)/server/bin/Microsoft.VC90.CRT/msvcr90.dll' KeyPath='yes' />
-      </Component>
-	  -->
     </ComponentGroup>
   </Fragment>
 
