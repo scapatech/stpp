@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev5/com.scapatech.hyades.core/etc/System/application.dtd" >
+<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev/com.scapatech.hyades.core/etc/System/application.dtd" >
 
 <application name="com.scapatech.peoplesoft" connector="com.scapatech.generic.web" baseVersion="2.0" connectorVersion="2.0">
 
