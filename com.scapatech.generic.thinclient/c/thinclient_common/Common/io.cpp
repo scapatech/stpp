@@ -216,7 +216,7 @@ BOOL ReadFromPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *log
 			if(maxDataSize && available > maxDataSize)
 				available = maxDataSize;
 
-			if((*data = (unsigned char *)malloc(available)))
+			if((*data = (unsigned char *)realloc(*data, available)))
 			{
 				if (!(success = (IO(TRUE, pipe, se, logger, logData, methodDesc, *data, available, sz, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == IO_SUCCESS)))
 					*sz = 0;

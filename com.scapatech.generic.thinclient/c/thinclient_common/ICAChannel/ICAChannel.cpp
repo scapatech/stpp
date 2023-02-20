@@ -55,13 +55,9 @@ extern "C"
 
 static void WFCAPI Channel_ICADataArrival(PVOID, USHORT, LPBYTE, USHORT);
 
-DWORD WINAPI ClientPoller(LPVOID lpParameter);
-
-
 /*=============================================================================
 ==   Data
 =============================================================================*/
-
 /*
  *  These are returned when we register our hook
  */
@@ -76,19 +72,27 @@ typedef struct _VCInfo
 	PQUEUEVIRTUALWRITEPROC pQueueVirtualWriteProc;
 } VCInfo;
 
+void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len);
+int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo);
+DWORD WINAPI ClientPoller(LPVOID lpParameter);
+
 Logger *logger;
 LoggerUser *logData;
 int* shmem = NULL;
 HANDLE clientPipe = NULL;
 VCInfo channelInfo;
 USHORT gusMaxDataSize;
+MEMORY_SECTION memorySection;
 BOOL connected = FALSE;
-int sleepTime = 10;
-BOOL throttle = FALSE;
-HANDLE hThread = NULL;
-
-void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len);
-int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo, BOOL checkThrottle);
+HANDLE clientPollerThread = NULL;
+PVOID g_pWd = NULL;					// returned when we register our hook
+BOOL g_fIsHpc = FALSE;
+PSENDDATAPROC g_pSendData = NULL;	// pointer to the HPC engine SendData function
+ULONG g_ulUserData = 0xCAACCAAC;	// sample user data for HPC
+BOOL gResetPoller = FALSE;
+BYTE *gData = NULL;
+DWORD gDataLen = 0;
+int gRetryCount = 0;
 
 /*******************************************************************************
  *
@@ -113,7 +117,6 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 	char methodDesc[] = "DriverOpen";
 	int sts = CLIENT_STATUS_SUCCESS;
 	BOOL clientDisconnected = FALSE;
-
 	WDQUERYINFORMATION	wdQueryInfo;
 	OPENVIRTUALCHANNEL	openVirtualChannel;
 	UINT16				uiSize;
@@ -129,14 +132,14 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 
 	memset(&channelInfo, 0, sizeof(VCInfo));
 
+	//
+	// Get a virtual channel
+	//
 	wdQueryInfo.WdInformationClass = WdOpenVirtualChannel;
 	wdQueryInfo.pWdInformation = &openVirtualChannel;
 	wdQueryInfo.WdInformationLength = sizeof(OPENVIRTUALCHANNEL);
-
 	openVirtualChannel.pVCName = ICA_CHANNEL_NAME;
-
-	uiSize = sizeof(WDQUERYINFORMATION);
-
+	uiSize = sizeof(wdQueryInfo);
 	if ((sts = VdCallWd(pVd, WDxQUERYINFORMATION, &wdQueryInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
 	{
 		WDSETINFORMATION	wdSetInfo;
@@ -149,83 +152,80 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 		pVd->pPrivate = NULL; // pointer to private data, if needed
 
 		//
-		//	Register write hooks for our virtual channel
+		// Register our write hook (Channel_ICADataArrival)
 		//
-
 		vdWriteHook.Type = channelInfo.gusVirtualChannelNum;
 		vdWriteHook.pVdData = pVd;
 		vdWriteHook.pProc = (PVDWRITEPROCEDURE)Channel_ICADataArrival;
-
 		wdSetInfo.WdInformationClass = WdVirtualWriteHook;
 		wdSetInfo.pWdInformation = &vdWriteHook;
 		wdSetInfo.WdInformationLength = sizeof(VDWRITEHOOK);
-
-		uiSize = sizeof(WDSETINFORMATION);
-
+		uiSize = sizeof(wdSetInfo);
 		if ((sts = VdCallWd(pVd, WDxSETINFORMATION, &wdSetInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
 		{
-			VDWRITEHOOKEX      vdwhex;					// struct for getting more engine information, used by HPC
+			VDWRITEHOOKEX vdwhex;	// struct for getting more engine information, used by HPC
 
-			// Grab pointers to functions to use to send data to the host
-
+			// Grab pointers to (legacy) functions to use to send data to the host
 			channelInfo.pWd = vdWriteHook.pWdData;
 			channelInfo.pQueueVirtualWriteProc = vdWriteHook.pQueueVirtualWriteProc;
+			// We don't actually use these ones anymore
 			channelInfo.pOutBufReserve = vdWriteHook.pOutBufReserveProc;
 			channelInfo.pOutBufAppend = vdWriteHook.pOutBufAppendProc;
 			channelInfo.pOutBufWrite = vdWriteHook.pOutBufWriteProc;
 			channelInfo.pAppendVdHeader = vdWriteHook.pAppendVdHeaderProc;
 
-			//
-			//  ALL MEMORY MUST BE ALLOCATED DURING INITIALIZATION.
-			//  Allocate a single buffer to respond to the ping request.
-			//  This example shows use of the MaximumWriteSize returned via
-			//  the previous call.
-			//  Subtract one because the first byte is used internally by the
-			//  WD for the channel number.  We are given a pointer to the
-			//  second byte.
-			//
-			gusMaxDataSize = vdWriteHook.MaximumWriteSize - 1;
+			gusMaxDataSize = vdWriteHook.MaximumWriteSize - 1;	//  Subtract one because the first byte is used internally by the WD for the channel number. We are given a pointer to the second byte.
+			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "WinStationDriver MaximumWriteSize: %hu bytes", gusMaxDataSize);
 
-			// Do extra initialization to determine if we are talking to an HPC client
-
+			//
+			// Determine if we are talking to an HPC client
+			//
 			wdSetInfo.WdInformationClass = WdVirtualWriteHookEx;
 			wdSetInfo.pWdInformation = &vdwhex;
 			wdSetInfo.WdInformationLength = sizeof(VDWRITEHOOKEX);
-			vdwhex.usVersion = HPC_VD_API_VERSION_LEGACY;				// Set version to 0; older clients will do nothing
-
+			vdwhex.usVersion = HPC_VD_API_VERSION_LEGACY; // Set version to 0; older clients will do nothing
+			uiSize = sizeof(wdSetInfo);
 			if ((sts = VdCallWd(pVd, WDxQUERYINFORMATION, &wdSetInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
 			{
-				if (HPC_VD_API_VERSION_LEGACY != vdwhex.usVersion)
+				g_pSendData = vdwhex.pSendDataProc;	// A pointer to HPC's SendData function (the modern way to send data to the server).
+
+				if (g_fIsHpc = (vdwhex.usVersion != HPC_VD_API_VERSION_LEGACY))
 				{
 					WDSET_HPC_PROPERITES hpcProperties;
 
-					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "HPC (or later) Virtual Driver detected");
+					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "WinStationDriver HPC_VD_API_VERSION_V1 (or later) detected - Using HPC_VD_OPTIONS_NO_POLLING mode");
 
-					// If the client is not the legacy version then we'll set HPC_VD_OPTIONS_NO_POLLING, and start our own client-polling thread (ClientPoller)
-
-					hpcProperties.usVersion = HPC_VD_API_VERSION_V1; // HPC_VD_API_VERSION_LEGACY
+					//
+					// Set HPC client options
+					//
+					hpcProperties.usVersion = HPC_VD_API_VERSION_V1;
 					hpcProperties.pWdData = channelInfo.pWd;
 					hpcProperties.ulVdOptions = HPC_VD_OPTIONS_NO_POLLING;
 					wdSetInfo.WdInformationClass = WdHpcProperties;
 					wdSetInfo.pWdInformation = &hpcProperties;
 					wdSetInfo.WdInformationLength = sizeof(WDSET_HPC_PROPERITES);
-
+					uiSize = sizeof(wdSetInfo);
 					if ((sts = VdCallWd(pVd, WDxSETINFORMATION, &wdSetInfo, &uiSize)) == CLIENT_STATUS_SUCCESS)
 					{
 						if (connected)
 						{	
+							//
+							// Having Declared HPC_VD_OPTIONS_NO_POLLING mode, we have to start our own bespoke ClientPoller thread
+							//
 							DWORD tid = 0;
+							if ((clientPollerThread = CreateThread(NULL, 0, &ClientPoller, NULL, 0, &tid)) == NULL)
+							{
+								sts = CLIENT_ERROR_VCDRIVER;
 
-							// Start ClientPoller thread
-							if (!(connected = (hThread = CreateThread(NULL, 0, &ClientPoller, NULL, 0, &tid)) != NULL))
-								logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Scapa ICA virtual channel '%s' - ClientPoller initialisation failed - System.CreateThread() failed", CHANNEL_NAME);
+								logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Scapa ICA virtual channel '%s' - ClientPoller thread initialisation failed - System.CreateThread() failed", CHANNEL_NAME);
+							}
 						}
 					}
 					else
-						logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation (hpc detection) failed - Virtual driver call VdCallWd(WDSETINFORMATION) failed - ErrCode:[%d]", sts);
+						logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation failed - Failed to set HPC properties - WinStationDriver.VdCallWd(WDSETINFORMATION) failed - ErrCode:[%d]", sts);
 				}
 				else
-					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Legacy (pre HPC) Virtual Driver detected");
+					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "WinStationDriver HPC_VD_API_VERSION_LEGACY (pre HPC) detected - Using legacy DriverPoll mode");
 
 				if (sts == CLIENT_STATUS_SUCCESS)
 				{
@@ -236,13 +236,13 @@ int DriverOpen(PVD pVd, PVDOPEN pVdOpen, PUINT16 puiSize)
 				}
 			}
 			else
-				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation (hpc detection) failed - Virtual driver call VdCallWd(WDQUERYINFORMATION) failed - ErrCode:[%d]", sts);
+				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation - Failed to detect HPC version - WinStationDriver.VdCallWd(WDQUERYINFORMATION) failed - ErrCode:[%d]", sts);
 		}
 		else
-			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation failed - Virtual driver call VdCallWd(WDSETINFORMATION) failed - ErrCode:[%d]", sts);
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation failed - Failed to register write hook - WinStationDriver.VdCallWd(WDSETINFORMATION) failed - ErrCode:[%d]", sts);
 	}
 	else
-		logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation failed - Virtual driver call VdCallWd(WDQUERYINFORMATION) failed - ErrCode:[%d]", sts);
+		logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Scapa ICA virtual channel initialisation failed - Failed to get/open a virtual channel - WinStationDriver.VdCallWd(WDQUERYINFORMATION) failed - ErrCode:[%d]", sts);
 
 	if (connected)
 		if (!(connected = SendInt(methodDesc, NULL, logger, logData, clientPipe, "client", sts, "VCInitErr")))	// Confirm VC init to client (test engine)
@@ -297,7 +297,24 @@ void WFCAPI Channel_ICADataArrival(PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT 
 		Server2Client(CHANNEL_NAME, clientPipe, pVd, uChan, pBuf, Length);
 	else if ((logData->logLevel >= LOG_DEBUG))
 		logger->Log(NULL, LOG_DEBUG, 0, "Channel_ICADataArrival", logData, "Scapa client (test engine) is not connected.");
+}
 
+void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len)
+{
+	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
+	DWORD written = 0;
+
+	sprintf(methodDesc, "Server2Client(%s)\0", channelDesc);
+
+	if (IO(FALSE, pipe, NULL, logger, logData, methodDesc, pBuf, len, &written, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == MESSAGE_SUCCESS)
+	{
+		if (written)
+			gResetPoller = TRUE;	// Reset the sleeptime in the ClientPoller thread
+
+		logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %d bytes from server to client", len);
+	}
+
+	free(methodDesc);
 }
 
 /*******************************************************************************
@@ -326,16 +343,23 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 {
 	int result = CLIENT_STATUS_NO_DATA;
 
-	logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Started.");
+	/*
+	if (g_fIsHpc)
+	{
+		PDLL_HPC_POLL pVdPollHpc = (PDLL_HPC_POLL)pVdPoll;	// DLL_HPC_POLL structure pointer
+		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "HPC Poll information: ulCurrentTime: %u, nFunction: %d, nSubFunction: %d, pUserData: %x.", pVdPollHpc->ulCurrentTime, pVdPollHpc->nFunction, pVdPollHpc->nSubFunction, pVdPollHpc->pUserData);
+	}
+	else
+	{
+		PDLLPOLL pVdPollLegacy = (PDLLPOLL)pVdPoll;	// legacy DLLPOLL structure pointer
+		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Legacy Poll information: ulCurrentTime: %u", pVdPollLegacy->CurrentTime);
+	}
+	*/
 
 	if (connected)
 	{
-		logger->Log(NULL, LOG_DEBUG, 0, "DriverPoll", logData, "Sleeping for %d ms...", sleepTime ? sleepTime : 10);
-
-		Sleep(sleepTime ? sleepTime : 10);
-
 		if ((connected = (shmem == NULL || *shmem != 0)))
-			result = Client2Server(CHANNEL_NAME, clientPipe, channelInfo, TRUE);
+			result = Client2Server(CHANNEL_NAME, clientPipe, channelInfo);
 		else
 		{
 			logger->Log(NULL, LOG_ERROR, 0, "DriverPoll", logData, "Scapa client (test engine) termination detected in Scapa shared memory - Session will be disconnected.");
@@ -347,6 +371,166 @@ int DriverPoll(PVD pVd, PDLLPOLL pVdPoll, PUINT16 puiSize)
 
 	return result;
 }
+
+int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo)
+{
+	int result = CLIENT_ERROR_VCDRIVER;
+	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 32));
+
+	sprintf(methodDesc, "Client2Server(%s)\0", channelDesc);
+
+	SetLastError(0);
+
+	if (gDataLen == 0)																					// If there is no cached data waiting to be sent 
+		ReadFromPipe(methodDesc, NULL, logger, logData, pipe, &gDataLen, &gData, gusMaxDataSize - 4);	// Read fresh data off pipe from client (engine)
+	else
+		sprintf(methodDesc, "Client2Server(%s) - Retry#%d", channelDesc, ++gRetryCount);
+	
+	if (gDataLen > 0)
+	{
+		// Send data across ICA virtual channel to server (metagent)
+		
+		if (g_fIsHpc && g_pSendData)
+		{// HPC_VD_API_VERSION_V1
+			result = g_pSendData((DWORD)vcInfo.pWd, vcInfo.gusVirtualChannelNum, gData, (USHORT)gDataLen, &g_ulUserData, SENDDATA_NOTIFY);
+		}
+		else
+		{// HPC_VD_API_VERSION_LEGACY
+			memorySection.pSection = gData;
+			memorySection.length = gDataLen;
+
+			result = vcInfo.pQueueVirtualWriteProc(vcInfo.pWd, vcInfo.gusVirtualChannelNum, &memorySection, 1, FLUSH_IMMEDIATELY);
+
+			/*
+			if (vcInfo.pOutBufReserve(vcInfo.pWd, (USHORT)(dataLen + 4)))
+			{
+				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. WinStationDriver.pOutBufReserve() failed", dataLen);
+				result = CLIENT_STATUS_ERROR_RETRY;
+			}
+			else
+			{
+				// Append ICA Virtual write header
+				if ((result = vcInfo.pAppendVdHeader(vcInfo.pWd, vcInfo.gusVirtualChannelNum, (USHORT)(dataLen))) == CLIENT_STATUS_SUCCESS)
+				{
+					// Append the ping packet
+					if ((result = vcInfo.pOutBufAppend(vcInfo.pWd, (LPBYTE)data, (USHORT)(dataLen))) == CLIENT_STATUS_SUCCESS)
+					{
+						// Write the buffer
+						if ((result = vcInfo.pOutBufWrite(vcInfo.pWd)) != CLIENT_STATUS_SUCCESS)
+							logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. WinStationDriver.pOutBufWrite() failed", dataLen);
+					}
+					else
+						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. WinStationDriver.pOutBufAppend() failed", dataLen);
+				}
+				else
+					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. WinStationDriver.pAppendVdHeader() failed", dataLen);
+			}
+			*/
+		}
+
+		if (result == CLIENT_STATUS_SUCCESS)
+		{
+			logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from client to server", gDataLen);
+
+			gDataLen = 0;		// Mark that there is now no cached data waiting to be sent.
+			gRetryCount = 0;	// Reset retry count
+ 		}
+		else
+		{
+			if (result == CLIENT_ERROR_NO_OUTBUF)
+			{
+				logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Failed to send %lu bytes to server - WinStationDriver.CLIENT_ERROR_NO_OUTBUF - Retrying...", gDataLen);
+				result = CLIENT_STATUS_ERROR_RETRY;
+
+			}
+			else if (result == CLIENT_ERROR_BUFFER_STILL_BUSY)
+			{
+				logger->Log(NULL, LOG_WARNING, 0, methodDesc, logData, "Failed to send %lu bytes to server - WinStationDriver.CLIENT_ERROR_BUFFER_STILL_BUSY - Retrying...", gDataLen);
+				result = CLIENT_STATUS_ERROR_RETRY;
+			}
+			else
+				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to send %lu bytes to server - WinStationDriver.%s() failed - Fatal Error!", gDataLen, g_fIsHpc && g_pSendData ? "SendData" : "QueueVirtualWrite");
+		}
+	}
+	else
+		result = CLIENT_STATUS_NO_DATA;
+
+	free(methodDesc);
+
+	return result;
+}
+
+DWORD WINAPI ClientPoller(LPVOID lpParameter)
+{
+	char methodDesc[] = "ClientPoller";
+
+	if (connected)
+	{
+		int sleepMin = 40;		// Min milliseconds between attempts to read data from client (poller's responsiveness to being reset). 
+		int sleepMax = 500;		// Max milliseconds between attempts to read data from client.
+		int maxSleepCount = sleepMax / sleepMin;
+		int sleepCount = 0;
+		int i = 0;
+		int quietPollsCount = 0;
+		int result = CLIENT_STATUS_SUCCESS;
+
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Started");
+
+		while (connected)
+		{
+			if ((connected = (shmem == NULL || *shmem != 0)))	// Any problem accessing shared memory here is taken as indication that engine has died.
+			{
+				result = Client2Server(CHANNEL_NAME, clientPipe, channelInfo);
+
+				if (connected)
+				{
+					// We gradually increase the polling period (up to sleepMax) as long as no data is available from the client.
+					// The poller can be reset anytime, causing it to almost immediately revert, temporarily, to its highest polling frequency.
+					// The maximum possible uninterruptible sleep is sleepMin milliseconds, i.e the poller will always respond to being reset within that time.
+					// It is reset automatically after every time data is transferred.
+					// It can also be reset anytime, manually, by other threads - using global variable: gSleepTimeMultiplier .
+
+					if (gResetPoller)
+					{
+						gResetPoller = FALSE;
+						quietPollsCount = 0;
+					}
+					else if (result == CLIENT_STATUS_SUCCESS)
+					{
+						quietPollsCount = 0;
+					}
+					else if (result == CLIENT_STATUS_NO_DATA || result == CLIENT_STATUS_ERROR_RETRY)
+					{
+						quietPollsCount++;
+
+						sleepCount = 1 + (quietPollsCount / 10);	// For the first 10 quiet polls we poll the client every 25ms, for the second 10; every 50ms, for the third 10 ; every 75ms, and so on...
+
+						if (sleepCount > maxSleepCount)
+							sleepCount = maxSleepCount;
+
+						//logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Sleeping for %d ms", sleepCount * sleepMin);
+
+						// The polling period sleep is implemented as a calculated number of tiny sleeps (so it is responsively interruptable).
+						for (i = 0; i < sleepCount && connected && !gResetPoller; i++)
+							Sleep(sleepMin);
+					}
+					else // Fatal Error
+						connected = FALSE;
+				}
+			}
+			else
+				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Connection to client (Scapa engine) has failed unexpectedly.");
+		}
+
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Finished!");
+	}
+	else
+		logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Started, but not connected to client - so finished immediately!");
+
+	return 0;
+}
+
+
 
 /*******************************************************************************
  *
@@ -373,10 +557,10 @@ int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
 
 	connected = FALSE;
 
-	if (hThread && WaitForSingleObject(hThread, 1000) != WAIT_OBJECT_0)
+	if (clientPollerThread && WaitForSingleObject(clientPollerThread, 1000) != WAIT_OBJECT_0)
 	{
-		TerminateThread(hThread, 0);
-		hThread = NULL;
+		TerminateThread(clientPollerThread, 0);
+		clientPollerThread = NULL;
 	}
 
 	if (shmem)
@@ -389,6 +573,12 @@ int DriverClose(PVD pVd, PDLLCLOSE pVdClose, PUINT16 puiSize)
 	{
 		CloseHandle(clientPipe);
 		clientPipe = NULL;
+	}
+
+	if (gData)
+	{
+		free(gData);
+		gData = NULL;
 	}
 
 	if (logger && logData)
@@ -551,119 +741,4 @@ int DriverGetLastError(PVD pVd, PVDLASTERROR pLastError)
 	pLastError->Message[0] = '\0';
 
 	return CLIENT_STATUS_SUCCESS;
-}
-
-void Server2Client(char* channelDesc, HANDLE pipe, PVOID pVd, USHORT uChan, LPBYTE pBuf, USHORT len)
-{
-	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
-	DWORD written = 0;
-
-	sprintf(methodDesc, "Server2Client(%s)\0", channelDesc);
-
-	if (IO(FALSE, pipe, NULL, logger, logData, methodDesc, pBuf, len, &written, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == MESSAGE_SUCCESS)
-		logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %d bytes from server to client", len);
-
-	free(methodDesc);
-}
-
-int Client2Server(char* channelDesc, HANDLE pipe, VCInfo vcInfo, BOOL checkThrottle)
-{
-	int result = CLIENT_ERROR_VCDRIVER;
-	DWORD available = 0;
-	BYTE *data = NULL;
-	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
-
-	sprintf(methodDesc, "Client2Server(%s)\0", channelDesc);
-
-	SetLastError(0);
-
-	// Read data off pipe from client (test engine)
-	if (ReadFromPipe(methodDesc, NULL, logger, logData, pipe, &available, &data, gusMaxDataSize - 4))
-	{
-		if (available)
-		{
-			if (checkThrottle)
-				CheckThrottle(available, data, &throttle, &sleepTime);
-
-			// Send data across ICA virtual channel to server (metagent)
-			if (vcInfo.pOutBufReserve(vcInfo.pWd, (USHORT)(available + 4)))
-			{
-				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufReserve() failed", available);
-				result = CLIENT_STATUS_ERROR_RETRY;
-			}
-			else
-			{
-				// Append ICA Virtual write header
-				if ((result = vcInfo.pAppendVdHeader(vcInfo.pWd, vcInfo.gusVirtualChannelNum, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
-				{
-					// Append the ping packet
-					if ((result = vcInfo.pOutBufAppend(vcInfo.pWd, (LPBYTE)data, (USHORT)available)) == CLIENT_STATUS_SUCCESS)
-					{
-						// Write the buffer
-						if ((result = vcInfo.pOutBufWrite(vcInfo.pWd)) == CLIENT_STATUS_SUCCESS)
-							logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from client to server", available);
-						else
-							logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufWrite() failed", available);
-					}
-					else
-						logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pOutBufAppend() failed", available);
-				}
-				else
-					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Read %lu bytes from client, but failed to send them to server. ICA_VC.pAppendVdHeader() failed", available);
-			}
-		}
-		else
-			result = CLIENT_STATUS_SUCCESS;
-	}
-
-	free(data);
-	free(methodDesc);
-
-	return result;
-}
-
-DWORD WINAPI ClientPoller(LPVOID lpParameter)
-{
-	char methodDesc[] = "ClientPoller";
-
-	if (connected)
-	{
-		DWORD available = 0;
-		int pollsSinceLastData = 0;
-		BOOL clientConnected = FALSE;
-
-		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Started");
-
-		while (connected)
-		{
-			clientConnected = FALSE;
-
-			if ((clientConnected = (shmem == NULL || *shmem != 0)))	// Any problem accessing shared memory here is taken as indication that engine has died.
-			{
-				available = 0;
-
-				// Failure while reading from named-pipe connection to engine is taken as indication that engine has died.
-
-				if ((clientConnected = (Client2Server(CHANNEL_NAME, clientPipe, channelInfo, TRUE) == CLIENT_STATUS_SUCCESS)))
-					if ((pollsSinceLastData = available ? 0 : (pollsSinceLastData >= 10 ? 10 : (pollsSinceLastData + 1))))
-						Sleep(10 * pollsSinceLastData); // Sleep for between 0 and 100 ms
-			}
-
-			if (!clientConnected)
-			{
-				logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Connection to client (Scapa engine) has failed unexpectedly.");
-
-				//logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Connection to client (Scapa engine) has failed unexpectedly. Closing Scapa ICA virtual channel");
-				//CloseVirtualChannels(methodDesc);
-
-				connected = clientConnected;
-			}
-		}
-
-		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Finished!");
-	}
-	else
-		logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Started, but not connected to client - so finished immediately!");
-
-	return 0;
 }

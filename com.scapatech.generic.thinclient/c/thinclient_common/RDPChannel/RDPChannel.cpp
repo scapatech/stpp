@@ -28,6 +28,7 @@ BOOL connected = FALSE;
 HANDLE serverChannelEvent = NULL;
 int channelIndicator = 1;
 HANDLE hThread = NULL;
+BOOL gResetPoller = FALSE;
 
 // Stores pointers to functions requires for the channel
 PVIRTUALCHANNELINIT  My_pVirtualChannelInit = NULL;
@@ -39,8 +40,6 @@ PVIRTUALCHANNELWRITE My_pVirtualChannelWrite = NULL;
 LPVOID pInitHandle = NULL;
 CHANNEL_DEF channelDef[1];
 
-BOOL IsFirstLoad(char* callingMethod);
-//BOOL connectClient(char*);
 void cleanup(char* methodDesc);
 
 static VOID VCAPITYPE MyVirtualChannelInitEvent (LPVOID pInitHandle, UINT event, LPVOID pData, UINT dataLength);
@@ -52,9 +51,6 @@ static void Server2Client(char* channelDesc, HANDLE pipe, HANDLE setEvent, DWORD
 
 static DWORD WINAPI ClientPoller(LPVOID lpParameter);
 static BOOL CheckChannelStatus(char *func, UINT ChannelOpenVal, BOOL log);
-
-static int sleepTime = 10;
-BOOL throttle = FALSE;
 
 BOOL VCAPITYPE VirtualChannelEntry(PCHANNEL_ENTRY_POINTS pEntryPoints)
 {
@@ -211,11 +207,14 @@ void Server2Client(char* channelDesc, HANDLE pipe, HANDLE setEvent, DWORD openHa
 			if(connected)
 			{
 				DWORD written = 0;
+
 				if (IO(FALSE, pipe, NULL, logger, logData, methodDesc, (BYTE*)pData, dataLength, &written, STD_SMALL_TIMEOUT, SMALL_TIMEOUT_DESC, LOG_ERROR) == MESSAGE_SUCCESS)
+				{
+					if (written)
+						gResetPoller = TRUE;	// Reset the sleeptime in the ClientPoller thread
+
 					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from server to client", dataLength);
-				
-				//if (WriteToPipe(methodDesc, NULL, logger, logData, pipe, dataLength, (BYTE*)pData))
-				//	logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Transferred %lu bytes from server to client", dataLength);
+				}
 			}
 			break;
 
@@ -239,7 +238,7 @@ void Server2Client(char* channelDesc, HANDLE pipe, HANDLE setEvent, DWORD openHa
 	free(methodDesc);
 }
 
-int Client2Server(char* channelDesc, HANDLE pipe, DWORD vc, HANDLE event, int* indicator, BOOL checkThrottle, LPDWORD available)
+int Client2Server(char* channelDesc, HANDLE pipe, DWORD vc, HANDLE event, int* indicator, LPDWORD available)
 {
 	int result = RDPCHANNEL_ERROR;
 	char *methodDesc = (char*)malloc(sizeof(char) * (strlen(channelDesc) + 16));
@@ -248,14 +247,12 @@ int Client2Server(char* channelDesc, HANDLE pipe, DWORD vc, HANDLE event, int* i
 	sprintf(methodDesc, "Client2Server(%s)\0", channelDesc);
 
 	SetLastError(0);
+	*available = 0;
 
 	if (ReadFromPipe(methodDesc, NULL, logger, logData, pipe, available, &data, 0))
 	{
 		if (*available)
 		{
-			if (checkThrottle)
-				CheckThrottle(*available, data, &throttle, &sleepTime); 
-
 			if(CheckChannelStatus(methodDesc, (*My_pVirtualChannelWrite)(vc, data, *available, indicator), FALSE))
 			{
 				WaitForSingleObject(event, INFINITE);
@@ -275,32 +272,64 @@ int Client2Server(char* channelDesc, HANDLE pipe, DWORD vc, HANDLE event, int* i
 	return result;
 }
 
-
 DWORD WINAPI ClientPoller(LPVOID lpParameter)
-{	
+{
 	char methodDesc[] = "ClientPoller";
-	
+
 	if (connected)
 	{
-		DWORD available = 0;
-		int pollsSinceLastData = 0;
+		DWORD transferred = 0;
+		int sleepMin = 40;		// Min milliseconds between attempts to read data from client (poller's responsiveness to being reset). 
+		int sleepMax = 500;		// Max milliseconds between attempts to read data from client.
+		int maxSleepCount = sleepMax / sleepMin;
+		int sleepCount = 0;
+		int i = 0;
+		int result = RDPCHANNEL_SUCCESS;
 		BOOL clientConnected = FALSE;
-	
-		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Started (connected to client).");
+		int quietPollsCount = 0;
+		
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Started");
 
-		while(connected)
+		while (connected)
 		{
-			clientConnected = FALSE;
-
 			if ((clientConnected = (shmem == NULL || *shmem != 0)))	// Any problem accessing shared memory here is taken as indication that engine has died.
 			{
-				available = 0;
+				result = Client2Server(CHANNEL_NAME, clientPipe, serverChannel, serverChannelEvent, &channelIndicator, &transferred);
 
-				// Failure while reading from named-pipe connection to engine is taken as indication that engine has died.
+				if (connected)
+				{
+					// We gradually increase the polling period (up to sleepMax) as long as no data is available from the client.
+					// The poller can be reset anytime, causing it to almost immediately revert, temporarily, to its highest polling frequency.
+					// The maximum possible uninterruptible sleep is sleepMin milliseconds, i.e the poller will always respond to being reset within that time.
+					// It is reset automatically after every time data is transferred.
+					// It can also be reset anytime, manually, by other threads - using global boolean variable: gResetPoller .
 
-				if ((clientConnected = (Client2Server(CHANNEL_NAME, clientPipe, serverChannel, serverChannelEvent, &channelIndicator, TRUE, &available) == RDPCHANNEL_SUCCESS)))
-					if ((pollsSinceLastData = available ? 0 : (pollsSinceLastData >= 10 ? 10 : (pollsSinceLastData + 1))))
-						Sleep(10 * pollsSinceLastData); // Sleep for between 0 and 100 ms
+					if (clientConnected = (result == RDPCHANNEL_SUCCESS))
+					{
+						if (gResetPoller)
+						{
+							gResetPoller = FALSE;
+							quietPollsCount = 0;
+						}
+						else if (transferred)
+							quietPollsCount = 0;
+						else
+						{
+							quietPollsCount++;
+
+							sleepCount = 1 + (quietPollsCount / 10);	// For the first 10 quiet polls we poll the client every 25ms, for the second 10; every 50ms, for the third 10 ; every 75ms, and so on...
+
+							if (sleepCount > maxSleepCount)
+								sleepCount = maxSleepCount;
+
+							//logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Sleeping for %d ms", sleepCount * sleepMin);
+
+							// The polling period sleep is implemented as a calculated number of tiny sleeps (so it is responsively interruptable).
+							for (i = 0; i < sleepCount && connected && !gResetPoller; i++)
+								Sleep(sleepMin);
+						}
+					}
+				}
 			}
 
 			if (!clientConnected)
