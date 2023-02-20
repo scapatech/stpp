@@ -71,10 +71,10 @@
     <ClCompile Include="transportlistener.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\3rdParty5\VMware\rdpvcbridge\include\vdp_rdpvcbridge_import.cpp">
+    <ClCompile Include="generalise.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="generalise.cpp">
+    <ClCompile Include="..\..\..\..\..\3rdParty\VMware\rdpvcbridge\include\vdp_rdpvcbridge_import.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
