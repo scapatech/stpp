@@ -2,7 +2,7 @@
 
   <Bundle 
   		Name="!(loc.ProductLong)"
-  		Version="3.5.0.6"
+  		Version="3.5.0.7"
   		Manufacturer="!(loc.CompanyLong)"
   		UpgradeCode="AF08EF02-DF4D-47F4-B2C6-878493502B10"
   		Copyright="!(loc.Copyright)"
@@ -70,7 +70,7 @@
     	<MsiPackage
     		Id="MainPackage"
     		DisplayInternalUI="yes"
-    		SourceFile="C:\scapa\builds\3.5.0.6\Scapa_TPP_3-5-0-6_20230213_1506.msi"
+    		SourceFile="C:\scapa\builds\3.5.0.7\Scapa_TPP_3-5-0-7_20230220_1726.msi"
     		Vital="yes" />
 
     </Chain>
