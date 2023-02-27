@@ -1254,11 +1254,19 @@ public final class ScapaXenTool
 							{
 								password = scapi.shOutIntrnl((short)5, argValue);
 							}
-							catch (ScapaJapiException e)
+							catch (Exception e)
 							{
-								logger.warning(methodDesc, "Supplied password is not encrypted");
+								String msg = e.getMessage();
+								
 								password = argValue;
+								
+								if (e instanceof ScapaJapiException)
+									logger.log(methodDesc, "Password could not be decrypted" + (msg == null || msg.equals("") ? "" : (" (" + msg + ")")) + " - plaintext inferred.");
+								else
+									logger.error(methodDesc, "Password decrytion failed - Unexpected " + e.getClass().getSimpleName() + (msg == null || msg.equals("") ? "" : (" (" + msg + ")")) + " - plaintext inferred.");
 							}
+							
+							argValue = redact(password);	// redact for later logging
 						}
 						else if ((argName.length() > 4 && argName.substring(0, 4).equalsIgnoreCase("-lc_")) || (argName.length() > 13 && argName.substring(0, 13).equalsIgnoreCase("-loginCustom_")))
 							loginCustom.put(argName.substring(argName.substring(0, 4).equalsIgnoreCase("-lc_") ? 4 : 13), argValue);
