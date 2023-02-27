@@ -204,11 +204,13 @@ char* base64Encode(const unsigned char *input, size_t inlen)
 	return output;
 }
 
-size_t base64Decode(const char *input, unsigned char **output)
+size_t base64Decode(ScapaAPIClient *client, int* errId, int* errMsgLen, char* methodDesc, const char *input, unsigned char **output)
 {
-	char methodDesc[] = "base64Decode";
+	char* myMethodDesc = (char*)malloc(strlen(methodDesc) + 16);
 	bool valid = true;
 	size_t outSize = 0;
+
+	sprintf(myMethodDesc, "%s.base64Decode\0", methodDesc);
 
 	if (input != NULL && strcmp(input, ""))
 	{
@@ -265,14 +267,14 @@ size_t base64Decode(const char *input, unsigned char **output)
 						outSize += i == 2 ? 1 : 2;
 					}
 					else
-						printf("%s - Invalid input - Only 1 character left-over after splitting input into quadruplets\n", methodDesc);
+						logger->Log(client, LOG_ERROR, 0, 0, errId, errMsgLen, myMethodDesc, "Invalid input - Only 1 character left-over after splitting input into quadruplets");
 				}
 			}
 			else
-				printf("%s - Invalid input - Character '%c' at index %d is not a valid Base64 character\n", methodDesc, input[in_], in_);
+				logger->Log(client, LOG_ERROR, 0, 0, errId, errMsgLen, myMethodDesc, "Invalid input - Character '%c' at index %d is not a valid Base64 character", input[in_], in_);
 		}
 		else
-			printf("%s - Invalid input '%s' (too short)\n", methodDesc, input);
+			logger->Log(client, LOG_ERROR, 0, 0, errId, errMsgLen, myMethodDesc, "Invalid input - Length (%d) is too short", inLen);
 	}
 
 	if (!valid && *output)
@@ -280,6 +282,8 @@ size_t base64Decode(const char *input, unsigned char **output)
 		free(*output);
 		*output = NULL;
 	}
+
+	free(myMethodDesc);
 
 	return valid ? outSize : 0;
 }

@@ -1530,7 +1530,7 @@ char** splitString(const char* str, const char* sepStr, BOOL trim, int* count);
 char* bytesToHex(char* bytesdata, int fsize);
 char* hexToBytes(char* hexdata, int hexsize);
 char* base64Encode(const unsigned char *input, size_t inlen);
-size_t base64Decode(const char *input, unsigned char **output);
+size_t base64Decode(ScapaAPIClient *client, int* errId, int* errMsgLen, char* methodDesc, const char *input, unsigned char **output);
 
 void stdHash(char* methodDesc, int* errId, int* errMsgLen, char* str, char* result);
 

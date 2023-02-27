@@ -160,36 +160,46 @@ int shImportKey(char* methodDesc, int* errId, int* errMsgLen, char* key, BCRYPT_
 {
 	int rtn = FAILURE;
 
-	if (hAesAlg != NULL)
+	if (strcmp(key, ""))
 	{
-		if ((*keyObj = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesObjectSize)) != NULL)
+		if (hAesAlg != NULL)
 		{
-			NTSTATUS status;
-			char* ntStatusMsg = NULL;
-			PBYTE pbBlob = NULL;
-			DWORD cbBlob = base64Decode(key, &pbBlob);
-			BYTE b;
-
-			for (int i = 0; i < 8; i++)
+			if ((*keyObj = (PBYTE)HeapAlloc(GetProcessHeap(), 0, AesObjectSize)) != NULL)
 			{
-				b = pbBlob[cbBlob - sqrl[i]];
-				pbBlob[cbBlob - sqrl[i]] = sqrl[i];
-				pbBlob[sqrl[i]] = b;
+				NTSTATUS status;
+				char* ntStatusMsg = NULL;
+				PBYTE pbBlob = NULL;
+				DWORD cbBlob = base64Decode(NULL, errId, errMsgLen, methodDesc, key, &pbBlob);
+				BYTE b;
+
+				if (cbBlob)
+				{
+					for (int i = 0; i < 8; i++)
+					{
+						b = pbBlob[cbBlob - sqrl[i]];
+						pbBlob[cbBlob - sqrl[i]] = sqrl[i];
+						pbBlob[sqrl[i]] = b;
+					}
+
+					if ((status = BCryptImportKey(hAesAlg, NULL, BCRYPT_OPAQUE_KEY_BLOB, hKey, *keyObj, AesObjectSize, pbBlob, cbBlob, 0)) == 0)
+						rtn = SUCCESS;
+					else
+						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.ImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+				}
+				else
+					rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Key is not base64 encoded");
+
+				free(pbBlob);
+				free(ntStatusMsg);
 			}
-
-			if ((status = BCryptImportKey(hAesAlg, NULL, BCRYPT_OPAQUE_KEY_BLOB, hKey, *keyObj, AesObjectSize, pbBlob, cbBlob, 0)) == 0)
-				rtn = SUCCESS;
 			else
-				rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.ImportKey Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-			free(pbBlob);
-			free(ntStatusMsg);
+				rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 		}
 		else
-			rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
+			rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
 	}
 	else
-		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Security Platform is not initialised");
+		rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_USEAGE, errId, errMsgLen, methodDesc, "Key is empty-string");
 
 	return rtn;
 }
@@ -653,48 +663,51 @@ int shOut(char* methodDesc, int iKey, char* en, char* pl, unsigned int* plCap, i
 
 					memcpy(pbIV, iv, AesBlockLen);
 
-					cipherTextSize = base64Decode(en, &cipherText);
-
-					// Get the output buffer size.
-					if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &decryptedTextSize, BCRYPT_BLOCK_PADDING)) == 0)
-					{
-						PBYTE decryptedText = NULL;
-
-						if ((decryptedText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, decryptedTextSize)) != NULL)
+					if ((cipherTextSize = base64Decode(NULL, errId, errMsgLen, methodDesc, en, &cipherText)))
+					{ 
+						// Get the output buffer size.
+						if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, NULL, 0, &decryptedTextSize, BCRYPT_BLOCK_PADDING)) == 0)
 						{
-							DWORD cbData = 0;
+							PBYTE decryptedText = NULL;
 
-							if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, decryptedText, decryptedTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
+							if ((decryptedText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, decryptedTextSize)) != NULL)
 							{
-								// decryptedTextSize will be a multiple of the crypt alg's blocksize at this point
-								// But we're expecting the decrypted text to be plaintext (not binary) 
-								// so we consider only the decrypted text's string-length from this point on...
-								// I.e. we assume the decryptedText is a null-terminated ansii string.
+								DWORD cbData = 0;
 
-								decryptedTextSize = strlen((char*)decryptedText) + 1;
-
-								if (decryptedTextSize <= *plCap)
+								if ((status = BCryptDecrypt(hKey, cipherText, cipherTextSize, NULL, pbIV, AesBlockLen, decryptedText, decryptedTextSize, &cbData, BCRYPT_BLOCK_PADDING)) == 0)
 								{
-									memset(pl, 0, *plCap);
-									memcpy(pl, decryptedText, decryptedTextSize);
+									// decryptedTextSize will be a multiple of the crypt alg's blocksize at this point
+									// But we're expecting the decrypted text to be plaintext (not binary) 
+									// so we consider only the decrypted text's string-length from this point on...
+									// I.e. we assume the decryptedText is a null-terminated ansii string.
 
-									rtn = SUCCESS;
+									decryptedTextSize = strlen((char*)decryptedText) + 1;
+
+									if (decryptedTextSize <= *plCap)
+									{
+										memset(pl, 0, *plCap);
+										memcpy(pl, decryptedText, decryptedTextSize);
+
+										rtn = SUCCESS;
+									}
+									else
+										rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_CAPACITY, errId, errMsgLen, methodDesc, "Supplied buffer (size %d) is too small. Required buffer size is %d chars", *plCap, decryptedTextSize);
+
+									*plCap = decryptedTextSize;
 								}
 								else
-									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_CAPACITY, errId, errMsgLen, methodDesc, "Supplied buffer (size %d) is too small. Required buffer size is %d chars", *plCap, decryptedTextSize);
+									rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Decrypt Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 
-								*plCap = decryptedTextSize;
+								HeapFree(GetProcessHeap(), 0, decryptedText);
 							}
 							else
-								rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.Decrypt Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
-
-							HeapFree(GetProcessHeap(), 0, decryptedText);
+								rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
 						}
 						else
-							rtn = logger->Log(NULL, LOG_ERROR, GetLastError(), ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "HeapAlloc Failed");
+							rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.DecryptSizer Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
 					}
 					else
-						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Sec.DecryptSizer Failed - %s", ntStatusMsg = logger->GetNTStatusMsg(status));
+						rtn = logger->Log(NULL, LOG_ERROR, 0, ERRTYPE_INTERNAL, errId, errMsgLen, methodDesc, "Cipher text is not base64 encoded");
 
 					free(cipherText);
 
