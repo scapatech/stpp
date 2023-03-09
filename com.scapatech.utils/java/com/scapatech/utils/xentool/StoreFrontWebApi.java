@@ -77,7 +77,7 @@ public class StoreFrontWebApi
 		{
 			String msg = "Citrix StoreFront Web API not detected!";
 			xt.logger.log(xt.sub, msg);
-			throw new ScapaXenToolNotFoundException(xt.sub + " - " + msg, xte);
+			throw new ScapaXenToolNotFoundException(msg, xte);
 		}
 		
 		// Authentication
@@ -121,7 +121,7 @@ public class StoreFrontWebApi
 				xt.logger.error(xt.sub, ret = "Failed to retrieve status from json response.");
 			else 
 				xt.logger.log(xt.sub, ret = "Status: '" + jsonStatus.getString("status") +"'");
-			return "Logoff all existig sessions - " + ret;
+			return "Logoff all existing sessions - " + ret;
 		}
 
 		// POST https://HOST/Citrix/ACCOUNT/Home/Resources/List
@@ -138,7 +138,7 @@ public class StoreFrontWebApi
 		String statusURL = null;
 		String launchURL = null;
 		if (jsonObject.length() == 0)
-			throw new ScapaXenToolParseException(xt.sub + " - Could not construct a JSON object. Received an empty result set.");
+			throw new ScapaXenToolParseException("Could not construct a JSON object. Received an empty result set.");
 		JSONArray resources = jsonObject.getJSONArray("resources");
 		
 		HashMap<String, String> desktops = new HashMap<String, String>();
@@ -224,14 +224,14 @@ public class StoreFrontWebApi
 						xt.sub = statusSubBase + " (retry " + retryCount + " of " + xt.retries + ")";
 					}
 					else
-						throw new ScapaXenToolException(xt.sub + " - '" + xt.app + "' is not ready. Reached max retries (" + xt.retries + ")");
+						throw new ScapaXenToolException("'" + xt.app + "' is not ready. Reached max retries (" + xt.retries + ")");
 				}
 				else if (status.equalsIgnoreCase("failure"))
 				{
-					throw new ScapaXenToolException(xt.sub + " - '" + xt.app + "' is not available.");
+					throw new ScapaXenToolException("'" + xt.app + "' is not available.");
 				}
 				else
-					throw new ScapaXenToolException(xt.sub + " - Unexpected launch result type '" + status + "' in Response:[\r\n" + res[1] + "\r\n]");
+					throw new ScapaXenToolException("Unexpected launch result type '" + status + "' in Response:[\r\n" + res[1] + "\r\n]");
 			}
 			
 			if (status.equalsIgnoreCase("success"))
@@ -247,11 +247,11 @@ public class StoreFrontWebApi
 					xt.logger.log(xt.sub, "Succeeded. Received ICA connection data for '" + xt.app + "'" );
 				}
 				else
-					throw new ScapaXenToolException(xt.sub + " - Received invalid ICA connection data in Response Body:[\r\n" + res[1] + "\r\n]");
+					throw new ScapaXenToolException("Received invalid ICA connection data in Response Body:[\r\n" + res[1] + "\r\n]");
 			}
 		}
 		else
-			throw new ScapaXenToolException(xt.sub + " - Resource '" + xt.app + "' not found. Available Resources:\n" + StoreFront.getApplicationsDesktopsReport(applications, desktops));
+			throw new ScapaXenToolException("Resource '" + xt.app + "' not found. Available Resources:\n" + StoreFront.getApplicationsDesktopsReport(applications, desktops));
 			
 		
 		if (rtn == null)

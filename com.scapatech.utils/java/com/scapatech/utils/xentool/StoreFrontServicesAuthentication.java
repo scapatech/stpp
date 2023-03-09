@@ -115,7 +115,7 @@ public class StoreFrontServicesAuthentication
 			while (iterator.hasNext()) 
 				buffer.append((buffer.length()>0?", ":"") + iterator.next());
 			
-			throw new ScapaXenToolAuthenticationException(methodDesc + " - Authentication Failed! - Authentication method 'ExplicitForms' not found. Available methods:{" + (buffer.length()>0?buffer.toString():"<none>") + "} not supported.");
+			throw new ScapaXenToolAuthenticationException("Authentication Failed! - Authentication method 'ExplicitForms' not found. Available methods:{" + (buffer.length()>0?buffer.toString():"<none>") + "} not supported.");
 		}
 		
 		return resourcesToken;
@@ -128,10 +128,10 @@ public class StoreFrontServicesAuthentication
 		String resourcesToken = null;
 		
 		if (xt.username == null || xt.username.length() == 0)
-			throw new ScapaXenToolUseageException(methodDesc + " - Username is " + (xt.username==null?"null":"empty") + ". Missing required command line arg:[-user <MY_CITRIX_USERNAME>]");
+			throw new ScapaXenToolUseageException("Username is " + (xt.username==null?"null":"empty") + ". Missing required command line arg:[-user <MY_CITRIX_USERNAME>]");
 		
 		if (xt.password == null)
-			throw new ScapaXenToolUseageException(methodDesc + " - Password is null. Missing required command line arg:[-passwd <MY_CITRIX_PASSWORD>]");
+			throw new ScapaXenToolUseageException("Password is null. Missing required command line arg:[-passwd <MY_CITRIX_PASSWORD>]");
 
 		
 		// POST https://HOST/Citrix/Authentication/ExplicitForms/Authenticate
@@ -213,7 +213,7 @@ public class StoreFrontServicesAuthentication
 		}
 		catch (ScapaXenToolParseException pe)
 		{
-			throw new ScapaXenToolAuthenticationException(xt.sub + " - Authentication Failed!", pe);
+			throw new ScapaXenToolAuthenticationException("Authentication Failed!", pe);
 		}
 		
 		return resourcesToken;

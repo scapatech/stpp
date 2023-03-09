@@ -42,10 +42,10 @@ public class ParsingTester {
 					
 				}
 				else
-					new ScapaXenToolParseException(methodDesc + " - Response parsing failed. " + groups + " matching groups required (including group 0), but only " + (matcher.groupCount() + 1) + " matched. Regex:[" + regex + "], Response:[\r\n" + content + "\r\n]").printStackTrace();
+					new ScapaXenToolParseException("Response parsing failed. " + groups + " matching groups required (including group 0), but only " + (matcher.groupCount() + 1) + " matched. Regex:[" + regex + "], Response:[\r\n" + content + "\r\n]").printStackTrace();
 			}
 			else
-				new ScapaXenToolParseException(methodDesc + " - Response parsing failed. No match found. Regex:[" + regex + "], Response:[\r\n" + content + "\r\n]").printStackTrace();
+				new ScapaXenToolParseException("Response parsing failed. No match found. Regex:[" + regex + "], Response:[\r\n" + content + "\r\n]").printStackTrace();
 
 		}
 		catch (FileNotFoundException e)

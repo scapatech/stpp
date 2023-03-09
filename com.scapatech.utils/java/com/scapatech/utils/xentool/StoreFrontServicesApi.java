@@ -1,7 +1,6 @@
 package com.scapatech.utils.xentool;
 
 import java.io.UnsupportedEncodingException;
-import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -58,8 +57,8 @@ public class StoreFrontServicesApi
 		{
 			String msg = "Citrix StoreFront Services API not detected!";
 			xt.logger.log(xt.sub, msg);
-			
-			throw new ScapaXenToolNotFoundException(xt.sub + " - " + msg, xte);
+
+			throw new ScapaXenToolNotFoundException(msg, xte);
 		}
 		
 		// GET https://HOST/Citrix/ACCOUNT/endpoints/v1
@@ -159,7 +158,7 @@ public class StoreFrontServicesApi
 						xt.sub = launchSubBase + " (retry " + retryCount + " of " + xt.retries + ")";
 					}
 					else
-						throw new ScapaXenToolException(xt.sub + " - '" + xt.app + "' is not ready/available. Reached max retries (" + xt.retries + ")");
+						throw new ScapaXenToolException("'" + xt.app + "' is not ready/available. Reached max retries (" + xt.retries + ")");
 				}
 				else if (status.equalsIgnoreCase("error"))
 				{
@@ -168,14 +167,14 @@ public class StoreFrontServicesApi
 					String id = xt.getTextNodeValue(xt.sub, errorElement, "id");
 					String text = xt.getTextNodeValue(xt.sub, errorElement, "text");
 					
-					throw new ScapaXenToolException(xt.sub + " - '" + xt.app + "' is not available. ErrorID:[" + id + "]. ErrorMsg:[" + text + "]");
+					throw new ScapaXenToolException("'" + xt.app + "' is not available. ErrorID:[" + id + "]. ErrorMsg:[" + text + "]");
 				}
 				else
-					throw new ScapaXenToolException(xt.sub + " - Unexpected launch result type '" + status + "' in Response:[\r\n" + res[1] + "\r\n]");
+					throw new ScapaXenToolException("Unexpected launch result type '" + status + "' in Response:[\r\n" + res[1] + "\r\n]");
 			}
 		}
 		else
-			throw new ScapaXenToolException(xt.sub + " - Resource '" + xt.app + "' not found. Available Resources:\n" + StoreFront.getApplicationsDesktopsReport(applications, desktops));
+			throw new ScapaXenToolException("Resource '" + xt.app + "' not found. Available Resources:\n" + StoreFront.getApplicationsDesktopsReport(applications, desktops));
 		
 		if (rtn == null)
 			xt.logger.error(methodDesc, "Failed");
@@ -187,21 +186,47 @@ public class StoreFrontServicesApi
 	
 	static StringEntity createStorefrontLaunchToken(ScapaXenTool xt) throws UnknownHostException, UnsupportedEncodingException
 	{
-		String deviceId = InetAddress.getLocalHost().getHostName();
-		String clientName = xt.getDeviceID();
+		/*
+		  <title>000001_R5220340</title>
+		  <showDesktopViewer>false</showDesktopViewer>
+		  <audio>off</audio>
+		  <clientPrinter>false</clientPrinter>
+		  <colorDepth>truecolor</colorDepth>
+		  <deviceid>R5220340</deviceid>
+		  <display>absolute</display>
+		  <displayAbsolute>
+			<width>1024</width>
+			<height>768</height>
+		  </displayAbsolute>
+		  <launcher>Scapa</launcher>
+		 */
+
+		StringBuffer sb = new StringBuffer();
 		
-		return new StringEntity(
-				  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
-				+ "<launchparams xmlns=\"http://citrix.com/delivery-services/1-0/launchparams\">\r\n"
-				+ "  <deviceId>" + deviceId + "</deviceId>\r\n"
-				+ "  <clientName>" + clientName + "</clientName>\r\n"
-				+ "  <display>percent</display>\r\n"
-				+ "  <displayPercent>90</displayPercent>\r\n"
-				+ "  <colourDepth>high</colourDepth>\r\n"
-				+ "  <audio>off</audio>\r\n"
-				+ "  <clientPrinter>false</clientPrinter>\r\n"
-				+ "  <showDesktopViewer>true</showDesktopViewer>\r\n"
-				+ "</launchparams>");
+		sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n");
+		sb.append("<launchparams xmlns=\"http://citrix.com/delivery-services/1-0/launchparams\">\r\n");
+		sb.append("  <title>" + xt.username + "</title>\r\n");
+		sb.append("  <showDesktopViewer>false</showDesktopViewer>\r\n");
+		sb.append("  <audio>off</audio>\r\n");
+		sb.append("  <clientPrinter>false</clientPrinter>\r\n");
+		sb.append("  <colorDepth>truecolor</colorDepth>\r\n");
+		sb.append("  <deviceId>" + xt.getDeviceID() + "</deviceId>\r\n");
+		if (xt.hRes > 0 && xt.vRes > 0)
+		{
+			sb.append("  <display>absolute</display>\r\n");
+			sb.append("  <displayAbsolute>\r\n");
+			sb.append("    <width>" + xt.hRes + "</width>\r\n");
+			sb.append("    <height>" + xt.vRes + "</height>\r\n");
+			sb.append("  </displayAbsolute>\r\n");
+		}
+		else
+		{
+			sb.append("  <display>percent</display>\r\n");
+			sb.append("  <displayPercent>60</displayPercent>\r\n");
+		}
+		sb.append("  <launcher>Scapa</launcher>\r\n");
+		sb.append("</launchparams>");
+		
+		return new StringEntity(sb.toString());
 	}
-	
 }

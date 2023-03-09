@@ -58,7 +58,7 @@ public class StoreFrontWebAuthentication
 			else if (authMethod.equalsIgnoreCase("ExplicitForms"))
 				explicitForms(xt, xt.sub);
 			else
-				throw new ScapaXenToolAuthenticationException(xt.sub + " - Authentication Failed! - Authentication method '" + authMethod + "' not supported by xentool.");
+				throw new ScapaXenToolAuthenticationException("Authentication Failed! - Authentication method '" + authMethod + "' not supported by xentool.");
 		}
 		else
 		{
@@ -67,7 +67,7 @@ public class StoreFrontWebAuthentication
 			while (iterator.hasNext()) 
 				buffer.append((buffer.length()>0?", ":"") + iterator.next());
 			
-			throw new ScapaXenToolAuthenticationException(xt.sub + " - Authentication Failed! - Authentication method '" + authMethod + "' not found. Available methods:{" + (buffer.length()>0?buffer.toString():"<none>") + "} not supported.");
+			throw new ScapaXenToolAuthenticationException("Authentication Failed! - Authentication method '" + authMethod + "' not found. Available methods:{" + (buffer.length()>0?buffer.toString():"<none>") + "} not supported.");
 		}
 	}
 	
@@ -89,7 +89,7 @@ public class StoreFrontWebAuthentication
 			xt.addCookie("isGatewaySession","True");
 		}
 		else
-			throw new ScapaXenToolAuthenticationException(xt.sub + " - Authentication Failed!");
+			throw new ScapaXenToolAuthenticationException("Authentication Failed!");
 	}
 	
 	static void explicitForms(ScapaXenTool xt, String methodDesc) throws ScapaXenToolException, UnsupportedEncodingException
@@ -99,10 +99,10 @@ public class StoreFrontWebAuthentication
 		int sectionCounter = 1;
 		
 		if (xt.username == null || xt.username.length() == 0)
-			throw new ScapaXenToolUseageException(methodDesc + " - Username is " + (xt.username==null?"null":"empty") + ". Missing required command line arg:[-user <MY_CITRIX_USERNAME>]");
+			throw new ScapaXenToolUseageException("Username is " + (xt.username==null?"null":"empty") + ". Missing required command line arg:[-user <MY_CITRIX_USERNAME>]");
 		
 		if (xt.password == null)
-			throw new ScapaXenToolUseageException(methodDesc + " - Password is null. Missing required command line arg:[-passwd <MY_CITRIX_PASSWORD>]");
+			throw new ScapaXenToolUseageException("Password is null. Missing required command line arg:[-passwd <MY_CITRIX_PASSWORD>]");
 		
 
 		// POST https://HOST/Citrix/ACCOUNT/ExplicitAuth/Login
@@ -168,6 +168,6 @@ public class StoreFrontWebAuthentication
 		if (authenticated)
 			xt.logger.log(xt.sub, "Succeeded. *** Authenticated ***");
 		else
-			throw new ScapaXenToolAuthenticationException(xt.sub + " - Authentication Failed!");
+			throw new ScapaXenToolAuthenticationException("Authentication Failed!");
 	}
 }

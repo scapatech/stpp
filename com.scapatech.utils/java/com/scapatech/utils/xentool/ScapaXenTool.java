@@ -116,10 +116,11 @@ public final class ScapaXenTool
 	String	password	= null;
 	Hashtable<String, String> loginCustom = new Hashtable<String, String>();
 	
-	boolean webinterface	= true;
-	boolean storefront	= true;
-	boolean sfweb		= true;
-	boolean sfservices	= true;
+	boolean useStorefront			= true;
+	boolean useStorefrontWebApi		= true;
+	boolean useStorefrontServicesApi	= true;
+	boolean useLegacyWebinterface	= true;
+
 	String sfauth		= DEFAULT_AUTH_METHOD;
 	int retries 		= DEFAULT_MAX_RETRIES;
 	int retryDelay 		= DEFAULT_RETRY_DELAY;
@@ -134,6 +135,7 @@ public final class ScapaXenTool
 	boolean nfuse		= false;
 
 	String icaFile			= ScapaXenTool.DEFAULT_ICA_FILE;
+	boolean replaceStd	= true;
 	String replace			= null;
 	String replaceSection	= null;
 	
@@ -155,7 +157,6 @@ public final class ScapaXenTool
 	
 	boolean autoDetectHTTPServerType	= true;
 	boolean autoDetectNFuse				= true;
-	boolean autoDetectStorefront		= true;
 
 	String sub = null;
 	String url = null;
@@ -167,9 +168,9 @@ public final class ScapaXenTool
 	HashMap<String, String> customHeaders = new HashMap<String, String>();
 	String userAgent = BROWSER;
 	
-	//boolean userSpecifiedFile = false;
-	
 	String cookiePolicy = null;
+	
+	ArrayList<XenToolFailure> failsList = new ArrayList<XenToolFailure>();
 	
 	//	---- Main/Constructor/Destructor --------------------------------------
 	
@@ -197,7 +198,6 @@ public final class ScapaXenTool
 		return exitCode;
 	}
 	
-
 	//	---- Overall Program Logic -----------------------------------------------
 	
 	public int go(String [] args)
@@ -205,8 +205,6 @@ public final class ScapaXenTool
 		int result = 0;
 		String actionDesc = NAME;
 		String rtn = null;
-		Throwable failed = null;
-		int sectionCounter = 1;
 
 		try
 		{
@@ -230,100 +228,153 @@ public final class ScapaXenTool
 			{
 				actionDesc += "::" + (action == ACTION_LIST_APPLICATIONS_DESKTOPS? "QueryResources":(action==ACTION_LOGOFF_SESSIONS?"LogoffSessions":"GetICAFile"));
 				
-				sub = actionDesc + "-" + sectionCounter++ + "::CreateHttpClient";
+				sub = actionDesc + "::CreateHttpClient";
 				createHttpClient();
 				logger.log(sub, "Succeeded");
 				
-				boolean tryWebInterface = true;
-
-				if (storefront)
+				if (useStorefront)
 				{
+					sub = actionDesc + "::StoreFront";
+					if ((rtn = StoreFront.go(this, sub)) == null)	// StoreFront.go should catch and handle ScapaXenToolExceptions internally.
+						logger.log(actionDesc + "::StoreFront", "Failed");
+				}
+				
+				if (rtn == null && useLegacyWebinterface)
+				{
+					sub = actionDesc + "::CitrixWebInterface";
+					String subCache = sub;
 					try
 					{
-						sub = actionDesc + "-" + sectionCounter++ + "::StoreFront";
-						rtn = StoreFront.go(this, sub);
-						tryWebInterface = false;
+						if ((rtn = CitrixWebInterface.go(this, sub)) == null)	// CitrixWebInterface.go should throw a ScapaXenToolException on failure.
+							logger.log(subCache, "Failed");
 					}
-					catch (Throwable t)
+					catch (ScapaXenToolException sxte)
 					{
-						if (t instanceof ScapaXenToolException)
-							logger.log(sub, "Failed");
-						else
-						{
-							tryWebInterface = false;
-							throw t;
-						}
+						logger.warning(subCache, "Failed", sxte);
+						failsList.add(new XenToolFailure(sxte, subCache, url, "CitrixWebInterface"));
 					}
 				}
 				
-				if ((webinterface && tryWebInterface))
+				if (rtn != null && !rtn.equals(""))
 				{
-					sub = actionDesc + "-" + sectionCounter++ + "::CitrixWebInterface";
-					rtn = CitrixWebInterface.go(this, sub);
-				}
-				
-				if (failed == null)
-				{
-					if (rtn != null && rtn.length() > 0)
+					String desc = "Status";
+					
+					failsList.clear(); // The last attempt must've worked, so we'll forget any previous failed attempts.
+					
+					if(action == ScapaXenTool.ACTION_GET_ICA_FILE)
 					{
-						String desc = "Status";
-						
-						if(action == ScapaXenTool.ACTION_GET_ICA_FILE)
+						if (replaceStd)
 						{
-							sub = actionDesc + "-" + sectionCounter++ + "::ReplaceStandardICAProperties";
+							sub = actionDesc + "::ReplaceStandardICAProperties";
 							rtn = icaReplaceStandard(sub, rtn);
 							logger.log(sub, "Succeeded");
-
-							if (replace != null && replace.length() > 0)
-							{
-								sub = actionDesc + "-" + sectionCounter++ + "::ReplaceUserDefinedICAProperties";
-								rtn = icaReplaceUserDefinedProperties(sub, rtn, replace, replaceSection, false);
-								logger.log(sub, "Succeeded");
-							}
-							
-							desc = "ICA";
 						}
-						else if (action == ScapaXenTool.ACTION_LIST_APPLICATIONS_DESKTOPS)
-							desc = "ResourcesList";
 
-						sub = actionDesc + "-" + sectionCounter++ + "::Send" + desc + "ToStdOut";
-						System.out.println(rtn);
-						logger.log(sub, "Succeeded");
-						
-						if(action == ScapaXenTool.ACTION_GET_ICA_FILE)	// || userSpecifiedFile)
+						if (replace != null && replace.length() > 0)
 						{
-							sub = actionDesc + "-" + sectionCounter++ + "::Create" + desc + "File";
-							createFile(sub, icaFile, rtn);
+							sub = actionDesc + "::ReplaceUserDefinedICAProperties";
+							rtn = icaReplaceUserDefinedProperties(sub, rtn, replace, replaceSection, false);
 							logger.log(sub, "Succeeded");
 						}
+						
+						desc = "ICA";
 					}
-					else
-						throw new ScapaXenToolException(actionDesc + " - Unexpected Internal Error - Retrieved value is " + (rtn==null?"null":"empty"));
+					else if (action == ScapaXenTool.ACTION_LIST_APPLICATIONS_DESKTOPS)
+						desc = "ResourcesList";
+
+					sub = actionDesc + "::Send" + desc + "ToStdOut";
+					System.out.println(rtn);
+					logger.log(sub, "Succeeded");
+					
+					if(action == ScapaXenTool.ACTION_GET_ICA_FILE)
+					{
+						sub = actionDesc + "::Create" + desc + "File";
+						createFile(sub, icaFile, rtn);
+						logger.log(sub, "Succeeded");
+					}
 				}
 			}
 		}
 		catch (Throwable t)
 		{
-			failed = t;
+			logger.error(sub, "Failed", t);
+			failsList.add(new XenToolFailure(t, sub, null, null));
+			rtn = null;
 		}
 		
-		String shutdownSub = actionDesc + "-" + sectionCounter++ + "::DestroyHttpClient";
+		String shutdownSub = actionDesc + "::DestroyHttpClient";
 		destroyHttpClient();
 		logger.log(shutdownSub, "Succeeded");
 		
-		if (failed == null)
+		if (rtn != null && failsList.isEmpty())
 			logger.log(actionDesc, "Succeeded");
 		else
 		{
 			result = 1;
-			logger.error(actionDesc, "Failed", failed);
 			
 			if(action == ScapaXenTool.ACTION_GET_ICA_FILE)
 			{
-				String errorReportingSub = actionDesc + "_" + sectionCounter++ + "::CreateScapaXenToolErrorFile";
+				String errorReportingSub = actionDesc + "::CreateScapaXenToolErrorHTMLFile";
 				try
 				{
-					createFile(errorReportingSub, icaFile + "_error.html", sub + (url==null?"":(" - URL:[" + url + "]")) + " - Failed - " + failed.getClass().getSimpleName() + " - See LogFile:[" + logger.getFile().getPath() + "]");
+					StringBuffer html = new StringBuffer();
+					
+					html.append("<!DOCTYPE html>\n");
+					html.append("<html>\n");
+					html.append("<head>\n");
+					html.append("<title>" + getClass().getSimpleName() + " Failure Report</title>\n");
+					html.append("</head>\n");
+					html.append("<body>\n");
+					int failsCount = failsList.size();
+					if (failsCount > 0)
+					{	
+						XenToolFailure fa;
+						Throwable cause;
+						int attemptsCount = 0;
+						
+						for (int i = 0; i<failsCount; i++)
+						{
+							fa = failsList.get(i);
+							
+							if (fa.interfaceName != null)
+							{	
+								attemptsCount ++;
+								
+								html.append("<h2>Attempt " + attemptsCount + ": " + fa.sub + " - Failed.</h2>\n");
+
+								if (fa.url != null && !fa.url.equals(""))
+									html.append("<h3>URL: " + fa.url + "</h2>\n");
+							}
+							else
+								html.append("<h2>" + fa.sub + " - Failed.</h2>\n");
+
+							if (fa.throwable != null)
+							{
+								html.append("<p>Failure: " + fa.throwable.getClass().getSimpleName() + " - " + fa.throwable.getMessage() + "</p>\n");
+								
+								cause = fa.throwable.getCause();
+								
+								while (cause != null)
+								{
+									html.append("<p>Caused-by: " + cause.getClass().getSimpleName() + " - " + cause.getMessage() + "</p>\n");
+									cause = cause.getCause();
+								}
+							}
+						}
+					}
+					html.append("<p>See '" + logger.getFile().getPath() + "' for more details</p>\n");
+					html.append("</body>\n");
+					html.append("</html>");
+					
+					createFile(errorReportingSub, icaFile + "_error.html", html.toString());
+
+					/*	Old, non-html method
+					String msg = failed.getMessage();
+					if (msg == null || msg.equals(""))
+						msg = "No error message available";
+					createFile(errorReportingSub, icaFile + "_error.html", sub + (url==null?"":(" - URL:[" + url + "]")) + " - Failed." + failed.getClass().getSimpleName() + " - " + msg + "\r\nSee LogFile: '" + logger.getFile().getPath() + "' for more details.");
+					*/
+					
 					logger.log(errorReportingSub, "Succeeded");
 				}
 				catch (IOException ioe)
@@ -331,6 +382,8 @@ public final class ScapaXenTool
 					logger.error(errorReportingSub, "Unexpected " + ioe.getClass().getSimpleName(), ioe);
 				}
 			}
+			
+			logger.error(actionDesc, "Failed");
 		}
 		
 		return result;
@@ -376,9 +429,9 @@ public final class ScapaXenTool
 		String requestString = getHttpRequestAsString(request, logSafeEntity);
 		
 		if (logger.getLogLevel() >= Logger.DEBUG)
-			logger.debug(methodDesc, "Web Request...\r\n" + requestString);
+			logger.debug(methodDesc, "Request:[" + requestString + "]");
 		else
-			logger.verbose(methodDesc, "Web Request..." + request.getRequestLine());
+			logger.verbose(methodDesc, "Request:[" + request.getRequestLine() + "]");
 
 		try
 		{
@@ -391,13 +444,13 @@ public final class ScapaXenTool
 			String responseString = getHttpResponseAsString(response, result[0], result[1]);
 			
 			if (logger.getLogLevel() >= Logger.DEBUG)
-				logger.debug(methodDesc, "Web Response...\r\n" + responseString);
+				logger.debug(methodDesc, "Response:[" + responseString + "]");
 			else
-				logger.verbose(methodDesc, "Web Response..." + response.getStatusLine());
+				logger.verbose(methodDesc, "Response:[" + response.getStatusLine() + "]");
 			
 			int status = response.getStatusLine().getStatusCode();
 			if (validate && (status >= 400 && status <= 599))
-				throw new ScapaXenToolCommsException(methodDesc + " - Web response specifies http failure code:[" + status + "] (" + response.getStatusLine() + ")\r\nWebRequest...\r\n" + requestString + "\r\nWebResponse...\r\n" + responseString);
+				throw new ScapaXenToolCommsException("Response specifies http failure code:[" + status + "] (" + response.getStatusLine() + ")\r\nWebRequest...\r\n" + requestString + "\r\nWebResponse...\r\n" + responseString);
 			
 			try
 			{
@@ -422,7 +475,7 @@ public final class ScapaXenTool
 		}
 		catch (IOException ioe)
 		{
-			throw new ScapaXenToolCommsException(methodDesc + " - Web request failed\r\nWebRequest...\r\n" + requestString, ioe);
+			throw new ScapaXenToolCommsException("Web request failed - Request:[" + requestString + "]", ioe);
 		}
 	}
 	
@@ -444,7 +497,7 @@ public final class ScapaXenTool
 		if (contentType != null && contentType.indexOf("xml") >= 0)
 			return getDocumentElement(methodDesc, ScapaXenTool.RESPONSE_BODY_DESC, res[1]);
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Could not construct XML Document from " + ScapaXenTool.RESPONSE_BODY_DESC + ". ContentType:[" + contentType + "] does not indicate xml content. Content:[" + res[1] + "]");
+			throw new ScapaXenToolParseException("Could not construct XML Document from " + ScapaXenTool.RESPONSE_BODY_DESC + ". ContentType:[" + contentType + "] does not indicate xml content. Content:[" + res[1] + "]");
 	}
 	
 	Element runRequestGetElement(String methodDesc, String url, HttpEntity entity, boolean validate) throws ScapaXenToolCommsException, ScapaXenToolParseException
@@ -481,7 +534,7 @@ public final class ScapaXenTool
 				return new JSONObject("{}");
 		}
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Could not construct JSON object from " + ScapaXenTool.RESPONSE_BODY_DESC + ". ContentType:[" + contentType + "] does not indicate json content. Content:[" + res[1] + "]");
+			throw new ScapaXenToolParseException("Could not construct JSON object from " + ScapaXenTool.RESPONSE_BODY_DESC + ". ContentType:[" + contentType + "] does not indicate json content. Content:[" + res[1] + "]");
 	}
 
 	
@@ -581,7 +634,7 @@ public final class ScapaXenTool
 		}
 		catch (DocumentHelperException e)
 		{
-			throw new ScapaXenToolParseException(methodDesc + " - Could not construct XML Document from " + xmlDesc + ":[" + xml + "]", e);
+			throw new ScapaXenToolParseException("Could not construct XML Document from " + xmlDesc + ":[" + xml + "]", e);
 		}
 	}
 	
@@ -594,7 +647,7 @@ public final class ScapaXenTool
 		if (e.getFirstChild() instanceof Text)
 			return e.getFirstChild().getNodeValue();
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Element <" + parent.getNodeName() + ">'s descendant element <" + textElementName + "> is not a Text element.");
+			throw new ScapaXenToolParseException("Element <" + parent.getNodeName() + ">'s descendant element <" + textElementName + "> is not a Text element.");
 	}
 	
 	Element getFirstElementByTagName(String methodDesc, Element parent, String elementName) throws ScapaXenToolParseException
@@ -606,7 +659,7 @@ public final class ScapaXenTool
 		if (namedElements.getLength() > 0)
 			return (Element)namedElements.item(0);
 		else
-			throw new ScapaXenToolParseException(methodDesc += " - Element <" + parent.getNodeName() + "> has no <" + elementName + "> descendant elements");
+			throw new ScapaXenToolParseException("Element <" + parent.getNodeName() + "> has no <" + elementName + "> descendant elements");
 	}
 
 	Element getElementByAttributeValue(String methodDesc, Element parent, String elementName, String attributeName, String attributeValue) throws ScapaXenToolParseException
@@ -624,7 +677,7 @@ public final class ScapaXenTool
 		if (result != null)
 			return result;
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Element <" + parent.getNodeName() + "> has no <" + elementName + "> descendant elements with attribute " + attributeName + "=" + attributeValue);
+			throw new ScapaXenToolParseException("Element <" + parent.getNodeName() + "> has no <" + elementName + "> descendant elements with attribute " + attributeName + "=" + attributeValue);
 	}
 	
 
@@ -654,10 +707,10 @@ public final class ScapaXenTool
 				return result;
 			}
 			else
-				throw new ScapaXenToolParseException(methodDesc + " - Response parsing failed. " + groups + " matching groups required (including group 0), but only " + (matcher.groupCount() + 1) + " matched. Regex:[" + regex + "], Response:[\r\n" + str + "\r\n]");
+				throw new ScapaXenToolParseException("Response parsing failed. " + groups + " matching groups required (including group 0), but only " + (matcher.groupCount() + 1) + " matched. Regex:[" + regex + "], Response:[\r\n" + str + "\r\n]");
 		}
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Response parsing failed. No match found. Regex:[" + regex + "], Response:[\r\n" + str + "\r\n]");
+			throw new ScapaXenToolParseException("Response parsing failed. No match found. Regex:[" + regex + "], Response:[\r\n" + str + "\r\n]");
 	}
 	
 	
@@ -707,7 +760,7 @@ public final class ScapaXenTool
 				result = result.substring(1, result.length() - 1);
 		}
 		else
-			throw new ScapaXenToolParseException(methodDesc + " - Headers parsing failed. No match found. Header:[" + headerName + "], Occurrence:[" + occurrence + "], Attribute:[" + attributeName + "], Headers:[\r\n" + str + "\r\n]");
+			throw new ScapaXenToolParseException("Headers parsing failed. No match found. Header:[" + headerName + "], Occurrence:[" + occurrence + "], Attribute:[" + attributeName + "], Headers:[\r\n" + str + "\r\n]");
 		
 		return result;
 	}
@@ -953,7 +1006,7 @@ public final class ScapaXenTool
 				}
 				catch (IOException ioe)
 				{
-					throw new ScapaXenToolException(methodDesc + "Unexpected " + ioe.getClass().getSimpleName() + " while adding unmatched properties.", ioe);
+					throw new ScapaXenToolException("Unexpected " + ioe.getClass().getSimpleName() + " while adding unmatched properties.", ioe);
 				}
 				
 				if(!foundSection)
@@ -1193,27 +1246,28 @@ public final class ScapaXenTool
 				}
 				else if (argName.equalsIgnoreCase("-sf") || argName.equalsIgnoreCase("-storefront"))
 				{
-					autoDetectStorefront = false;
-					webinterface = false;
+					useLegacyWebinterface = false;
 					int value = a+1;
 					if ((value < args.length) && ((args[value]).indexOf("-") != 0))
 					{
 						++a;
 						argValue = args[a];
 						if (argValue.equalsIgnoreCase("web"))
-							sfservices = false;
+							useStorefrontServicesApi = false;
 						else if (argValue.equalsIgnoreCase("services"))
-							sfweb = false;
-						else if (argValue.equalsIgnoreCase("false") || argValue.equalsIgnoreCase("0")){
-							storefront = false;
-					    	webinterface = true;
+							useStorefrontWebApi = false;
+						else if (argValue.equalsIgnoreCase("false") || argValue.equalsIgnoreCase("0"))
+						{
+							useStorefront = false;
+					    	useLegacyWebinterface = true;
 						}
-						else if (argValue.equalsIgnoreCase("true") || argValue.equalsIgnoreCase("all") || argValue.equalsIgnoreCase("1")){
+						else if (argValue.equalsIgnoreCase("true") || argValue.equalsIgnoreCase("all") || argValue.equalsIgnoreCase("1"))
+						{
 							//same as blank
 						}
-						else {
-							autoDetectStorefront = true;
-					    	webinterface = true;
+						else
+						{
+					    	useLegacyWebinterface = true;
 					    	argValid = false;
 						}
 					}
@@ -1272,6 +1326,8 @@ public final class ScapaXenTool
 							loginCustom.put(argName.substring(argName.substring(0, 4).equalsIgnoreCase("-lc_") ? 4 : 13), argValue);
 						else if (argName.equalsIgnoreCase("-d") || argName.equalsIgnoreCase("-domain"))
 							domain = argValue;
+						else if (argName.equalsIgnoreCase("-repstd") || argName.equalsIgnoreCase("-replacestd"))
+							replaceStd = Boolean.parseBoolean(argValue);
 						else if (argName.equalsIgnoreCase("-rep") || argName.equalsIgnoreCase("-replace"))
 							replace = argValue;
 						else if (argName.equalsIgnoreCase("-repsection") || argName.equalsIgnoreCase("-replacesection"))
@@ -1283,7 +1339,6 @@ public final class ScapaXenTool
 						else if (argName.equalsIgnoreCase("-i") || argName.equalsIgnoreCase("-icafile"))
 						{
 							icaFile = argValue;
-							//userSpecifiedFile = true;
 							action = action | ACTION_GET_ICA_FILE;
 						}
 						else if (argName.equalsIgnoreCase("-r") || argName.equalsIgnoreCase("-screenresolution"))
@@ -1326,10 +1381,10 @@ public final class ScapaXenTool
 		else if (((action & ACTION_LOGOFF_SESSIONS) != 0))
 		{
 			action = ACTION_LOGOFF_SESSIONS;
-			storefront = true;
-			webinterface = false;
-			sfweb = true; //we can only do this in web api for now
-			sfservices = false;
+			useStorefront = true;
+			useLegacyWebinterface = false;
+			useStorefrontWebApi = true; //we can only do this in web api for now
+			useStorefrontServicesApi = false;
 		}
 		else
 			action = ACTION_GET_ICA_FILE;
@@ -1385,6 +1440,26 @@ public final class ScapaXenTool
 			else if (loginCustom.size() > 0)
 				logger.warning(methodDesc, "Note: Explicit Citrix login is not activated in " + NAME + " unless the username is set (using -u switch).");
 			
+			if (home != null)
+			{
+				int trimCount = 0;
+				
+				if (!(home.startsWith("/") || home.startsWith("\\")))
+				{
+					home = "/" + home;
+					logger.warning(methodDesc, "Added required leading slash to Home path - New Value:[" + home + "]");
+				}
+				
+				while (home.endsWith("/") || home.endsWith("\\"))
+				{
+					home = home.substring(0, home.length() - 1);
+					trimCount++;
+				}
+				
+				if (trimCount > 0)
+					logger.warning(methodDesc, "Trimmed" + (trimCount == 1 ? "" : (" " + trimCount)) + " trailing slash" + (trimCount == 1 ? "":"es") + " from Home path - New Value:[" + home + "]");
+			}
+			
 			logger.log(methodDesc, "Home:[" + home + "]");
 			if (action == ACTION_GET_ICA_FILE)
 			{
@@ -1396,18 +1471,19 @@ public final class ScapaXenTool
 					logger.log(methodDesc, "DesiredHRes:[" + hRes + "]");
 				if (vRes > 0)
 					logger.log(methodDesc, "DesiredVRes:[" + vRes + "]");
+				logger.log(methodDesc, "ReplaceStdProps:[" + replaceStd + "]");
 				logger.log(methodDesc, "ReplaceProps:[" + replace + "]");
 				logger.log(methodDesc, "ReplaceSection:[" + replaceSection + "]");
 			}
 			logger.log(methodDesc, "Connection File:[" + icaFile + "]");
-			logger.log(methodDesc, "TryStorefront:[" + String.valueOf(storefront) + "]");
-			if (storefront)
+			logger.log(methodDesc, "TryStorefront:[" + String.valueOf(useStorefront) + "]");
+			if (useStorefront)
 			{
-				logger.log(methodDesc,"StorefrontWeb:[" + String.valueOf(sfweb) + "]");
-				logger.log(methodDesc,"StorefrontApi:[" + String.valueOf(sfservices) + "]");
+				logger.log(methodDesc,"TryStorefrontWebApi:[" + String.valueOf(useStorefrontWebApi) + "]");
+				logger.log(methodDesc,"TryStorefrontServicesApi:[" + String.valueOf(useStorefrontServicesApi) + "]");
 			}
-			logger.log(methodDesc, "TryWebInterface:[" + String.valueOf(webinterface) + "]");
-			if (webinterface)
+			logger.log(methodDesc, "TryCitrixWebInterface:[" + String.valueOf(useLegacyWebinterface) + "]");
+			if (useLegacyWebinterface)
 			{	
 				logger.log(methodDesc, "AutoDetectWebProvider:[" + String.valueOf(autoDetectHTTPServerType) + "] (Citrix Web Interface only)");
 				logger.log(methodDesc, "TryNFuseFirst:[" + String.valueOf(autoDetectNFuse) + "] (Citrix Web Interface only)");
@@ -1415,11 +1491,11 @@ public final class ScapaXenTool
 			}
 			
 			if (hostname == null)
-				throw new ScapaXenToolUseageException(methodDesc + " - Missing required command line arg:[-hostname <MY_CITRIX_SERVER_HOSTNAME>]");
+				throw new ScapaXenToolUseageException("Missing required command line arg:[-hostname <MY_CITRIX_SERVER_HOSTNAME>]");
 
 			if (action == ScapaXenTool.ACTION_GET_ICA_FILE)
 				if (app == null)
-					throw new ScapaXenToolUseageException(methodDesc + " - Missing required command line arg:[-appfriendlyname <MY_CITRIX_APP_FRIENDLY_NAME>]");
+					throw new ScapaXenToolUseageException("Missing required command line arg:[-appfriendlyname <MY_CITRIX_APP_FRIENDLY_NAME>]");
 		}
 	}
 	
@@ -1456,13 +1532,12 @@ public final class ScapaXenTool
 	{
 		StringBuffer useage = new StringBuffer();
 		
-		useage.append(NAME + " retrieves an ICA connection file from Citrix StoreFront.");
-		useage.append("\nIf StoreFront is not detected and not forced using -sf, the Citrix WebInterface is tried next.");
-		
+		useage.append(NAME + " retrieves an ICA connection file via either Storefront Web API, Storefront Services API,\nor (legacy) Citrix Web Interface.");
+				
 		useage.append("\n\nOne of four possible actions are defined through:");
 		useage.append("\n-ver (display help); -l (list applications); -logoff (logoff existig sessions); -i or no action specified (get ICA file)");
 		
-		useage.append("\n\nIf -vu swith is used NetScaler will be used for authentication and -u ignored in Web API mode.");
+		useage.append("\n\nNote: When using StoreFront Web API, If -vu switch is used, NetScaler will be used for authentication and -u switch ignored.");
 		
 		useage.append("\n\nCommand line arguments...");
 		
@@ -1475,29 +1550,37 @@ public final class ScapaXenTool
 		useage.append("\n-p|-passwd XXX    // Xen user password.");
 		useage.append("\n-lc_<NAME> XXX    // additional login parameters sent as <NAME>=XXX where <NAME> is custom string.");
 		
-		useage.append("\n-sf|-storefront    // Use Citrix StoreFront only, i.e. never use Citrix WebInterface.");
+		useage.append("\n-sf|-storefront XXX    // Controls/restricts use of specific Citrix interfaces. Valid values are...");
+		useage.append("\n    WEB    // Try Storefront Web API only (never try Storefront Services API or Citrix Web Interface).");
+		useage.append("\n    SERVICES    // Try Storefront Services API only (never try Storefront Web API or Citrix Web Interface).");
+		useage.append("\n    ALL|TRUE|1|<empty-string>    // Try both Storefront APIs only (never try Citrix Web Interface).");
+		useage.append("\n    FALSE|0    // Try Citrix Web Interface only (never try Storefront APIs).");
+		useage.append("\n    Note1: Omit -sf switch entirely to try all 3 possible Citrix interfaces.");
+		useage.append("\n    Note2: If trying both Storefront APIs then if Xen Home Directory ends with 'Web' then Storefront Web API will be tried first.");
+		
 		useage.append("\n-mr|-maxretries N    // Maximum retries when requesting ICA connection file - Default:[" + DEFAULT_MAX_RETRIES + "].");
-		useage.append("\n-rd|-retrydelay N    // Delay between retries, in milliseconds - Default:[" + DEFAULT_RETRY_DELAY + "] (WebInterface only).");
+		useage.append("\n-rd|-retrydelay N    // Delay between retries, in milliseconds - Default:[" + DEFAULT_RETRY_DELAY + "] (Citrix Web Interface only).");
 		useage.append("\n-r|-screenresolution NxN    // Desired screen resolution - Default:[" + DEFAULT_SCREEN_RESOLUTION + "].");
 		
 		useage.append("\n-vu|-vpnuser XXX    // VPN user name (NetScaler login).");
 		useage.append("\n-vp|-vpnpasswd XXX    // VPN user password (NetScaler login).");
 		useage.append("\n-vlc_<NAME> XXX    // VPN additional login parameters sent as <NAME>=XXX where <NAME> is custom string (NetScaler login).");
 
-		useage.append("\n-xd|-xendesktop    // Xen server type is XenDesktop - Default:[XenApp] (WebInterface only).");
-		useage.append("\n-wi|-webinterface IIS|APACHE    // Force web server type (IIS or Apache), i.e. don't auto-detect it (WebInterface only).");
-		useage.append("\n-nfuse    // Optimize auto-detection for NFuse servers. (WebInterface only).");
+		useage.append("\n-xd|-xendesktop    // Xen server type is XenDesktop - Default:[XenApp] (Citrix Web Interface only).");
+		useage.append("\n-wi|-webinterface IIS|APACHE    // Force web server type (IIS or Apache), i.e. don't auto-detect it (Citrix Web Interface only).");
+		useage.append("\n-nfuse    // Optimize auto-detection for NFuse servers. (Citrix Web Interface only).");
 		useage.append("\n-cp|-cookiepolicy    // best-match, compatibility, ignoreCookies, netscape, rfc2965, or rfc2109 (default).");
 
 		useage.append("\n-i|-icafile XXX    // Local ICA connection file to create - Default:[./launch.ica].");
-		useage.append("\n-rep|-replace XXX    // List of connection properties (e.g. 'name1=value1;name2=value2') to replace in file.");
-		useage.append("\n-repsection|-replacesection XXX    // Entire properties section to replace in file.");
+		useage.append("\n-repstd|-replacestd TRUE|FALSE    // Whether or not to replace certain, 'standard' properties in ICA file - Default:[TRUE].");
+		useage.append("\n-rep|-replace XXX    // List of connection properties (e.g. 'name1=value1;name2=value2') to replace in ICA file.");
+		useage.append("\n-repsection|-replacesection XXX    // Entire properties section to replace in ICA file.");
 		
 		useage.append("\n-log|-loglevel N    // Logging level - 0=error, 1=warning, 2=info, 3=verbose, 4=debug - Default:[1].");
 		useage.append("\n-v|-verbose    // Log to stdout - Default:[Log only to '%allusersprofile%/Scapa/Logs/ScapaXenTool_<datetime>.log']");
 		
 		useage.append("\n-l|-list    // Alternate function - Retrieve a list of Xen Applications and Desktops and write it to stdout.");
-		useage.append("\n-ver|-version|-help    // Alternate function - Display this useage dialog, also inferred if args list is empty.");
+		useage.append("\n-ver|-version|-help    // Alternate function - Display this useage dialog. This switch is inferred if args list is empty.");
 		
 		return useage.toString();
 	}

@@ -15,86 +15,124 @@ public class StoreFront
 	public static final String WEB_API = "WebApi";
 	public static final String SRV_API = "ServicesApi";
 	
-	static String go(ScapaXenTool xt, String methodDesc) throws UnknownHostException, UnsupportedEncodingException, ScapaXenToolException, KeyManagementException, NoSuchAlgorithmException
+	static String sf(ScapaXenTool xt, String methodDesc, String api, String home) throws UnknownHostException, UnsupportedEncodingException, ScapaXenToolException, KeyManagementException, NoSuchAlgorithmException
 	{
 		String rtn = null;
+		String homeCache = xt.home;
+
+		xt.home = home;
 		
 		try
 		{
-			if (xt.home.endsWith(WEB) && xt.sfweb)
+			if (api.equals(WEB_API))
 			{
-				xt.logger.verbose(xt.sub, "Using Storefront WEB api");
-				xt.sub = methodDesc + WEB_API;				
+				xt.sub = methodDesc + WEB_API + "(" + home + ")" ;
 				rtn = StoreFrontWebApi.go(xt, xt.sub);
 				
 			}
-			else if (xt.sfservices)
+			else
 			{
-				xt.logger.verbose(xt.sub, "Using Storefront services api");
-				xt.sub = methodDesc + SRV_API;
+				xt.sub = methodDesc + SRV_API + "(" + home + ")";
 				rtn = StoreFrontServicesApi.go(xt, xt.sub);
 			}
-			else 
-				rtn = "ERROR: Invalid 'storefront API' / 'Home URL' combination. Check command line parameters";
 		}
-		catch (ScapaXenToolException xte1)
+		catch (UnknownHostException e){xt.home = homeCache;throw e;}
+		catch (UnsupportedEncodingException e){xt.home = homeCache;throw e;}
+		catch (KeyManagementException e){xt.home = homeCache;throw e;}
+		catch (NoSuchAlgorithmException e){xt.home = homeCache;throw e;}
+		catch (ScapaXenToolException e)
 		{
-			xt.logger.warning(xt.sub, "Failed with " + xte1.getClass().getSimpleName() + ". Alternate API (Storefront" + (xt.home.endsWith(WEB) ? SRV_API : WEB_API) + ") will be tried.");
-			
-			String homeCache = xt.home;	// Keep a record of the xt.home variable value because we may be about to mess with it...
-			
-			try
-			{
-				if (xt.home.endsWith(WEB) && xt.sfservices)
-				{
-					try
-					{
-						xt.sub = methodDesc + SRV_API;
-						rtn = StoreFrontServicesApi.go(xt, xt.sub);
-					}
-					catch (ScapaXenToolException xte3)
-					{
-						if (!xt.home.endsWith("/" + WEB) && !xt.home.endsWith("\\" + WEB))
-						{
-							String noWebHome = xt.home.substring(0, xt.home.lastIndexOf(WEB));
-							xt.logger.warning(xt.sub, "Failed with " + xte3.getClass().getSimpleName() + ". Replacing:[" + xt.home + "] with:[" + noWebHome + "] and retrying.");
-							xt.sub = methodDesc + SRV_API;
-							xt.home = noWebHome;
-							rtn = StoreFrontServicesApi.go(xt, xt.sub);
-						}
-						else
-							throw xte3;
-					}
-				}
-				else if (xt.sfweb)
-				{
-					try
-					{
-						xt.sub = methodDesc + WEB_API;				
-						rtn = StoreFrontWebApi.go(xt, xt.sub);
-					}
-					catch (ScapaXenToolException xte4)
-					{
-						xt.logger.warning(xt.sub, "Failed with " + xte4.getClass().getSimpleName() + ". Replacing:[" + xt.home + "] with:[" + xt.home + WEB + "] and retrying.");
-						xt.sub = methodDesc + WEB_API;
-						xt.home += WEB;
-						rtn = StoreFrontWebApi.go(xt, xt.sub);
-					}
-				}
-			}
-			catch (ScapaXenToolException xte2)
-			{
-				xt.home = homeCache;	// On failure, always reset the the xt.home variable value after messing with it.
-				throw xte2;
-			}
-			
-			if (rtn == null)
-				xt.home = homeCache;	// On failure, always reset the the xt.home variable value after messing with it.
+			xt.logger.warning(xt.sub, "Failed", e);
+			xt.failsList.add(new XenToolFailure(e, xt.sub, xt.url, "StoreFront" + api));
 		}
+		
+		xt.home = homeCache;
 		
 		return rtn;
 	}
 	
+	static String go(ScapaXenTool xt, String methodDesc) throws UnknownHostException, UnsupportedEncodingException, ScapaXenToolException, KeyManagementException, NoSuchAlgorithmException
+	{
+		String rtn = null;
+		
+		boolean endsWithWeb = xt.home.regionMatches(true, xt.home.length()- 3, "Web", 0, 3);
+		
+		// First try both Storefront Apis with the user-specified Web Directory
+		
+		if (endsWithWeb)
+		{
+			// Try Web Api before Services Api
+
+			if (xt.useStorefrontWebApi)
+				rtn = sf(xt, methodDesc, WEB_API, xt.home);
+			else
+				xt.logger.warning(xt.sub, "Home directory '" + xt.home + " has 'Web' ending, but " + xt.NAME + "'s use of Storefront Web Api is turned-off in configuration.");
+
+			if (rtn == null && xt.useStorefrontServicesApi)
+				rtn = sf(xt, methodDesc, SRV_API, xt.home);
+		}		
+		else 
+		{
+			// Try Services Api before Web Api
+			
+			if (xt.useStorefrontServicesApi)
+				rtn = sf(xt, methodDesc, SRV_API, xt.home);
+			else
+				xt.logger.warning(xt.sub, "Home directory '" + xt.home + " has no 'Web' ending, but " + xt.NAME + "'s use of Storefront Services Api is turned-off in configuration.");
+			
+			if (rtn == null && xt.useStorefrontWebApi)
+				rtn = sf(xt, methodDesc, WEB_API, xt.home);
+		}			
+		
+		if (rtn == null)
+		{
+			String modifiedHome = null;
+			
+			if (endsWithWeb)
+			{
+				// Try removing the 'Web' ending
+				
+				char prev = xt.home.charAt(xt.home.length() - 4);
+				if (!(prev == '/' || prev == '\\'))	// Make sure home does not end with "/Web" or "\Web"
+					modifiedHome = xt.home.substring(0, xt.home.length() - 3);
+				else
+					xt.logger.log(xt.sub, "Home directory '" + xt.home + " is not a valid candidate for retrying with 'Web' postfix removed");
+			}
+			else
+			{
+				// Try adding a 'Web' ending
+				
+				modifiedHome = xt.home + WEB;
+			}
+			
+			if (modifiedHome != null && !modifiedHome.equals(""))
+			{
+				xt.logger.log(xt.sub, "Trying alternate Home directory - Replaced '" + xt.home + "' with '" + modifiedHome + "'...");
+				
+				endsWithWeb = modifiedHome.regionMatches(true, modifiedHome.length()- 3, "Web", 0, 3);
+				
+				if (endsWithWeb)
+				{
+					if (xt.useStorefrontWebApi)
+						rtn = sf(xt, methodDesc, WEB_API, modifiedHome);
+	
+					if (rtn == null && xt.useStorefrontServicesApi)
+						rtn = sf(xt, methodDesc, SRV_API, modifiedHome);
+				}		
+				else 
+				{
+					if (xt.useStorefrontServicesApi)
+						rtn = sf(xt, methodDesc, SRV_API, modifiedHome);
+					
+					if (rtn == null && xt.useStorefrontWebApi)
+						rtn = sf(xt, methodDesc, WEB_API, modifiedHome);
+				}
+			}
+		}
+
+		return rtn;
+	}
+
 	static String getApplicationsDesktopsReport(HashMap<String, String> applications, HashMap<String, String> desktops)
 	{
 		StringBuffer report = new StringBuffer();
