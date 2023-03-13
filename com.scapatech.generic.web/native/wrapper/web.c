@@ -15,8 +15,6 @@ SE_XLibrary engineutils;
 BOOL engineUtilsLoaded = FALSE;
 SE_TRACE_HOST SE_TraceHost;
 
-
-int	loadJavaConnector(SE_HANDLE* engine, char* methodDesc, LogData logData);
 void decorateLastResponseFunction(char** pseudoApiCall, HttpRequest* lastRequest, char* argName, char* argVal);
 
 BOOL APIENTRY DllMain( HANDLE hModule, DWORD dwReason, LPVOID lpReserved )
@@ -1591,6 +1589,7 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 
 			break;
 
+		// Java support has been removed.
 		case JAVA_STARTUP:
 		case JAVA_START_LOOP:		
 		case JAVA_END_MAIN_LOOP_ON_FIRST_FAIL:
@@ -1602,15 +1601,12 @@ SE_INT  __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *handle, SE
 		case JAVA_GARBAGE_COLLECTION:
 		case JAVA_CLEANUP:
 
-			if(loadJavaConnector(handle, pseudoApiCall, logData) == SUCCESS)
-				status = (*m_pf_java_connector_SE_ComponentExecuteProcedure)(handle, method, special, n_argument, arguments);
-
+			Log(handle, LOG_ERROR, 0, 0, pseudoApiCall, logData, "Procedure (id: %d) is no longer supported. Support for Java invocations has been removed from the Web connector.", method);
 			break;
 
 		default:
 
 			Log(handle, LOG_ERROR, 0, 0, pseudoApiCall, logData, "SE_ComponentExecuteProcedure received unknown procedure id: %d", method);
-
 			break;
 	}
 

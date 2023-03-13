@@ -511,60 +511,8 @@
 	<describe>API calls to control the runtime logging characteristics of the ThinClient Client.</describe>
 </category>
 
-<category id="web" name="HTTP">
-	<describe>API calls supporting generic HTTP interaction with any standard Web server.</describe>
-</category>
-
-<category id="webClient" name="Client" parent="web">
-	<describe>API calls supporting creation and destruction of HTTP Clients</describe>
-	<describe>Each HTTP Client is a runtime object in the Scapa test engine which can connect-to and communicate with any standard web server via HTTP.</describe>
-	<describe>The HTTP Client is can be thought of as a very simple web browser object with no user-interface.</describe>
-	<describe>Other HTTP API calls typically either set connectivity properties within an HTTP Client, manage the contents of its cookie-jar, or instruct it to send HTTP requests and to process their responses.</describe>
-</category>
-
-<category id="webCookie" name="Cookies" parent="web">
-	<describe>API calls supporting management of HTTP cookies within an HTTP Client.</describe>
-</category>
-
-<category id="webRequest" name="Request" parent="web">
-	<describe>API calls that specify and issue HTTP requests</describe>
-</category>
-
-<category id="webResponse" name="Response Parsing" parent="web">
-	<describe>API calls that support parsing/analysis of HTTP responses</describe>
-	<describe>Only the most recent HTTP response is cached at runtime, so these response parsing API calls must be positioned in the TestComponent sequence immediately after the API call that issued the originating HTTP request, or at least, before the next HTTP request call.</describe>
-</category>
-
-<category id="webLog" name="Logging" parent="web">
-	<describe>API calls to control and configure the logging characteristics/behaviour of the specified HTTP Client</describe>
-</category>
-
-<category id="webLegacy" name="Legacy" parent="web">
-	<describe>Legacy HTTP API calls that pre-date the introduction of the simplified replacement APIs (embodied by httpGET and httpPOST)</describe>
-	<describe>These legacy calls typically require larger and more complex TestComponents, mainly because HTTP request and response objects have to be managed explicitly across the API sequence</describe>
-	<describe>Their replacements (httpGET and httpPOST and a few other associated supporting calls) automate the management of HTTP request and response objects. They typically encapsulate the function of several legacy calls and generally simplify cookie-handling, response-handling and logging behaviour within the HTTP Client.</describe>
-</category>
-
-<category id="webAdv" name="Advanced" parent="web">
-	<describe>API calls to configure and customise the detailed technical characteristics/behaviour of an HTTP Client.</describe>
-</category>
-
-<category id="webDep" name="Deprecated" parent="web">
-	<describe>HTTP API calls that are retained for backwards compatibility only. Their use is unnecessary, discouraged and may be unsupported</describe>
-</category>
-
-<category id="http11" name="Scapa HTTP_1_1 Backwards-Compatibility" parent="webDep">
-	<describe>Legacy API calls supporting generic HTTP interaction with any standard Web server through Scapa's deprecated HTTP_1_1 APIs.</describe>
-	<describe>Retained for backwards compatibility only. Use is unnecessary, discouraged and may be unsupported</describe>
-</category>
-
 <category id="cmd" name="Command Line">
 	<describe>API calls supporting generic command-line execution.</describe>
-</category>
-
-<category id="java" name="Java">
-	<describe>API calls supporting interaction with any local, standard Java components (jars or classes).</describe>
-	<describe>Only very limited interaction is supported. Effectively, only static Java functions with a Java String return type can be invoked.</describe>
 </category>
 
 <category id="util" name="Utility">
@@ -587,8 +535,12 @@
 	<describe>API calls to support interaction with STPPDB</describe>
 </category>
 
+<category id="deprecated" name="Deprecated">
+	<describe>API calls that are either deprecated or no longer supported.</describe>
+	<describe>These calls should be removed from all Components.</describe>
+</category>
 
-
+<!--
 <invoke2 name="TestComponent Creation/Editing" image="record.gif" class="com.scapatech.actions.ThinClient.taskui.ThinClientTaskUIAction">
 	<describe>"TestComponent Creation/Editing"</describe>
 	<ui_node>"com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent"</ui_node>
@@ -596,6 +548,7 @@
 	<ui_node>"com.scapatech.testeditor.models.testcomponent.ResourceBasedTestComponent"</ui_node>
 	<ui_node>"com.scapatech.hyades.core.testsuite.model.testcomponent.HyadesTestComponent"</ui_node>
 </invoke2>
+-->
 
 <invoke name="Equivalence" image="equivalence.gif" detail="expert">
 	<describe>"Generate parameters"</describe>
@@ -605,11 +558,7 @@
 		<parameter>"ThinClient_PASSWORD"</parameter>
 		<parameter>"SCAPA_ENCRYPTED"</parameter>
 		<parameter>"ThinClient_KEYSTROKES"</parameter>
-		<parameter>"HTTP_CLIENT"</parameter>
-		<parameter>HTTP_1_1_CLIENT</parameter>
-		<parameter>HTTP_1_1_REQUEST</parameter>
 	</mediator >
-
 </invoke>
 
 <invoke name="LoginProcessor" image="addusertogroup.gif" detail="expert">
@@ -653,35 +602,38 @@
 <complex alias="ThinClient_KEYSTROKES" base="string">
 </complex>
 
-<complex alias="HTTP_CLIENT" base="opaque">
-</complex>
-
 <complex alias="COMMAND_CLIENT" base="opaque">
 </complex>
 
-<!-- OLD HTTP_1_1 types -->
+<complex alias="HTTP_CLIENT" base="opaque">
+</complex>
+
 <complex alias="HTTP_1_1_CLIENT" base="opaque">
 	<describe>HTTP_1_1_CLIENT</describe>
 </complex>
-
 <complex alias="HTTP_1_1_REQUEST" base="opaque">
 	<describe>HTTP_1_1_REQUEST</describe>
 </complex>
-<!-- OLD HTTP_1_1 types -->
 
-<!-- NEW HTTP_1_1 types -->
 <complex alias="HttpClient" base="opaque">
 	<describe>Http Client</describe>
 </complex>
-
 <complex alias="HttpRequest" base="opaque">
 	<describe>Http Request</describe>
 </complex>
-
 <complex alias="HttpBrowser" base="opaque">
 	<describe>Http Browser</describe>
 </complex>
-<!-- NEW HTTP_1_1 types -->
+
+
+
+
+<!--
+*	ThinClient procedures
+*
+*
+*
+-->
 
 <procedure name="ThinClientStartup" method="1" detail="standard">
 	<describe>Creates (starts-up) a new ThinClient Client object and returns a handle to it.</describe>
@@ -1113,7 +1065,6 @@
 	</argument>
 </procedure>
 
-
 <procedure name="ThinClientStart" method="3" detail="standard">
 	<describe>Starts (launches) the Script in the Virtual Desktop session of the specified ThinClient client object (test-user), at runtime.</describe>
 	<describe>The Script's command line should already have been specified by ThinClientSetScriptList (or ThinClientSetScript) earlier in the Task.</describe>
@@ -1218,7 +1169,15 @@
 	</argument>
 </procedure>
 
-<!-- Command Line procedures -->
+
+
+<!--
+*	CommandLine procedures
+*
+*
+*
+-->
+
 <procedure name="CommandLineStartup" method="201" prefer="ini" detail="standard">
 	<member category="cmd"/>
 	<argument intent="out" type="COMMAND_CLIENT">
@@ -1250,560 +1209,14 @@
 	</argument>
 </procedure>
 
-<!-- NEW HTTP_1_1 procedures -->
-<procedure name="httpCreateClient" method="301" detail="standard" prefer="ini">
-	<member category="webClient"/>
-   	<argument type="HttpClient" intent="out">
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
 
-<procedure name="httpDestroyClient" method="302" detail="standard" prefer="fin">
-	<member category="webClient"/>
-   	<argument type="HttpClient" intent="inout">
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
 
-<procedure name="httpCreateRequest" method="303" detail="standard">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Host name</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Port number</describe>
-	</argument>
-	<argument type="string" intent="in"> 
-		<describe>Method</describe>
-	</argument>
-	<argument type="string" intent="in"> 
-		<describe>Resource</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Cookies</describe>
-	</argument>
-	<argument type="string" intent="in"> 
-		<describe>Headers</describe>
-	</argument>
-	<argument type="string" intent="in"> 
-		<describe>Body</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Http version</describe>
-	</argument>
-	<argument type="HttpRequest" intent="out">
-		<describe>Http request</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpDestroyRequest" method="304" detail="standard" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="inout" >
-		<describe>Http Request</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpRunRequest" method="305" detail="standard" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="boolean" intent="in" >
-		<describe>Use SSL/TLS</describe>
-	</argument >	
-</procedure >
-
-<procedure name="httpGET" method="306" detail="standard">
-	<member category="webRequest"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Client</describe>
-	</argument>
-
-	<argument type="string" intent="in" >
-		<describe>Description</describe>
-	</argument>
-	
-	<argument type="string" intent="in">
-		<describe>Host</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Port</describe>
-	</argument>
-
-	<argument type="string" intent="in"> 
-		<describe>Resource</describe>
-	</argument>
-
-	<argument type="string" intent="in"> 
-		<describe>Headers</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Version</describe>
-	</argument>
-
-	<argument type="boolean" intent="in">
-		<describe>Use SSL/TLS</describe>
-	</argument>
-
-</procedure>
-
-<procedure name="httpPOST" method="307" detail="standard">
-	<member category="webRequest"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Client</describe>
-	</argument>
-	
-	<argument type="string" intent="in" >
-		<describe>Description</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Host</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Port</describe>
-	</argument>
-
-	<argument type="string" intent="in"> 
-		<describe>Resource</describe>
-	</argument>
-
-	<argument type="string" intent="in"> 
-		<describe>Headers</describe>
-	</argument>
-
-	<argument type="string" intent="in"> 
-		<describe>Body</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Version</describe>
-	</argument>
-	
-	<argument type="boolean" intent="in">
-		<describe>Use SSL/TLS</describe>
-	</argument>
-
-</procedure>
-
-<procedure name="httpAddSuccess" method="311" detail="standard" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Success string</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpAddFailure" method="312" detail="standard" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Failure string</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpPrintResponse" method="313" detail="expert" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="boolean" intent="in" >
-		<describe>Include body</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpPrintRequest" method="314" detail="expert" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetProxy" method="315" detail="expert" prefer="ini" >
-	<member category="webAdv"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Proxy name</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Proxy port</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpParseResponse" method="316" detail="standard" argLength="variable">
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Start identifier</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Finish identifier</describe>
-	</argument>
-	<argument type="int" intent="in" >
-		<describe>Skip</describe>
-	</argument>
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpParseLastResponse" method="317" detail="standard" argLength="variable">
-	<member category="webResponse"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Client</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Start Identifier</describe>
-	</argument>
-
-	<argument type="string" intent="in">
-		<describe>Finish Identifier</describe>
-	</argument>
-
-	<argument type="int" intent="in" >
-		<describe>Skip</describe>
-	</argument>
-
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-
-</procedure >
-
-<procedure name="httpEmptyCookieJar" method="318" detail="expert" >
-	<member category="webCookie"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpAddManualCookie" method="319" detail="expert" >
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Cookie name</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Cookie value</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpPrintAllRequests" method="320" detail="expert" prefer="ini" >
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpPrintAllResponses" method="321" detail="expert" prefer="ini" >
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="boolean" intent="in" >
-		<describe>Include body</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetRetries" method="322" detail="expert" >
-	<member category="webAdv"/>
-	<argument type="HttpClient" intent="in" >
-		   <describe>Http Client</describe>
-	</argument>
-	<argument type="int" intent="in" >
-		   <describe>Number of retries</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetTimeout" method="323" detail="expert" >
-	<member category="webAdv"/>
-	  <argument type="HttpClient" intent="in" >
-		   <describe>Http Client</describe>
-	  </argument>
-	  <argument type="int" intent="in">
-		   <describe>Connection timeout (seconds)</describe>
-	  </argument>
-</procedure>
-
-<procedure name="httpCloseKeepAliveSockets" method="324" detail="expert">
-	<member category="webAdv"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpCreateBrowser" method="325" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="HttpBrowser" intent="out">
-		<describe>Http Browser</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpRunBrowser" method="326" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpBrowser" intent="in">
-		<describe>Http Browser</describe>
-	</argument>
-	<argument type="int" intent="in">
-		<describe>Maximum number of browser threads</describe>
-	</argument>		
-</procedure>
-
-<procedure name="httpDestroyBrowser" method="327" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpBrowser" intent="in">
-		<describe>Http Browser</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpAddRequestToBrowser" method="328" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpBrowser" intent="in">
-		<describe>Http Browser</describe>
-	</argument>
-	<argument type="HttpRequest" intent="in">
-		<describe>Http Request</describe>
-	</argument>
-	<argument type="boolean" intent="in">
-		<describe>Use SSL/TLS</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpEmptyBrowser" method="329" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpBrowser" intent="in">
-		<describe>Http Browser</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetNagleAlgorithm" method="330" detail="expert" prefer="ini">
-	<member category="webAdv"/>	
-	<argument type="HttpClient" intent="in">
-			<describe>Http Client</describe>
-	</argument>
-	<argument type="boolean" intent="in">
-		<describe>Enable Nagle algorithm</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpMiniPrintAllRequests" method="331" detail="expert" prefer="ini">
-	<member category="webLegacy"/>
-		<argument type="HttpClient" intent="in">
-			<describe>Http Client</describe>
-		</argument>
-</procedure>
-
-<procedure name="httpMiniPrintAllResponses" method="332" detail="expert" prefer="ini">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpMiniPrintRequest" method="333" detail="expert">
-	<member category="webLegacy"/>
-		<argument type="HttpRequest" intent="in">
-			<describe>Http Request</describe>
-		</argument>
-</procedure>
-
-<procedure name="httpMiniPrintResponse" method="334" detail="expert">
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in">
-		<describe>Http Request</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetErrorReportingLevel" method="335" detail="expert" prefer="ini">
-	<member category="webLog"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="int" intent="in">
-		<describe>Error reporting level</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetErrorReportingDetail" method="352" detail="expert" prefer="ini">
-	<member category="webLog"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Client</describe>
-	</argument>
-	<argument intent="in"  type="string">
-		<describe>"Log Only User ID (-1 = all)"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Create Log File"</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>"Specify Log Folder"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Create Log File Per User"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include User ID"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include Scapa Client"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include Request"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include Request Headers"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include Response"</describe>
-	</argument>
-	<argument intent="in"  type="boolean">
-		<describe>"Include Response Headers"</describe>
-	</argument>
-	<argument intent="in"  type="int">
-		<describe>"Length Limit (0 = No-limit)"</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpWriteAllHTTPRequestsResponsesToFile" method="336" detail="expert" prefer="ini">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>File URI</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpWriteAllHTTPRequestsToFile" method="337" detail="expert" prefer="ini">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>File URI</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpWriteAllHTTPResponsesToFile" method="338" detail="expert" prefer="ini">
-	<member category="webLegacy"/>
-	<argument type="HttpClient" intent="in">
-		<describe>Http Client</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>File URI</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpGetResponseBody" method="339" detail="standard" prefer="rep">
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>		
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-</procedure>
-
-<procedure name="parseString" method="340" detail="standard" prefer="rep">
-	<member category="string"/>
-	<argument type="string" intent="in">
-		<describe>Search string</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Start identifier</describe>
-	</argument>
-	<argument type="string" intent="in">
-		<describe>Finish identifier</describe>
-	</argument>
-	<argument type="int" intent="in">
-		<describe>Skip</describe>
-	</argument>
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpGetWholeResponseBody" method="341" detail="standard" prefer="rep">
-	<member category="webLegacy"/>
-	<argument type="HttpRequest" intent="in" >
-		<describe>Http Request</describe>
-	</argument>		
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetClientIPAddress" method="342" detail="standard" prefer="ini">
-	<member category="webAdv"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>		
-	<argument type="string" intent="in">
-		<describe>Client IP Address</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpCleanup" method="344" detail="standard" prefer="rep" argLength="fixed">
-	<member category="webClient"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Http Client</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpSetCookie" method="348" detail="standard" prefer="rep">
-	<member category="webCookie"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Client</describe>
-	</argument>		
-	<argument type="string" intent="in" >
-		<describe>Domain</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Path</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Name</describe>
-	</argument>
-	<argument type="string" intent="in" >
-		<describe>Value</describe>
-	</argument>
-</procedure>
-
-<procedure name="httpGetLastResponse" method="349" detail="standard" argLength="variable">
-	<member category="webResponse"/>
-	<argument type="HttpClient" intent="in" >
-		<describe>Client</describe>
-	</argument>
-	
-	<argument type="boolean" intent="in" >
-		<describe>Include Headers</describe>
-	</argument>
-
-	<argument type="string" intent="in" intentdescribe="inout">
-		<describe>Result</describe>
-	</argument>
-
-</procedure >
+<!--
+*	Utility procedures
+*
+*
+*
+-->
 
 <procedure name="printString" method="800" detail="expert" >
 	<member category="string"/>
@@ -1821,138 +1234,6 @@
 		<describe>New value</describe>
 	</argument>
 </procedure>
-
-<!-- START: Java procedures via HTTP connector -->
-<complex alias="javaClient" base="opaque">
-    <describe>"Java Client"</describe>
-  </complex>
-
-  <complex alias="jobject" base="opaque">
-    <describe>"Java Object"</describe>
-  </complex>
-
-<procedure name="startup" method="400" detail="standard" prefer="ini">
-	<member category="java"/>
-    <argument type="javaClient" intent="out">
-      <describe>"Java Client"</describe>
-    </argument>
-
-  </procedure>
-
-<procedure name="startLoop" method="399" detail="expert">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java Client"</describe>
-    </argument>
-
-  </procedure>
-
-<procedure name="memorySavingOn" method="388" detail="expert">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java Client"</describe>
-    </argument>
-
-  </procedure>
-
-<procedure name="memorySavingOff" method="389" detail="expert">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java client"</describe>
-    </argument>
-
-  </procedure>
-
-<procedure name="garbageCollection" method="387" detail="expert">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java Client"</describe>
-    </argument>
-
-  </procedure>
-
-  <procedure name="cleanup" method="347" detail="standard" prefer="fin">
-	<member category="java"/>
-    <argument type="javaClient" intent="inout">
-      <describe>"Java Client"</describe>
-    </argument>
-
-</procedure>
-
-<procedure name="callStaticObjectFunction" method="343" detail="expert" selfdescribe="true" argLength="variable">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java Client"</describe>
-    </argument>
-
-    <argument type="jobject" intent="out">
-      <describe>"Return value (object)"</describe>
-    </argument>
-
-  </procedure>
-
-  <procedure name="createString" method="386" detail="expert">
-	<member category="java"/>
-    <argument type="javaClient">
-      <describe>"Java Client"</describe>
-    </argument>
-
-    <argument type="string">
-      <describe>"The string name"</describe>
-    </argument>
-
-    <argument type="jobject" intent="out">
-      <describe>"Instantiated java.lang.String"</describe>
-    </argument>
-
-  </procedure>
-  
-  <procedure name="endMainLoopOnFirstFail" method="966" detail="expert" prefer="ini">
-	<member category="java"/>
-		<argument type="javaClient">
-			<describe>"Java Client"</describe>
-		</argument>
-		<argument type="boolean">
-			<describe>"True or False (default)"</describe>
-		</argument>
-	</procedure>
-  
-  <procedure name="convertJavaStringToString" method="1077" detail="standard" prefer="rep">
-  	<member category="java"/>
-		<argument type="javaClient">
-			<describe>"Java Client"</describe>
-		</argument>		
-		<argument type="jobject" intent="in">
-			<describe>Java string (java.lang.String)</describe>
-		</argument>
-		<argument type="string" intent="in" intentdescribe="inout">
-			<describe>Result string</describe>
-		</argument>
-	</procedure>
-<!--  END: Java procedures via HTTP connector -->
-
-<!--
-*	START: Scapa Helper
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
--->
 
 <procedure name="String.replace" method="3301">
 	<member category="string"/>
@@ -1981,7 +1262,8 @@
 </procedure>
 
 <procedure name="String.removeString" method="3303">
-	<member category="string"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="string" intent="in">
 		<describe>Target String</describe>
 	</argument>
@@ -2112,48 +1394,739 @@
   </procedure>
 
 
+
+
 <!--
-*	END: Scapa Helper
+*	Updated HTTP_1_1 procedures
 *
+*	No longer supported !
 *
+-->
+<procedure name="httpCreateClient" method="301" detail="standard" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+   	<argument type="HttpClient" intent="out">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpDestroyClient" method="302" detail="standard" prefer="fin">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+   	<argument type="HttpClient" intent="inout">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCreateRequest" method="303" detail="standard">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Host name</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Port number</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Method</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookies</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Body</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Http version</describe>
+	</argument>
+	<argument type="HttpRequest" intent="out">
+		<describe>Http request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpDestroyRequest" method="304" detail="standard" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="inout" >
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpRunRequest" method="305" detail="standard" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Use SSL/TLS</describe>
+	</argument >	
+</procedure >
+
+<procedure name="httpGET" method="306" detail="standard">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Description</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Host</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Port</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Version</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPOST" method="307" detail="standard">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Description</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Host</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Port</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Resource</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Headers</describe>
+	</argument>
+	<argument type="string" intent="in"> 
+		<describe>Body</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Version</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddSuccess" method="311" detail="standard" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Success string</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddFailure" method="312" detail="standard" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Failure string</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintResponse" method="313" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintRequest" method="314" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetProxy" method="315" detail="expert" prefer="ini" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Proxy name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Proxy port</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpParseResponse" method="316" detail="standard" argLength="variable">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish identifier</describe>
+	</argument>
+	<argument type="int" intent="in" >
+		<describe>Skip</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpParseLastResponse" method="317" detail="standard" argLength="variable">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start Identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish Identifier</describe>
+	</argument>
+	<argument type="int" intent="in" >
+		<describe>Skip</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure >
+
+<procedure name="httpEmptyCookieJar" method="318" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddManualCookie" method="319" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookie name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Cookie value</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintAllRequests" method="320" detail="expert" prefer="ini" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpPrintAllResponses" method="321" detail="expert" prefer="ini" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="boolean" intent="in" >
+		<describe>Include body</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetRetries" method="322" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		   <describe>Http Client</describe>
+	</argument>
+	<argument type="int" intent="in" >
+		   <describe>Number of retries</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetTimeout" method="323" detail="expert" >
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Connection timeout (seconds)</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCloseKeepAliveSockets" method="324" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCreateBrowser" method="325" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="HttpBrowser" intent="out">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpRunBrowser" method="326" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Maximum number of browser threads</describe>
+	</argument>		
+</procedure>
+
+<procedure name="httpDestroyBrowser" method="327" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpAddRequestToBrowser" method="328" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+	<argument type="HttpRequest" intent="in">
+		<describe>Http Request</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Use SSL/TLS</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpEmptyBrowser" method="329" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpBrowser" intent="in">
+		<describe>Http Browser</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetNagleAlgorithm" method="330" detail="expert" prefer="ini">
+	<member category="deprecated"/>	
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+			<describe>Http Client</describe>
+	</argument>
+	<argument type="boolean" intent="in">
+		<describe>Enable Nagle algorithm</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintAllRequests" method="331" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintAllResponses" method="332" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintRequest" method="333" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in">
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpMiniPrintResponse" method="334" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in">
+		<describe>Http Request</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetErrorReportingLevel" method="335" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Error reporting level</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetErrorReportingDetail" method="352" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Client</describe>
+	</argument>
+	<argument intent="in"  type="string">
+		<describe>"Log Only User ID (-1 = all)"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Create Log File"</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>"Specify Log Folder"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Create Log File Per User"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include User ID"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Scapa Client"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Request"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Request Headers"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Response"</describe>
+	</argument>
+	<argument intent="in"  type="boolean">
+		<describe>"Include Response Headers"</describe>
+	</argument>
+	<argument intent="in"  type="int">
+		<describe>"Length Limit (0 = No-limit)"</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPRequestsResponsesToFile" method="336" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPRequestsToFile" method="337" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpWriteAllHTTPResponsesToFile" method="338" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in">
+		<describe>Http Client</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>File URI</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetResponseBody" method="339" detail="standard" prefer="rep">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>		
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="parseString" method="340" detail="standard" prefer="rep">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="string" intent="in">
+		<describe>Search string</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Start identifier</describe>
+	</argument>
+	<argument type="string" intent="in">
+		<describe>Finish identifier</describe>
+	</argument>
+	<argument type="int" intent="in">
+		<describe>Skip</describe>
+	</argument>
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetWholeResponseBody" method="341" detail="standard" prefer="rep">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpRequest" intent="in" >
+		<describe>Http Request</describe>
+	</argument>		
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetClientIPAddress" method="342" detail="standard" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>		
+	<argument type="string" intent="in">
+		<describe>Client IP Address</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpCleanup" method="344" detail="standard" prefer="rep" argLength="fixed">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Http Client</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpSetCookie" method="348" detail="standard" prefer="rep">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>		
+	<argument type="string" intent="in" >
+		<describe>Domain</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Path</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Name</describe>
+	</argument>
+	<argument type="string" intent="in" >
+		<describe>Value</describe>
+	</argument>
+</procedure>
+
+<procedure name="httpGetLastResponse" method="349" detail="standard" argLength="variable">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+	<argument type="HttpClient" intent="in" >
+		<describe>Client</describe>
+	</argument>
+	
+	<argument type="boolean" intent="in" >
+		<describe>Include Headers</describe>
+	</argument>
+
+	<argument type="string" intent="in" intentdescribe="inout">
+		<describe>Result</describe>
+	</argument>
+
+</procedure >
+
+
+
+
+<!--
+*	Java procedures
 *
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
-*
+*	No longer supported !
 *
 -->
 
-<!-- NEW HTTP_1_1 procedures -->
+<complex alias="javaClient" base="opaque">
+    <describe>"Java Client"</describe>
+  </complex>
 
-<!-- OLD HTTP_1_1 procedures -->
+  <complex alias="jobject" base="opaque">
+    <describe>"Java Object"</describe>
+  </complex>
+
+<procedure name="startup" method="400" detail="standard" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient" intent="out">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="startLoop" method="399" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="memorySavingOn" method="388" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="memorySavingOff" method="389" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java client"</describe>
+    </argument>
+
+  </procedure>
+
+<procedure name="garbageCollection" method="387" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+
+  </procedure>
+
+  <procedure name="cleanup" method="347" detail="standard" prefer="fin">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient" intent="inout">
+      <describe>"Java Client"</describe>
+    </argument>
+
+</procedure>
+
+<procedure name="callStaticObjectFunction" method="343" detail="expert" selfdescribe="true" argLength="variable">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+    <argument type="jobject" intent="out">
+      <describe>"Return value (object)"</describe>
+    </argument>
+  </procedure>
+
+  <procedure name="createString" method="386" detail="expert">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="javaClient">
+      <describe>"Java Client"</describe>
+    </argument>
+    <argument type="string">
+      <describe>"The string name"</describe>
+    </argument>
+    <argument type="jobject" intent="out">
+      <describe>"Instantiated java.lang.String"</describe>
+    </argument>
+  </procedure>
+  
+  <procedure name="endMainLoopOnFirstFail" method="966" detail="expert" prefer="ini">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>
+		<argument type="boolean">
+			<describe>"True or False (default)"</describe>
+		</argument>
+	</procedure>
+  
+  <procedure name="convertJavaStringToString" method="1077" detail="standard" prefer="rep">
+  	<member category="deprecated"/>
+  	<deprecated noop="true">""</deprecated>
+		<argument type="javaClient">
+			<describe>"Java Client"</describe>
+		</argument>		
+		<argument type="jobject" intent="in">
+			<describe>Java string (java.lang.String)</describe>
+		</argument>
+		<argument type="string" intent="in" intentdescribe="inout">
+			<describe>Result string</describe>
+		</argument>
+	</procedure>
+
+
+
+<!--
+*	Original HTTP_1_1 procedures
+*
+*	No longer supported !
+*
+-->
+
 <procedure name="HTTP_1_1_CreateClient" method="301" detail="standard" prefer="ini">
-	<member category="http11"/>
-       	<argument type="HTTP_1_1_CLIENT" intent="out">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+    <argument type="HTTP_1_1_CLIENT" intent="out">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_DestroyClient" method="302" detail="standard" prefer="fin">
-	<member category="http11"/>
-       	<argument type="HTTP_1_1_CLIENT" intent="inout">
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
+   	<argument type="HTTP_1_1_CLIENT" intent="inout">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_CreateRequest" method="303" detail="standard">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
@@ -2187,14 +2160,16 @@
 </procedure>
 
 <procedure name="HTTP_1_1_DestroyRequest" method="304" detail="standard">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="inout">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_RunRequest" method="305" detail="standard">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2204,7 +2179,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_AddSuccess" method="311" detail="standard">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2214,7 +2190,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_AddFailure" method="312" detail="standard">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2224,7 +2201,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_PrintResponse" method="313" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2234,14 +2212,16 @@
 </procedure>
 
 <procedure name="HTTP_1_1_PrintRequest" method="314" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_SetProxy" method="315" detail="expert" prefer="ini">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
@@ -2254,7 +2234,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_ParseResponse" method="316" detail="standard" argLength="variable">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2273,14 +2254,16 @@
 </procedure>
 
 <procedure name="HTTP_1_1_EmptyCookieJar" method="318" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_AddManualCookie" method="319" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_REQUEST" intent="in">
 		<describe>HTTP_1_1_REQUEST</describe>
 	</argument>
@@ -2293,14 +2276,16 @@
 </procedure>
 
 <procedure name="HTTP_1_1_PrintAllRequests" method="320" detail="expert" prefer="ini">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_PrintAllResponses" method="321" detail="expert" prefer="ini">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
@@ -2310,7 +2295,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_SetRetries" method="322" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
@@ -2320,7 +2306,8 @@
 </procedure>
 
 <procedure name="HTTP_1_1_SetTimeout" method="323" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="HTTP_1_1_CLIENT" intent="in">
 		<describe>HTTP_1_1_CLIENT</describe>
 	</argument>
@@ -2330,14 +2317,16 @@
 </procedure>
 
 <procedure name="HTTP_1_1_PrintString" method="800" detail="expert">
-	<member category="http11"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="string" intent="in">
 		<describe>Printed string</describe>
 	</argument>
 </procedure>
 
 <procedure name="HTTP_1_1_SetString" method="801" detail="expert">
-	<member category="http11"/>	
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
 	<argument type="string" intent="in">
 		<describe>Target</describe>
 	</argument>
@@ -2346,7 +2335,6 @@
 		<describe>New value</describe>
 	</argument>
 </procedure>
-<!-- OLD HTTP_1_1 procedures -->
 
 </application>
 

@@ -5,6 +5,7 @@
 BOOL fileExists(const char* filePath);
 int GetRegistryLogLevel(HKEY key, char* path, char *name, BOOL x64);
 int parseLogLevel(char *logLevelStr);
+void ctxAppend(char** ctx, size_t* ctxLen, char* name, char* data);
 
 Logger::Logger(void)
 {
@@ -287,363 +288,352 @@ void Logger::Log(void *engine, int type, int lastError, const char * component, 
 	if ((type <= loggingUser->logLevel || type > LOG_DEBUG_PLUS) && LogUserById(loggingUser))
 	{
 		va_list list;
-		char *modifiedMsg = NULL;
-		char *logDataMsg = NULL;
 		int errCode = lastError;
-		char *componentString = NULL;
+		
+		// The contextStr will contain optional contextual data (username, protocol, host, etc)
+		size_t contextLen = 0;
+		char *contextStr = (char*)malloc(contextLen + 1);
+		
+		// The prefixStr will be the supplied component plus a separator (" - ") or the empty string if no component value is supplied.
+		size_t prefixLen = component ? strlen(component) : 0;
+		char *prefixStr = NULL;
 
-		if (errCode > 0)
-		{
-			LPTSTR lpMsgBuf = NULL;
-			size_t len;
-
-			SetLastError(0);	// Once we've logged a system error code, we can clear it.
-
-			if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, errCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR) &lpMsgBuf, 0, NULL))
-			{
-				char errMsgFmt[] = "%s [Last System Error:%d - %s]";
-				char *trimmedErrorMsg = NULL;
-
-				trim(lpMsgBuf, &trimmedErrorMsg);
-				
-				len = strlen(errMsgFmt) + strlen(msg) + strlen(trimmedErrorMsg) + 16;
-				modifiedMsg = (char*)malloc(sizeof(char) * len);
-				memset(modifiedMsg, 0, len);
-				sprintf(modifiedMsg, errMsgFmt, msg, errCode, trimmedErrorMsg);
-
-				free(trimmedErrorMsg);
-			}
-			else
-			{
-				char errMsgFmt[] = "%s [Last System Error:%d (No system error message available)]";
-
-				len = strlen(errMsgFmt) + strlen(msg) + 16;
-				modifiedMsg = (char*)malloc(sizeof(char) * len);
-				memset(modifiedMsg, 0, len);
-
-				sprintf(modifiedMsg, errMsgFmt, msg, errCode);
-			}
-
-			LocalFree(lpMsgBuf);
-		}
-		else
-		{
-			modifiedMsg = (char*)malloc(sizeof(char) * (strlen(msg) + 1));
-			sprintf(modifiedMsg, "%s\0", msg);
-		}
-
-		// Construct user data string e.g...
-		// "[User:7, Scapa001, TCP, neo, PERSEVERE, Broker:meerkat, Client:BADGER]"
-		logDataMsg = (char*)malloc(sizeof(char) * 256);
-		sprintf(logDataMsg, "\0");
-
+		// The msgStr will be the supplied msg plus system error message info if the supplied lastError != 0
+		size_t msgLen = msg ? strlen(msg) : 0;
+		char *msgStr = NULL;			
+		
+		// Build the contextStr first
+		memset(contextStr + contextLen, 0, 1);
 		if (type != LOG_STPPDB)
 		{
 			if (loggingUser->logUserId)
-				sprintf(logDataMsg, "[User:%d\0", loggingUser->user);
-
-			if (loggingUser->logUserName && loggingUser->username != NULL)
 			{
-				if (strlen(loggingUser->username) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
-
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "%s\0", loggingUser->username);
-				}
+				char data[16];
+				sprintf(data, "%d", loggingUser->user);
+				ctxAppend(&contextStr, &contextLen, "User", data);
 			}
 
-			if (loggingUser->logProtocol && loggingUser->protocol != NULL)
-			{
-				if (strlen(loggingUser->protocol) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
+			if (loggingUser->logUserName)
+				ctxAppend(&contextStr, &contextLen, NULL, loggingUser->username);
 
-					if (strcmp(loggingUser->protocol, "none") == 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "ThickClient\0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "%s\0", loggingUser->protocol);
-				}
-			}
-			
-			if (loggingUser->logDomain && loggingUser->domain != NULL)
+			if (loggingUser->logProtocol)
 			{
-				if (strlen(loggingUser->domain) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
-
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "%s\0", loggingUser->domain);
-				}
+				if (loggingUser->protocol && strcmp(loggingUser->protocol, "none") == 0)
+					ctxAppend(&contextStr, &contextLen, NULL, "ThickClient");
+				else
+					ctxAppend(&contextStr, &contextLen, NULL, loggingUser->protocol);
 			}
 
+			if (loggingUser->logDomain)
+				ctxAppend(&contextStr, &contextLen, NULL, loggingUser->domain);
 
-			if (loggingUser->logServer && loggingUser->address != NULL)
-			{
-				if (strlen(loggingUser->address) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
+			if (loggingUser->logServer)
+				ctxAppend(&contextStr, &contextLen, NULL, loggingUser->address);
 
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "%s\0", loggingUser->address);
-				}
-			}
+			if (loggingUser->logBroker)
+				ctxAppend(&contextStr, &contextLen, "Broker", loggingUser->broker);
 
-			if (loggingUser->logBroker && loggingUser->broker != NULL)
-			{
-				if (strlen(loggingUser->broker) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
+			if (loggingUser->logClient)
+				ctxAppend(&contextStr, &contextLen, "Client", host);
 
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "Broker:%s\0", loggingUser->broker);
-				}
-			}
-
-			if (loggingUser->logClient && host != NULL)
-			{
-				if (strlen(host) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
-
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "Client:%s\0", host);
-				}
-			}
-
-			if (loggingUser->logMetagent && loggingUser->metagentHost != NULL)
-			{
-				if (strlen(loggingUser->metagentHost) > 0)
-				{
-					if (strlen(logDataMsg) > 0)
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), ", \0");
-					else
-						sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "[\0");
-
-					sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "Server:%s\0", loggingUser->metagentHost);
-				}
-			}
-
-			if (strlen(logDataMsg) > 0)
-				sprintf(logDataMsg + (strlen(logDataMsg) * sizeof(char)), "] \0");
+			if (loggingUser->logMetagent)
+				ctxAppend(&contextStr, &contextLen, "Server", loggingUser->metagentHost);
 		}
-
-		if (component != NULL && strlen(component) > 0)
+	
+		// Build the prefixStr
+		if (prefixLen)
 		{
-			componentString = (char*)malloc((strlen(component) + 16) * sizeof(char));
-			sprintf(componentString, "%s - \0", component);
+			sprintf(prefixStr = (char*)malloc(prefixLen + 4), "%s - ", component);
+			prefixLen += strlen(prefixStr + prefixLen);
+		}
+		else
+			memset(prefixStr = (char*)malloc(1), 0, 1);
+
+		// Build the msgStr
+		if (errCode == 0)
+		{
+			// No Windows Error code supplied, so supplied msg is used as-is
+
+			msgStr = (char*)malloc(msgLen + 1);
+			memcpy(msgStr, msg, msgLen);
+			memset(msgStr + msgLen, 0, 1);
 		}
 		else
 		{
-			componentString = (char*)malloc(sizeof(char));
-			memset(componentString, 0, 1);
+			// Window Error code supplied, so msg is appended with system error message.
+
+			LPTSTR lpMsgBuf = NULL;
+			char* sysErrMsg = NULL;
+			size_t sysErrMsgLen = 0;
+			
+			SetLastError(0);	// Once we've logged a system error code, we can clear it.
+
+			if (sysErrMsgLen = FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, errCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&lpMsgBuf, 0, NULL))
+				trim(lpMsgBuf, &sysErrMsg);
+			else
+				sprintf(sysErrMsg = (char*)malloc(48), "No corresponding system error message found");
+
+			sysErrMsgLen = strlen(sysErrMsg);
+
+			msgStr = (char*)malloc(msgLen + sysErrMsgLen + 48);
+			memcpy(msgStr, msg, msgLen);
+
+			sprintf(msgStr + msgLen, " [Last System Error: %d - ", errCode);
+			msgLen += strlen(msgStr + msgLen);
+
+			memcpy(msgStr + msgLen, sysErrMsg, sysErrMsgLen);
+			msgLen += sysErrMsgLen;
+
+			memcpy(msgStr + msgLen, "]\0", 2);
+			msgLen += strlen(msgStr + msgLen);
+
+			free(sysErrMsg);
+			LocalFree(lpMsgBuf);
 		}
 
 		#ifndef SE_LOGGER_STANDALONE
 		if (engine != NULL)
 		{
-			char *typedMsg = NULL;
-			char sliMsg[20];
+			// Log to engine
 
-			if (loggingUser->sli >= 0)
-				sprintf(sliMsg, "[SLI:%d] ", loggingUser->sli);
-			else
-				sprintf(sliMsg, "");
-
-			typedMsg = (char*)malloc(sizeof(char) * (strlen(modifiedMsg) + strlen("[warning]") + strlen(sliMsg) + strlen(componentString) + strlen(logDataMsg) + 16));
+			size_t engineMsgLen = contextLen + prefixLen + msgLen + 48;
+			char* engineMsg = (char*)malloc(engineMsgLen);
 
 			switch (type)
+			{	// Engine can only handle 3 types of log message (warning, error, or info)
+			case LOG_WARNING:
+			case LOG_LOG_WARNING:
+				sprintf(engineMsg, "[warning] ");
+				break;
+			case LOG_ERROR:
+			case LOG_LOG_ERROR:
+				sprintf(engineMsg, "[error] ");
+				break;
+			default:
+				sprintf(engineMsg, "[info] ");
+				break;
+			}
+			
+			engineMsgLen = strlen(engineMsg);
+
+			if (loggingUser->sli >= 0)
 			{
-				case LOG_WARNING:
-				case LOG_LOG_WARNING:
-					sprintf(typedMsg, "%s %s%s %s%s\0", "[warning]", sliMsg, logDataMsg, componentString, modifiedMsg);
-					break;
-				case LOG_ERROR:
-				case LOG_LOG_ERROR:
-					sprintf(typedMsg, "%s %s%s %s%s\0", "[error]", sliMsg, logDataMsg, componentString, modifiedMsg);
-					break;
-				default:
-					sprintf(typedMsg, "%s %s%s %s%s\0", "[info]", sliMsg, logDataMsg, componentString, modifiedMsg);
-					break;
+				sprintf(engineMsg + engineMsgLen, "[SLI:%d] ", loggingUser->sli);
+				engineMsgLen += strlen(engineMsg + engineMsgLen);
 			}
 
+			if (contextLen)
+			{
+				sprintf(engineMsg + engineMsgLen, "[");
+				engineMsgLen++;
+				memcpy(engineMsg + engineMsgLen, contextStr, contextLen);
+				engineMsgLen += contextLen;
+				sprintf(engineMsg + engineMsgLen, "] ");
+				engineMsgLen +=2;
+			}
+
+			if (prefixLen)
+			{
+				memcpy(engineMsg + engineMsgLen, prefixStr, prefixLen);
+				engineMsgLen += prefixLen;
+			}
+
+			if (msgLen)
+			{
+				memcpy(engineMsg + engineMsgLen, msgStr, msgLen);
+				engineMsgLen += msgLen;
+			}
+
+			memset(engineMsg + engineMsgLen, 0, 1);
+
 			va_start(list, msg);
-			SE_VPrintf((SE_HANDLE*)engine, typedMsg, list);
+			SE_VPrintf((SE_HANDLE*)engine, engineMsg, list);
 			va_end(list);
 
-			free(typedMsg);
+			free(engineMsg);
 		}
 		#endif	//SE_LOGGER_STANDALONE
 
-		if (logFile != NULL)
+		if (logFile != NULL && type != LOG_LOG_SE)
 		{
-			char *typedMsg = (char*)malloc(sizeof(char) * (strlen(modifiedMsg) + strlen("[warning]\0") + strlen(componentString) + strlen(logDataMsg) + 16));
+			// Log to file
 
-			if (typedMsg)
+			size_t fileMsgLen = contextLen + prefixLen + msgLen + 48;
+			char* fileMsg = (char*)malloc(fileMsgLen);
+			SYSTEMTIME localTime;
+			char idAndTimestamp[64];
+			BOOL clean = TRUE;
+
+			GetLocalTime(&localTime);
+
+			sprintf(idAndTimestamp, "[%04d:%04d]  %04d-%02d-%02d %02d:%02d:%02d-%03d  ", GetCurrentProcessId(), GetCurrentThreadId(), localTime.wYear, localTime.wMonth, localTime.wDay, localTime.wHour, localTime.wMinute, localTime.wSecond, localTime.wMilliseconds);
+
+			switch (type)
+			{
+			case LOG_ERROR:
+			case LOG_LOG_ERROR:
+				sprintf(fileMsg, "[error]\t");
+				break;
+			case LOG_WARNING:
+			case LOG_LOG_WARNING:
+				sprintf(fileMsg, "[warn]\t");
+				break;
+			case LOG_VERBOSE:
+			case LOG_LOG_VERBOSE:
+				sprintf(fileMsg, "[verb]\t");
+				break;
+			case LOG_DEBUG:
+			case LOG_LOG_DEBUG:
+				sprintf(fileMsg, "[debug]\t");
+				break;
+			default:
+				sprintf(fileMsg, "[info]\t");
+				break;
+			}
+
+			fileMsgLen = strlen(fileMsg);
+
+			if (contextLen)
+			{
+				sprintf(fileMsg + fileMsgLen, "[");
+				fileMsgLen++;
+				memcpy(fileMsg + fileMsgLen, contextStr, contextLen);
+				fileMsgLen += contextLen;
+				sprintf(fileMsg + fileMsgLen, "] ");
+				fileMsgLen += 2;
+			}
+
+			if (prefixLen)
+			{
+				memcpy(fileMsg + fileMsgLen, prefixStr, prefixLen);
+				fileMsgLen += prefixLen;
+			}
+
+			if (msgLen)
+			{
+				memcpy(fileMsg + fileMsgLen, msgStr, msgLen);
+				fileMsgLen += msgLen;
+			}
+
+			memset(fileMsg + fileMsgLen, 0, 1);
+
+			clean = GetLastError() == 0;
+
+			EnterCriticalSection(&criticalSection);
+
+			if (loggingUser->logStream == NULL)
 			{
 				char *file2Open = NULL;
-				//FILE *logStream = NULL;
-				BOOL clean = TRUE;
-				char *prefix = (char *)malloc(sizeof(char) * 64);
-				SYSTEMTIME localTime;
-						
-				GetLocalTime(&localTime);
 
-				sprintf(prefix, "[%04d:%04d]  %04d-%02d-%02d %02d:%02d:%02d-%03d  \0", GetCurrentProcessId(), GetCurrentThreadId(), localTime.wYear, localTime.wMonth, localTime.wDay, localTime.wHour, localTime.wMinute, localTime.wSecond, localTime.wMilliseconds);
-
-				switch (type)
+				if (loggingUser->dedicatedLogFile)
 				{
-					case LOG_ERROR:
-					case LOG_LOG_ERROR:
-						sprintf(typedMsg, "%s\t%s%s%s\0", "[error]\0", logDataMsg, componentString, modifiedMsg);
-						break;
-					case LOG_WARNING:
-					case LOG_LOG_WARNING:
-						sprintf(typedMsg, "%s\t%s%s%s\0", "[warn] \0", logDataMsg, componentString, modifiedMsg);
-						break;
-					case LOG_VERBOSE:
-					case LOG_LOG_VERBOSE:
-						sprintf(typedMsg, "%s\t%s%s%s\0", "[verb] \0", logDataMsg, componentString, modifiedMsg);
-						break;
-					case LOG_DEBUG:
-					case LOG_LOG_DEBUG:
-						sprintf(typedMsg, "%s\t%s%s%s\0", "[debug]\0", logDataMsg, componentString, modifiedMsg);
-						break;
-					default:
-						sprintf(typedMsg, "%s\t%s%s%s\0", "[info] \0", logDataMsg, componentString, modifiedMsg);
-						break;
+					size_t len = strlen((char*)logFile) + 24;
+					char *extension = strstr((char*)logFile, ".");
+
+					file2Open = (char*)malloc(sizeof(char) * len);
+
+					memset(file2Open, 0, len);
+
+					sprintf(file2Open, "%s\0", (char*)logFile);
+					sprintf(file2Open + (extension - (char*)logFile), "_User[%d]%s\0", loggingUser->user, extension);
+				}
+				else
+				{
+					file2Open = (char*)malloc(sizeof(char) * (strlen((char*)logFile) + 1));
+					sprintf(file2Open, "%s\0", (char*)logFile);
 				}
 
-				clean = GetLastError() == 0;
-
-				EnterCriticalSection(&criticalSection);
-
-				if (loggingUser->logStream == NULL)
+				if (!(loggingUser->logStream = fopen(file2Open, "r")))
 				{
-					if (loggingUser->dedicatedLogFile)
+					if ((loggingUser->logStream = fopen(file2Open, "a")))
 					{
-						size_t len = strlen((char*)logFile) + 24;
-						char *extension = strstr((char*)logFile, ".");
-
-						file2Open = (char*)malloc(sizeof(char) * len);
-
-						memset(file2Open, 0, len);
-
-						sprintf(file2Open, "%s\0", (char*)logFile);
-						sprintf(file2Open + (extension - (char*)logFile), "_User[%d]%s\0", loggingUser->user, extension);
+						fputs(idAndTimestamp, loggingUser->logStream);
+						fputs(SCAPA_VERSION, loggingUser->logStream);
+						fputc('\n', loggingUser->logStream);
 					}
-					else
-					{
-						file2Open = (char*)malloc(sizeof(char) * (strlen((char*)logFile) + 1));
-						sprintf(file2Open, "%s\0", (char*)logFile);
-					}
-
-					if (!(loggingUser->logStream = fopen(file2Open, "r")))
-					{
-						if ((loggingUser->logStream = fopen(file2Open, "a")))
-						{
-							fputs(prefix, loggingUser->logStream);
-							fputs(SCAPA_VERSION, loggingUser->logStream);
-							fputc('\n', loggingUser->logStream);
-						}
-					}
-					else
-						freopen(file2Open, "a", loggingUser->logStream);
 				}
+				else
+					freopen(file2Open, "a", loggingUser->logStream);
 
-				if (loggingUser->logStream)
-				{
-					fputs(prefix, loggingUser->logStream);
-
-					va_start(list, msg);
-					vfprintf(loggingUser->logStream, typedMsg, list);
-					va_end(list);	
-
-					fputs("\n", loggingUser->logStream);
-
-					fflush(loggingUser->logStream);
-
-					//fclose(logStream);
-				}
-
-				LeaveCriticalSection(&criticalSection);
-
-				if (clean && GetLastError() == ERROR_ALREADY_EXISTS)
-					SetLastError(0);
-
-				free(prefix);
 				free(file2Open);
 			}
 
-			free(typedMsg);
+			if (loggingUser->logStream)
+			{
+				fputs(idAndTimestamp, loggingUser->logStream);
+
+				va_start(list, msg);
+				vfprintf(loggingUser->logStream, fileMsg, list);
+				va_end(list);
+
+				fputs("\n", loggingUser->logStream);
+
+				fflush(loggingUser->logStream);
+			}
+
+			LeaveCriticalSection(&criticalSection);
+
+			if (clean && GetLastError() == ERROR_ALREADY_EXISTS)
+				SetLastError(0);
+
+			free(fileMsg);
 		}
 
 		if (interactive)
 		{
-			int size = 0;
+			// Log to dialog
+
 			FILE *tmpFile = tmpfile();
-			char* typedComponent = (char*)malloc(sizeof(char) * (strlen(componentString) + 16));
-			char* msgbuf = NULL;
+			char* caption = (char*)malloc(strlen(prefixStr) + 16);
+			char* text = NULL;
+			size_t textSize = 0;
 
 			switch (type)
 			{
 				case LOG_ERROR:
 				case LOG_LOG_ERROR:
-					sprintf(typedComponent, "%sError\0", componentString);
+					sprintf(caption, "%sError", prefixStr);
 					break;
 				case LOG_WARNING:
 				case LOG_LOG_WARNING:
-					sprintf(typedComponent, "%sWarning\0", componentString);
+					sprintf(caption, "%sWarning", prefixStr);
 					break;
 				case LOG_VERBOSE:
 				case LOG_LOG_VERBOSE:
-					sprintf(typedComponent, "%sVerbose\0", componentString);
+					sprintf(caption, "%sVerbose", prefixStr);
 					break;
 				case LOG_DEBUG:
 				case LOG_LOG_DEBUG:
-					sprintf(typedComponent, "%sDebug\0", componentString);
+					sprintf(caption, "%sDebug", prefixStr);
 					break;
 				default:
-					sprintf(typedComponent, "%sInfo\0", componentString);
+					sprintf(caption, "%sInfo", prefixStr);
 					break;
 			}
 
 			va_start(list, msg);
-			vfprintf(tmpFile, modifiedMsg, list);
+			vfprintf(tmpFile, msgStr, list);
 			va_end(list);	
 
-			size = ftell(tmpFile);
+			textSize = ftell(tmpFile);
 
-			msgbuf = (char*)malloc(sizeof(char) * (size*2));
+			text = (char*)malloc(textSize * 2);
 
 			rewind(tmpFile);
 
-			fgets(msgbuf, size*2, tmpFile);
+			fgets(text, textSize * 2, tmpFile);
 
 			fclose(tmpFile);
 
-			MessageBox(NULL, msgbuf, typedComponent, MB_OK);
+			MessageBox(NULL, text, caption, MB_OK);
 
-			free(typedComponent);
-			free(msgbuf);
+			free(caption);
+			free(text);
 		}
 
-		free(logDataMsg);
-		free(modifiedMsg);
-		free(componentString);
+		free(contextStr);
+		free(prefixStr);
+		free(msgStr);	
 	}
 }
 
@@ -703,6 +693,46 @@ void Logger::trim(char *str, char **trm)
 	// Move the trimmed string into the output argument
 	memset(*trm, 0, trimmedLength);
 	memmove(*trm, str + (sizeof(char) * trimmedFromStart), trimmedLength-1);
+}
+
+char* Logger::escapePercent(char *nocoded, int *len)
+{
+	char* encoded = NULL;
+
+	if (nocoded && *len)
+	{
+		int nocodedLen = *len;
+		int encodedLen = nocodedLen;
+
+		for (int i = 0; i < nocodedLen; i++)
+			if (nocoded[i] == '%')
+				encodedLen += 1;
+
+		encoded = (char*)malloc(encodedLen + 1);
+
+		encodedLen = 0;
+
+		for (int i = 0; i < nocodedLen; i++)
+		{
+			if (nocoded[i] == 0)
+			{
+				memset(encoded + (encodedLen++), '_', 1);
+			}
+			else
+			{
+				if (nocoded[i] == '%')
+					memset(encoded + (encodedLen++), '%', 1);
+				memset(encoded + (encodedLen++), nocoded[i], 1);
+			}
+		}
+		memset(encoded + encodedLen, 0, 1);
+
+		*len = encodedLen;
+	}
+	else
+		*len = 0;
+
+	return encoded;
 }
 
 char* Logger::GetLogLevelDesc(int logLevel)
@@ -952,3 +982,38 @@ BOOL fileExists(const char* filePath)
 
 	return stat(filePath, &buffer) == 0;
 }
+
+void ctxAppend(char** ctx, size_t* ctxLen, char* name, char* data)
+{
+	if (data)
+	{
+		size_t dataLen = data ? strlen(data) : 0;
+
+		if (dataLen)
+		{
+			size_t nameLen = name ? strlen(name) : 0;
+
+			*ctx = (char*)realloc(*ctx, *ctxLen + nameLen + dataLen + 16);
+
+			if (*ctxLen)
+			{
+				sprintf(*ctx + *ctxLen, ", ");
+				*ctxLen += 2;
+			}
+
+			if (nameLen)
+			{
+				sprintf(*ctx + *ctxLen, "%s:", name);
+				*ctxLen += nameLen + 1;
+
+			}
+
+			memcpy(*ctx + *ctxLen, data, dataLen);
+			*ctxLen += dataLen;
+
+			memset(*ctx + *ctxLen, 0, 1);
+		}
+	}
+}
+
+

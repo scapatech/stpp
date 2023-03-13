@@ -57,9 +57,6 @@
     <ClCompile Include="client.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="java_connector.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="connection_holder.c">
       <Filter>Source Files</Filter>
     </ClCompile>

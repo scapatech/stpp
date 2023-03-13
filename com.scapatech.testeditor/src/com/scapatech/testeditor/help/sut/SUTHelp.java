@@ -17,7 +17,7 @@ public class SUTHelp extends TestEditorHelp
 		subTopicProviders.add(new SUTHelpVDI(this));
 		subTopicProviders.add(new SUTHelpAPI(this));
 		subTopicProviders.add(new SUTHelpScript(this));
-		subTopicProviders.add(new SUTHelpJava(this));
+		//subTopicProviders.add(new SUTHelpJava(this));
 	}
 	
 	public ArrayList<HelpObject> getHelpRelatedTopics()

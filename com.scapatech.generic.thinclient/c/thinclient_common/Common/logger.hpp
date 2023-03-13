@@ -53,6 +53,7 @@ class Logger
 		BOOL MalloChar(char *methodDesc, void *engine, LoggerUser *logData, char **str, int len);
 		BOOL RealloChar(char *methodDesc, void *engine, LoggerUser *logData, char **str, int len);
 		static void trim(char *str, char **trm);
+		static char* escapePercent(char *nocoded, int *len);
 		static char* GetLogLevelDesc(int logLevel);
 		static BOOL LogUserById(LoggerUser *loggerUser);
 		static void logTimeout(DWORD val, char* desc, char** timeoutDesc);

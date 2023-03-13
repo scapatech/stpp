@@ -221,11 +221,7 @@ public class Collator implements InterceptListener
     {
 		try
 		{
-	    	if (m_connector.equalsIgnoreCase("com.scapatech.generic.http_1_1"))
-	    		return (InterceptByteArrayInputStream)controllingMediator.createObject("com.scapatech.collator.http_1_1.HTTPInterceptByteArrayInputStream", bytes);
-	    	else if (m_connector.equalsIgnoreCase("com.scapatech.arsystem.midtier"))
-	    		return (InterceptByteArrayInputStream)controllingMediator.createObject("com.scapatech.collator.arsystemmidtier.HTTPInterceptByteArrayInputStream", bytes);
-	        else if (m_connector.equalsIgnoreCase("com.scapatech.generic.web"))
+			if (m_connector.equalsIgnoreCase("com.scapatech.generic.web"))
 	        	return (InterceptByteArrayInputStream)controllingMediator.createObject("com.scapatech.web.collator.WebInterceptByteArrayInputStream", bytes);
 	        else
 	        	return new InterceptByteArrayInputStream(bytes);

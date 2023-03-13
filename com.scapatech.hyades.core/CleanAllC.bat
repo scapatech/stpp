@@ -12,7 +12,6 @@ msbuild ..\com.scapatech.installer\C\InstallerUtils.sln /p:Configuration=Release
 msbuild ..\com.scapatech.engine\C\Engine.sln /p:Configuration=Release /p:Platform=Win32 /t:system:Clean;statsys:Clean;component:Clean;statcomp:Clean;standard:Clean;engine:Clean;engineutils:Clean
 msbuild ..\com.scapatech.utils\C\Utils.sln /p:Configuration=Release /p:Platform=Win32 /t:RegAccess:Clean
 msbuild ..\com.scapatech.api\C\scapaapi.sln /p:Configuration=Release /p:Platform=Win32 /t:scapaapi:Clean
-REM msbuild ..\com.scapatech.utils\C\XenAppTool.sln /p:Configuration=Release /p:Platform=Win32 /t:XenApptool:Clean;XenAppToolExe:Clean
 msbuild ..\com.scapatech.hyades.core\C\collator.sln /p:Configuration=Release /p:Platform=Win32 /t:sniffconfig:Clean;sniffreg:Clean;sniffservice:Clean;sniffshare:Clean
 msbuild ..\com.scapatech.hyades.core\C\stresser.sln /p:Configuration=Release /p:Platform=Win32 /t:SnapshotLauncher:Clean;TaskRunner:Clean;TestLauncher:Clean
 msbuild ..\com.scapatech.hyades.core\C\ServiceInstaller\ServiceInstaller.sln /p:Configuration=Release /p:Platform=Win32 /t:ServiceInstaller:Clean
@@ -22,8 +21,6 @@ msbuild ..\com.scapatech.helper\src\cpp\helper.sln /p:Configuration=Release /p:P
 REM ### CLEANING CONNECTORS ###
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Clean;ICAChannel:Clean;RDPChannel:Clean;repagent:Clean;replayer:Clean
 msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=Win32 /t:web:Clean /t:sniffservice:Clean
-msbuild ..\com.scapatech.generic.http_1_1\src\C\http.sln /p:Configuration=Release /p:Platform=Win32 /t:http:Clean
-msbuild ..\com.scapatech.java\src\cpp\JavaConnector.sln /p:Configuration=Release /p:Platform=Win32 /t:JavaConnector:Clean
 msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=Win32 /t:odbc:Clean
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Clean
 

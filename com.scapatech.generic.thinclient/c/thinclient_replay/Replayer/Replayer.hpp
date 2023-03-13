@@ -566,6 +566,8 @@ BOOL isAncestor(int ancestor, int pid, HANDLE snapshot);
 void GetMethodName(int method, char *name);
 DWORD getParentProcessId(DWORD pid, HANDLE snapshot);
 
+SE_INT setString(SE_HANDLE*	handle, char* methodDesc, SE_STRING* target, char* value);
+
 //BOOL __declspec(dllimport) Gunzip(const char* gzipped, char* gunzipped, unsigned int size, unsigned int* capacity);
 
 #endif /* __REPLAYER__ */

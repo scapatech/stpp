@@ -208,28 +208,8 @@
       <!--<Component Id="Comp__THINCLIENT_VDI_PNG" Directory="Dir__TestEditor_DIAGRAMS" Guid="AC230A0F-47D2-4080-9E99-5BC33CD90574">
         <File Id="File__THINCLIENT_VDI_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientVDI.png" />
       </Component>-->
-      <ComponentGroupRef Id="CompGrp__ThinClient_Samples"/>
     </ComponentGroup>
   </Fragment>
-
-  <Fragment>
-    <ComponentGroup Id='CompGrp__ThinClient_Samples'>
-      <Component Id='Comp__ThinClient_USERS_TXT' Directory='SAMPLES' Guid='35E7E503-B930-49B5-9C58-A35D8856B844'>
-        <File Id='File__ThinClient_USERS_TXT' Source='!(wix.SamplesSource)\users.txt' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__ThinClient_USERS100_TXT' Directory='SAMPLES' Guid='ABA454F4-B999-44E5-8FD3-2B749AD2EEC8'>
-        <File Id='File__ThinClient_USERS100_TXT' Source='!(wix.SamplesSource)\users100.txt' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__ThinClient_RECOVERY_CFG' Directory='SAMPLES' Guid='76599044-C983-4C08-B27E-784FBE43B6F7'>
-        <File Id='File__ThinClient_RECOVERY_CFG' Source='!(wix.SamplesSource)\recovery.cfg' KeyPath='yes' />
-      </Component>
-      <Component Id='Comp__ThinClient_OBJECT_INI' Directory='SAMPLES' Guid='6C6D3534-49AE-4270-9256-41AD4254F14D'>
-        <File Id='File__ThinClient_OBJECT_INI' Source='!(wix.SamplesSource)\object.ini' KeyPath='yes' />
-      </Component>
-    </ComponentGroup>
-  </Fragment>
-
-
 
   <Fragment>
     <CustomAction Id="RunInstallThinClientCommand.SetParam" Property="RunInstallThinClientCommand" Execute="immediate" Value="InstallConnector !(wix.ThinClient) &quot;[INSTALLDIR]\&quot; !(loc.Version)" />

@@ -35,59 +35,44 @@ JNI_CreateJavaVM_t		m_pf_create_jvm;
 #endif
 
 //
-//These are the functions that are exported for general use.
+// These are the functions that are exported for general use.
+//
+// They constitute the public interface of the scapa_helper library
 //
 /***********************************************************************************/
 /***********************************************************************************/
 /***********************************************************************************/
 #ifdef SCAPA_HELPER
 
-extern "C" BOOL __declspec(dllexport) StringReplace(void*				p_engine,
-													signed char*		p_buffy,
-													const signed char	old_char,
-													const signed char	new_char);
+/* Java implementaions *************************************************************/
 
-extern "C" BOOL __declspec(dllexport) StringCharAt(void*					p_engine,
-												   const signed char*		p_buffy,
-												   const long				index,
-												   signed char*				p_char);
+extern "C" BOOL __declspec(dllexport) StringCharAt(void* p_engine, const signed char* p_buffy, const long index, signed char* p_char);
 
-extern "C" BOOL __declspec(dllexport) StringRemove(void*				p_engine,
-												   signed char*			p_buffy,
-												   const signed char*	p_remove_string,
-												   const long			case_insensitive);
+extern "C" BOOL __declspec(dllexport) StringReplace(void* p_engine, signed char* p_buffy, const signed char	old_char, const signed char	new_char);
 
-extern "C" BOOL __declspec(dllexport) StringParse(void*					p_engine,
-												  const signed char*	p_search,
-												  const signed char*	p_start_reg_exp,
-												  const signed char*	p_end_reg_exp,
-												  const long			occurrence,
-												  const long			case_insensitive,
-												  const signed int		args_count,
-												  const SE_REFER*		p_args);
+extern "C" BOOL __declspec(dllexport) StringReplace2(void* p_engine, signed char* p_buffy, const signed char* p_remove_string, const signed char* p_replacement_string, const long case_insensitive);
 
-extern "C" BOOL __declspec(dllexport) StringParse2(void*				p_engine,
-												   const signed char*	p_search,
-												   const signed char*	p_reg_exp,												  
-												   const long			group,
-												   const long			occurrence,
-												   const long			case_insensitive,
-												   const signed int		args_count,
-												   const SE_REFER*		p_args);
+extern "C" BOOL __declspec(dllexport) StringRemove(void* p_engine, signed char* p_buffy, const signed char*	p_remove_string, const long case_insensitive);
 
-extern "C" BOOL __declspec(dllexport) StringReplace2(void*				p_engine,
-													 signed char*		p_buffy,
-													 const signed char*	p_remove_string,
-													 const signed char*	p_replacement_string,
-													 const long			case_insensitive);
+extern "C" BOOL __declspec(dllexport) StringParse(void*	p_engine, const signed char* p_search, const signed char* p_start_reg_exp, const signed char* p_end_reg_exp, const long occurrence, const long case_insensitive, const signed int args_count, const SE_REFER*	p_args);
 
+extern "C" BOOL __declspec(dllexport) StringParse2(void* p_engine, const signed char* p_search, const signed char* p_reg_exp, const long group, const long occurrence, const long case_insensitive, const signed int args_count, const SE_REFER* p_args);
 
-extern "C" BOOL __declspec(dllexport) StringReplace3(void*				p_engine,
-													 signed char*		p_buffy,
-													 unsigned int*		capacity,
-													 const signed char* p_remove_string,
-													 const signed char* p_replacement_string,
-													 BOOL				ignoreCase);
+extern "C" BOOL __declspec(dllexport) StringParse3(void* p_engine, const signed char* p_search, const signed char* p_reg_exp, const long group, const long occurrence, const long case_insensitive, const signed int args_count, signed char** pp_args, const signed int* p_sizes);
+
+extern "C" BOOL __declspec(dllexport) gunzip(void* p_engine, const signed char* p_u1, const int used, char* p_rtn, const int size);
+
+extern "C" BOOL __declspec(dllexport) CompareURLs(void* p_engine, const signed char* p_u1, const signed char* p_u2);
+
+extern "C" BOOL __declspec(dllexport) GetHost(void* p_engine, const signed char* p_u1, signed char* p_u2, const signed int size);
+
+extern "C" BOOL __declspec(dllexport) GetPort(void* p_engine, const signed char* p_u1, signed char* p_u2, const signed int size);
+
+/***********************************************************************************/
+
+/* Native implementaions ***********************************************************/
+
+extern "C" BOOL __declspec(dllexport) StringReplace3(void* p_engine, signed char* p_buffy, unsigned int* capacity, const signed char* p_remove_string, const signed char* p_replacement_string, BOOL ignoreCase);
 
 extern "C" BOOL __declspec(dllexport) StringParse4(void* p_engine, const char* source, const char* regex, int* occurrence, char** resultBuffers, int* resultBufferSizes, int* matchingGroupCount);
 
@@ -99,20 +84,15 @@ extern "C" BOOL __declspec(dllexport) DecodeBase64(const char* source, char* dec
 
 extern "C" BOOL __declspec(dllexport) JSONQuery(const char* source, char* query, char* result, unsigned int* capacity, char** err, BOOL debug);
 
-extern "C" BOOL __declspec(dllexport) CurrentTime(	char*		p_result,
-													const char*	format);
+extern "C" BOOL __declspec(dllexport) CurrentTime(char* p_result, const char* format);
 
-extern "C" BOOL __declspec(dllexport) CurrentUnixTime(char*	p_result);
+extern "C" BOOL __declspec(dllexport) CurrentUnixTime(char* p_result);
 
 extern "C" BOOL __declspec(dllexport) CurrentUnixTimeMillis(char* p_result);
 
-extern "C" BOOL __declspec(dllexport) LogToCBE(	SE_HANDLE *handle,
-												const char*	msg);
+extern "C" BOOL __declspec(dllexport) LogToCBE(SE_HANDLE *handle, const char* msg);
 
-extern "C" BOOL __declspec(dllexport) SetStppdbProperty(SE_HANDLE *handle,
-														const char *name,
-														const char *value,
-														BOOL standard);
+extern "C" BOOL __declspec(dllexport) SetStppdbProperty(SE_HANDLE *handle, const char *name, const char *value, BOOL standard);
 
 extern "C" BOOL __declspec(dllexport) GenerateRandomAlphanumericString(char* p_result, int length);
 
@@ -128,42 +108,14 @@ extern "C" LPSTR __declspec(dllexport) urlDecode(char *encoded);
 extern "C" LPSTR __declspec(dllexport) base64Encode(const unsigned char *text, size_t inlen);
 extern "C" size_t __declspec(dllexport) base64Decode(const char *data, unsigned char **out);
 
-extern "C" BOOL __declspec(dllexport) gunzip(void*					p_engine,
-											 const signed char*		p_u1,
-											 const int				used,
-											 char*					p_rtn,
-											 const int				size);
-
-extern "C" BOOL __declspec(dllexport) StringParse3(void*				p_engine,
-												   const signed char*	p_search,
-												   const signed char*	p_reg_exp,												  
-												   const long			group,
-												   const long			occurrence,
-												   const long			case_insensitive,
-												   const signed int		args_count,
-												   signed char**		pp_args,
-												   const signed int*	p_sizes);
-
-extern "C" BOOL __declspec(dllexport) CompareURLs(void*					p_engine,
-												  const signed char*	p_u1,
-												  const signed char*	p_u2);
-
-extern "C" BOOL __declspec(dllexport) GetHost(void*					p_engine,				 
-											  const signed char*	p_u1,
-											  signed char*			p_u2,
-											  const signed int		size);
-
-extern "C" BOOL __declspec(dllexport) GetPort(void*					p_engine,				 
-											  const signed char*	p_u1,
-											  signed char*			p_u2,
-											  const signed int		size);
-
 /***********************************************************************************/
 /***********************************************************************************/
 /***********************************************************************************/
+
+
 
 //
-//These are the imported functions (implemented in another library).
+// These functions are imported from our boost library.
 //
 /***********************************************************************************/
 /***********************************************************************************/

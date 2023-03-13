@@ -6,7 +6,7 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 {
 	static
 	{
-		//# Http_1_1 Parameter Mediator Invoker
+		//# Web Parameter Mediator Invoker
 		set("HTTP_PAR_MED_IVK_DISP_CREATE_PARAM",				"Creating parameters");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_DOM_NOT_SET",				"DomCentral has not been set.");
 		set("HTTP_PAR_MED_IVK_DISP_START_PROC",					"Start processing ...");
@@ -37,14 +37,14 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_PAR_MED_IVK_ERR_MSG_CANT_FIND_PAR_HTTP",		"Couldn't find expected <parameter> for http version. Found null.");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_CANT_FIND_PAR_HTTP_STR",	"Couldn't find expected <parameter> for http version. Found empty string.");
 		set("HTTP_PAR_MED_IVK_DISP_ERR_CREATE_PAR",				"Error creating parameters");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_HTTP_FIN_ZERO_DECL",		"Http_1_1ParameterMediatorInvoker found zero or many declare elements.");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_HTTP_FIN_ZERO_EXEC",		"Http_1_1ParameterMediatorInvoker found zero or many execute elements.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_HTTP_FIN_ZERO_DECL",		"WebParameterMediatorInvoker found zero or many declare elements.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_HTTP_FIN_ZERO_EXEC",		"WebParameterMediatorInvoker found zero or many execute elements.");
 		set("HTTP_PAR_MED_IVK_DISP_COMPL_PROC",					"Completed processing");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_CANT_BUILD_PAR_NUL",		"Can't build new <parameter> from null map.");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE",			"Http_1_1ParameterMediatorInvoker error creating new <parameter> nodes.");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE_A",			"Http_1_1ParameterMediatorInvoker error (a is -1) creating new <parameter> nodes.");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE_B",			"Http_1_1ParameterMediatorInvoker error (b is -1) creating new <parameter> nodes.");
-		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_SUBSTR",			"Http_1_1ParameterMediatorInvoker error (Substring error) creating new <parameter> nodes.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE",			"WebParameterMediatorInvoker error creating new <parameter> nodes.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE_A",			"WebParameterMediatorInvoker error (a is -1) creating new <parameter> nodes.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_NODE_B",			"WebParameterMediatorInvoker error (b is -1) creating new <parameter> nodes.");
+		set("HTTP_PAR_MED_IVK_ERR_MSG_CREA_PAR_SUBSTR",			"WebParameterMediatorInvoker error (Substring error) creating new <parameter> nodes.");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_BODY_IN_NULL",			"Body <in> node was null.");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_BODY_IN_ZE_VALUE",		"Body <in> node should have value and zero child nodes error.");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_HEAD_IN_NULL",			"Headers <in> node was null.");
@@ -57,14 +57,14 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_PAR_MED_IVK_ERR_MSG_CANT_FIN_PAR_QUE",		"Couldn't find expected <parameter> for resource query. Found null.");
 		set("HTTP_PAR_MED_IVK_ERR_MSG_CANT_FIN_PAR_QUE_STR",	"Couldn't find expected <parameter> for resource query. Found empty string.");
 
-		//# Http_1_1 Header Change Mediator Invoker
+		//# Web Header Change Mediator Invoker
 		set("HTTP_HEADER_CHG_MED_IVK_DISP_REPL_HEAD",			"Replacing headers in HTTP requests");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_DOM_NOT_SET",		"DomCentral has not been set.");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_ZERO_HEAD",		"Zero headers named in application.xml");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_ZERO_HEAD1",		"to be replaced.");
 		set("HTTP_HEADER_CHG_MED_IVK_DISP_START_PROC",			"Start processing ...");
 		set("HTTP_HEADER_CHG_MED_IVK_DISP_ERR_RPLC_HED",		"Error replacing headers in HTTP requests");
-		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_FIND_ZERO_EXEC",	"Http_1_1HeaderChangeMediatorInvoker find zero or many execute elements");
+		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_FIND_ZERO_EXEC",	"WebHeaderChangeMediatorInvoker find zero or many execute elements");
 		set("HTTP_HEADER_CHG_MED_IVK_DISP_COMPLETED_PROC",		"Completed processing");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_CANT_FIND_EXEC",	"Unable to find <execute> node in usecase.");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_INCOR_NO_EXEC",	"Incorrect number of <execute> nodes found in usecase.");
@@ -76,14 +76,14 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_INCOR_NODE",		"Incorrect node type found.");
 		set("HTTP_HEADER_CHG_MED_IVK_ERR_MSG_EXPEC_TEXT",		"Expected a Text node.");
 		
-		//# Http_1_1 Header Creator Mediator Invoker
+		//# Web Header Creator Mediator Invoker
 		set("HTTP_HEAD_CRE_MED_INV_DISP_ADD_HEAD",				"Adding headers to HTTP requests");
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_DOM_NOT_SET",		"DomCentral has not been set.");
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD",			"Zero headers named in application.xml");
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_ZERO_HEAD1",			"to be added.");
 		set("HTTP_HEAD_CRE_MED_INV_DISP_START_PROC",			"Start processing ...");
 		set("HTTP_HEAD_CRE_MED_INV_DISP_ERR_ADD_HED",			"Error adding headers to HTTP requests");
-		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_FIND_ZERO_EXEC", 	"Http_1_1HeaderCreatorMediatorInvoker find zero or many execute elements");
+		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_FIND_ZERO_EXEC", 	"WebHeaderCreatorMediatorInvoker find zero or many execute elements");
 		set("HTTP_HEAD_CRE_MED_INV_DISP_COMPLETED_PROC",		"Completed processing");
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_CANT_FIND_EXEC",		"Unable to find <execute> node in usecase.");	
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NO_EXEC",		"Incorrect number of <execute> nodes found in usecase.");
@@ -95,14 +95,14 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NODE",			"Incorrect node type found.");
 		set("HTTP_HEAD_CRE_MED_INV_ERR_MSG_INCOR_NODE1",		"Expected a Text node.");
 		
-		//# Http_1_1 Header Terminator Mediator Invoker
+		//# Web Header Terminator Mediator Invoker
 		set("HTTP_HEAD_TER_MED_IVK_DISP_RMV_HED",				"Removing headers from HTTP requests");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_DOM_NOT_SET",		"DomCentral has not been set.");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_ZERO_HED",			"Zero headers named in application.xml");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_ZERO_HED1",			"to be removed.");
 		set("HTTP_HEAD_TER_MED_IVK_DISP_START_PROC",			"Start processing ...");
 		set("HTTP_HEAD_TER_MED_IVK_DISP_ERR_RMV_HED",			"Error removing headers from HTTP requests");
-		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_FIND_ZERO_EXEC",		"Http_1_1HeaderTerminatorMediatorInvoker find zero or many execute elements");
+		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_FIND_ZERO_EXEC",		"WebHeaderTerminatorMediatorInvoker find zero or many execute elements");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_COMPLETED_PROC",		"Completed processing");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_CANT_FIND_EXEC",		"Unable to find <execute> node in usecase.");
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_INCOR_NO_EXEC",		"Incorrect number of <execute> nodes found in usecase.");
@@ -115,7 +115,7 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_HEAD_TER_MED_IVK_ERR_MSG_EXPECT_TXT",			"Expected a Text node.");
 
 		
-		//# Http_1_1 Resource Terminator Mediator Invoker
+		//# Web Resource Terminator Mediator Invoker
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_RES",			"Removing selected resource types from HTTP session");
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_SUBSTRING_RES",	"Removing selected sub-string matching resources from Web session");
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_WEBHOST_RES",	"Removing selected web host/domain matching calls from Web session");
@@ -140,18 +140,18 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_CANT_FIND_HAND",		"Couldn't find http handle value.");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_CANT_FIND_RUN_DES",	"Couldn't find run/destroy http request call nodes.");
 		set("HTTP_RES_MED_TER_IVK_DISP_ERR_RMV_HTTP",			"Error removing selected resources from HTTP session");
-		set("HTTP_RES_MED_TER_IVK_ERR_MSG_HTTP_EXEC_EL",		"Http_1_1RequestHandleMediatorInvoker found zero or many execute elements.");
+		set("HTTP_RES_MED_TER_IVK_ERR_MSG_HTTP_EXEC_EL",		"WebRequestHandleMediatorInvoker found zero or many execute elements.");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_REMOVE_WEBHOST",		"Removed call %1");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_ZER_RES_WEBHOST",		"No matching web calls found. TestComponent unchanged.");
 		set("HTTP_RES_MED_TER_IVK_DISP_COMPL_PROC",				"Completed processing");
 
-		//# Http_1_1 Resource Mediator Invoker
+		//# Web Resource Mediator Invoker
 		set("HTTP_RES_MED_IVK_DISP_CHANGE_RES",			"Changing resource data in HTTP requests");
 		set("HTTP_RES_MED_IVK_ERR_MSG_DOM_NOT_SET",		"DomCentral has not been set.");
 		set("HTTP_RES_MED_IVK_DISP_START_PROC",			"Start processing ...");
 		set("HTTP_RES_MED_IVK_ERR_MSG_CANT_FIN_EXEC",	"Unable to find <execute> node in usecase.");
 		set("HTTP_RES_MED_IVK_ERR_MSG_INCOR_NO_EXEC",	"Incorrect number of <execute> nodes found in usecase.");
-		set("HTTP_RES_MED_IVK_ERR_MSG_HTTP_NOT_RUN",	"Http_1_1ResourceMediatorInvoker should not be run");
+		set("HTTP_RES_MED_IVK_ERR_MSG_HTTP_NOT_RUN",	"WebResourceMediatorInvoker should not be run");
 		set("HTTP_RES_MED_IVK_ERR_MSG_HTTP_NOT_RUN1",	"on a capture containing a 'httpSetProxy' call.");
 		set("HTTP_RES_MED_IVK_ERR_MSG_CALL_NO_ARGU",	"Call has no arguments.");
 		set("HTTP_RES_MED_IVK_ERR_MSG_CALL_WRON_ARGU",	"Call has wrong number of arguments.");
@@ -161,11 +161,11 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_RES_MED_IVK_ERR_MSG_EXP_TXT",			"Expected single Text node as child of");
 		set("HTTP_RES_MED_IVK_ERR_MSG_EXP_TXT1",		"resource <in> node in 'httpCreateRequest'.");
 		set("HTTP_RES_MED_IVK_DISP_CHANG_RES_DATA",		"Error changing resource data in HTTP requests");
-		set("HTTP_RES_MED_IVK_ERR_MSG_HTTP_ZERO_EXEC",	"Http_1_1ResourceMediatorInvoker find zero or many execute elements");
+		set("HTTP_RES_MED_IVK_ERR_MSG_HTTP_ZERO_EXEC",	"WebResourceMediatorInvoker find zero or many execute elements");
 		set("HTTP_RES_MED_IVK_DISP_COMPL_PROC",			"Completed processing");
 		set("HTTP_RES_MED_IVK_ERR_MSG_PARS_RES_STR",	"Error parsing resource string in 'httpCreateRequest'.");
 		
-		//# Http_1_1 Resource Terminator Mediator Invoker
+		//# Web Resource Terminator Mediator Invoker
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_RES",			"Removing selected resource types from HTTP session");
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_SUBSTRING_RES",	"Removing selected sub-string matching resources from Web session");
 		set("HTTP_RES_MED_TER_IVK_DISP_RMV_SEL_WEBHOST_RES",	"Removing selected web host/domain matching calls from Web session");
@@ -190,12 +190,12 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_CANT_FIND_HAND",		"Couldn't find http handle value.");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_CANT_FIND_RUN_DES",	"Couldn't find run/destroy http request call nodes.");
 		set("HTTP_RES_MED_TER_IVK_DISP_ERR_RMV_HTTP",			"Error removing selected resources from HTTP session");
-		set("HTTP_RES_MED_TER_IVK_ERR_MSG_HTTP_EXEC_EL",		"Http_1_1RequestHandleMediatorInvoker found zero or many execute elements.");
+		set("HTTP_RES_MED_TER_IVK_ERR_MSG_HTTP_EXEC_EL",		"WebRequestHandleMediatorInvoker found zero or many execute elements.");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_REMOVE_WEBHOST",		"Removed call %1");
 		set("HTTP_RES_MED_TER_IVK_ERR_MSG_ZER_RES_WEBHOST",		"No matching web calls found. TestComponent unchanged.");
 		set("HTTP_RES_MED_TER_IVK_DISP_COMPL_PROC",				"Completed processing");
 
-		//# Http_1_1 SOAP Mediator Invoker
+		//# Web SOAP Mediator Invoker
 		set("HTTP_SOAP_MED_IVK_CREATE_PARAM",				"Creating SOAP parameters");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_DOM_NOT_SET",		"DomCentral has not been set.");
 		set("HTTP_SOAP_MED_IVK_DISP_START_PROC",			"Start processing ...");
@@ -224,14 +224,14 @@ public class WebMediatorPresentationStrings extends PresentationStrings
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_DATA_NULL_IN",		"<data> node has null <in> child nodes in usecase.");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_DATA_NO_CHILD_NOD",	"<data> node has no child nodes.");
 		set("HTTP_SOAP_MED_IVK_DISP_ERR_CREATE_SOAP",		"Error creating SOAP parameters");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_FOUND_ZE_DECL_EL",	"Http_1_1SOAPMediatorInvoker found zero or many declare elements.");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_FOUND_ZE_EXEC_EL",	"Http_1_1SOAPMediatorInvoker found zero or many execute elements.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_FOUND_ZE_DECL_EL",	"WebSOAPMediatorInvoker found zero or many declare elements.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_FOUND_ZE_EXEC_EL",	"WebSOAPMediatorInvoker found zero or many execute elements.");
 		set("HTTP_SOAP_MED_IVK_DISP_COMPL_PROC",			"Completed processing");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_CANT_BUILD_PAR",		"Can't build new <parameter> from null map.");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_NEW_PAR",			"Http_1_1SOAPMediatorInvoker error creating new <parameter> nodes.");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_A",		"Http_1_1SOAPMediatorInvoker error (a is -1) creating new <parameter> nodes.");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_B",		"Http_1_1SOAPMediatorInvoker error (b is -1) creating new <parameter> nodes.");
-		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_SUBSTR",	"Http_1_1SOAPMediatorInvoker error (Substring error) creating new <parameter> nodes.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_NEW_PAR",			"WebSOAPMediatorInvoker error creating new <parameter> nodes.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_A",		"WebSOAPMediatorInvoker error (a is -1) creating new <parameter> nodes.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_B",		"WebSOAPMediatorInvoker error (b is -1) creating new <parameter> nodes.");
+		set("HTTP_SOAP_MED_IVK_ERR_MSG_CREATE_PAR_SUBSTR",	"WebSOAPMediatorInvoker error (Substring error) creating new <parameter> nodes.");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_HTTP_HEAD_STR",		"HTTP headers string null error.");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_HTTP_HEAD_EMPTY",	"HTTP headers empty string error.");
 		set("HTTP_SOAP_MED_IVK_ERR_MSG_SUBSTRING",			"Substring error.");

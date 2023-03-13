@@ -317,7 +317,6 @@
     <ClCompile Include="holder.c" />
     <ClCompile Include="http.c" />
     <ClCompile Include="itsm_backchannel.c" />
-    <ClCompile Include="java_connector.c" />
     <ClCompile Include="logger.c" />
     <ClCompile Include="nspr.c" />
     <ClCompile Include="redirect.c" />

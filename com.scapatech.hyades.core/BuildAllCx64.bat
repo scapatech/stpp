@@ -21,7 +21,6 @@ REM msbuild ..\com.scapatech.engine\C\Engine.sln /p:Configuration=Release /p:Pla
 REM msbuild ..\com.scapatech.utils\C\Utils.sln /p:Configuration=Release /p:Platform=x64 /t:RegAccess:Rebuild
 REM msbuild ..\com.scapatech.api\C\scapaapi.sln /p:Configuration=Release /p:Platform=Win32 /t:scapaapi:Rebuild
 REM msbuild ..\com.scapatech.api\C\scapaapi.sln /p:Configuration=Release /p:Platform=x64 /t:scapaapi:Rebuild
-REM msbuild ..\com.scapatech.utils\C\XenAppTool.sln /p:Configuration=Release /p:Platform=Win32 /t:XenApptool:Rebuild;XenAppToolExe:Rebuild
 REM msbuild ..\com.scapatech.hyades.core\C\collator.sln /p:Configuration=Release /p:Platform=x64 /t:sniffconfig:Rebuild;sniffreg:Rebuild;sniffservice:Rebuild;sniffshare:Rebuild
 REM msbuild ..\com.scapatech.hyades.core\C\stresser.sln /p:Configuration=Release /p:Platform=Win32 /t:SnapshotLauncher:Rebuild;TaskRunner:Rebuild;TestLauncher:Rebuild
 REM msbuild ..\com.scapatech.hyades.core\C\ServiceInstaller\ServiceInstaller.sln /p:Configuration=Release /p:Platform=Win32 /t:ServiceInstaller:Rebuild
@@ -33,8 +32,6 @@ REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuratio
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Rebuild;RDPChannel:Rebuild
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:web:Rebuild
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:sniffservice:Rebuild
-REM msbuild ..\com.scapatech.generic.http_1_1\src\C\http.sln /p:Configuration=Release /p:Platform=x64 /t:http:Rebuild
-REM msbuild ..\com.scapatech.java\src\cpp\JavaConnector.sln /p:Configuration=Release /p:Platform=x64 /t:JavaConnector:Rebuild
 REM msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=x64 /t:odbc:Rebuild
 REM msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=x64 /t:CommandClient:Rebuild
 

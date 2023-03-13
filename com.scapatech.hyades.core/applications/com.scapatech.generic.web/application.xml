@@ -51,11 +51,6 @@
 		<describe>API calls supporting Web (HTTP) interaction with BMC Remedy ITSM Mid-Tier</describe>
 	</category>
 
-	<category id="java" name="Java">
-		<describe>API calls supporting interaction with any local, standard Java components (jars or classes).</describe>
-		<describe>Only very limited interaction is supported. Effectively, only static Java functions with a Java String return type can be invoked.</describe>
-	</category>
-
 	<category id="util" name="Utility">
 		<describe>Miscellaneous utility API calls including support for String, File, and Time based functionality</describe>
 	</category>
@@ -91,6 +86,11 @@
 
 	<category id="stppdb" name="STPPDB" parent="util">
 		<describe>API calls to support interaction with STPPDB</describe>
+	</category>
+
+	<category id="deprecated" name="Deprecated">
+		<describe>API calls that are either deprecated or no longer supported.</describe>
+		<describe>These calls should be removed from all Components.</describe>
 	</category>
 
 	<collator name="Web Capture" id="com.scapatech.web.collator.capture" class="com.scapatech.web.collator.WebInterceptor" >
@@ -1087,7 +1087,8 @@
 	</procedure>
 
 <procedure name="javaStartup" method="100" prefer="ini">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient" intent="out">
       <describe>"Java Client"</describe>
     </argument>
@@ -1095,7 +1096,8 @@
   </procedure>
 
 <procedure name="javaStartLoop" method="99">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java Client"</describe>
     </argument>
@@ -1103,7 +1105,8 @@
   </procedure>
 
 <procedure name="javaMemorySavingOn" method="88" prefer="ini">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java Client"</describe>
     </argument>
@@ -1111,7 +1114,8 @@
   </procedure>
 
 <procedure name="javaMemorySavingOff" method="89" prefer="ini">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java client"</describe>
     </argument>
@@ -1119,7 +1123,8 @@
   </procedure>
 
 <procedure name="javaGarbageCollection" method="87">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java Client"</describe>
     </argument>
@@ -1127,7 +1132,8 @@
   </procedure>
 
   <procedure name="javaCleanup" method="47" prefer="fin">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient" intent="inout">
       <describe>"Java Client"</describe>
     </argument>
@@ -1135,7 +1141,8 @@
 </procedure>
 
 <procedure name="javaCallStaticObjectFunction" method="43" selfdescribe="true" argLength="variable">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java Client"</describe>
     </argument>
@@ -1147,7 +1154,8 @@
   </procedure>
 
   <procedure name="javaConvertScapaStringToJavaString" method="86">
-	<member category="java"/>
+	<member category="deprecated"/>
+	<deprecated noop="true">""</deprecated>
     <argument type="javaClient">
       <describe>"Java Client"</describe>
     </argument>
@@ -1160,7 +1168,8 @@
   </procedure>
   
   <procedure name="javaEndMainLoopOnFirstFail" method="666" prefer="ini">
-  		<member category="java"/>
+  		<member category="deprecated"/>
+  		<deprecated noop="true">""</deprecated>
 		<argument type="javaClient">
 			<describe>"Java Client"</describe>
 		</argument>
@@ -1170,7 +1179,8 @@
 	</procedure>
   
   <procedure name="javaConvertJavaStringToScapaString" method="777">
-		<member category="java"/>
+		<member category="deprecated"/>
+		<deprecated noop="true">""</deprecated>
 		<argument type="javaClient">
 			<describe>"Java Client"</describe>
 		</argument>		
@@ -1258,22 +1268,6 @@
 		</argument>
 	</procedure>
 	
-	<procedure name="stringReplace" method="3006">
-		<member category="string"/>
-		<argument type="string" intent="in">
-			<describe>Source/Result</describe>
-		</argument>
-		<argument type="string" intent="in">
-			<describe>Matcher Regular Expression</describe>
-		</argument>
-		<argument type="string" intent="in">
-			<describe>Replacement</describe>
-		</argument>
-		<argument type="long">
-			<describe>"Case-Insensitive (1 = true)"</describe>
-		</argument>
-	</procedure>
-	
 	<procedure name="stringParseRegex" method="3004" argLength="variable">
 		<member category="string"/>
 		<argument type="string" intent="in">
@@ -1306,6 +1300,22 @@
 		</argument>
 		<argument type="long" intent="in">
 			<describe>Occurrence (e.g. 1 = first, 0 = all)</describe>
+		</argument>
+		<argument type="long">
+			<describe>"Case-Insensitive (1 = true)"</describe>
+		</argument>
+	</procedure>
+	
+	<procedure name="stringReplace" method="3006">
+		<member category="string"/>
+		<argument type="string" intent="in">
+			<describe>Source/Result</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Matcher Regular Expression</describe>
+		</argument>
+		<argument type="string" intent="in">
+			<describe>Replacement</describe>
 		</argument>
 		<argument type="long">
 			<describe>"Case-Insensitive (1 = true)"</describe>

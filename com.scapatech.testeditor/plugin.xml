@@ -125,16 +125,6 @@
     </extension>
     
 	<extension point="org.eclipse.ui.preferencePages">
-		<page	id="com.scapatech.prefpage.thinclient.preftest" 
-				name="%SCAPA_THINCLIENT_PREFERENCES" 
-				class="com.scapatech.preferences.ThinClient.PreferencePage"
-				category="com.scapatech.tpp.ui.preferences" /> 
-
-		<page	id="com.scapatech.prefpage.http_1_1.preftest"
-				name="%SCAPA_HTTP_PREFERENCES"
-				class="com.scapatech.prefpage.http_1_1.PrefTest" 
-            	category="com.scapatech.tpp.ui.preferences" /> 
- 
 		<page	id="com.scapatech.web.prefpage.preftest"
 				name="%SCAPA_WEB_PREFERENCES"
 				class="com.scapatech.web.prefpage.PrefTest"

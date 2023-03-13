@@ -12,7 +12,6 @@ REM msbuild ..\com.scapatech.installer\C\InstallerUtils.sln /p:Configuration=Rel
 REM msbuild ..\com.scapatech.engine\C\Engine.sln /p:Configuration=Release /p:Platform=x64 /t:system:Clean;statsys:Clean;component:Clean;statcomp:Clean;standard:Clean;engine:Clean;engineutils:Clean
 REM msbuild ..\com.scapatech.utils\C\Utils.sln /p:Configuration=Release /p:Platform=x64 /t:RegAccess:Clean
 REM msbuild ..\com.scapatech.api\C\scapaapi.sln /p:Configuration=Release /p:Platform=x64 /t:scapaapi:Clean
-REM msbuild ..\com.scapatech.utils\C\XenAppTool.sln /p:Configuration=Release /p:Platform=x64 /t:XenApptool:Clean;XenAppToolExe:Clean
 REM msbuild ..\com.scapatech.hyades.core\C\collator.sln /p:Configuration=Release /p:Platform=x64 /t:sniffconfig:Clean;sniffreg:Clean;sniffservice:Clean;sniffshare:Clean
 REM msbuild ..\com.scapatech.hyades.core\C\stresser.sln /p:Configuration=Release /p:Platform=x64 /t:CSLauncher:Clean;SnapshotLauncher:Clean;TaskRunner:Clean
 REM msbuild ..\com.scapatech.hyades.core\C\ServiceInstaller\ServiceInstaller.sln /p:Configuration=Release /p:Platform=x64 /t:ServiceInstaller:Clean
@@ -24,8 +23,6 @@ REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuratio
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Clean;RDPChannel:Clean
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:web:Clean
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:sniffservice:Clean
-REM msbuild ..\com.scapatech.generic.http_1_1\src\C\http.sln /p:Configuration=Release /p:Platform=x64 /t:http:Clean
-REM msbuild ..\com.scapatech.java\src\cpp\JavaConnector.sln /p:Configuration=Release /p:Platform=x64 /t:JavaConnector:Clean
 REM msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=x64 /t:odbc:Clean
 REM msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=x64 /t:CommandClient:Clean
 

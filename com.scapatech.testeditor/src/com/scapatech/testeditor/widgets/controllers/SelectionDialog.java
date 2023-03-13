@@ -78,7 +78,7 @@ public class SelectionDialog extends PersistedBoundsDialog implements ISelection
 	public void createButtonsForButtonBar(Composite parent)
 	{
 		if (allowAdd && (mode == SelectionTree.MODE_FOLDER_ONLY || type == SelectionTree.TYPE_RESULTS || type == SelectionTree.TYPE_TASKS))
-			createButton(parent, IDialogConstants.CLIENT_ID, TestEditorPlugin.getString("BTN_ADD_NEW"), false);
+			createButton(parent, IDialogConstants.CLIENT_ID, TestEditorPlugin.getString("ADD_NEW"), false);
 		
 		super.createButtonsForButtonBar(parent);
 	}
@@ -87,7 +87,7 @@ public class SelectionDialog extends PersistedBoundsDialog implements ISelection
 	{
 		if (buttonId == IDialogConstants.CLIENT_ID)
 		{
-			String cmdNameId = "BTN_ADD_NEW";
+			String cmdNameId = "ADD_NEW";
 			try
 			{
 				if (mode == SelectionTree.MODE_FOLDER_ONLY)

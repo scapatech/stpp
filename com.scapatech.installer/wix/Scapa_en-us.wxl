@@ -15,8 +15,6 @@
   <String Id="RegRDPShortcutName">Register Scapa RDP virtual channel driver for use by current user</String>
   <String Id="TrustScapaWebCertShortcutName">Install Scapa Web Capture Certificate in Trusted Root Certification Authorities store</String>
   <String Id="EngineShortcutName">Engine</String>
-	<String Id="SampleScriptsName">Sample Scripts</String>
-	<String Id="SampleScriptsDesc">Sample Scripts - instrumented for integration with Scapa TPP via the Scapa Scripting API</String>
 	<String Id="ServerLayerName">Scapa Server</String>
 	<String Id="ServerLayerDesc">The Scapa Server Agent (ThinClient only) implements the Scapa virtual channel server and harnesses test-user script execution</String>
 	<String Id="ClientLayerName">Scapa Client</String>
@@ -25,8 +23,6 @@
 	<String Id="ControllerLayerDesc">The Scapa Controller Service supports the execution of Scapa test runs, harnesses them and stores their results</String>
   <String Id="ScapaAPIName">Scapa API</String>
   <String Id="ScapaAPIDesc">The Scapa API provides interaction with the Scapa Controller from 3rd party scripting/programming languages</String>
-  <String Id="ScapaAPISamplesName">Scapa API Samples</String>
-  <String Id="ScapaAPISamplesDesc">Source code examples of Scapa API useage.</String>
   <String Id="ApplicationLayerName">Scapa Application</String>
 	<String Id="ApplicationLayerDesc">The Scapa Application (UI) provides graphical tools to develop and store Scapa tests, and to run and control them via the Scapa Controller</String>
 </WixLocalization>

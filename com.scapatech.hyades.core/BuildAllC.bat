@@ -20,7 +20,6 @@ msbuild ..\com.scapatech.installer\C\InstallerUtils.sln /p:Configuration=Release
 msbuild ..\com.scapatech.engine\C\Engine.sln /p:Configuration=Release /p:Platform=Win32 /t:system:Rebuild;statsys:Rebuild;component:Rebuild;statcomp:Rebuild;standard:Rebuild;engine:Rebuild;engineutils:Rebuild
 msbuild ..\com.scapatech.utils\C\Utils.sln /p:Configuration=Release /p:Platform=Win32 /t:RegAccess:Rebuild
 msbuild ..\com.scapatech.api\C\scapaapi.sln /p:Configuration=Release /p:Platform=Win32 /t:scapaapi:Rebuild
-REM msbuild ..\com.scapatech.utils\C\XenAppTool.sln /p:Configuration=Release /p:Platform=Win32 /t:XenApptool:Rebuild;XenAppToolExe:Rebuild
 msbuild ..\com.scapatech.hyades.core\C\collator.sln /p:Configuration=Release /p:Platform=Win32 /t:sniffconfig:Rebuild;sniffreg:Rebuild;sniffservice:Rebuild;sniffshare:Rebuild
 msbuild ..\com.scapatech.hyades.core\C\stresser.sln /p:Configuration=Release /p:Platform=Win32 /t:SnapshotLauncher:Rebuild;TaskRunner:Rebuild;TestLauncher:Rebuild
 msbuild ..\com.scapatech.hyades.core\C\ServiceInstaller\ServiceInstaller.sln /p:Configuration=Release /p:Platform=Win32 /t:ServiceInstaller:Rebuild
@@ -30,8 +29,6 @@ msbuild ..\com.scapatech.helper\src\cpp\helper.sln /p:Configuration=Release /p:P
 REM ### BUILDING CONNECTORS ###
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=Win32 /t:web:Rebuild /t:sniffservice:Rebuild
-msbuild ..\com.scapatech.generic.http_1_1\src\C\http.sln /p:Configuration=Release /p:Platform=Win32 /t:http:Rebuild
-msbuild ..\com.scapatech.java\src\cpp\JavaConnector.sln /p:Configuration=Release /p:Platform=Win32 /t:JavaConnector:Rebuild
 msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=Win32 /t:odbc:Rebuild
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Rebuild
 

@@ -2332,9 +2332,12 @@ BOOL LoadJVM(void*	p_engine)
 	char				p_full_jvm_path[full_jvm_path_size];
 	const int			short_cp_size = 256;
 	char				p_short_cp[short_cp_size];
+	const int			short_jre_size = 256;
+	char				p_jre[short_jre_size];
+	char*				p_jre_envar = "SCAPA_JRE_7_HOME";
 	char*				p_start_str = "-Djava.class.path=";
 	char*				p_scapa_jar = "\\runtime\\scapa_helper.jar";
-	char*				p_jvm_str = "\\applications\\com.scapatech.java\\jre\\bin\\client\\jvm.dll";
+	char*				p_jvm_str = "\\bin\\client\\jvm.dll";
 
 #ifdef DEBUG
 	printf("scapa_helper: LoadJVM().\n");
@@ -2356,10 +2359,13 @@ BOOL LoadJVM(void*	p_engine)
 	memset(p_short_cp,
 		   '\0',
 		   short_cp_size);
+	memset(p_jre,
+		'\0',
+		short_jre_size);
 
 	if(_getcwd(p_short_cp, short_cp_size) == NULL)
 	{
-		char* p_err_msg = "scapa_helper: LoadJVM(). Error doing _getcwd().";
+		char* p_err_msg = "scapa_helper: LoadJVM(). Error on _getcwd().";
 		printf("%s\n",
 			   p_err_msg);
 		SE_Printf(p_engine,
@@ -2369,10 +2375,22 @@ BOOL LoadJVM(void*	p_engine)
 		return (FAILURE);
 	}
 
-	strcat(p_full_jvm_path,
-		   p_short_cp);
-	strcat(p_full_jvm_path,
-		   p_jvm_str);
+	if (!GetEnvironmentVariable(p_jre_envar, p_jre, short_jre_size))
+	{
+		char p_err_msg[128];
+		sprintf(p_err_msg, "scapa_helper: LoadJVM(). Error on GetEnvironmentVariable(%s).", p_jre_envar);
+		printf("%s\n",
+			p_err_msg);
+		SE_Printf(p_engine,
+			"%s",
+			p_err_msg);
+		LeaveCriticalSection(&m_critical_1);
+		return (FAILURE);
+	}
+
+	//strcat(p_full_jvm_path, p_short_cp);
+	strcat(p_full_jvm_path, p_jre);
+	strcat(p_full_jvm_path, p_jvm_str);
 
 #ifdef DEBUG
 	printf("scapa_helper: LoadJVM(). p_full_jvm_path[%s].\n",
@@ -2381,19 +2399,21 @@ BOOL LoadJVM(void*	p_engine)
 
 	if((m_jvm_lib = LoadLibrary(p_full_jvm_path)) == NULL)
 	{
-		char* p_err_msg = "scapa_helper: LoadJVM(). Error doing LoadLibrary().";
+		char* p_err_msg = (char*)malloc(strlen(p_full_jvm_path) + 64);
+		sprintf(p_err_msg, "scapa_helper: LoadJVM(). Error doing LoadLibrary(%s).", p_full_jvm_path);
 		printf("%s\n",
 			   p_err_msg);
 		SE_Printf(p_engine,
 				  "%s",
 				  p_err_msg);		
-		LeaveCriticalSection(&m_critical_1);		
+		LeaveCriticalSection(&m_critical_1);	
+		free(p_err_msg);
 		return (FAILURE);
 	}
 
 	if((*((void **)&m_pf_create_jvm) = GetProcAddress(m_jvm_lib, "JNI_CreateJavaVM")) == NULL)
 	{
-		char* p_err_msg = "scapa_helper: LoadJVM(). Error doing GetProcAddress().";
+		char* p_err_msg = "scapa_helper: LoadJVM(). Error doing GetProcAddress(JNI_CreateJavaVM).";
 		printf("%s\n",
 			   p_err_msg);
 		SE_Printf(p_engine,
@@ -2438,6 +2458,7 @@ BOOL LoadJVM(void*	p_engine)
 
 	m_jvm_loaded = TRUE;
 	LeaveCriticalSection(&m_critical_1);
+
 	return (SUCCESS);
 }
 

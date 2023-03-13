@@ -39,14 +39,13 @@ import com.scapatech.utils.logger.Logger;
 
 public class InvokerAction extends TestSuiteElementAction
 {
-	static ArrayList interceptors = new ArrayList();
-	static ArrayList resourceTerminators = new ArrayList();	
+	static ArrayList<String> interceptors = new ArrayList<String>();
+	static ArrayList<String> resourceTerminators = new ArrayList<String>();	
 
 	static
 	{
-		interceptors.add("com.scapatech.collator.http_1_1.Http_1_1InterceptorInvoker");
 		interceptors.add("com.scapatech.web.collator.WebInterceptorInvoker");
-		resourceTerminators.add("com.scapatech.mediator.http_1_1.Http_1_1ResourceTerminatorMediatorInvoker");
+
 		resourceTerminators.add("com.scapatech.web.mediator.WebResourceTerminatorMediatorInvoker");
 	}
 	

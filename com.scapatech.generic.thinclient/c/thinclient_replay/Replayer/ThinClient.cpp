@@ -5,19 +5,19 @@
 Logger *logger;
 LoggerUser nullData;
 
-//cmdline connector
+//CommandLine connector
 static SE_XLibrary commandlinelib;
 static BOOL commandlinelib_loaded = FALSE;
 static wrapperEntryPoint_t pfCommandLineWrapper_SE_ComponentExecuteProcedure;
 static wrapperEntryPoint_t pfCommandLineWrapper_SE_ComponentInitialiseProcedure;
 static wrapperEntryPoint_t pfCommandLineWrapper_SE_ComponentFinaliseProcedure;
 
-//http_1_1 connector.
-static SE_XLibrary http_1_1_lib;
-static BOOL http_1_1_lib_loaded = FALSE;
-static wrapperEntryPoint_t pfHttp_1_1_Wrapper_SE_ComponentExecuteProcedure;
-static wrapperEntryPoint_t pfHttp_1_1_Wrapper_SE_ComponentInitialiseProcedure;
-static wrapperEntryPoint_t pfHttp_1_1_Wrapper_SE_ComponentFinaliseProcedure;
+//Web connector.
+static SE_XLibrary web_lib;
+static BOOL web_lib_loaded = FALSE;
+static wrapperEntryPoint_t pfWeb_Wrapper_SE_ComponentExecuteProcedure;
+static wrapperEntryPoint_t pfWeb_Wrapper_SE_ComponentInitialiseProcedure;
+static wrapperEntryPoint_t pfWeb_Wrapper_SE_ComponentFinaliseProcedure;
 
 //engine utils dll
 SE_XLibrary engineutils;
@@ -52,6 +52,8 @@ static int tcSetPreconnectTypes[] =	{SE_OPAQUE_T,SE_STRING_T,SE_INT_T};
 static int tcSetScriptTypes[] =		{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T};
 static int tcSetScriptListTypes[] =	{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_INT_T,SE_INT_T};
 static int tcResetScriptTypes[] =	{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T};
+static int stringX1[] =				{SE_STRING_T};
+static int stringX2[] =				{SE_STRING_T,SE_STRING_T};
 
 extern "C" SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDLE *handle, SE_INT method, SE_BYTE *special, SE_INT n_argument, SE_REFER *arguments)
 {
@@ -81,10 +83,10 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentInitialiseProcedure(SE_HANDL
 	{
 		loadLibraries(methodDesc);
 
-		if(http_1_1_lib_loaded)
-			if((status = (*pfHttp_1_1_Wrapper_SE_ComponentInitialiseProcedure)(handle, (method - 300), special, n_argument, arguments)) != REPLAYER_SUCCESS)
-				logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to call SE_ComponentInitialiseProcedure in Scapa HTTP Library. Return Code:%d", status);
-			
+		if (web_lib_loaded)
+			if ((status = (*pfWeb_Wrapper_SE_ComponentInitialiseProcedure)(handle, (method - 300), special, n_argument, arguments)) != REPLAYER_SUCCESS)
+				logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to call SE_ComponentInitialiseProcedure in Scapa Web Library. Return Code:%d", status);
+
 		if (status == REPLAYER_SUCCESS)
 			if (commandlinelib_loaded)
 				if ((status = (*pfCommandLineWrapper_SE_ComponentInitialiseProcedure)(handle, (method - 200), special, n_argument, arguments)) != REPLAYER_SUCCESS)
@@ -413,8 +415,6 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		case REPLAYER_METHOD_HTTP_1_1_PRINT_ALL_RESPONSES:
 		case REPLAYER_METHOD_HTTP_1_1_SET_RETRIES:
 		case REPLAYER_METHOD_HTTP_1_1_SET_TIMEOUT:
-		case REPLAYER_METHOD_HTTP_1_1_PRINT_STRING:
-		case REPLAYER_METHOD_HTTP_1_1_SET_STRING:
 		case REPLAYER_METHOD_HTTP_1_1_CLOSE_KEEP_ALIVE_SOCKETS:
 		case REPLAYER_METHOD_HTTP_1_1_CREATE_BROWSER:
 		case REPLAYER_METHOD_HTTP_1_1_RUN_BROWSER:
@@ -438,6 +438,10 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		case REPLAYER_METHOD_HTTP_1_1_CLEANUP:
 		case REPLAYER_METHOD_HTTP_1_1_SET_COOKIE:
 		case REPLAYER_METHOD_HTTP_1_1_GET_LAST_RESPONSE:
+		{
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Procedure (id: %d) is no longer supported. HTTP_1_1 support has been removed from the ThinClient Connector.", method);
+		}
+		break;
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_STARTUP:
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_STARTLOOP:
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_MEMORY_SAVING_OFF:
@@ -447,9 +451,37 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_CALL_STATIC_OBJECT_FUNCTION:
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_END_MAIN_LOOP_ON_FIRST_FAIL:
 		case REPLAYER_METHOD_HTTP_1_1_JAVA_CONVERT_JAVA_STRING_TO_STRING:
+		{
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Procedure (id: %d) is no longer supported. Java support has been removed from the ThinClient Connector.", method);
+		}
+		break;
+		case REPLAYER_METHOD_PRINT_STRING:
+		{
+			if ((sts = validateArgs(methodDesc, handle, &nullData, 1, n_argument, arguments, stringX1)) == REPLAYER_SUCCESS)
+			{
+				int sz = strlen((char*)SE_STRING_CHARS(arguments[0].pvalue));
+				char *percentEncodedString = logger->escapePercent((char*)SE_STRING_CHARS(arguments[0].pvalue), &sz);
+				logger->Log(handle, LOG_LOG_SE, 0, methodDesc, &nullData, percentEncodedString);
+				free(percentEncodedString);
+			}
+		}
+		break;
+		case REPLAYER_METHOD_SET_STRING:
+		{
+			if ((sts = validateArgs(methodDesc, handle, &nullData, 2, n_argument, arguments, stringX2)) == REPLAYER_SUCCESS)
+				sts = setString(handle,
+								methodDesc,
+								(SE_STRING*)arguments[0].pvalue,
+								(char*)SE_STRING_CHARS(arguments[1].pvalue));
+		}
+		break;
+		case SCAPA_HELPER_STRING_REMOVESTRING:
+		{
+			logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Procedure (id: %d) is no longer supported.", method);
+		}
+		break;
 		case SCAPA_HELPER_STRING_REPLACE:
 		case SCAPA_HELPER_STRING_CHARAT:
-		case SCAPA_HELPER_STRING_REMOVESTRING:
 		case SCAPA_HELPER_STRING_PARSESTRING:
 		case SCAPA_HELPER_STRING_PARSESTRING2:
 		case SCAPA_HELPER_STRING_REPLACE2:
@@ -461,16 +493,16 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		case SCAPA_HELPER_CREATE_FILE:
 		case SCAPA_HELPER_DELETE_FILE:
 		{
-			// Scapa HTTP library
+			// Scapa Web library
 
 			bHttpTask = TRUE;	//tmp fix for thinclient Blocking
 
-			logger->Log(handle, LOG_DEBUG, 0, methodDesc, &nullData, "HTTP library call - Calling method id %d in Scapa HTTP library.", method - 300);
+			logger->Log(handle, LOG_DEBUG, 0, methodDesc, &nullData, "Web library call - Calling method id %d in Scapa Web Library.", method - 300);
 
-			if(http_1_1_lib_loaded)
-				sts = (*pfHttp_1_1_Wrapper_SE_ComponentExecuteProcedure)(handle, (method - 300), special, n_argument, arguments);
+			if(web_lib_loaded)
+				sts = (*pfWeb_Wrapper_SE_ComponentExecuteProcedure)(handle, (method - 300), special, n_argument, arguments);
 			else
-				logger->Log(handle, LOG_WARNING, 0, methodDesc, &nullData, "Failed - Scapa HTTP library is not loaded.");
+				logger->Log(handle, LOG_WARNING, 0, methodDesc, &nullData, "Failed - Scapa Web Library is not loaded.");
 
 			sts =  REPLAYER_SUCCESS; // We always return success (apparently)
 		}
@@ -482,13 +514,13 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 		{
 			// Scapa CommandLine library
 
-			logger->Log(handle, LOG_DEBUG, 0, methodDesc, &nullData, "Command-Line library call - Calling method id %d in Scapa Command-Line library.", method - 200);
+			logger->Log(handle, LOG_DEBUG, 0, methodDesc, &nullData, "Command-Line library call - Calling method id %d in Scapa Command-Line Library.", method - 200);
 			
 			if(commandlinelib_loaded)
 				sts = (*pfCommandLineWrapper_SE_ComponentExecuteProcedure)(handle, method -  200, special, n_argument, arguments);
 			else
 			{
-				logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Failed - Scapa CommandLine library is not loaded.");
+				logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Failed - Scapa CommandLine Library is not loaded.");
 				sts = REPLAYER_ERROR;
 			}
 		}
@@ -523,9 +555,9 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentFinaliseProcedure(SE_HANDLE 
 
 	logger->Log(NULL, LOG_INFO, 0, methodDesc, &nullData, "Started");
 
-	if(http_1_1_lib_loaded)
-		if((status = (*pfHttp_1_1_Wrapper_SE_ComponentFinaliseProcedure)(handle, (method - 300), special, n_argument, arguments)) != REPLAYER_SUCCESS)
-			logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to call SE_ComponentFinaliseProcedure in Scapa HTTP Library. Return Code:%d", status);
+	if(web_lib_loaded)
+		if((status = (*pfWeb_Wrapper_SE_ComponentFinaliseProcedure)(handle, (method - 300), special, n_argument, arguments)) != REPLAYER_SUCCESS)
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, &nullData, "Failed. Failed to call SE_ComponentFinaliseProcedure in Scapa Web Library. Return Code:%d", status);
 		
 	if (status == REPLAYER_SUCCESS)
 		if (commandlinelib_loaded)
@@ -543,8 +575,8 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentFinaliseProcedure(SE_HANDLE 
 	if(commandlinelib_loaded)
 		SE_XLibraryDelete(&commandlinelib);
 
-	if(http_1_1_lib_loaded)
-		SE_XLibraryDelete(&http_1_1_lib);
+	if(web_lib_loaded)
+		SE_XLibraryDelete(&web_lib);
 
 	if(scapaHelperLoaded)
 		FreeLibrary(scapaHelper);
@@ -594,8 +626,8 @@ static BOOL loadLibraries(char* methodDesc)
 			sprintf(libraryPath, "%s\\runtime\\scapa_helper.dll\0", runtimeDirectory.string);
 			scapaHelperLoaded = loadScapaHelper(methodDesc, libraryPath);
 
-			sprintf(libraryPath, "%s\\applications\\com.scapatech.generic.http_1_1\\http.dll\0", runtimeDirectory.string);
-			http_1_1_lib_loaded = loadWrapper(methodDesc, libraryPath, &http_1_1_lib, (void **)&pfHttp_1_1_Wrapper_SE_ComponentExecuteProcedure, (void **)&pfHttp_1_1_Wrapper_SE_ComponentInitialiseProcedure, (void **)&pfHttp_1_1_Wrapper_SE_ComponentFinaliseProcedure);
+			sprintf(libraryPath, "%s\\applications\\com.scapatech.generic.web\\web.dll\0", runtimeDirectory.string);
+			web_lib_loaded = loadWrapper(methodDesc, libraryPath, &web_lib, (void **)&pfWeb_Wrapper_SE_ComponentExecuteProcedure, (void **)&pfWeb_Wrapper_SE_ComponentInitialiseProcedure, (void **)&pfWeb_Wrapper_SE_ComponentFinaliseProcedure);
 
 			sprintf(libraryPath, "%s\\applications\\com.scapatech.microsoft.commandline\\commandline.dll\0", runtimeDirectory.string);
 			commandlinelib_loaded = loadWrapper(methodDesc, libraryPath, &commandlinelib, (void **)&pfCommandLineWrapper_SE_ComponentExecuteProcedure, (void **)&pfCommandLineWrapper_SE_ComponentInitialiseProcedure, (void **)&pfCommandLineWrapper_SE_ComponentFinaliseProcedure);
@@ -749,6 +781,25 @@ char *getProtTypeAsString(int type)
 	}
 }
 
+SE_INT setString(SE_HANDLE*	handle, char* methodDesc, SE_STRING* target, char* value)
+{
+	SE_INT sts = FAILURE;
+
+	int	capacity = target->size - 2;
+	int	required = strlen(value);
+
+	//Log(handle, LOG_LOG, 0, 0, methodDesc, logData, "Capacity:%d, Required:%d", capacity, required);
+
+	if (required <= capacity)
+	{
+		strcpy((char*)target->data, value);
+		sts = SUCCESS;
+	}
+	else
+		logger->Log(handle, LOG_ERROR, 0, methodDesc, &nullData, "Result string argument is too small. Required:%d, Capacity:%d (assuming the argument is parameterised)", required, capacity);
+
+	return sts;
+}
 
 void GetMethodName(int method, char *name)
 {
@@ -966,11 +1017,11 @@ void GetMethodName(int method, char *name)
 			sprintf(name, "httpSetTimeout\0");
 			break;
 
-		case REPLAYER_METHOD_HTTP_1_1_PRINT_STRING:
+		case REPLAYER_METHOD_PRINT_STRING:
 			sprintf(name, "printString\0");
 			break;
 
-		case REPLAYER_METHOD_HTTP_1_1_SET_STRING:
+		case REPLAYER_METHOD_SET_STRING:
 			sprintf(name, "setString\0");
 			break;
 
@@ -1111,6 +1162,34 @@ void GetMethodName(int method, char *name)
 
 		case SCAPA_HELPER_STRING_REPLACE2:
 			sprintf(name, "String.replace2\0");
+			break;
+
+		case SCAPA_HELPER_SET_STPPDB_PROPERTY:
+			sprintf(name, "SetStppdbProperty");
+			break;
+
+		case SCAPA_HELPER_GENERATE_GUID:
+			sprintf(name, "GenerateGUID");
+			break;
+
+		case SCAPA_HELPER_GET_CURRENT_TIME:
+			sprintf(name, "GetCurrentTime");
+			break;
+
+		case SCAPA_HELPER_GET_CURRENT_UNIX_TIME:
+			sprintf(name, "GetCurrentUnixTime");
+			break;
+
+		case SCAPA_HELPER_GET_CURRENT_UNIX_TIME_MILLIS:
+			sprintf(name, "GetCurrentUnixTimeMillis");
+			break;
+
+		case SCAPA_HELPER_CREATE_FILE:
+			sprintf(name, "CreateFile");
+			break;
+
+		case SCAPA_HELPER_DELETE_FILE:
+			sprintf(name, "DeleteFile");
 			break;
 
 		default:

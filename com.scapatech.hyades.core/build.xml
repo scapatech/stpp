@@ -33,72 +33,6 @@
 
 <!-- CONNECTOR JARS -->
 	
-<!--	
-<target name="jar_jdbc">
-	<property name="plugin" value="com.scapatech.java.jdbc" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${runtime_applications_dir}${plugin}/jdbc_connector.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-	
-<target name="jar_oracle_forms">
-	<property name="plugin" value="com.scapatech.oracle.forms" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${runtime_applications_dir}${plugin}/oracle_forms_connector.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_arsystemmidtier">
-	<property name="plugin" value="com.scapatech.arsystem.midtier" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${testeditor_applications_dir}${plugin}/arsystemmidtier.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_essbase">
-	<property name="plugin" value="com.scapatech.hyperion.essbase" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${runtime_applications_dir}${plugin}/essbase.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_remedy">
-	<property name="plugin" value="com.eu.panacea.peregrine.arsystem" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${testeditor_applications_dir}${plugin}/remedy.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_mq">
-	<property name="plugin" value="com.scapatech.ibm.mq" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${runtime_applications_dir}${plugin}/mq.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-	
-
-
--->
-	
-<target name="jar_http_1_1">
-	<property name="plugin" value="com.scapatech.generic.http_1_1" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${testeditor_applications_dir}${plugin}/http.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
 <target name="jar_web">
 	<property name="plugin" value="com.scapatech.generic.web" />
 	<property name="plugindir" value="${rootdir}/${plugin}/" />
@@ -116,7 +50,6 @@
 
 	<antcall target="make plugin jar" />
 </target>
-
 
 <target name="jar_thinclient">
 	<property name="plugin" value="com.scapatech.generic.thinclient" />
@@ -136,16 +69,6 @@
 	<antcall target="make plugin jar" />
 </target>
 
-<target name="jar_java">
-	<property name="plugin" value="com.scapatech.java" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="${runtime_applications_dir}${plugin}/jc.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-	
-
 <target name="jar_scapapapi">
 	<property name="plugin" value="com.scapatech.scapapapi" />
 	<property name="plugindir" value="${rootdir}/${plugin}/" />
@@ -157,132 +80,6 @@
 
 <!-- END CONNECTOR JARS -->
 	
-<!--
-	
-<target name="jar_bci">
-	<property name="plugin" value="com.scapatech.java.bci" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="runtime/java_bci.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-
-<target name="jar_main">
-	<property name="plugin" value="com.scapatech.hyades.core" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="runtime/scapa.jar" />
-	<property name="bindir" value="bin" />
-
-	<delete verbose="false" failonerror="false">
-		<fileset dir="${plugindir}/bin/images"/>
-	</delete>
-	<copy todir="${rootdir}/${plugin}/bin/images">
-		<fileset dir="${plugindir}/java/images"/>
-	</copy>
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_statcon">
-	<property name="plugin" value="org.eclipse.hyades.statistical.ui" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="statistical_ui.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_perfmon">
-	<property name="plugin" value="org.eclipse.hyades.perfmon" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="perfmon.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-	
-<target name="jar_execution_local">
-	<property name="plugin" value="org.eclipse.hyades.execution.local" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="hexl.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_models_hierarchy">
-	<property name="plugin" value="org.eclipse.hyades.models.hierarchy" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="hmodel.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>	
-	
-<target name="jar_emf_cbe">
-	<property name="plugin" value="com.scapatech.emf.cbe" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="cbe.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>	
-
-	
-<target name="jar_models_statistical">
-	<property name="plugin" value="org.eclipse.hyades.models.statistical" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="st_model.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>	
-
-<target name="jar_loader">
-	<property name="plugin" value="com.scapatech.hyades.loader" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="loader.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
-	
-<target name="jar_reporting">
-	<property name="plugin" value="com.scapatech.reporting" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="reporting.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-	
-<target name="jar_birtexporter">
-	<property name="plugin" value="com.scapatech.BirtExporter" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="BirtExporter.jar" />
-	<property name="bindir" value="bin" />
-	<property name="mainclass" value="main" />
-	<antcall target="make mainclass jar" />
-</target>
-
-<target name="jar_filepager">
-	<property name="plugin" value="com.scapatech.emf.filepager" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="filepager.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="jar_benchmark">
-	<property name="plugin" value="com.scapatech.benchmark" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="benchmark.jar" />
-	<property name="bindir" value="bin" />
-
-	<antcall target="make plugin jar" />
-</target>
--->
 	
 <target name="jar_helper">
 	<property name="plugin" value="com.scapatech.helper" />
@@ -385,7 +182,6 @@
 <target name="jar_core" >
 	<echo>Building all CORE jars</echo>
 	<antcall target="jar_engine" />
-	<!--<antcall target="jar_sgi" />-->
 	<antcall target="jar_sdom" />
 	<antcall target="jar_utils" />
 	<antcall target="jar_scapi" />
@@ -393,100 +189,17 @@
 	<antcall target="jar_testeditor" />
 	<antcall target="jar_helper" />
 	<antcall target="jar_controller" />
-	<!--<antcall target="jar_testbench" />-->
 	<antcall target="jar_console" />
 </target>
 
 <target name="jar_connectors" >
 	<echo>Building all CONNECTOR jars</echo>
-	<antcall target="jar_http_1_1" />
 	<antcall target="jar_web" />
 	<antcall target="jar_cmdline" />
 	<antcall target="jar_thinclient" />	
 	<antcall target="jar_thinclient_bbextern" />	
-	<antcall target="jar_java" />			
 	<antcall target="jar_scapapapi" />
 </target>
-	
-<!-- DataCollection Agent Plugins Start -->
-
-<!--	
-<target name="jar_dc_datacollection">
-	<property name="plugin" value="com.scapatech.datacollection" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="datacollection.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>			
-	
-<target name="jar_dc_datacollection_ui">
-	<property name="plugin" value="com.scapatech.datacollection.ui" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="ui.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>			
-
-<target name="jar_dc_remedylogging">
-	<property name="plugin" value="com.scapatech.logging.remedy" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="remedy.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>	
-	
-<target name="datacollection">
-	<echo>Building all DATACOLLECTION jars </echo>
-	<antcall target="jar_dc_datacollection"/>
-	<antcall target="jar_dc_remedylogging"/>
-	<antcall target="jar_dc_datacollection_ui"/>
-</target>
--->
-	
-<!-- DataCollection Agent Plugins End -->
-
-<!-- Birt Plugins Start -->
-<!--	
-<target name = "jar_birt_chart_engine">
-	<property name="plugin" value="org.eclipse.birt.chart.engine" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="engine.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-	
-<target name = "jar_birt_chart_engine_extension">
-	<property name="plugin" value="org.eclipse.birt.chart.engine.extension" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="engine-extension.jar" />
-	<property name="bindir" value="bin" />
-	<antcall target="make plugin jar" />
-</target>
-
-<target name="birt">
-	<echo>Building BIRT plugins</echo>
-	<antcall target="jar_birt_chart_engine" />
-	<antcall target="jar_birt_chart_engine_extension" />
-</target>
--->
-<!-- Birt Plugins End -->
-	
-<!-- 
-	Unused cslauncher.jar intended as 'pathing jar' for CSRunner to avoid long java command line 
-<target name="jar_cslauncher">
-	<property name="plugin" value="com.scapatech.hyades.core" />
-	<property name="plugindir" value="${rootdir}/${plugin}/" />
-	<property name="jarfile" value="runtime/cslauncher.jar" />
-	<property name="version" value="3.5.0" />
-
-	<delete verbose="false" failonerror="false" file="${plugindir}/${jarfile}" />
-    <jar jarfile="${plugindir}/${jarfile}">
-    	<manifest>
-    		<attribute name="Class-Path" value = "scapa.jar commons-codec-1.4.jar commons-logging-1.1.1.jar httpclient-4.1.2.jar httpcore-4.1.2.jar httpclient-cache-4.1.2.jar httpmime-4.1.2.jar jna.jar platform.jar ..\..\com.scapatech.controller_$(version)\\runtime\\controller.jar ..\..\com.scapatech.testeditor_$(version)\\applications\\com.eu.panacea.peregrine.arsystem\\arapi70.jar ..\..\com.scapatech.testeditor_$(version)\\applications\\com.eu.panacea.peregrine.arsystem\\arutil70.jar ..\..\com.scapatech.utils_$(version)\\runtime\\utils.jar etc etc"/>
-    	</manifest>
-    </jar>
-</target>	
--->
 	
 <target name="jar_core_dev" >
 	<echo>Building all CORE jars</echo>

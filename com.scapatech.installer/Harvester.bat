@@ -17,11 +17,8 @@ REM "%WIX%bin\heat.exe" dir ..\com.scapatech.controller" -gg -g1 -ke -cg CompGrp
 REM "%WIX%bin\heat.exe" dir ..\com.scapatech.testbench" -gg -g1 -ke -cg CompGrp__ScapaTestBench -dr SCAPATOOLS_SCAPA5_ECLIPSE_PLUGINS -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaTestBenchSource -out wix\plugins\com.scapatech.testbench.wxs
 
 REM Generating WiX sources files Scapa connectors
-REM "%WIX%bin\heat.exe" dir ..\com.scapatech.hyades.core\applications\com.scapatech.generic.http_1_1 -gg -g1 -ke -cg CompGrp__HTTP_1_1_Core -dr Dir__PLUGIN_CORE_APPLICATIONS -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaHTTP_1_1CoreSource -out wix\applications\com.scapatech.generic.http_1_1.core.wxs
 REM "%WIX%bin\heat.exe" dir ..\com.scapatech.hyades.core\applications\com.scapatech.generic.web -gg -g1 -ke -cg CompGrp__Web_Core -dr Dir__PLUGIN_CORE_APPLICATIONS -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaWebCoreSource -out tmp\heated\com.scapatech.generic.web.wxs
 REM "%WIX%bin\heat.exe" dir "c:\ssl_tmp" -gg -g1 -ke -cg CompGrp__SSL -dr Dir__PLUGIN_CORE_RUNTIME -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaSSLSource -out tmp\heated\com.scapatech.ssl.wxs
-REM "%WIX%bin\heat.exe" dir ..\com.scapatech.hyades.core\applications\com.eu.panacea.peregrine.arsystem -gg -g1 -ke -cg CompGrp__RemedyAPI_Core -dr Dir__PLUGIN_CORE_APPLICATIONS -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaRemedyCoreSource -out tmp\heated\com.eu.panacea.peregrine.arsystem.wxs
-REM "%WIX%bin\heat.exe" dir ..\com.scapatech.hyades.core\applications\com.scapatech.java -gg -g1 -ke -cg CompGrp__Java_Core -dr Dir__PLUGIN_CORE_APPLICATIONS -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.ScapaJavaCoreSource -out tmp\heated\com.scapatech.java.wxs
 
 REM Generating WiX source file for Eclipse JRE directory
 REM "%WIX%bin\heat.exe" dir ..\..\3rdParty\jre -sreg -gg -g1 -ke -cg EclipseJRE -dr ECLIPSE_JRE -srd -nologo -template fragment -t xsl\CleanWXS.xsl -var wix.EclipseJRESource -out tmp\heated\EclipseJRE.wxs

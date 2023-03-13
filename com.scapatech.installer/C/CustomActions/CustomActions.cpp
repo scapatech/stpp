@@ -8,7 +8,6 @@ static WCHAR INSTALLCONNECTOR[]			= L"InstallConnector";
 static WCHAR INSTALLSERVICE[]			= L"InstallService";
 static WCHAR UNINSTALLSERVICE[]			= L"UninstallService";
 static WCHAR INSTALLWEBCLI[]			= L"InstallWebClient";
-static WCHAR INSTALLJAVACLI[]			= L"InstallJavaClient";
 static WCHAR INSTALLCONSOLE[]			= L"InstallConsole";
 static WCHAR INSTALLTHINCLIENTCLI[]		= L"InstallThinClientClient";
 static WCHAR INSTALLTHINCLIENTICACLI[]	= L"InstallThinClientICAClient";
@@ -295,8 +294,6 @@ UINT installWebClient(char* connector, char* installDir, char* version)
 
 	if (_stricmp(connector, "web") == 0)
 		sprintf(allusersFolder, "Web\0");
-	else if (_stricmp(connector, "http_1_1") == 0)
-		sprintf(allusersFolder, "HTTP_1_1\0");
 	else
 		sprintf(allusersFolder, "Unknown\0");
 
@@ -495,74 +492,6 @@ UINT installWebClient(char* connector, char* installDir, char* version)
 	return result;
 }
 
-UINT installJavaClient(char* installDir, char* version)
-{
-	/*
-	REM Properties used when creating the JVM
-	#REPLAY#JNI_VERSION#JNI_VERSION_1_4
-	#REPLAY#JVM_PARAMETER#classpath C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\jc.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.oracle.forms\oracle_forms_connector.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\commons-logging.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\commons-logging-api.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\serializer.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xalan.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xerces.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xercesImpl.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xercesSamples.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xmlsec-1.3.0.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xmlsecSamples-1.3.0.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\classpath\xmlsecTests-1.3.0.jar;C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.generic.http_1_1\http.jar;
-	#REPLAY#JVM_PARAMETER#-Xmx256m
-	*/
-
-	UINT result = 1;
-	char* methodDesc = (char*)malloc(sizeof(char) * 48);
-	char* propertiesfile = (char*)malloc(sizeof(char) * (strlen(installDir) + strlen(mbsCorePlugin) + strlen(version) + 128));
-	char* corePluginDir = nullptr;
-	char* classpathDir = nullptr;
-	char* javaDir = nullptr;
-	char* regex = nullptr;
-	char* classpath_bad = nullptr;
-	char* classpath_good = nullptr;
-
-	sprintf(methodDesc, "installJavaClient(com.scapatech.generic.java)\0");
-
-	WcaLog(LOGMSG_STANDARD, "%s - InstallDir-\"%s\"", methodDesc, installDir);
-	WcaLog(LOGMSG_STANDARD, "%s - Version-\"%s\"", methodDesc, version);
-
-	sprintf(propertiesfile, "%s%s%s\\applications\\com.scapatech.java\\java.properties\0", installDir, mbsCorePlugin, version);
-	WcaLog(LOGMSG_STANDARD, "%s - PropertiesFile-\"%s\"", methodDesc, propertiesfile);
-
-	corePluginDir = (char*)malloc(sizeof(char) * (strlen(installDir) + strlen(mbsCorePlugin) + strlen(version) + 1));
-	sprintf(corePluginDir, "%s%s%s\0", installDir, mbsCorePlugin, version);
-	WcaLog(LOGMSG_STANDARD, "%s - CorePluginDir-\"%s\"", methodDesc, corePluginDir);
-
-	javaDir = (char*)malloc((sizeof(char) * (strlen(corePluginDir) + 48)));
-	sprintf(javaDir, "%s\\applications\\com.scapatech.java\0", corePluginDir);
-	WcaLog(LOGMSG_STANDARD, "%s - JavaDir-\"%s\"", methodDesc, javaDir);
-
-	classpathDir = (char*)malloc((sizeof(char) * (strlen(javaDir) + 16)));
-	sprintf(classpathDir, "%s\\classpath\0", javaDir);
-	WcaLog(LOGMSG_STANDARD, "%s - ClasspathDir-\"%s\"", methodDesc, classpathDir);
-
-	regex = (char*)malloc(sizeof(char) * 96);
-	sprintf(regex, "#REPLAY#JVM_PARAMETER#classpath (.*?)$\0");
-	WcaLog(LOGMSG_STANDARD, "%s - Regex-\"%s\"", methodDesc, regex);
-
-	classpath_bad = (char*)malloc(sizeof(char) * (strlen(javaDir) + strlen(corePluginDir) + (strlen(classpathDir) * 10) + 512));
-	sprintf(classpath_bad, "#REPLAY#JVM_PARAMETER#classpath \"%s\\jc.jar;%s\\commons-logging.jar;%s\\commons-logging-api.jar;%s\\serializer.jar;%s\\xalan.jar;%s\\xerces.jar;%s\\xercesImpl.jar;%s\\xercesSamples.jar;%s\\xmlsec-1.3.0.jar;%s\\xmlsecSamples-1.3.0.jar;%s\\xmlsecTests-1.3.0.jar;%s\\applications\\com.scapatech.generic.http_1_1\\http.jar\"\0", javaDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, classpathDir, corePluginDir);
-	WcaLog(LOGMSG_STANDARD, "%s - Wix_ClassPath-\"%s\"", methodDesc, classpath_bad);
-
-	if ((result = amendString(methodDesc, classpath_bad, "\\\\", "\\\\\\\\", &classpath_good)) == S_OK)
-	{
-		WcaLog(LOGMSG_STANDARD, "%s - Scapa_ClassPath-\"%s\"", methodDesc, classpath_good);
-
-		result = amendFile(methodDesc, propertiesfile, regex, classpath_good);
-	}
-
-	WcaLog(LOGMSG_STANDARD, "%s - %s", methodDesc, result == S_OK ? "Succeeded" : "Failed");
-
-	free(propertiesfile);
-	free(corePluginDir);
-	free(classpathDir);
-	free(javaDir);
-	free(regex);
-	free(classpath_bad);
-	free(classpath_good);
-	free(methodDesc);
-
-	return result;
-}
-
 UINT installConsole(char* installDir, char* version)
 {
 	/*
@@ -612,9 +541,8 @@ UINT installConsole(char* installDir, char* version)
 			sprintf(regex, "<JRE_PATH_PLACEHOLDER>\0");
 			WcaLog(LOGMSG_STANDARD, "%s - JRERegex-\"%s\"", methodDesc, regex);
 
-			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\jre\bin\javaw.exe
-			java7Exe = (char*)malloc((sizeof(char) * (strlen(corePluginDir) + 72)));
-			sprintf(java7Exe, "%s\\applications\\com.scapatech.java\\jre\\bin\\javaw.exe\0", corePluginDir);
+			java7Exe = (char*)malloc(sizeof(char) * (strlen(installDir) + 1));
+			sprintf(java7Exe, "%sjre\\bin\\javaw.exe\0", installDir);
 			WcaLog(LOGMSG_STANDARD, "%s - JavaExe-\"%s\"", methodDesc, java7Exe);
 
 			if ((result = amendString(methodDesc, java7Exe, "\\\\", "\\\\\\\\", &path_good)) == S_OK)	// Ready the jvm-path for amendFile (a lot of backslash escape levels)
@@ -788,14 +716,12 @@ UINT installConnector(char* connector, char* installDir, char* version)
 			char* crcCmd = (char*)malloc(sizeof(char) * (strlen(connector) + (strlen(installDir) * 8) + (strlen(version) * 9) + (strlen(mbsCorePlugin) * 6) + strlen(mbsUtilsPlugin) + strlen(mbsSdomPlugin) + 512));
 
 			//sprintf(crcCmd, "\"%seclipse\\jre\\bin\\javaw.exe\" -Dscapa.root=\"%s%s%s\\\\\" -cp \"%s%s%s\\runtime\\utils.jar;%s%s%s\\runtime\\sdom.jar;%s%s%s\\runtime\\xml.jar;%s%s%s\\runtime\\jaxp.jar;%s%s%s\\runtime\\crimson.jar\" com.scapatech.utils.license.ApplicationCRC \"%s%s%s\\applications\\%s\\application.xml\" 3018913994376209622947058194476429954358237768582086044682963926\0",
-			sprintf(crcCmd, "\"%s%s%s\\applications\\com.scapatech.java\\jre\\bin\\javaw.exe\" -Dscapa.root=\"%s%s%s\\\\\" -cp \"%s%s%s\\runtime\\utils.jar;%s%s%s\\runtime\\sdom.jar;%s%s%s\\runtime\\xml.jar;%s%s%s\\runtime\\jaxp.jar;%s%s%s\\runtime\\crimson.jar\" com.scapatech.utils.license.ApplicationCRC \"%s%s%s\\applications\\%s\\application.xml\" 3018913994376209622947058194476429954358237768582086044682963926\0",
-				installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, installDir, mbsUtilsPlugin, version, installDir, mbsSdomPlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, connector);
+			sprintf(crcCmd, "\"%sjre\\bin\\javaw.exe\" -Dscapa.root=\"%s%s%s\\\\\" -cp \"%s%s%s\\runtime\\utils.jar;%s%s%s\\runtime\\sdom.jar;%s%s%s\\runtime\\xml.jar;%s%s%s\\runtime\\jaxp.jar;%s%s%s\\runtime\\crimson.jar\" com.scapatech.utils.license.ApplicationCRC \"%s%s%s\\applications\\%s\\application.xml\" 3018913994376209622947058194476429954358237768582086044682963926\0",
+				installDir, installDir, mbsCorePlugin, version, installDir, mbsUtilsPlugin, version, installDir, mbsSdomPlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, installDir, mbsCorePlugin, version, connector);
 
 			result = runCommand(methodDesc, crcCmd);
 
 			free(crcCmd);
-
-			// C:\Program Files (x86)\Scapa Platform\scapatools\eclipse\plugins\com.scapatech.hyades.core_X.X.X\applications\com.scapatech.java\jre
 		}
 	}
 
@@ -1061,23 +987,6 @@ UINT __stdcall ScapaCA(MSIHANDLE hInstall)
 							ExitTrace(hr, "installWebClient() function failed.");
 
 						free(connector);
-						free(instDir);
-						free(version);
-					}
-					else if (wcscmp(argsList[0], INSTALLJAVACLI) == 0 && nArgs >= 3)
-					{
-						char* instDir = (char*)malloc(sizeof(char) * (wcslen(argsList[1]) + 1));
-						char* version = (char*)malloc(sizeof(char) * (wcslen(argsList[2]) + 1));
-
-						wcstombs(instDir, argsList[1], wcslen(argsList[1]) + 1);
-						wcstombs(version, argsList[2], wcslen(argsList[2]) + 1);
-
-						instDir[wcslen(argsList[1])] = '\0';
-						version[wcslen(argsList[2])] = '\0';
-
-						if ((hr = installJavaClient(instDir, version)) != S_OK)
-							ExitTrace(hr, "installJavaClient() function failed.");
-
 						free(instDir);
 						free(version);
 					}

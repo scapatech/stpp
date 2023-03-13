@@ -2,6 +2,6 @@ NAME:ScapaSchedulerService
 DISPLAYNAME:Scapa Scheduler Service
 DESCRIPTION:Test-Scheduling used by deprecated GUI of Scapa Test and Performance Platform
 WORKINGDIR:%%%SCAPA_ROOT%%%\runtime
-CMDLINE:%%%SCAPA_ROOT%%%\applications\com.scapatech.java\jre\bin\java.exe -cp scapa.jar;..\..\com.scapatech.utils_3.5.0\runtime\utils.jar com.scapatech.hyades.core.scheduler.Scheduler
+CMDLINE:%%%SCAPA_INST%%%\jre\bin\java.exe -cp scapa.jar;..\..\com.scapatech.utils_3.5.0\runtime\utils.jar com.scapatech.hyades.core.scheduler.Scheduler
 AUTORESTART:yes
 INTERACTIVE:yes

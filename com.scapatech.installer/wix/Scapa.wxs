@@ -46,11 +46,9 @@
 	
 		<WixVariable Id="ThinClient"        Value="com.scapatech.generic.thinclient" />
 		<WixVariable Id="CommandLine"       Value="com.scapatech.microsoft.commandline" />
-		<WixVariable Id="HTTP_1_1"          Value="com.scapatech.generic.http_1_1" />
 		<WixVariable Id="Web"               Value="com.scapatech.generic.web" />
 		<WixVariable Id="ScapaPapi"         Value="com.scapatech.scapapapi" />
 		<WixVariable Id="ODBC"              Value="com.scapatech.generic.odbc" />
-		<WixVariable Id="Java"              Value="com.scapatech.java" />
 		<WixVariable Id="Peoplesoft"        Value="com.scapatech.peoplesoft" />
 		<WixVariable Id="RemedyWeb"         Value="com.scapatech.remedy.web" />
 	
@@ -161,10 +159,10 @@
 			<ComponentGroupRef Id='CompGrp__ThinClient_Client' />
 			<ComponentGroupRef Id='CompGrp__CommandLine_Client' />
 			<ComponentGroupRef Id='CompGrp__Web_Client' />
-			<ComponentGroupRef Id='CompGrp__HTTP_1_1_Client' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Client' />
 			<ComponentGroupRef Id='CompGrp__ODBC_Client' />
-			<ComponentGroupRef Id='CompGrp__Java_Client' />
+			<ComponentGroupRef Id='CompGrp__JRE' />
+			
 		</ComponentGroup>
 	
 		<ComponentGroup Id='SCAPA_CONTROLLER'>
@@ -175,10 +173,8 @@
 			<ComponentGroupRef Id='CompGrp__CommandLine_Controller' />
 			<ComponentGroupRef Id='CompGrp__ThinClient_Controller' />
 			<ComponentGroupRef Id='CompGrp__Web_Controller' />
-			<ComponentGroupRef Id='CompGrp__HTTP_1_1_Controller' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Controller' />
 			<ComponentGroupRef Id='CompGrp__ODBC_Controller' />
-			<ComponentGroupRef Id='CompGrp__Java_Controller' />
 			<ComponentGroupRef Id='CompGrp__Peoplesoft_Controller' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Controller' />
 		</ComponentGroup>
@@ -193,16 +189,13 @@
 			<ComponentGroupRef Id='CompGrp__Eclipse' />
 			<ComponentGroupRef Id='CompGrp__ScapaUI' />
 			<ComponentGroupRef Id='CompGrp__ScapaTestEditor' />
-			<ComponentGroupRef Id='CompGrp__Java_Application' />
 			<ComponentGroupRef Id='CompGrp__Web_Application' />
-			<ComponentGroupRef Id='CompGrp__HTTP_1_1_Application' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Application' />
 			<ComponentGroupRef Id='CompGrp__CommandLine_Application' />
 			<ComponentGroupRef Id='CompGrp__ThinClient_Application' />
 			<ComponentGroupRef Id='CompGrp__ODBC_Application' />
 			<ComponentGroupRef Id='CompGrp__Peoplesoft_Application' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Application' />
-			<ComponentGroupRef Id='CompGrp__UserFiles' />
 			<!--<ComponentGroupRef Id='CompGrp__TestBench' />-->
 			<ComponentGroupRef Id='CompGrp__Console' />
 		</ComponentGroup>
@@ -210,10 +203,6 @@
 		<Feature Id='Complete' Title='!(loc.Product)' Description='!(loc.ProductLong)' Display='expand' Level='1' ConfigurableDirectory='INSTALLDIR'>
 	
 			<ComponentGroupRef Id='COMMON' />
-	
-			<Feature Id='Samples' Title='!(loc.SampleScriptsName)' Description='!(loc.SampleScriptsDesc)' Level='1000'>
-				<ComponentGroupRef Id='ThinClientSampleScripts' />
-			</Feature>
 	
 			<Feature Id='Server' Title='!(loc.ServerLayerName)' Description='!(loc.ServerLayerDesc)' Level='1000'>
 				<ComponentGroupRef Id='SCAPA_SERVER' />
@@ -232,9 +221,6 @@
 		
 			<Feature Id='ScapaAPI' Title='!(loc.ScapaAPIName)' Description='!(loc.ScapaAPIDesc)' Level='1000'>
 				<ComponentGroupRef Id='CompGrp__ScapaApi' />
-				<Feature Id='ScapaAPISamples' Title='!(loc.ScapaAPISamplesName)' Description='!(loc.ScapaAPISamplesDesc)' Level='1000'>
-					<ComponentGroupRef Id='CompGrp__ScapaApiSamples' />
-				</Feature>
 			</Feature>
 		
 			<Feature Id='Application' Title='!(loc.ApplicationLayerName)' Description='!(loc.ApplicationLayerDesc)' Level='1'>
@@ -309,20 +295,12 @@
 			<Custom Action="RunInstallCommandLineCommand.SetParam" After="RunUninstallThinClientClientCommand">$CommandLineApplicationXML=3</Custom>
 			<Custom Action="RunInstallCommandLineCommand" After="RunInstallCommandLineCommand.SetParam">$CommandLineApplicationXML=3</Custom>
 		
-			<!-- Create HTTP_1_1 CRC -->
-			<Custom Action="RunInstallHTTP_1_1Command.SetParam" After="RunInstallCommandLineCommand">$HTTP_1_1ApplicationXML=3</Custom>
-			<Custom Action="RunInstallHTTP_1_1Command" After="RunInstallHTTP_1_1Command.SetParam">$HTTP_1_1ApplicationXML=3</Custom>
-		
 			<!-- Create Web CRC -->
-			<Custom Action="RunInstallWebCommand.SetParam" After="RunInstallHTTP_1_1Command">$WebApplicationXML=3</Custom>
+			<Custom Action="RunInstallWebCommand.SetParam" After="RunInstallCommandLineCommand">$WebApplicationXML=3</Custom>
 			<Custom Action="RunInstallWebCommand" After="RunInstallWebCommand.SetParam">$WebApplicationXML=3</Custom>
 		
-		    <!-- Configure HTTP_1_1 -->
-			<Custom Action="InstallHTTP_1_1ClientCommand.SetParam" After="RunInstallWebCommand">$Cmp__HTTP_1_1_PROPERTIES=3</Custom>
-			<Custom Action="InstallHTTP_1_1ClientCommand" After="InstallHTTP_1_1ClientCommand.SetParam">$Cmp__HTTP_1_1_PROPERTIES=3</Custom>
-
 			<!-- Configure Web -->
-			<Custom Action="InstallWebClientCommand.SetParam" After="InstallHTTP_1_1ClientCommand">$Cmp__Web_PROPERTIES=3</Custom>
+			<Custom Action="InstallWebClientCommand.SetParam" After="RunInstallWebCommand">$Cmp__Web_PROPERTIES=3</Custom>
 			<Custom Action="InstallWebClientCommand" After="InstallWebClientCommand.SetParam">$Cmp__Web_PROPERTIES=3</Custom>
 		
 			<!-- Change wrapper path in ScapaPapi application.xml -->
@@ -337,16 +315,8 @@
 			<Custom Action="RunInstallODBCCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__ODBCApplicationXML=3</Custom>
 			<Custom Action="RunInstallODBCCommand" After="RunInstallODBCCommand.SetParam">$Comp__ODBCApplicationXML=3</Custom>
 		
-			<!-- Create Java CRC -->
-			<Custom Action="RunInstallJavaCommand.SetParam" After="RunInstallODBCCommand">$Comp__JavaApplicationXML=3</Custom>
-			<Custom Action="RunInstallJavaCommand" After="RunInstallJavaCommand.SetParam">$Comp__JavaApplicationXML=3</Custom>
-		
-			<!-- Configure Java -->
-			<Custom Action="InstallJavaClientCommand.SetParam" After="RunInstallJavaCommand">$Comp__Java_Client_Properties=3</Custom>
-			<Custom Action="InstallJavaClientCommand" After="InstallJavaClientCommand.SetParam">$Comp__Java_Client_Properties=3</Custom>
-		    
 			<!-- Create Peoplesoft CRC -->
-			<Custom Action="RunInstallPeoplesoftCommand.SetParam" After="InstallJavaClientCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
+			<Custom Action="RunInstallPeoplesoftCommand.SetParam" After="RunInstallODBCCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
 			<Custom Action="RunInstallPeoplesoftCommand" After="RunInstallPeoplesoftCommand.SetParam">$Comp__PeoplesoftApplicationXML=3</Custom>
 		
 			<!-- Create RemedyWeb CRC -->

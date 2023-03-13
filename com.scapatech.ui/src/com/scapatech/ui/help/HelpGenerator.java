@@ -720,7 +720,7 @@ public class HelpGenerator
 		StringBuffer up = new StringBuffer();		
 		File temp1 = dir;
 		
-		while(!temp1.equals(eclipseFolder))
+		while(temp1 != null && !temp1.equals(eclipseFolder))
 		{					
 			up.append("../");
 			temp1 = temp1.getParentFile();
