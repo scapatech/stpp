@@ -245,7 +245,8 @@ public class StppdbModalityHarness
     	if (on())
         	try
 			{
-        		testHarness.stppdb.stdTimerProperty(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, testHarness.getStdTimerPropertyId(methodDesc, modality.getEnvironment(), propertyName), propertyValue);
+        		int timerId = testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(methodDesc, null), "", false, true);
+        		testHarness.stppdb.stdTimerProperty(timerId, agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, testHarness.getStdTimerPropertyId(methodDesc, modality.getEnvironment(), propertyName), propertyValue);
 			}
         	catch (Throwable t)
 			{
@@ -258,7 +259,8 @@ public class StppdbModalityHarness
     	if (on())
         	try
 			{
-        		testHarness.stppdb.timerProperty(getStppdbCurrentSectionId(methodDesc, null), agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, propertyName, propertyValue);
+        		int timerId = testHarness.stppdb.getTimerId(methodDesc, getStppdbCurrentSectionId(methodDesc, null), "", false, true);
+        		testHarness.stppdb.timerProperty(timerId, agentId, modality.getStage() == Modality.EXECUTE ? iteration : 1, propertyName, propertyValue);
 			}
         	catch (Throwable t)
 			{
