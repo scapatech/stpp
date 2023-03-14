@@ -69,10 +69,6 @@
 			<RegistrySearch Id="CONSOLEDIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="ConsoleConfigPath" />
 		</Property>
 	
-		<Property Id="FOOBAR_PROJECTS_DIR" Secure="yes">
-			<RegistrySearch Id="FOOBAR_PROJECTS_DIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]" Type="raw" Name="FooBarProjectsPath" />
-		</Property>
-	
 		<Property Id="ICACLIENT_DIR" Secure="yes">
 			<RegistrySearch Id="ICACLIENT_DIR_REGSEARCH" Root="HKLM" Key="Software\[Manufacturer]\[ProductName]\!(wix.ThinClient)" Type="raw" Name="ICAClientPath" />
 		</Property>

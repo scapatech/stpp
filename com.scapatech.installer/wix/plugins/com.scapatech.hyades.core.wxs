@@ -6,7 +6,6 @@
         <Directory Id="Dir__PLUGIN_CORE" Name="!(wix.Core)_!(loc.Version)">
 			<!--<Directory Id="Dir__PLUGIN_CORE_META_INF" Name="META-INF" />-->
 		    <Directory Id="Dir__PLUGIN_CORE_APPLICATIONS" Name="applications" />
-			<Directory Id="Dir__PLUGIN_CORE_FOOBAR_PROJECTS" Name="projects" />
 			<Directory Id="Dir__PLUGIN_CORE_ETC" Name="etc" >
 				<Directory Id="Dir__PLUGIN_CORE_SYSTEM" Name="system" />
 				<Directory Id="Dir__PLUGIN_CORE_LICENSES" Name="licenses" />
@@ -123,15 +122,7 @@
                 <File Id="File__ENGINE_SERVICE" KeyPath="yes" Source="../!(wix.Core)/runtime/ScapaEngine.service" />
             </Component>
 	        <ComponentGroupRef Id="CompGrp__Java_HTTP_Client"/>
-          <Component Id="FOOBAR_PROJECTS_Permission" Directory="Dir__PLUGIN_CORE_FOOBAR_PROJECTS" Guid="61A6B99A-BB12-4EA5-A9A9-9C34AD4836C7">
-            <CreateFolder>
-              <util:PermissionEx User="Users" GenericAll="yes"/>
-            </CreateFolder>
-          </Component>
-          <Component Id='Cmp__RemoveFooBarProjectsDir' Directory="Dir__PLUGIN_CORE_RUNTIME" Guid='532F9C30-F75A-45D2-9A62-D167880DA03C'>
-            <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="FooBarProjectsPath" Type="string" Value="[Dir__PLUGIN_CORE_FOOBAR_PROJECTS]" KeyPath="yes"/>
-            <util:RemoveFolderEx Property="FOOBAR_PROJECTS_DIR" On="uninstall"/>
-          </Component>
+          
         </ComponentGroup>
     </Fragment>
 
