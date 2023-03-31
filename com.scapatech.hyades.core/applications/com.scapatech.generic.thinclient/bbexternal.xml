@@ -1,0 +1,600 @@
+<?xml version="1.0"?>
+<!DOCTYPE application SYSTEM "file://localhost/C:/scapa/dev/com.scapatech.hyades.core/etc/System/application.dtd" >
+
+<application 
+	name="com.scapatech.bbexternal" 
+	image="applications/com.scapatech.bbexternal/cli.gif"
+	wrapper="bbexternal"
+	baseVersion="2.0"
+	connectorVersion="2.0">
+
+<describe>"Scapa Scripting API"</describe>
+
+<category id="config" name="API Configuration and Logging">
+	<describe>Configure/customise the general behaviour of the Scripting API itself.</describe>
+	<describe>These functions impact only the Scripting API library itself, i.e. they don't use or require a connection to the Client. This means they can be made at any point in the Script, including before ScapaStart or after ScapaFinish.</describe>
+</category>
+
+<category id="script_control" name="Client Synchronisation">
+	<describe>Synchronize the Script with the Client.</describe>
+	<describe>The Script's Client is a running Scapa Test (technically the Scapa Test Engine). More specifically, it is a particular 'simulated-user' thread (Agent) running inside the Test. Each Agent belongs to a pool of siblings that constitutes a Component within the Test. A Test comprises 1 or more Components.</describe>
+	<describe>Different Scripting API calls naturally access different 'levels' within the Client. E.g. ScapaGetClientAgentId pertains to the Agent, whereas ScapaStillRunning pertains to the Test. The generic term 'Client' is used commonly in this Scripting API documentation to refer to the Agent/Component/Test collectively as a single compound entity, which, to the Scripting API, it is.</describe>
+	<describe>The functions: ScapaStart, ScapaAutoBeginLoop, ScapaAutoEndLoop, and ScapaFinish provide synchronisation with the Client. They are fundamental in the Scripting API; the starting-point when it comes to using it. Their presence and positions in the Script mark it's own internal structure in terms of Initialisation, Main-Loop, and Finalisation sections, which can then be invoked by (synchronized with) those of the Client.</describe>
+	<describe>Note: ScapaStart and ScapaFinish are absolutely required when using the Scripting API, however it is possible to omit ScapaAutoBeginLoop and ScapaAutoEndLoop (as a pair). To do so is a declaration that the Script does not support Scapa looping, i.e. it does not contain identifiable and distinct Initialisation, Main-Loop, and Finalisation sections. Without Scapa looping the entire Script process is launched afresh, and runs to process-termination, on each Main-Loop iteration.</describe>
+	<describe>It is generally recommended to include a Scapa loop if possible because a Script that contains a Scapa loop can optionally be invoked as if it didn't, however a Script without a Scapa loop can never be invoked as if it did.</describe>
+</category>
+
+<category id="timers" name="Timers and Timings">
+	<describe>Create and update Timers and Timings in the Client.</describe>
+	<describe>These functions allow the Script to create and update custom, named Timers in Test results data (as Timers and Timings).</describe>
+	<describe>Timers must be named by the Script and referenced using that name. Timer names should be unique within the Script (if the Timers are to be fully distinct).</describe>
+	<describe>Timers created by a Script are automatically and explicitly marked as distinct from Timers created by a Component/Task, although they are functionally equivalent.</describe>
+	<describe>The Scripting API provides two distinct mechanisms for creating Timers...</describe>
+	<describe>1. ScapaTimer creates 'event-based' timers, meaning they are created automatically from a pair of events signalled by the Script when it calls ScapaTimer before and after the section of the Script being timed.</describe>
+	<describe>2. ScapaSetTimer creates 'non-event-based' timers, meaning the Script generates the Timing measurement itself, internally, and simply passes the resulting Timing measurement to the Client.</describe>
+	<describe>Whether or not a Timer is 'event-based' is automatically, explicitly marked in Test results data.</describe>
+	<describe>During a Test run a distinct Timer may have many distinct Timings associated with it; typically one for each time the Script/Timer is executed (each Iteration).</describe>
+	<describe>Each Timing includes a configurable wait-time, and failure-count.</describe>
+	<describe>For 'event-based' Timers, each Timing also automatically includes instantaneous snapshots of the associated Test Component's active user-count (for the named Timer), taken at the moments the Timing was started and finished (the events signalled by ScapaTimer). These snapshot 'Concurrency' values support the standard Timer metric 'Monitored Concurrency'. Non-event based timers (those created by ScapaSetTimer) do not support the 'Monitored Concurrency' metric.</describe>
+</category>
+
+<category id="messages" name="Messages and Verdicts">
+	<describe>Send custom status-messages and verdicts to the Client.</describe>
+</category>
+
+<category id="generalisation" name="Data Generalisation">
+	<describe>'Pick' generalised data values from global data pools.</describe>
+	<describe>Managed, runtime, access to global data pools means individual Script executions can select input data values consistent with the global data distribution strategy employed by the Test. Meaning, for example, each Script instance in a multi-Agent load test can select a distinct username/password that is unique within the scope of the Test.</describe>
+	<describe>Separation of the Script's procedural logic from it's data values is also typically important and valuable when it comes to managing Scripts, Tests, and data.</describe>
+</category>
+
+<category id="client_services" name="Client Services">
+	<describe>Access runtime services provided by the Client.</describe>
+	<describe>Technically, the Script's Client is a particular simulated-user thread (Agent) running inside a Scapa Test. In the Scripting API, the Agent and it's parent Test are not generally distinguished. They are treated as a single compound entity generally referred to as the Client.</describe>
+	<describe>These functions allow the Script to query certain basic information about the identity and status of the Client as well as to excercise some very limited control over it.</describe>
+</category>
+
+<category id="state" name="State Management">
+	<describe>Store and retrieve data values that are cached (by the Scapa Server Agent) between Script iterations.</describe>
+	<describe>These functions allow the Script to persist state-variables (Script-specific data values) from one Iteration to the next.</describe>
+	<describe>There is one default, standard, semi-automatic, un-named, state-variable of type Integer, which is accessible to the Script via ScapaGetState and ScapaSetState.</describe>
+	<describe>It is also possible for the Script to create and access custom, named, state-variables of types String and Integer.</describe>
+	<describe>All state-variables are stored and managed locally by the Scapa Server Agent at runtime.</describe>
+	<describe>Note: When a Test Component specifies a list of Scripts, every state-variable created will be specific to a particular Script in that list. In other words, each Script in the list will have it's own dedicated set of default and custom state-variables at runtime.</describe>
+</category>
+
+<category id="winperf" name="Windows Performance Monitor">
+	<describe>Send custom statistical data to the Client in Windows Performance Monitor format.</describe>
+</category>
+
+<category id="data_transport" name="Data Transport">
+	<describe>Send arbitrary data to the Client.</describe>
+</category>
+
+<procedure name="ScapaLogging" method="1" detail="standard">
+	<describe>Configures the Scripting API in terms of its logging level, i.e the amount of logging it performs at runtime.</describe>
+	<describe>The Scripting API creates, when required, a text log file whose path is of the general form: '%ALLUSERSPROFILE%\Scapa\Logs\Scapa_BBExternal_pid_yyyy-mm-dd_hh-mm-ss.log'</describe>
+	<member category="config" />
+	<argument name="Level (0 - 4) = [err warn info verbose debug])" intent="in" type="int">
+		<describe>Logging levels are cumulative, i.e. log level 1 incorporates level 0, log level 2 incorporates both levels 1 and 0, and so on.</describe>
+		<describe>The default log level is 1 (warning) which means any errors or warnings will be logged.</describe>
+		<describe>It is not valid to set the log level lower than 0 (zero), i.e. errors are ALWAYS logged.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetAutoTerminate" method="1" detail="standard">
+	<describe>Controls whether or not the Scripting API auto-terminates.</describe>
+	<describe>If the Scripting API is configured to auto-terminate, then it will terminate it's process, i.e. the Script, immediately, if any Scripting API call (apart from ScapaStart) fails.</describe>
+	<describe>Auto-termination is useful (and is on by default) because Scripting API failures essentially arise from failures either in the network infrastructure separating the Script and Client, or in the Client itself, i.e. something that fundamentally undermines the validity or usefulness of further activity by the Script. In the context of a Scapa Test (a large-scale, multi-Agent, stress-test in particular) it is generally best if the Script terminates itself at the first hint of a problem in the broader Test/platform.</describe>
+	<describe>If auto-termination is on then the Script code can generally ignore Scripting API call failures, otherwise it should handle them as it would with any normal, potentially-fallable, API.</describe>
+	<member category="config" />
+	<argument name="AutoTerminate" intent="in" type="BOOL">
+		<describe>Set this argument value to TRUE to turn on auto-termination, or FALSE to turn it off.</describe>
+		<describe>The default is TRUE, i.e. the Scripting API auto-terminates by default.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetTimeout" method="1" detail="standard">
+	<describe>Sets the timeout used by the Scripting API when waiting for responses from the Client.</describe>
+	<describe>Most Scripting API calls send request data, of some kind, to the Client and await a response with data. The timeout controls how long it waits for the response before considering the call a failure.</describe>
+	<describe>Note: in general, with all being well in the network and Client, the responses should be received almost instantly.</describe>
+	<member category="config" />
+	<argument name="Timeout" intent="in" type="int">
+		<describe>The timeout period in milliseconds. Default is 60000 ms, i.e. 1 minute.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaStart" method="1" prefer="ini" detail="standard">
+	<describe>Connects the Script to the Client.</describe>
+	<describe>When used in conjunction with a ScapaAutoBeginLoop call, ScapaStart marks the end of the Script's Initialisation. Otherwise it marks the start of the Script's Main-Loop.</describe> 
+	<describe>ScapaStart must be the first Scripting API call in the Script, in which it must be logically paired with a ScapaFinish call (which must 
+	be the last). There must be only one ScapaStart call and one matching ScapaFinish call in the Script.</describe>
+	<describe>If ScapaStart fails to connect to the Client, then the Script is assumed to be running 'standalone', i.e. not as part of a Scapa Test, and all subsequent Scripting API calls effectively become infallable no-ops.</describe>
+	<member category="script_control"/>
+</procedure>
+
+<procedure name="ScapaFinish" method="1" detail="standard">
+	<describe>Disconnects the Script from the Client.</describe>
+	<describe>When used in conjunction with a ScapaAutoBeginLoop call, ScapaFinish marks the end of the Script's Finalisation. Otherwise it marks the end of the Script's Main-Loop.</describe> 
+	<describe>ScapaFinish must be the last Scripting API call in the Script, in which it must be logically paired with a ScapaStart call (which must be the first). There must be only one ScapaStart call and one matching ScapaFinish call in the Script.</describe>
+	<member category="script_control"/>
+	<argument name="Result" intent="in" type="int">
+		<describe>Reports to the Client whether or not the Script Iteration succeeded.</describe>
+		<describe>A value of 0 (zero) means success. Any non-zero value means failure, with no more specific meaning attached to the value itself.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaAutoBeginLoop" method="1" detail="standard">
+	<describe>Synchronizes the start of the Script's Main-Loop with that of the Client.</describe>
+	<describe>ScapaAutoBeginLoop blocks until the Client's Main-Loop is next scheduled by the Test.</describe>
+	<describe>ScapaAutoBeginLoop's return value should be used by the Script to control entry to it's own Main-Loop (it's main while-loop).</describe>
+	<describe>ScapaAutoBeginLoop requires a matching ScapaAutoEndLoop call inside the main while-loop. There must be no more than one ScapaAutoBeginLoop call and one matching ScapaAutoEndLoop call in the Script. As a pair they delimit the Script's Main-Loop.</describe>
+	<describe>__SCAPA_RTN__A return value of 1 means enter the Main-Loop. A return value of 0 means skip over it. Any other value indicates an unexpected/undefined error.</describe>
+	<member category="script_control"/>
+</procedure>
+
+<procedure name="ScapaAutoEndLoop" method="1" detail="standard">
+	<describe>Synchronizes the end of the Script's Main-Loop with that of the Client.</describe>
+	<describe>ScapaAutoEndLoop must be the last Scripting API call in the main while-loop controlled by ScapaAutoBeginLoop. It is logically paired with that  ScapaAutoBeginLoop. There must be no more than one ScapaAutoBeginLoop call and one ScapaAutoEndLoop call in the Script.</describe>
+	<member category="script_control"/>
+	<argument name="Result" intent="in" type="int">
+		<describe>Reports to the Client whether or not the Script Iteration succeeded.</describe>
+		<describe>A value of 0 (zero) means success. Any non-zero value means failure, with no more specific meaning attached to the value itself.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaBeginLoop" method="1" detail="standard">
+	<member category="script_control"/>
+	<deprecated>Instead use ScapaAutoBeginLoop</deprecated>
+</procedure>
+
+<procedure name="ScapaEndLoop" method="1" detail="standard">
+	<member category="script_control"/>
+	<deprecated>Instead use ScapaAutoEndLoop</deprecated>
+</procedure>
+
+<procedure name="ScapaGetLocalString" method="1" detail="standard">
+	<describe>Pick a String data value from a local data-pool in a way that is compliant with the Test's global data distribution strategy.</describe>
+	<describe>Data-pools are distributed, alongside the Scripts, as 'Generalisation Files'. A Generalisation File is a text file containing, essentially, a grid of data values. The text file also contains the name of the grid (the Group name), the names of the grid's columns (the Parameter names), and a picker type. See 'Generalisation Files' for more details.</describe>
+	<describe>Picked data values are specified using only the Group name and Parameter name. The picker-type and count of alternate values (Variants) are automatically retrieved from the Group's Generalisation File and used to fetch a freshly picked index from the Client (Test). The index identifies the data-row in the Generalisation File. The data-column is already identified by Parameter name. The contents of the resulting data-cell will be returned as the picked data value.</describe>
+	<describe>__SCAPA_RTN__Returns the string-length of the picked data value.</describe>
+	<member category="generalisation"/>
+	<argument name="Sample" intent="in" type="string">
+		<describe>This value will be used/picked if the Script is running 'standalone' (no Client), of if the requested value cannot be found.</describe>
+	</argument>
+	<argument name="Group" intent="in" type="string">
+		<describe>The name of the Group containing the data. The Group must exist (be named) in one of the Generalisation Files associated with the Script.</describe>
+	</argument>
+	<argument name="Parameter" intent="in" type="string">
+		<describe>The name of the Parameter (column) containing the data. The Parameter must exist in the same Generalisation File where the Group is named.</describe>
+	</argument>
+	<argument name="Result" intent="in" type="string" intentdescribe="inout" >
+		<describe>The resulting picked String value is 'returned' via this argument. It's a buffer into which the function will write the picked value.</describe>
+		<describe>NB: This argument is an input/output buffer. One that MUST be initialised with an input-value whose string-length is at least as great as that of the expected output-value, i.e. the string-length of the input-value is used by the Scripting API to determine the (safe) capacity of the buffer. If the buffer is not deemed big enough then the output-value (Result) will be truncated to fit.</describe> 
+	</argument>
+	<argument name="Result Size" intent="in" type="int">
+		<describe>The declared capacity of the Result argument String buffer.</describe>
+		<describe>This should be set to 1 greater than the string-length of the Result argument's input-value (the extra 1 is for the C String's terminating null character). In other words, the declared and actual buffer capacities should match. If they don't match then whichever of the two is smaller is taken as the output buffer's capacity.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaGetClientHostName" method="1" detail="standard">
+	<describe>Get the name of the Client's host machine.</describe>
+	<describe>If the Script is running 'standalone' (no Client) then the name of the Script's own host is returned.</describe>
+	<describe>__SCAPA_RTN__If successfull returns the string-length of the resulting host-name, otherwise returns -1 (negative one).</describe>
+	<member category="client_services"/>
+	<argument name="Result" intent="in" type="string" intentdescribe="inout" >
+		<describe>The resulting host-name is 'returned' via this argument. It's a buffer into which the function will write the resulting host-name.</describe>
+		<describe>NB: This argument is an input/output buffer. One that MUST be initialised with an input-value whose string-length is at least as great as that of the expected output-value, i.e. the string-length of the input-value is used by the Scripting API to determine the (safe) capacity of the buffer. If the buffer is not deemed big enough then the output-value (Result) will be truncated to fit.</describe> 
+	</argument>
+</procedure>
+
+<procedure name="ScapaGetClientPID" method="1" detail="standard">
+	<describe>Get the Process-ID of the Client process (as allocated by the operating-system).</describe>
+	<describe>__SCAPA_RTN__If successfull returns the Client's Process-ID, otherwise (or if the Script is running 'standalone') returns -1 (negative one).</describe>
+	<member category="client_services"/>
+</procedure>
+
+<procedure name="ScapaGetClientAgentID" method="1" detail="standard">
+	<describe>Get the Agent-ID of the Client.</describe>
+	<describe>The Client's Agent-ID uniquely identifies it within it's Component, i.e. within the pool of simulated-user threads (Agents) that constitutes the Component within the running Test. Valid Agent-ID values range from 1 to the Component's population-size.</describe>
+	<describe>__SCAPA_RTN__If successfull returns the Client's Agent-ID, otherwise (or if the Script is running 'standalone') returns -1 (negative one).</describe>
+	<member category="client_services"/>
+</procedure>
+
+<procedure name="ScapaRunClientCommand" method="1" detail="standard">
+	<describe>Run a Windows command on the Client host (launched by the Client process).</describe>
+	<member category="client_services"/>
+	<argument name="Command" intent="in" type="string">
+		<describe>The Windows command to run.</describe>
+	</argument>
+	<argument name="Wait" intent="in" type="int">
+		<describe>Set to 0 (zero) to launch the command asynchronously and return immediately, or non-zero to run the command synchronously; waiting for it's completion before returning.</describe>
+	</argument>
+	<argument name="Timeout" intent="in" type="int">
+		<describe>A timeout (in milliseconds) applied when waiting for the command's execution to complete. Only relevant if Wait argument is true (non-zero).</describe>
+		<describe>A timeout value of 0 (zero) means wait forever.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaMsg" method="1" detail="standard">
+	<describe>Logs an info message with the Client.</describe>
+	<describe>The Client will store the message, with context, in Test results-data.</describe>
+	<member category="messages"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The text message to send to the Client.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaMsgStatus" method="1" detail="standard">
+	<describe>Logs an info, warning, or error message with the Client.</describe>
+	<describe>The Client will store the message, with context, in Test results-data.</describe>
+	<member category="messages"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The text message to send to the Client.</describe>
+	</argument>
+	<argument name="Status" intent="in" type="int">
+		<describe>The type/status of the message (info, warning or error).</describe>
+		<describe>A value of 1 means error, 2 means warning, and any other value means info.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaMsg2" method="1" detail="standard">
+	<describe>Logs an info message (tagged with client-host-name, server-host-name, user-name, and timestamp) with the Client.</describe>
+	<describe>The Client will store the message, with context, in Test results-data.</describe>
+	<describe>NB: Improvements in the Scapa Test's results storeage since ScapaMsg2 was created have renderered it's tags largely redundant. Use of ScapaMsg is recommended instead.</describe>
+	<member category="messages"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The text message to send to the Client.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaMsg2Status" method="1" detail="standard">
+	<describe>Logs an info, warning or error message (tagged with client-host-name, server-host-name, user-name and timestamp) with the Client.</describe>
+	<describe>The Client will store the message, with context, in Test results-data.</describe>
+	<describe>NB: Improvements in the Scapa Test's results storeage since ScapaMsg2Status was created have renderered it's tags largely redundant. Use of ScapaMsgStatus is recommended instead.</describe>
+	<member category="messages"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The text message to send to the Client.</describe>
+	</argument>
+	<argument name="Status" intent="in" type="int">
+		<describe>The type/status of the message (info, warning or error).</describe>
+		<describe>A value of 1 means error, 2 means warning, and any other value means info.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetVerdict" method="1" detail="standard">
+	<describe>Sends a Verdict to the Client.</describe>
+	<deprecated>Verdicts (as defined here) are currently not supported. Do not use this function.</deprecated>
+	<member category="messages"/>
+	<argument name="Verdict" intent="in" type="string">
+	</argument>
+	<argument name="Description" intent="in" type="string">
+	</argument>
+	<argument name="Options" intent="in" type="string">
+	</argument>
+</procedure>
+
+<procedure name="ScapaScreenDump" method="1" detail="standard">
+	<describe>Takes an instant screenshot of the Script's desktop and stores it as a local bitmap file.</describe>
+	<describe>The Client is notified about the screenshot (and it's location) along with a corresponding message.</describe>
+	<describe>The function does nothing if the Script is running 'standalone' (no Client).</describe>
+	<member category="messages"/>
+	<argument name="Directory" intent="in" type="string">
+		<describe>The full path of a local, existing directory where the bitmap file can be created.</describe>
+		<describe>E.g. &quot;c:\temp\screenshots&quot;</describe>
+		<describe>NB: Do not include any trailing directory separators.</describe>
+	</argument>
+	<argument name="File Name" intent="in" type="string">
+		<describe>An identifying name that will be automatically combined with the current user-name and a timestamp, to form the full screenshot bitmap file-name.</describe>
+	</argument>
+	<argument name="Message" intent="in" type="string">
+		<describe>The message describing the screenshot that will be sent to the Client for logging.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaTimer" method="1" detail="standard">
+	<describe>Creates/starts or finishes a named, event-based, Timer/Timing by signalling a timing event to the Client.</describe>
+	<describe>The Timer/Timing is defined by the positions of a pair of ScapaTimer calls in the Script; one to signal the start of the Timer and one to signal it's finish. The two calls are paired by the value of their Name argument, i.e. the name of the Timer that will be created (which should be unique within the Script). The start call must have a Type argument value of &quot;start&quot; and the finish call a value of &quot;finish&quot;</describe>
+	<describe>E.g. to time a particular activity within the Script with a Timer called 'Cincinnati', position a ScapaTimer(&quot;Cincinnati&quot;, &quot;start&quot;) call immediately before the activity in question, and a ScapaTimer(&quot;Cincinnati&quot;, &quot;finish&quot;) call immediately after it.</describe>
+	<member category="timers"/>
+	<argument name="Name" intent="in" type="string">
+		<describe>The name of the Timer being created/started or finished.</describe>
+	</argument>
+	<argument name="Type" intent="in" type="string">
+		<describe>The type, or nature, of the timing event.</describe>
+		<describe>&tab;Valid values are; &quot;start&quot;, &quot;finish&quot;, &quot;abort&quot;, &quot;fail&quot;, &quot;pause&quot;, &quot;resume&quot;.</describe>
+		<describe>All Timers need a &quot;start&quot; call, but they can be finished with either a &quot;finish&quot; call (signalling successfull completion) or a &quot;fail&quot; call (signalling failed completion), or an &quot;abort&quot; call, which will abandon the current Timing.</describe>
+		<describe>The &quot;pause&quot; and &quot;resume&quot; types should be self-explanatory.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaTimerClient" method="1" detail="standard">
+	<describe>Creates/starts or finishes a named, event-based, Timer/Timing by signalling a timing event to the Client.</describe>
+	<describe>This call differs from ScapaTimer only in that the 'start' and 'finish' event timestamps (that define the Timing) are taken on the Client rather than on the Server, meaning that the Timings include the time taken to transfer the Timer data itself from Server to Client.</describe>
+	<member category="timers"/>
+	<argument name="Name" intent="in" type="string">
+		<describe>The name of the Timer being created/started or finished.</describe>
+	</argument>
+	<argument name="Type" intent="in" type="string">
+		<describe>The type, or nature, of the named timing event.</describe>
+		<describe>&tab;Valid values are; &quot;start&quot;, &quot;finish&quot;, &quot;abort&quot;, &quot;fail&quot;, &quot;pause&quot;, &quot;resume&quot;.</describe>
+		<describe>See ScapaTimer for more details.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetTimer" method="1" detail="standard">
+	<describe>Creates/updates a named, non-event-based, Timer/Timing in the Client.</describe>
+	<describe>ScapaSetTimer provides a way for the Script to send it's own, internally-generated Timing values to the Client.</describe>
+	<describe>Note 1: Timings created by ScapaSetTimer, being 'non-event-based', cannot record their associated Test Component's concurrency at the moments (events) when the Timing started and finished, and so cannot support the standard Timer metric 'Monitored Concurrency'. See 'Timers and Timings' for more details.</describe>
+	<describe>Note 2: Timings created by ScapaSetTimer cannot be marked as having failed.</describe> 
+	<member category="timers"/>
+	<argument name="Name" intent="in" type="string">
+		<describe>The name of the Timer being created or updated.</describe>
+	</argument>
+	<argument name="Time" intent="in" type="int">
+		<describe>The Timing value (in milliseconds) as calculated by the Script.</describe>
+	</argument>
+	<argument name="Wait" intent="in" type="int">
+		<describe>Any Wait-Time (in milliseconds) included in the Time, as calculated by the Script.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetTimerDS" method="1" detail="standard">
+	<describe>Creates/updates a named, non-event-based, Timer/Timing in the Client.</describe>
+	<describe>This call differs from ScapaSetTimer only in that it explicitly specifies which data-service(s) are to be used to store the Timer and Timings data.</describe>
+	<deprecated>This call is essentially redundant because STPP has settled on a single data-storeage service; the Test Results Database (aka the STPPDB). Use of ScapaSetTimer is recommended instead.</deprecated>
+	<member category="timers"/>
+	<argument name="Name" intent="in" type="string">
+		<describe>The name of the Timer being created or updated.</describe>
+	</argument>
+	<argument name="Time" intent="in" type="int">
+		<describe>The Timing value (in milliseconds), as calculated by the Script.</describe>
+	</argument>
+	<argument name="Wait" intent="in" type="int">
+		<describe>Any Wait-Time (in milliseconds) included in the Time, as calculated by the Script.</describe>
+	</argument>
+	<argument name="DS" intent="in" type="string">
+		<describe>A String containing one or more identifiers used to specify particular data-storeage services.</describe>
+		<describe>NB: STPP now only supports one data-storeage service; the Test Results Database, whose identifier here is 'STPPDB'. If the DS argument does not contain this identier (case-insensitive match) then the Timer/Timings data will not be recorded in the Test Results Database.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaRendezvous" method="1" detail="standard">
+	<describe>Performs a basic message exchange with the Client.</describe>
+	<describe>Sends a simple Rendezvous request message to the Client and awaits a corresponding response message in reply.</describe>
+	<describe>ScapaRendezvous was once used to synchronize the Script with corresponding ThinClientRendezvous calls in the Client's Component/Task, but since the advent of ThinClientListener it has been technically redundant. There is generally no need to use this call.</describe>
+	<member category="script_control"/>
+	<argument name="ID" intent="in" type="short">
+		<describe>The ID of the Rendezvous.</describe>
+		<describe>This call will fail if the ID received in the Rendezvous response does not match the one sent in the request.</describe> 
+	</argument>
+	<argument name="Sleep" intent="in" type="int">
+		<describe>How long (in milliseconds) the Client should sleep between receiving the Rendezvous request and sending the response.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSleep" method="1" detail="standard">
+	<describe>Sleep for the specified time, subject to the Client's Script-Wait-Multiplier.</describe>
+	<describe>The advantage of using ScapaSleep, rather than a native sleep function, is that the specified sleep-time value is automatically multiplied by the value of the Client's Script-Wait-Multiplier, which is a standard, public Test variable whose value can be modified at runtime; providing interactive control over the Script's sleep-time.</describe>
+	<describe>Each ThinClient-based Component in a Test has it's own, public Script-Wait-Multiplier variable at runtime.</describe>
+	<member category="script_control"/>
+	<argument name="Sleep" intent="in" type="int">
+		<describe>How long to sleep (in milliseconds).</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaGetWaitMulti" method="1" detail="standard">
+	<describe>Get the current value of the Client's Script-Wait-Multiplier.</describe>
+	<describe>The Script-Wait-Multiplier is an automatically created (and applied), runtime-configurable, property of the Client's Component in the Test.</describe>
+	<describe>It is automatically applied in the Scripting API by ScapaWait (and ScapaRendezvous), meaning the Script-specifed wait-times associated with those calls are multiplied by the Script-Wait-Multiplier before being applied. This provides a way for the Client to dynamically reduce or increase the amount of wait-time (sleep or idle time) performed by future Script iterations, without re-starting the Test.</describe>
+	<describe>Note: since the Script-Wait-Multiplier is applied automatically, there is normally no need for the Script to use this function.</describe>
+	<describe>__SCAPA_RTN__Returns the current value of the Client's Script-Wait-Multiplier.</describe>
+	<describe>__SCAPA_RTN__NB: The public value of the Script-Wait-Multiplier is an integer. It must be divided by 1000 before being applied as a floating-point multiplier, E.g. a Wait-Multiplier value of 1000 means multiply the wait-time by 1.0, i.e. no change. A value of 500 means multiply it by 0.5 (halve it), and a value of 2000 means multiply it by 2.0 (double it).</describe>
+	<member category="client_services"/>
+</procedure>
+
+<procedure name="ScapaStopScript" method="1" detail="standard">
+	<describe>Triggers the Client to send a Stop-Script request to the Scapa Server Agent.</describe>
+	<describe>Sends a request to the Client that triggers it to send a Stop-Script request back to the Server Agent, which will then terminate the Script process. This is a way for the Script to invoke it's own controlled termination and have it be properly logged in the Test results.</describe>
+	<member category="script_control"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The reason why the Script is self-terminating. This will be logged by the Client/Test.</describe>
+	</argument>
+	<argument name="Result" intent="in" type="int">
+		<describe>Reports to the Client whether or not the Script Iteration succeeded.</describe>
+		<describe>A value of 0 (zero) means success. Any non-zero value means failure, with no more specific meaning attached to the value itself.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaStopTest" method="1" detail="standard">
+	<describe>Sends a request to the Client to cleanly stop the running Test.</describe>
+	<describe>A clean stop means the Test immediately stops scheduling Agents. It waits for all those currently active to complete their current Main-Loop Iteration before Finalising all Agents and finally terminating the Test completely.</describe>
+	<describe>Note: This function should be used advisedly. It is atypical for the Script to stop the Test.</describe>
+	<member category="client_services"/>
+	<argument name="Message" intent="in" type="string">
+		<describe>The reason why the Script is stopping the Test. This will be logged by the Client.</describe>
+	</argument>
+	<argument name="Result" intent="in" type="int">
+		<describe>The Script return-code. This will be logged by the Client.</describe>
+		<describe>A value of zero indicates success. Non-zero indicates failure.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaStillRunning" method="1" detail="standard">
+	<describe>Asks the Client if the Test is still running, i.e. has not yet been stopped.</describe>
+	<describe>Stopping a Test cleanly can take a while because the Test must wait for all active Agents to complete their current Main-Loop Iteration. This function gives the Script the opportunity to expedite the completion of it's own, last Main-Loop Iteration, and thus help reduce the overall stopping time of the Test.</describe>
+	<describe>__SCAPA_RTN__Returns -1 (negative one) to indicate TRUE meaning the Test is still running, and 0 (zero) to indicate FALSE meaning the Test is NOT still running (it has been stopped).</describe>
+	<member category="client_services"/>
+</procedure>
+
+<procedure name="ScapaGetState" method="1" detail="standard">
+	<describe>Gets the value of the Script's standard, default, Integer-based, state-variable.</describe>	
+	<describe>The Script's standard state-variable is an integer (managed by the Scapa Server Agent) whose value is set automatically at the end of every Script Iteration. If the Iteration has completed (i.e reached it's end) then the state-variable value is set to 0 (zero). If the Iteration did not complete, i.e. if the Script crashed, or timed-out and had to be explicity terminated by the Server Agent, then the state-variable value is set to 1 (one).</describe>
+	<describe>Using ScapaGetState alone, the Script can determine, simply, if the previous Iteration completed or not.</describe>
+	<describe>It is also possible for the Script to manually customise the state-variable by using ScapaSetState to give it a custom value, i.e. any value other than 0 or 1. The meaning of any custom value is specific to the Script.</describe>
+	<describe>Essentially the state-variable is simply a way for the Script to pass an integer value from one Iteration to the next. Whether or how the Script chooses to use that value is it's own concern.</describe>
+	<describe>See also: ScapaSetState</describe>
+	<describe>__SCAPA_RTN__Returns the current value of the Script's standard, default, state-variable.</describe>
+	<member category="state"/>
+</procedure>
+
+<procedure name="ScapaSetState" method="1" detail="standard">
+	<describe>Sets the value of the Script's standard, default, Integer-based, state-variable.</describe>
+	<describe>The Script's standard state-variable is an integer that is managed by the Scapa Server Agent.</describe>
+	<describe>The value set by ScapaSetState can be any integer except 1, which is a special reserved value that the Scripting API uses to infer a general, automatic, script failure/recovery. If ScapaSetState is used to set the state-variable to 1 and the current Script Iteration completes then it will be automatically overridden (reset to 0) before the next Iteration.</describe>
+	<describe>See also: ScapaGetState</describe>
+	<member category="state"/>
+	<argument name="State" intent="in" type="int">
+		<describe>The new value for the Script's standard, default, state-variable.</describe>
+		<describe>The value (as long as it's not 1) will be preserved for the next Iteration of the same Script to access with ScapaGetState.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaGetNamedStateInt" method="1" detail="standard">
+	<describe>Gets the value of one of the Script's custom, named, Integer-based, state-variables.</describe>
+	<describe>Similar in function to ScapaGetState except that the state-variable must be manually created and updated by the Script (using ScapaSetNamedStateInt).</describe>
+	<describe>See also: ScapaSetNamedStateInt</describe>
+	<describe>__SCAPA_RTN__Returns the current value of the Script's named state-variable.</describe>
+	<member category="state"/>
+	<argument name="State Name" intent="in" type="string">
+		<describe>The name of the Script's state-variable whose value is being requested.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetNamedStateInt" method="1" detail="standard">
+	<describe>Creates or updates one of the Script's custom, named, Integer-based, state-variables.</describe>
+	<describe>The named state-variable will be created by the Scapa Server Agent, for the Script, if it does not already exist.</describe>
+	<describe>See also: ScapaGetNamedStateInt</describe>
+	<member category="state"/>
+	<argument name="State Name" intent="in" type="string">
+		<describe>The name of the Script's state-variable being created or updated.</describe>
+	</argument>
+	<argument name="Value" intent="in" type="int">
+		<describe>The new value for the Script's named state-variable.</describe>
+		<describe>The value will be preserved for the next Iteration of the same Script to access with ScapaGetNamedStateInt.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaGetNamedStateStr" method="1" detail="standard">
+	<describe>Gets the value of one of the Script's custom, named, String-based, state-variables.</describe>
+	<describe>Similar in function to ScapaGetNamedStateInt except that the state-variable's value is of type String (rather than Integer) and must be explicitly created and updated using ScapaSetNamedStateStr.</describe>
+	<describe>See also: ScapaSetNamedStateStr</describe>
+	<member category="state"/>
+	<argument name="State Name" intent="in" type="string">
+		<describe>The name of the Script's state-variable whose value is being requested.</describe>
+	</argument>
+	<argument name="Result" intent="in" type="string" intentdescribe="inout">
+		<describe>The resulting state-variable value is 'returned' via this argument. It's a buffer into which the function will write it's result value.</describe>
+		<describe>NB: This argument MUST be a pre-allocated buffer large enough to hold the expected state-variable value. The size of the buffer must be declared accurately in the Result Size argument. If the buffer is not big enough then the Result will be truncated to fit.</describe> 
+	</argument>
+	<argument name="Result Size" intent="inout" type="int">
+		<describe>The capacity (in characters) of the Result argument's buffer.</describe>
+		<describe>NB: If the actual capacity of the Result argument buffer is less than stated here, then a memory-failure could occur in the Scripting API at runtime.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaSetNamedStateStr" method="1" detail="standard">
+	<describe>Creates or updates one of the Script's custom, named, String-based, state-variables.</describe>
+	<describe>The named state-variable will be created by the Scapa Server Agent, for the Script, if it does not already exist.</describe>
+	<describe>See also: ScapaGetNamedStateStr</describe>
+	<member category="state"/>
+	<argument name="State Name" intent="in" type="string">
+		<describe>The name of the Script's state-variable being created or updated.</describe>
+	</argument>
+	<argument name="Value" intent="in" type="string">
+		<describe>The new value for the Script's named state-variable.</describe>
+		<describe>The value will be preserved for the next Iteration of the same Script to access with ScapaGetNamedStateStr.</describe>
+	</argument>
+</procedure>
+
+<procedure name="ScapaWinPerfCreateCounter" method="1" detail="standard">
+	<member category="winperf"/>
+	<argument name="Performance Object Name" intent="in" type="string">
+	</argument>
+	<argument name="Counter Name" intent="in" type="string">
+	</argument>
+	<argument name="Type" intent="in" type="int">
+	</argument>
+</procedure>
+
+<procedure name="ScapaWinPerfCreateInstance" method="1" detail="standard">
+	<member category="winperf"/>
+	<argument name="Instance" intent="in" type="string">
+	</argument>
+</procedure>
+
+<procedure name="ScapaWinPerfUpdateCounters" method="1" detail="standard">
+	<member category="winperf"/>
+</procedure>
+
+<procedure name="ScapaWinPerfSetCounterValue" method="1" detail="standard">
+	<member category="winperf"/>
+	<argument name="Counter ID" intent="in" type="int">
+	</argument>
+	<argument name="Value" intent="in" type="double">
+	</argument>
+</procedure>
+
+<procedure name="ScapaWinPerfSetInstanceValue" method="1" detail="standard">
+	<member category="winperf"/>
+	<argument name="Counter ID" intent="in" type="int">
+	</argument>
+	<argument name="Instance ID" intent="in" type="int">
+	</argument>
+	<argument name="Value" intent="in" type="double">
+	</argument>
+</procedure>
+
+<procedure name="ScapaWinPerfSampleValues" method="1" detail="standard">
+	<member category="winperf"/>
+</procedure>
+
+<procedure name="ScapaCreateTransportAgent" method="1" detail="standard">
+	<member category="data_transport"/>
+</procedure>
+
+<procedure name="ScapaTransportAgentSetProperty" method="1" detail="standard">
+	<member category="data_transport"/>
+	<argument name="Transport Agent ID" intent="in" type="int">
+	</argument>
+	<argument name="Property Name" intent="in" type="string">
+	</argument>
+	<argument name="Property Value" intent="in" type="string">
+	</argument>
+</procedure>
+
+<procedure name="ScapaStartTransportAgent" method="1" detail="standard">
+	<member category="data_transport"/>
+	<argument name="Transport Agent ID" intent="in" type="int">
+	</argument>
+	<argument name="Port" intent="in" type="int">
+	</argument>
+</procedure>
+
+<procedure name="ScapaStopTransportAgent" method="1" detail="standard">
+	<member category="data_transport"/>
+	<argument name="Transport Agent ID" intent="in" type="int">
+	</argument>
+</procedure>
+
+<procedure name="ScapaDecrypt" method="1" detail="standard">
+	<member category="generalisation"/>
+	<argument name="Decryption Key ID" intent="in" type="string">
+	</argument>
+	<argument name="Encrypted" intent="in" type="string">
+	</argument>
+	<argument name="Result" intent="in" type="string" intentdescribe="inout">
+		<describe>The resulting decrypted value is 'returned' via this argument. It's a buffer into which the function will write it's result value.</describe>
+		<describe>NB: This argument MUST be initialised with a String input value which must be at least as long as the expected output value. The string-length of the input value is used by the Scripting API to guarantee the capacity of the buffer. If the buffer is not deemed big enough then the Result will be truncated to fit.</describe> 
+	</argument>
+	<argument name="Result Size" intent="inout" type="int">
+	</argument>
+</procedure>
+
+</application>
+
+
+
+
+
