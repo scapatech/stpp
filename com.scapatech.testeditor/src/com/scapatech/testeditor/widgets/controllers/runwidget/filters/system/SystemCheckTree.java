@@ -1103,9 +1103,12 @@ public class SystemCheckTree extends IdsCheckTree
 			checked = true;
 		}
 		
+		/**
+		 * Object and Instance Nodes are not Counters and so are not the target type.
+		 */
 		public boolean isTargetIdType()
 		{
-			return metricType>0;//!hasChildren();
+			return !instance && parent instanceof Sample;
 		}
 		
 		public Sample getSample(int id)
@@ -1216,7 +1219,7 @@ public class SystemCheckTree extends IdsCheckTree
 		
 		public Image getImage()
 		{
-			if (metricType > 0)
+			if (isTargetIdType())
 				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM);
 			else if (instance)
 				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_WIN_INSTANCE);
@@ -1226,7 +1229,7 @@ public class SystemCheckTree extends IdsCheckTree
 
 		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
 		{
-			if (metricType == 0)	// A non-leaf node
+			if (!isTargetIdType())	// A non-leaf node
 			{
 				String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
 				checkedPaths.add(path);
@@ -1325,8 +1328,13 @@ public class SystemCheckTree extends IdsCheckTree
 				if (hasChildren())
 					for (int i=0; i<children.size(); i++)
 						((Sample)children.get(i)).getRequiredSystemScalesList(list);
-				else if (!list.contains(getScale().getId()))
-					list.add(getScale().getId());
+				else
+				{
+					Scale scale = getScale();
+					
+					if (scale != null && !list.contains(scale.getId()))
+						list.add(scale.getId());
+				}
 			}
 		}
 
