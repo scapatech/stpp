@@ -63,8 +63,15 @@
 	<describe>Note: When a Test Component specifies a list of Scripts, every state-variable created will be specific to a particular Script in that list. In other words, each Script in the list will have it's own dedicated set of default and custom state-variables at runtime.</describe>
 </category>
 
-<category id="winperf" name="Windows Performance Monitor">
-	<describe>Send custom statistical data to the Client in Windows Performance Monitor format.</describe>
+<category id="winperf" name="System Data (Windows Performance Monitor)">
+	<describe>Send custom statistical data to the Client in Microsoft Windows Performance-Monitor (WinPerf) format.</describe>
+	<describe>These functions allow the Script to send custom, internally-generated, time-varying, statistical data to the Client for storeage in Test results data.</describe>
+	<describe>It is important to understand that these functions do not, in themselves, provide access to Windows system metrics. They merely borrow the WindPerf data-format to allow the Script to report/publish whatever statistical data it generates. If that data happens to originate from Windows system metrics, then so much the easier.</describe>
+	<describe>Using these functions essentially means describing the data in WinPerf format, which means it must be described as a collection of Counters. Each Counter represents and describes a particular unique metric whose value changes through time. Each Counter has a Type (data-type), and is identified by a name within the context of a named Performance-Object and, where there is more than one such Object; a named Instance thereof. E.g. in the common Windows system Counter - &quot;\Process(javaw#1)\% Processor Time&quot;, the Counter name is &quot;% Processor Time&quot;, the Performance-Object name is &quot;Process&quot;, and the Instance name is &quot;javaw#1&quot;.</describe>
+	<describe>There are 2 stages involved when using these functions.</describe>
+	<describe>1. Create/register the Counters. This is done using ScapaWinPerfCreateCounter, ScapaWinPerfCreateInstance, and ScapaWinPerfUpdateCounters and should be done only once for each Counter.</describe>
+	<describe>2. Update the Counter values, aka 'Sampling'. This is done using ScapaWinPerfSetCounterValue, ScapaWinPerfSetInstanceValue, and ScapaWinPerfSampleValues. This may be done once per iteration of the Script's Main-Loop (if the Script is being used essentially as a looping data-collector), or more generally whenever new Counter values need to be written to the Client (Test results-data).</describe>
+	<describe>Note: Each Counter value pertains to a specific time-period, namely the one which has elapsed since the last time the Counter was sampled, i.e. Counter values pertain to sample-periods. This means that no Counter values exist until the Counter's 2nd sample point, i.e. until the 2nd time ScapaWindPerfSampleValues is called.</describe>
 </category>
 
 <category id="data_transport" name="Data Transport">
@@ -509,12 +516,40 @@
 </procedure>
 
 <procedure name="ScapaWinPerfCreateCounter" method="1" detail="standard">
+	<describe>Create a new Window-Performance-Monitor (WinPerf) Counter.</describe>
+	<describe>The new Counter comprises a Counter Name and a Performance-Object Name (a combination unique within the Script) and a Type (data-type) expressed as an integer.</describe>
+	<describe>ScapaWinPerfCreateCounter should return instantly because it creates the new Counter only locally (in the Scripting API library itself). The new Counter is not registered with the Client until the Script calls ScapaWinPerfUpdateCounters. The rationale here being that many Counters can be created very inexpensively (in a local cache), and then all Counter definitions can be 'flushed' to the remote Client all at once. This minimises the number of network protocol exchanges required to register a, potentially large, number of Counters with the Client.</describe> 
+	<describe>__SCAPA_RTN__If successfull, returns a reference ID for the newly created Counter. Otherwise returns -1 (negative one).</describe>
 	<member category="winperf"/>
 	<argument name="Performance Object Name" intent="in" type="string">
+		<describe>The name of the Performance Object to which the Counter belongs.</describe>
+		<describe>The Performance Object is essentially just a named container for a set of Counters. It will be created if it does not already exist.</describe>
 	</argument>
 	<argument name="Counter Name" intent="in" type="string">
+		<describe>The name of the new Counter itself.</describe>
+		<describe>The Counter Name can be anything, but it can also serve as a presentation-hint (to the Scapa Console); specifically to help auto-select a horizontal scale for graphical presentation of the Counter. The Counter Name is only used in this way if the scale has not already been specified in the Counter's Type, and if said Type is an Integer.</describe>
+		<describe>The Scapa Console applies the following rules when choosing a scale based on the Counter Name...</describe> 
+		<describe>1. Counters whose name is "Commit Limit" or "Working Set" are presented on the standard 'Bytes' scale.</describe>
+		<describe>2. Counters whose name includes " Gigabytes", " GBytes", " Megabytes", " MBytes", " Kilobytes", " KBytes", or " Bytes", are presented on the corresponding, standard, bytes-based scale.</describe>
+		<describe>3. Counters whose name ends with "Queue Length" will be presented on the standard 'Queue Length' scale.</describe>
+		<describe>4. Counters whose name ends with "Count" will be presented on the standard 'Count' scale.</describe>
+		<describe>If none of these rules apply then the Counter will be presented on the standard '&lt;untitled&gt;' scale.</describe>
 	</argument>
 	<argument name="Type" intent="in" type="int">
+		<describe>The data-type of the Counter (i.e. of all it's data values).</describe>
+		<describe>WinPerf data-types are defined and documented in the Microsoft Windows SDK file - 'winperf.h', in a section titled &quot;PERF_COUNTER_DEFINITION.CounterType field values&quot;.</describe>
+		<describe>Only numerical data-types are supported. Text data (PERF_TYPE_TEXT) is not supported.</describe>
+		<describe>The WinPerf data-type is persisted in Test results-data, but it's value is generally ignored by STPP. Only the presentation-layer (the Scapa Console) takes account of it (when auto-selecting a horizontal scale for graphical presentation). In this case the Scapa Console checks first for any display-suffix (PERF_DISPLAY_PER_SEC, PERF_DISPLAY_PERCENT or PERF_DISPLAY_SECONDS) embedded in the Type value. If no display-suffix is specified (and if the Type is an Integer) then the Counter Name is checked for further presentation hints.</describe>
+		<describe>A WinPerf data-type value is typically a large decimal number because it uses XOR logic to combine multiple distinct sub-values into one. Those distinct sub-values are most apparent when the Type value is viewed in 8-digit, hexadecimal format.</describe>
+		<describe>Example 1 - A Type value of 0 (0x00000000) technically means PERF_SIZE_DWORD | PERF_TYPE_NUMBER | PERF_NUMBER_HEX | PERF_TIMER_TICK | PERF_DISPLAY_NO_SUFFIX, which all equal zero, and are all quite neutral and rather unhelpful when it comes to choosing a presentation scale. No display-suffix is specified (PERF_DISPLAY_NO_SUFFIX). Also PERF_NUMBER_HEX expresses a preference for hexadecimal presentation, which means STPP will not treat the Counter Type as an Integer. Also, the Scapa Console does not currently have a hexadecimal graph scale, or any way to present the statistical data values textually, so that particular display-preference will be ignored. This may change in the future.</describe>
+		<describe>Example 2 - A Type value of 65,536 (0x00010000) is the same as Example 1 except that it replaces PERF_NUMBER_HEX with PERF_NUMBER_DECIMAL which explicitly declares the Counter Type to be Integer, which means the Counter Name will be checked for further presentation hints.</describe>
+		<describe>Example 3 - A Type value of 536,936,448 (0x20010000) is the same as Example 2 except that it replaces PERF_DISPLAY_NO_SUFFIX with PERF_DISPLAY_PERCENT, which the Scapa Console takes as an explicit instruction to use it's standard 'Percent' scale.</describe>
+		<describe>Example 4 - A Type value of 268,500,992 (0x10010000) is the same as Example 3 except that it replaces PERF_DISPLAY_PERCENT with PERF_DISPLAY_PER_SEC, which the Scapa Console takes as an explicit instruction to use it's standard '/sec' scale.</describe>
+		<describe>Example 5 - A Type value of 805,371,904 (0x30010000) is the same as Example 4 except that it replaces PERF_DISPLAY_PER_SEC with PERF_DISPLAY_SECONDS, which the Scapa Console takes as an explicit instruction to use it's standard 'Secs' scale.</describe>
+		<describe>The Scapa Console's auto-selection of other standard scales ('Bytes', 'Kilobytes', 'Megabytes', 'Gigabytes', 'Queue Length', and 'Count') is based on the Counter Name (as long as the Type is Integer).</describe>
+		<describe>STPP treats the Type purely as a (rather minimal) presentation-hint. It does not dictate the underlying data transfer/storeage format used by STPP. In the background all the Counter's data values, regardless of Type, are actually transferred and stored as large floating-point numbers (doubles).</describe>
+		<describe>STPP supports PERF_TYPE_COUNTER, but only in combination with PERF_COUNTER_VALUE, meaning STPP stores and presents raw data-values only - it does not perform any runtime processing on the data-stream, i.e. STPP ignores PERF_COUNTER_RATE, PERF_COUNTER_FRACTION, PERF_COUNTER_BASE, PERF_COUNTER_ELAPSED, PERF_COUNTER_QUEUELEN, PERF_COUNTER_HISTOGRAM and PERF_COUNTER_PRECISION. By extension, it also ignores PERF_DELTA_COUNTER, PERF_DELTA_BASE, PERF_INVERSE_COUNTER, and PERF_MULTI_COUNTER.</describe>
+		<describe>STPP also ignores PERF_TIMER_TICK, PERF_TIMER_100NS, and PERF_OBJECT_TIMER.</describe>
 	</argument>
 </procedure>
 
