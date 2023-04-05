@@ -51,8 +51,8 @@ public class Scales extends Composite
 	transient String cachedTimingsPresentation;
 	transient String cachedThroughputPresentation;
 
-	public static String [] scaleTitles = new String[]{"Percent", "Bytes", "Kilokbytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", ""};
-	public static String [] scaleNames = new String[]{"Percent", "Bytes", "Kilokbytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", "<untitled>"};
+	public static String [] scaleTitles = new String[]{"Percent", "Bytes", "Kilobytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", ""};
+	public static String [] scaleNames = new String[]{"Percent", "Bytes", "Kilobytes", "Megabytes", "Gigabytes", "/sec", "Seconds", "Queue Length", "Count", "<untitled>"};
 	public static String [] scaleIds = new String[]{"percent", "bytes", "kbytes", "mbytes", "gbytes", "persec", "secs", "qlen", "count", "untitled"};
 	
 	public Scales(Composite parent, RunWidget runWidget)
