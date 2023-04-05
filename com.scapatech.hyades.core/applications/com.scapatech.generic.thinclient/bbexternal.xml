@@ -69,9 +69,9 @@
 	<describe>It is important to understand that these functions do not, in themselves, provide access to Windows system metrics. They merely borrow the WindPerf data-format to allow the Script to report/publish whatever statistical data it generates. If that data happens to originate from Windows system metrics, then so much the easier.</describe>
 	<describe>Using these functions essentially means describing the data in WinPerf format, which means it must be described as a collection of Counters. Each Counter represents and describes a particular unique metric whose value changes through time. Each Counter has a Type (data-type), and is identified by a name within the context of a named Performance-Object and, where there is more than one such Object; a named Instance thereof. E.g. in the common Windows system Counter - &quot;\Process(javaw#1)\% Processor Time&quot;, the Counter name is &quot;% Processor Time&quot;, the Performance-Object name is &quot;Process&quot;, and the Instance name is &quot;javaw#1&quot;.</describe>
 	<describe>There are 2 stages involved when using these functions.</describe>
-	<describe>1. Create/register the Counters. This is done using ScapaWinPerfCreateCounter, ScapaWinPerfCreateInstance, and ScapaWinPerfUpdateCounters and should be done only once for each Counter.</describe>
-	<describe>2. Update the Counter values, aka 'Sampling'. This is done using ScapaWinPerfSetCounterValue, ScapaWinPerfSetInstanceValue, and ScapaWinPerfSampleValues. This may be done once per iteration of the Script's Main-Loop (if the Script is being used essentially as a looping data-collector), or more generally whenever new Counter values need to be written to the Client (Test results-data).</describe>
-	<describe>Note: Each Counter value pertains to a specific time-period, namely the one which has elapsed since the last time the Counter was sampled, i.e. Counter values pertain to sample-periods. This means that no Counter values exist until the Counter's 2nd sample point, i.e. until the 2nd time ScapaWindPerfSampleValues is called.</describe>
+	<describe>1. Create/register the Counters. This is done using a combination of ScapaWinPerfCreateCounter (or ScapaWinPerfCreateInstance) and ScapaWinPerfUpdateCounters. It need be done only once for each Counter.</describe>
+	<describe>2. Update the Counter values, aka 'Sampling'. This is done using a combination of ScapaWinPerfSetCounterValue (or ScapaWinPerfSetInstanceValue) and ScapaWinPerfSampleValues. This is typically done once per iteration of the Script's Main-Loop (if the Script is being used essentially as a looping data-collector), or more generally whenever new Counter values need to be written to the Client, and thus updated in Test results-data.</describe>
+	<describe>Note: Each Counter value pertains to a specific time-period, namely the one which has elapsed since the last time the Counter was sampled, i.e. Counter values pertain to sample-periods. This means that no Counter values exist until the Counter's 2nd sample-point, i.e. until the 2nd time ScapaWindPerfSampleValues is called.</describe>
 </category>
 
 <category id="data_transport" name="Data Transport">
@@ -518,15 +518,15 @@
 <procedure name="ScapaWinPerfCreateCounter" method="1" detail="standard">
 	<describe>Create a new Window-Performance-Monitor (WinPerf) Counter.</describe>
 	<describe>The new Counter comprises a Counter Name and a Performance-Object Name (a combination unique within the Script) and a Type (data-type) expressed as an integer.</describe>
-	<describe>ScapaWinPerfCreateCounter should return instantly because it creates the new Counter only locally (in the Scripting API library itself). The new Counter is not registered with the Client until the Script calls ScapaWinPerfUpdateCounters. The rationale here being that many Counters can be created very inexpensively (in a local cache), and then all Counter definitions can be 'flushed' to the remote Client all at once. This minimises the number of network protocol exchanges required to register a, potentially large, number of Counters with the Client.</describe> 
+	<describe>ScapaWinPerfCreateCounter should return instantly because it creates the new Counter in local-cache only. The new Counter is not registered with the Client until the Script calls ScapaWinPerfUpdateCounters. This means that many Counters can be created very inexpensively (in local-cache), and then all their definitions can be 'flushed' to the remote Client all at once. This minimises the number of network protocol exchanges required to register a, potentially large, number of Counters with the Client.</describe> 
 	<describe>__SCAPA_RTN__If successfull, returns a reference ID for the newly created Counter. Otherwise returns -1 (negative one).</describe>
 	<member category="winperf"/>
 	<argument name="Performance Object Name" intent="in" type="string">
-		<describe>The name of the Performance Object to which the Counter belongs.</describe>
-		<describe>The Performance Object is essentially just a named container for a set of Counters. It will be created if it does not already exist.</describe>
+		<describe>An identifying, descriptive name for the Performance-Object to which the Counter belongs.</describe>
+		<describe>The Performance-Object is essentially just a named container for a set of Counters. It will be created if it does not already exist.</describe>
 	</argument>
 	<argument name="Counter Name" intent="in" type="string">
-		<describe>The name of the new Counter itself.</describe>
+		<describe>An identifying, descriptive name for the Counter.</describe>
 		<describe>The Counter Name can be anything, but it can also serve as a presentation-hint (to the Scapa Console); specifically to help auto-select a horizontal scale for graphical presentation of the Counter. The Counter Name is only used in this way if the scale has not already been specified in the Counter's Type, and if said Type is an Integer.</describe>
 		<describe>The Scapa Console applies the following rules when choosing a scale based on the Counter Name...</describe> 
 		<describe>1. Counters whose name is "Commit Limit" or "Working Set" are presented on the standard 'Bytes' scale.</describe>
@@ -554,34 +554,62 @@
 </procedure>
 
 <procedure name="ScapaWinPerfCreateInstance" method="1" detail="standard">
+	<describe>Create a new Window-Performance-Monitor (WinPerf) Instance.</describe>
+	<describe>WinPerf Instances are a way to classify WinPerf Performance-Objects, i.e. to model multiple, distinct, concrete objects (Instances) based on a single abstract class (Performance-Object). For example, in Windows system metrics, the Performance-Object 'Process' has many distinct Instances; one for each physical process running on the system, and they are all of the same 'class', i.e. they all have the same set of Counters.</describe>
+	<describe>Instances are optional, i.e. Performance-Objects and Counters can be created/updated without Instances. Such Performance-Objects are peerless singletons within their natural scope (the Script) at runtime.</describe>
+	<describe>Distinct Counters can be defined/identified at runtime either by reference to a Counter ID alone, or by reference to a Counter ID and Instance ID together. Counter IDs are generated by ScapaWinPerfCreateCounter and Instance IDs are generated by this call (ScapaWinPerfCreateInstance).</describe>
+	<describe>ScapaWinPerfCreateInstance should return instantly because it creates the new Instance in local-cache only. The new Instance is not registered with the Client until the Script calls ScapaWinPerfUpdateCounters. This means that many Instances can be created very inexpensively (in local-cache), and then all their definitions can be 'flushed' to the remote Client all at once. This minimises the number of network protocol exchanges required to register a, potentially large, number of Instances with the Client.</describe> 
+	<describe>__SCAPA_RTN__If successfull, returns a reference ID for the newly created Instance. Otherwise returns -1 (negative one).</describe>
 	<member category="winperf"/>
 	<argument name="Instance" intent="in" type="string">
+		<describe>An identifying, descriptive name for the Instance.</describe>
+		<describe>To the Scripting API, an Instance and it's name are synonymous.</describe>
 	</argument>
 </procedure>
 
 <procedure name="ScapaWinPerfUpdateCounters" method="1" detail="standard">
+	<describe>Registers any newly created WinPerf Counters and Instances with the Client.</describe>
+	<describe>Counters and Instances (created by ScapaWinPerfCreateCounter and ScapaWinPerfCreateInstance respectively) exist only in local-cache until the Script calls ScapaWinPerfUpdateCounters, at which point they are all sent-to (and registered with) the Client together. This 2-stage approach is taken to minimise network protocol exchanges when registering potentially large numbers of Counters and/or Instances with the Client.</describe>
+	<describe>All Counters and Instances must be registered with the Client before they can be referenced/updated by the Script.</describe>
+	<describe>The Scripting API's local cache of new Counters and Instances is emptied automatically on successfull completion of this call.</describe>
 	<member category="winperf"/>
 </procedure>
 
+
 <procedure name="ScapaWinPerfSetCounterValue" method="1" detail="standard">
+	<describe>Updates a WinPerf Counter value.</describe>
+	<describe>ScapaWinPerfSetCounterValue should return instantly because it updates the Counter value in local-cache only. The new value is not sent to the Client until the Script calls ScapaWinPerfSampleValues. This means that many Counter values can be updated inexpensively (in local-cache), and then 'flushed' to the remote Client all at once (and all with the same sampling timestamp). This 2-stage approach minimises the number of network protocol exchanges required to update a, potentially large, number of Counter values in the Client.</describe> 
 	<member category="winperf"/>
 	<argument name="Counter ID" intent="in" type="int">
+		<describe>The ID of an existing, registered Counter.</describe>
+		<describe>The specified Counter ID must already have been created (by ScapaWinPerfCreateCounter) and registered (by ScapaWinPerfUpdateCounters).</describe>
 	</argument>
 	<argument name="Value" intent="in" type="double">
+		<describe>The new (latest) value for the Counter.</describe>
 	</argument>
 </procedure>
 
 <procedure name="ScapaWinPerfSetInstanceValue" method="1" detail="standard">
+	<describe>Updates a WinPerf Instance-Counter value.</describe>
+	<describe>ScapaWinPerfSetInstanceValue should return instantly because it updates the Instance-Counter value in local-cache only. The new value is not sent to the Client until the Script calls ScapaWinPerfSampleValues. This means that many Instance-Counter values can be updated inexpensively (in local-cache), and then 'flushed' to the remote Client all at once (and all with the same sampling timestamp). This 2-stage approach minimises the number of network protocol exchanges required to update a, potentially large, number of Instance-Counter values in the Client.</describe> 
 	<member category="winperf"/>
 	<argument name="Counter ID" intent="in" type="int">
+		<describe>The ID of an existing, registered Counter.</describe>
+		<describe>The specified Counter ID must already have been created (by ScapaWinPerfCreateCounter) and registered (by ScapaWinPerfUpdateCounters).</describe>
 	</argument>
 	<argument name="Instance ID" intent="in" type="int">
+		<describe>The ID of an existing, registered Instance.</describe>
+		<describe>The specified Instance ID must already have been created (by ScapaWinPerfCreateInstance) and registered (by ScapaWinPerfUpdateCounters).</describe>
 	</argument>
 	<argument name="Value" intent="in" type="double">
+		<describe>The new (latest) value for the Instance-Counter.</describe>
 	</argument>
 </procedure>
 
 <procedure name="ScapaWinPerfSampleValues" method="1" detail="standard">
+	<describe>Sends all the latest Counter and Instance-Counter values to the Client.</describe>
+	<describe>The latest Counter and Instance-Counter values (set by ScapaWinPerfSetCounterValue and ScapaWinPerfSetInstanceValue respectively) exist only in local-cache until the Script calls ScapaWinPerfSampleValues, at which point they are all sent-to the Client together. This 2-stage approach is taken to minimise network protocol exchanges when sampling potentially large numbers of Counters and Instance-Counter values.</describe>
+	<describe>The moment this call is made is inherently a 'sample-point'. It is the end of one sample-period and the beginning of the next. It is automatically allocated a sample-timestamp as part of Test results-data.</describe>
 	<member category="winperf"/>
 </procedure>
 
