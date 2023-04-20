@@ -78,22 +78,16 @@ public class ConnectorsHelpAPI extends TestEditorHelp
 			helpObjects = super.getHelpHelpObjects();
 			
 			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<div id=\"header\"><pre>&#9;" + application.getProcedureSignature(api, showC) + "</pre></div>"));
-
+			
 			if (deprecated != null)
-			{
-				if (noop)
-					helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p><b style=\"color:red\">" + "NB: This call is no longer supported. " + (deprecated.equals("") ? "It will fail if invoked.": deprecated) + "</b></p>"));
-				else
-					helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, "<p><b style=\"color:darkorange\">" + "NB: This call is deprecated. " + deprecated + "</b></p>"));
-			}
-			
-			String [] describes = application.getProcedureDescribes(api);
-			
-			if (describes != null)
-				for (int i=1; i<describes.length; i++)
-					helpObjects.add(new HelpObject(HelpObject.STRING_TYPE, describes[i]));
+				helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, application.getProcedureDeprecationHtml(api, deprecated, noop)));
+
+			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, application.getProcedureDescribesHtml(api, 1)));
 			
 			helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, application.getProcedureArgsHtml(api, showC)));
+			
+			if (showC)
+				helpObjects.add(new HelpObject(HelpObject.HTML_TYPE, application.getProcedureReturnHtml(api)));
 		}
 		
 		return helpObjects;

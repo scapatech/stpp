@@ -2222,16 +2222,6 @@ extern "C" int __stdcall StdScapaEndLoop()
 	return EndLoop("StdScapaEndLoop");
 }
 
-extern "C" __declspec(dllexport) int __cdecl ScapaGetString(char *sample, char *string, int sz)
-{
-	return GetString("ScapaGetString", sample, NULL, NULL, string, sz, FALSE);
-}
-
-extern "C" __declspec(dllexport) int __stdcall StdScapaGetString(char *sample, char *string, int sz)
-{
-	return GetString("StdScapaGetString", sample, NULL, NULL, string, sz, FALSE);
-}
-
 extern "C" __declspec(dllexport) int __cdecl ScapaGetLocalString(char *sample, char *group, char *param, char *string, int sz)
 {
 	return GetString("ScapaGetLocalString", sample, group, param, string, sz, TRUE);

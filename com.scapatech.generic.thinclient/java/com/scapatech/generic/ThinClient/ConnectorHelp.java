@@ -1,17 +1,20 @@
 package com.scapatech.generic.ThinClient;
 
+import java.io.File;
+
 import com.scapatech.generic.ThinClient.gui.ThinClientHelpGUI;
-import com.scapatech.generic.ThinClient.scripting.ThinClientHelpScripting;
+import com.scapatech.generic.ThinClient.scripting.ThinClientHelpBBExternal;
 import com.scapatech.generic.ThinClient.vdi.ThinClientHelpVDI;
 import com.scapatech.testeditor.help.connectors.ConnectorsHelpApplication;
 import com.scapatech.ui.help.Help;
 import com.scapatech.ui.help.IHelp;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.application.Application;
 
 public class ConnectorHelp extends ConnectorsHelpApplication
 {
 	ThinClientHelpVDI vdiHelp;
-	ThinClientHelpScripting scriptingHelp;
+	ThinClientHelpBBExternal bbexternalHelp;
 	ThinClientHelpGUI guiHelp;
 	
 	public ConnectorHelp(Help parent, Application application, boolean showC)
@@ -19,12 +22,22 @@ public class ConnectorHelp extends ConnectorsHelpApplication
 		super(parent, application, showC);
 		
 		vdiHelp = new ThinClientHelpVDI(this);
-		scriptingHelp = new ThinClientHelpScripting(this);
-		guiHelp = new ThinClientHelpGUI(this);
+		subTopicProviders.add(vdiHelp);
 		
-		subTopicProviders.add(0, vdiHelp);
-		subTopicProviders.add(1, scriptingHelp);
-		subTopicProviders.add(2, guiHelp);
+		try
+		{
+			File bbexternalXml = new File(Utilities.stdPath("applications\\com.scapatech.generic.thinclient\\bbexternal.xml"));
+			bbexternalHelp = new ThinClientHelpBBExternal(this, new Application(bbexternalXml, "com.scapatech.bbexternal", false));
+		
+			subTopicProviders.add(bbexternalHelp);
+		}
+		catch (Exception e)
+		{
+			e.printStackTrace();
+		}
+
+		guiHelp = new ThinClientHelpGUI(this);
+		subTopicProviders.add(guiHelp);
 	}
 	
 	public String getConnectorName()
@@ -37,9 +50,9 @@ public class ConnectorHelp extends ConnectorsHelpApplication
 		return vdiHelp;
 	}
 	
-	public ThinClientHelpScripting getScriptingHelp()
+	public ThinClientHelpBBExternal getScriptingHelp()
 	{
-		return scriptingHelp;
+		return bbexternalHelp;
 	}
 	
 	public ThinClientHelpGUI getGUIHelp()

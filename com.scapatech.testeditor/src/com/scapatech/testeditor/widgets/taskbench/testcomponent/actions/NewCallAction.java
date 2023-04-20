@@ -135,7 +135,9 @@ public class NewCallAction extends TestSuiteElementAction
 			if (testSuiteElement instanceof TEMTestComponentElement)
 				try
 				{
-					if (((TEMTestComponentElement)testSuiteElement).getConnector().getApplicationName().equalsIgnoreCase("com.scapatech.scapapapi"))
+					String appName = ((TEMTestComponentElement)testSuiteElement).getConnector().getApplicationName();
+					
+					if (appName.equalsIgnoreCase("com.scapatech.scapapapi") || appName.equalsIgnoreCase("com.scapatech.bbexternal"))
 					{
 						//Button b = createButton(parent, IDialogConstants.IGNORE_ID, TestEditorPlugin.getString(widget.getShowC() ? "Scapa" : "C/C++"), false);
 						Button b = createButton(parent, IDialogConstants.IGNORE_ID, "", false);

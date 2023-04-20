@@ -18,9 +18,9 @@ public class ConnectorsHelpApplication extends TestEditorHelp
 	ConnectorsHelpCategory functionsReferenceHelp;
 	boolean showC;
 	
-	public ConnectorsHelpApplication(Help parent, Application application, boolean showC)
+	public ConnectorsHelpApplication(Help parent, Application application, boolean showC, String imageId)
 	{
-		super(parent, Help.CONCEPT_TYPE, application.getApplicationName(), TestEditorImageManager.IMG_SCAPA_GREY);
+		super(parent, Help.CONCEPT_TYPE, application.getApplicationName(), imageId);
 		
 		this.application = application;
 		this.showC = showC;
@@ -31,6 +31,11 @@ public class ConnectorsHelpApplication extends TestEditorHelp
 			
 			subTopicProviders.add(functionsReferenceHelp);
 		}
+	}
+
+	public ConnectorsHelpApplication(Help parent, Application application, boolean showC)
+	{
+		this(parent, application, showC, TestEditorImageManager.IMG_SCAPA_GREY);
 	}
 	
 	public ArrayList<HelpObject> getHelpRelatedTopics()

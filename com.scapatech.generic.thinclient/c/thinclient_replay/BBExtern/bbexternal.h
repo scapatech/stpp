@@ -4,6 +4,10 @@
 #define BBEXTERNAL_SUCCESS 0
 #define BBEXTERNAL_FAILURE -1
 
+#ifndef __cplusplus
+typedef int BOOL;
+#endif
+
 #ifdef __cplusplus  // We only need to encase (with extern "C") if used by C++ source code  
 extern "C" {
 #endif  
@@ -20,9 +24,6 @@ extern "C" {
 	__declspec(dllimport) int ScapaFinish(int retVal);
 	__declspec(dllimport) int StdScapaFinish(int retVal);
 
-	__declspec(dllimport) int ScapaGetString(char *sample, char *string, int sz);
-	__declspec(dllimport) int StdScapaGetString(char *sample, char *string, int sz);
-	
 	__declspec(dllimport) int ScapaGetLocalString(char *sample, char *group, char *param, char *string, int sz);
 	__declspec(dllimport) int StdScapaGetLocalString(char *sample, char *group, char *param, char *string, int sz);
 

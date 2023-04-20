@@ -16,9 +16,6 @@ StdScapaBeginLoop
 ScapaEndLoop
 StdScapaEndLoop
 
-ScapaGetString
-StdScapaGetString
-
 ScapaGetLocalString
 StdScapaGetLocalString
 

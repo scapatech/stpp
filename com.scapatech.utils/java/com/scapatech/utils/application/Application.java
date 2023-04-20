@@ -39,6 +39,8 @@ public class Application
 {
 
     public static final String LINE_TERM = "\r\n";
+    
+    static final String DESC_RTN = "__SCAPA_RTN__";
 
 
     //
@@ -1299,9 +1301,24 @@ public class Application
 		return describes == null ? new String[0] : describes.toArray(new String[describes.size()]);
 	}
 	
+	public String getProcedureDescribesHtml(String procedureName, int startIndex)
+	{
+		return ((Procedure)procedures.get(procedureName)).getDescribesHtml(startIndex);
+	}
+
+	public String getProcedureDeprecationHtml(String procedureName, String deprecated, boolean noop)
+	{
+		return ((Procedure)procedures.get(procedureName)).getDeprecationHtml(deprecated, noop);
+	}
+
 	public String getProcedureArgsHtml(String procedureName, boolean showC)
 	{
 		return ((Procedure)procedures.get(procedureName)).getArgsHtml(showC);
+	}
+
+	public String getProcedureReturnHtml(String procedureName)
+	{
+		return ((Procedure)procedures.get(procedureName)).getReturnHtml();
 	}
 
 	/**
@@ -3604,7 +3621,7 @@ public class Application
 
         public String getSignature(boolean showC)
         {
-        	if (showC && !excludeFromC(name))
+        	if (showC && applicationName.equalsIgnoreCase("com.scapatech.scapapapi") && !excludeFromC(name))
         		return getCSignature();
         	else
         	{
@@ -3612,9 +3629,11 @@ public class Application
 	
 	        	String argsEnd = "";
 	
-				if (arguments != null)
-				{
-					for (int i=0; i<arguments.length; i++)
+	        	int argsCount = arguments != null ? arguments.length : 0;
+	        	
+	        	if (argsCount > 0)
+	        	{
+					for (int i=0; i<argsCount; i++)
 					{
 						if (i>0)
 							signatureBuffer.append(", ");
@@ -3625,7 +3644,10 @@ public class Application
 					argsEnd = ", ";
 				}
 	
-				if (argLength.equals("variable")) signatureBuffer.append(argsEnd + "...");
+				if (argLength.equals("variable"))
+					signatureBuffer.append(argsEnd + "...");
+				else if (argsCount == 0)
+					signatureBuffer.append("void");
 	
 				signatureBuffer.append(")");
 	
@@ -3698,7 +3720,6 @@ public class Application
         	html.append("<h2>" + name + "</h2>");
         	html.append("</div>");
 
-        	
         	if (showC && excludeFromC(name))
         	{
         		html.append("<p>" + name + " is not part of the C/C++ Scapa API - It is exclusive to the Scapa API Connector, i.e. it is only applicable when driving the Scapa API from the Scapa Engine.</p>");
@@ -3708,30 +3729,223 @@ public class Application
 	        	html.append("<div id=\"header\">");
 	        	html.append("<pre>&#9;" + getSignature(showC) + "</pre>");
 	        	html.append("</div>");
-	
-	        	//html.append("<p>" + getSignature(showC) + "</p>");
-	        	
+
+	        	/*
 	        	if (deprecated != null)
 	        	{
-	        		if (isProcedureNoop(name))
+	        		if (noop)
 	        			html.append("<p><b style=\"color:red\">NB: This call is no longer supported. " + (deprecated.equals("") ? "It will fail if invoked.": deprecated) + "</b></p>");
 	        		else
 	        			html.append("<p><b style=\"color:darkorange\">NB: This call is deprecated. " + deprecated + "</b></p>");
 	        	}
+	        	*/
 	        	
-	        	if (describes != null)
-		        	for (int i=0; i<describes.size(); i++)
-		        		html.append("<p>" + DocumentHelper.escapeUnicode(describes.get(i), true) + "</p>");
+	        	if (deprecated != null)
+	        		html.append(getDeprecationHtml(deprecated, noop));
+	        	
+	        	html.append(getDescribesHtml(0));
 	        	
 	        	html.append(getArgsHtml(showC));
 	        	
 	        	if (showC)
+	        		html.append(getReturnHtml());
+        	}
+
+			html.append("</div>");
+        	html.append("</body></html>");
+
+			return html.toString();
+        }
+        
+        public ArrayList<String> getArgDescribes(int argIndex)
+        {
+       		return arguments != null && argIndex >= 0 && argIndex < arguments.length ? arguments[argIndex].getDescribes() : null;
+        }
+        
+        public String getDescribesHtml(int startIndex)
+        {
+        	StringBuffer html = new StringBuffer();
+        	
+        	String describe;
+        	if (describes != null)
+	        	for (int i=startIndex; i<describes.size(); i++)
+	        		if (!(describe = describes.get(i)).startsWith(DESC_RTN))
+	        			html.append("<p>" + DocumentHelper.escapeUnicode(describe, true) + "</p>");
+        	
+        	return html.toString();
+        }
+        
+        public String getDeprecationHtml(String deprecated, boolean noop)
+        {
+        	StringBuffer html = new StringBuffer();
+        	
+	        if (deprecated != null)
+	    	{
+	    		if (noop)
+	    			html.append("<p><b style=\"color:red\">NB: This call is no longer supported. " + (deprecated.equals("") ? "It will fail if invoked.": deprecated) + "</b></p>");
+	    		else
+	    			html.append("<p><b style=\"color:darkorange\">NB: This call is deprecated. " + deprecated + "</b></p>");
+	    	}
+	        
+	        return html.toString();
+        }
+        
+        public String getArgsHtml(boolean showC)
+        {
+        	StringBuffer html = new StringBuffer();
+        	String imagePath;
+        	int argsCount = arguments != null ? arguments.length : 0;
+        	
+        	html.append("<h3>Arguments</h3>");
+        	
+        	if (argsCount > 0)
+			{
+				int argIndex = 0;
+				
+        		html.append("<table style=\"width:100%;border:0\" border=\"0\">");
+
+				html.append("<tr align=\"left\" style=\"color: blue\">");
+				html.append("<th width=\"30px\"></th>");
+				html.append("<th align=\"left\" nowrap=\"nowrap\" width=\"50%\">Name</th>");
+				html.append("<th align=\"left\" width=\"50px\" nowrap=\"nowrap\">Intent</th>");
+				html.append("<th align=\"left\" width=\"50%\" nowrap=\"nowrap\">Data Type</th>");
+				html.append("</tr>");
+				
+				for (int i=0; i<argsCount; i++)
+				{
+					if (!(i==0 && showC && applicationName.equalsIgnoreCase("com.scapatech.scapapapi")))	// For the Scapa C API we ignore the first argument, which is always the ScapaPAPI Client (non-existant in Scapa C API).
+					{
+						imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/in.gif"));
+						
+						if (arguments[i].getPresentationIntent().equalsIgnoreCase("out"))
+						{
+							imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/out.gif"));
+						}
+						else if (arguments[i].getPresentationIntent().equalsIgnoreCase("inout"))
+						{
+							imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/inout.gif"));
+						}
+						
+						imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
+						
+						String name = arguments[i].getName();
+						
+						String type = arguments[i].getType();
+						String baseType = getComplexBaseType(type);
+						
+						String typeDesc = arguments[i].getTypeDescription(showC, true);
+						
+						html.append("<tr>");
+						html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
+						html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + name + "</b></td>");
+						html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
+						html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + typeDesc + "</b></td>");
+						html.append("</tr>");
+						
+						for (int j=0; j<arguments[i].getDescribes().size(); j++)
+						{
+							if (!(j==0 && arguments[i].getDescribes().get(j).equals(arguments[i].getName())))
+							{
+								html.append("<tr>");
+								html.append("<td width=\"30px\"></td>");
+								html.append("<td width=\"100%\" colspan=\"3\">" + DocumentHelper.escapeUnicode(arguments[i].getDescribes().get(j), true) + "</td>");
+								html.append("</tr>");
+							}
+						}
+						
+						if (showC && applicationName.equalsIgnoreCase("com.scapatech.scapapapi"))
+						{
+							if ((type.equalsIgnoreCase("string") || baseType.equalsIgnoreCase("string")) && !arguments[i].getPresentationIntent().equalsIgnoreCase("in"))
+							{
+								imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/inout.gif"));
+								
+								imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
+								
+								html.append("<tr>");
+								html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
+								html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + name + " Capacity</b></td>");
+								html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
+								html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>int*</b></td>");
+								html.append("</tr>");
+								
+								html.append("<tr>");
+								html.append("<td width=\"30px\"></td>");
+								html.append("<td width=\"100%\" colspan=\"3\">The '" + name + "' char buffer argument must be pre-allocated and large enough to hold the return string value. The size (capacity) of that buffer must be accurately specified with this argument.</td>");
+								html.append("</tr>");
+								
+								html.append("<tr>");
+								html.append("<td width=\"30px\"></td>");
+								html.append("<td width=\"100%\" colspan=\"3\">On return the value of this argument will be set to the actual size of the requested string. If the specified buffer size is too small the returned string will be truncated appropriately, and the function will return error code: 6 (ERRTYPE_CAPACITY).</td>");
+								html.append("</tr>");
+							}
+						}
+					}
+				}
+				
+				if (showC && applicationName.equalsIgnoreCase("com.scapatech.scapapapi") && !name.equals("GetErrorMessage") && !name.equals("GetErrTypeName"))
+				{
+					imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/out.gif"));
+					
+					imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
+					
+					html.append("<tr>");
+					html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
+					html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + "ErrorCode" + "</b></td>");
+					html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
+					html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + "int*" + "</b></td>");
+					html.append("</tr>");
+					
+					html.append("<tr>");
+					html.append("<td width=\"30px\"></td>");
+					html.append("<td width=\"100%\" colspan=\"3\">If the function fails, this argument will be set to a non-zero error-code, that can be used to get a very specific error message with the function GetErrorMessage().</td>");
+					html.append("</tr>");
+	
+					html.append("<tr>");
+					html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
+					html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + "ErrorMsgLen" + "</b></td>");
+					html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
+					html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + "int*" + "</b></td>");
+					html.append("</tr>");
+					
+					html.append("<tr>");
+					html.append("<td width=\"30px\"></td>");
+					html.append("<td width=\"100%\" colspan=\"3\">If the function fails and ErrorCode is non-zero, then this argument will be set to the size of the buffer required to hold the ErrorCode's associated error message.</td>");
+					html.append("</tr>");
+				}
+				
+				html.append("</table>");				
+			}
+			else
+				html.append("<p>None</p>");
+        	
+        	return html.toString();
+        }
+        
+        public String getReturnHtml()
+        {
+        	StringBuffer html = new StringBuffer();
+        	
+        	ArrayList<String> returnDescribes = new ArrayList<String>();
+        	String describe;
+        	if (describes != null)
+	        	for (int i=0; i<describes.size(); i++)
+	        		if ((describe = describes.get(i)).startsWith(DESC_RTN))
+	        			returnDescribes.add(describe);
+
+        	if (applicationName.equalsIgnoreCase("com.scapatech.scapapapi") || applicationName.equalsIgnoreCase("com.scapatech.bbexternal") || returnDescribes.size() > 0)
+    		{
+        		html.append("<h3>Return Value</h3>");
+
+	        	if (returnDescribes.size() > 0)
+		        	for (int i=0; i<returnDescribes.size(); i++)
+		        			html.append("<p>" + DocumentHelper.escapeUnicode(returnDescribes.get(i), true).substring(DESC_RTN.length()) + "</p>");
+	        	else if (applicationName.equalsIgnoreCase("com.scapatech.scapapapi"))
 	        	{
-	        		html.append("<h3>Return Value</h3>");
+	        		// Boilerplate Scapa API Return value
 	        		
 	        		html.append("<p>If the function succeeds its return value will be zero, otherwise it will be one of the error code values listed below.</p>");
-	
-	        		html.append("<table style=\"width:100%;border:0\" border=\"0\">");
+		        		
+		        	html.append("<table style=\"width:100%;border:0\" border=\"0\">");
 	
 					html.append("<tr align=\"left\" style=\"color: blue\">");
 					html.append("<th width=\"50px\"></th>");
@@ -3879,147 +4093,13 @@ public class Application
 					
 					html.append("<p>A non-zero return value indicates only the general category of error. A specific and detailed error message is available by subsequently calling the Scapa API funtion; GetErrorMessage(), using the values returned in " + name + "'s 'ErrorCode' and 'ErrorMsgLen' arguments.</p>");
 	        	}
-        	}
-
-			html.append("</div>");
-        	html.append("</body></html>");
-
-			return html.toString();
-        }
-        
-        public ArrayList<String> getArgDescribes(int argIndex)
-        {
-       		return arguments != null && argIndex >= 0 && argIndex < arguments.length ? arguments[argIndex].getDescribes() : null;
-        }
-        
-        public String getArgsHtml(boolean showC)
-        {
-        	StringBuffer html = new StringBuffer();
-        	String imagePath;
-        	
-        	html.append("<h3>Arguments</h3>");
-        	
-        	if (arguments != null)
-			{
-        		html.append("<table style=\"width:100%;border:0\" border=\"0\">");
-
-				html.append("<tr align=\"left\" style=\"color: blue\">");
-				html.append("<th width=\"30px\"></th>");
-				html.append("<th align=\"left\" nowrap=\"nowrap\" width=\"50%\">Name</th>");
-				html.append("<th align=\"left\" width=\"50px\" nowrap=\"nowrap\">Intent</th>");
-				html.append("<th align=\"left\" width=\"50%\" nowrap=\"nowrap\">Data Type</th>");
-				html.append("</tr>");
-				
-				int argIndex = 0;
-        		
-				for (int i=0; i<arguments.length; i++)
-				{
-					//html.append(arguments[i].getHtml(i + 1));
-					
-					if (!(i==0 && showC))	// For the C api we ignore the first argument, which is always the ScapaPAPI Client (non-existant in Scapa C API).
-					{
-						imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/in.gif"));
-						
-						if (arguments[i].getPresentationIntent().equalsIgnoreCase("out"))
-						{
-							imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/out.gif"));
-						}
-						else if (arguments[i].getPresentationIntent().equalsIgnoreCase("inout"))
-						{
-							imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/inout.gif"));
-						}
-						
-						imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
-						
-						String name = arguments[i].getName();
-						
-						String type = arguments[i].getType();
-						String baseType = getComplexBaseType(type);
-						
-						String typeDesc = arguments[i].getTypeDescription(showC, true);
-						
-						html.append("<tr>");
-						html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
-						html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + name + "</b></td>");
-						html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
-						html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + typeDesc + "</b></td>");
-						html.append("</tr>");
-						
-						for (int j=0; j<arguments[i].getDescribes().size(); j++)
-						{
-							if (!(j==0 && arguments[i].getDescribes().get(j).equals(arguments[i].getName())))
-							{
-								html.append("<tr>");
-								html.append("<td width=\"30px\"></td>");
-								html.append("<td width=\"100%\" colspan=\"3\">" + DocumentHelper.escapeUnicode(arguments[i].getDescribes().get(j), true) + "</td>");
-								html.append("</tr>");
-							}
-						}
-						
-						if (showC)
-						{
-							if ((type.equalsIgnoreCase("string") || baseType.equalsIgnoreCase("string")) && !arguments[i].getPresentationIntent().equalsIgnoreCase("in"))
-							{
-								imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/inout.gif"));
-								
-								imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
-								
-								html.append("<tr>");
-								html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
-								html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + name + " Capacity</b></td>");
-								html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
-								html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>int*</b></td>");
-								html.append("</tr>");
-								
-								html.append("<tr>");
-								html.append("<td width=\"30px\"></td>");
-								html.append("<td width=\"100%\" colspan=\"3\">The '" + name + "' char buffer argument must be pre-allocated and large enough to hold the return string value. The size (capacity) of that buffer must be accurately specified with this argument.</td>");
-								html.append("</tr>");
-								
-								html.append("<tr>");
-								html.append("<td width=\"30px\"></td>");
-								html.append("<td width=\"100%\" colspan=\"3\">On return the value of this argument will be set to the actual size of the requested string. If the specified buffer size is too small the returned string will be truncated appropriately, and the function will return error code: 6 (ERRTYPE_CAPACITY).</td>");
-								html.append("</tr>");
-							}
-						}
-					}
-				}
-				
-				if (showC && !name.equals("GetErrorMessage") && !name.equals("GetErrTypeName"))
-				{
-					imagePath = Utilities.enginePath(Utilities.stdPath("icons/full/core/out.gif"));
-					
-					imagePath = imagePath.replaceAll("com.scapatech.hyades.core", "com.scapatech.testeditor");
-					
-					html.append("<tr>");
-					html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
-					html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + "ErrorCode" + "</b></td>");
-					html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
-					html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + "int*" + "</b></td>");
-					html.append("</tr>");
-					
-					html.append("<tr>");
-					html.append("<td width=\"30px\"></td>");
-					html.append("<td width=\"100%\" colspan=\"3\">If the function fails, this argument will be set to a non-zero error-code, that can be used to get a very specific error message with the function GetErrorMessage().</td>");
-					html.append("</tr>");
-	
-					html.append("<tr>");
-					html.append("<td width=\"30px\" align=\"right\"><b>" + ++argIndex + ".</b></td>");
-					html.append("<td nowrap=\"nowrap\" width=\"50%\"><b>" + "ErrorMsgLen" + "</b></td>");
-					html.append("<td width=\"50px\" nowrap=\"nowrap\"><img src=\"file:///" + imagePath + "\" /></td>");					
-					html.append("<td width=\"50%\" nowrap=\"nowrap\"><b>" + "int*" + "</b></td>");
-					html.append("</tr>");
-					
-					html.append("<tr>");
-					html.append("<td width=\"30px\"></td>");
-					html.append("<td width=\"100%\" colspan=\"3\">If the function fails and ErrorCode is non-zero, then this argument will be set to the size of the buffer required to hold the ErrorCode's associated error message.</td>");
-					html.append("</tr>");
-				}
-				
-				html.append("</table>");				
-			}
-			else
-				html.append("<p>None</p>");
+	        	else if (applicationName.equalsIgnoreCase("com.scapatech.bbexternal"))
+	        	{
+	        		// Boilerplate Scapa Scripting API Return value
+	        		
+	        		html.append("<p>The function returns 0 (zero) on success and -1 (negative one) on failure.</p>");
+	        	}
+    		}
         	
         	return html.toString();
         }
@@ -4155,12 +4235,16 @@ public class Application
             
 			try
 			{
-				DescribeElement desc = (DescribeElement)element.getElementsByTagName("describe").get(0);
-
-				description = desc.getElmtVal().getValueString();
-				
-				if (name.trim().length() == 0)
-					name = description;
+				List l = element.getElementsByTagName("describe");
+				if (l.size() > 0)
+				{
+					DescribeElement desc = (DescribeElement)l.get(0);
+	
+					description = desc.getElmtVal().getValueString();
+					
+					if (name == null || name.trim().length() == 0)
+						name = description;
+				}
 			}
 			catch (Exception e)
 			{
@@ -4173,12 +4257,11 @@ public class Application
         	{
         		List l = element.getChildren();
         		
-        		for (int i=0; i<l.size(); i++)
-        		{
-        			if (l.get(i) instanceof com.scapatech.sdom.Element)
-        				if (((com.scapatech.sdom.Element)l.get(i)).getQName().getLocalName().equals("describe"))
-        					describes.add(((com.scapatech.sdom.Element)l.get(i)).getElmtVal().getValueString());
-        		}
+        		if (l != null)
+	        		for (int i=0; i<l.size(); i++)
+	        			if (l.get(i) instanceof com.scapatech.sdom.Element)
+	        				if (((com.scapatech.sdom.Element)l.get(i)).getQName().getLocalName().equals("describe"))
+	        					describes.add(((com.scapatech.sdom.Element)l.get(i)).getElmtVal().getValueString());
         	}
         	catch (Exception e)
         	{

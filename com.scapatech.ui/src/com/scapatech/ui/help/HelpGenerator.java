@@ -44,8 +44,7 @@ public class HelpGenerator
 	String pluginPath;
 	File pluginFolder;
 	
-	String eclipsePath;
-	File eclipseFolder;
+	File pluginsFolder;
 	
 	String tocFilePath;
 	
@@ -86,12 +85,12 @@ public class HelpGenerator
 					
 					pluginFolder = new File(pluginPath);
 					
-					eclipsePath = new File(pluginPath).getParentFile().getCanonicalPath();
-					eclipseFolder = new File(eclipsePath);
+					String pluginsPath = new File(pluginPath).getParentFile().getPath();
+					pluginsFolder = new File(pluginsPath);
 					
 					tocFilePath = pluginPath + "help/generated_toc/toc.xml";
 	
-					logger.log(methodDesc, "Eclipse:[" + eclipsePath + "]");
+					logger.log(methodDesc, "Plugins:[" + pluginsPath + "]");
 					logger.log(methodDesc, "Plugin:[" + pluginPath + "]");
 					logger.log(methodDesc, "TOC:[" + tocFilePath + "]");
 				}
@@ -720,7 +719,7 @@ public class HelpGenerator
 		StringBuffer up = new StringBuffer();		
 		File temp1 = dir;
 		
-		while(temp1 != null && !temp1.equals(eclipseFolder))
+		while(temp1 != null && !temp1.equals(pluginsFolder))
 		{					
 			up.append("../");
 			temp1 = temp1.getParentFile();

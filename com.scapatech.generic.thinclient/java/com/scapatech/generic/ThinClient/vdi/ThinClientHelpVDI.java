@@ -63,7 +63,7 @@ public class ThinClientHelpVDI extends ThinClientHelp
 		{
 			relatedTopicProviders = super.getHelpRelatedTopics();
 			
-			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, getConnectorRootHelp().getScriptingHelp().getBBExternalHelp()));
+			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, getConnectorRootHelp().getScriptingHelp()));
 		}
 		
 		return relatedTopicProviders;
