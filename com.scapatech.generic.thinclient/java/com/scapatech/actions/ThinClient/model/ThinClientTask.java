@@ -177,6 +177,8 @@ public class ThinClientTask extends UIElementAdapter
 	public static final String SESSION_VALIDATION_WINDOW_TITLE_RCPROP	=	"SessionValidationWindowTitle";
 	public static final String SESSION_VALIDATION_WINDOW_PROCESS_RCPROP	=	"SessionValidationWindowProcess";
 	public static final String SESSION_VALIDATION_WINDOW_TIMEOUT_RCPROP =	"SessionValidationWindowTimeout";
+	public static final String SESSION_CLIENT_LAUNCH_SYNCH_MODE_RCPROP	=	"SessionClientLaunchSynchMode";
+	
 
 	
 	public static final String WEB_PROVIDER_RCPROP 						= 	"WebProvider";
@@ -379,6 +381,7 @@ public class ThinClientTask extends UIElementAdapter
 			tmp.add(recoveryProperties.getUIProperty(KILL_CLIENT_ON_DISCONNECT_FAIL_RCPROP));
 			tmp.add(recoveryProperties.getUIProperty(SESSION_CLIENT_WINDOW_TITLE_RCPROP));
 			tmp.add(recoveryProperties.getUIProperty(SESSION_CLIENT_WINDOW_CLASS_RCPROP));
+			tmp.add(recoveryProperties.getUIProperty(SESSION_CLIENT_LAUNCH_SYNCH_MODE_RCPROP));
 		}
 		
 
@@ -541,6 +544,8 @@ public class ThinClientTask extends UIElementAdapter
 
 			//props.add(new RCTextProperty("", "", "", "", WEB_HOMEPAGE_RCPROP, new RCTaskProperty(recoveryConfigData, DEFGRP, getPName(WEB_HOMEPAGE_RCPROP), "string", null, false, null)));
 			//props.add(new MaskableDataTextProperty("", "", "", "", WEB_HOMEPAGE_RCPROP, new RCTaskProperty(recoveryConfigData, DEFGRP, getPName(WEB_HOMEPAGE_RCPROP), "string", null, false, null)));
+			
+			props.add(new RCEnumerationProperty("", 0, 0, "", SESSION_CLIENT_LAUNCH_SYNCH_MODE_RCPROP, new UIEnumerationItem[]{new UIEnumerationItem("DEFAULT", "DEFAULT"), new UIEnumerationItem("ENVIRONMENT_ONLY", "ENVIRONMENT_ONLY"),new UIEnumerationItem("LOGIN_STORM", "LOGIN_STORM")}, new RCTaskProperty(recoveryConfigData, DEFGRP, getPName(SESSION_CLIENT_LAUNCH_SYNCH_MODE_RCPROP), "string", null, false, null)));
 		}
 		catch (Exception e)
 		{

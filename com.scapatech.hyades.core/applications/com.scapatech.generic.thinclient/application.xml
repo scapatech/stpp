@@ -205,6 +205,21 @@
 	<describe>If no value (an empty string) is specified then the default class name validation will apply. This means that the window class name must precisly match either '#32770' or 'TSSHELLWND', or must contain the string; 'WindowsForms10', 'wMFService', 'WFIcaClient', or 'TscShellContainerClass'. All default class name matching is case-insensitive.</describe>
 </category>
 
+<category id="thinclientRecConfProp_SessionClientLaunchSynchMode" name="Client Property:  Session Client Launch Synchronisation Mode  (SessionClientLaunchSynchMode)" parent="thinclientRecoveryConfigProps">
+	<describe>Controls if and how correlation is enforced between Session Client instances and the Agents that launched them.</describe>
+	<describe>Type: Multiple-Choice</describe>
+	<describe>Default: DEFAULT</describe>
+	<describe>Example: SessionClientLaunchSynchMode LOGIN_STORM</describe>
+	<describe>Correlation means that each Session Client instance launched connects-back (via it's Scapa Virtual Channel Driver) to the specific Agent (simulated-user thread in the Test/Engine) that launched it.</describe>
+	<describe>There are 3 different correlation modes available. Each mode represents a different level of serialisation applied by the Agent when launching, and connecting-to, the Session Client.</describe>
+	<describe>1. DEFAULT - maximum serialisation is applied - correlation is guaranteed.</describe>
+	<describe>2. ENVIRONMENT_ONLY - serialisation is greatly reduced and correlation is guaranteed, but the Scapa Virtual Channel Driver MUST inherit it's runtime environment from the Agent (Test Engine).</describe>
+	<describe>3. LOGIN_STORM - minimum (almost zero) serialisation is applied - correlation is not guaranteed.</describe>
+	<describe>NB : LOGIN_STORM should be used advisedly - By turning off all correlation it inherently accepts that the Session-Client that connects-back to a particular Agent may not be the one that it launched. It could potentially even have been launched by an Agent running in a completely different Test - for this reason it is generally recommended not to run multiple ThinClient LOGIN_STORM Tests simultaneously on the same Client host.</describe>
+	<describe>In terms of implementation a LOGIN_STORM Test uses a shared file (%ALLUSERSPROFILE%\Scapa\ThinClient\LoginStorm.txt) to share information between Agents and Scapa Virtual Channel Driver instances at runtime. The Agents each register/identify themselves by adding a line to the file, and the Scapa Virtual Channel Driver instances each choose an Agent by reading (and removing) the first line of that file (its a FIFO). A host-level named-mutex is used to enforce serialised operations on this file across the multiple processes and threads comprising the Scapa Test/Engine on a particular host.</describe>
+	<describe>The LOGIN_STORM shared file will be created automatically as required. It should be empty (or not exist) at the start of a LOGIN_STORM Test execution, and, all being well, should be empty again at the end of it. At any given moment during a LOGIN_STORM Test run it may contain multiple lines of data. Any leftover data in the shared file after the Test has finished is a bad sign. Care has been taken to prevent this, but if it does happen, there is a small chance it may indicate that the host-level named-mutex has been locked but not un-locked, which could block further LOGIN_STORM attempts. Re-starting the host clears the mutex.</describe>
+</category>
+
 <category id="thinclientRecConfProp_MaxDialogAttempt" name="Session Startup Property:  Session Connect Max Retries  (MaxDialogAttempt)" parent="thinclientRecoveryConfigProps">
 	<describe>Number of times to retry sending the Retry Keystrokes to the Session Client application window.</describe>
 	<describe>Type: Integer</describe>
