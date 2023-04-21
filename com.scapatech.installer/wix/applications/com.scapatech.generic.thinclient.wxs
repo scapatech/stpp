@@ -174,6 +174,9 @@
       <Component Id='ThinClientApplicationCRC' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='90D10FD8-DB6C-465B-B82C-01718EBA955C'>
         <File Id='THINCLIENT_APPLICATION_CRC' Source='../!(wix.Core)/applications/!(wix.ThinClient)/application.crc' KeyPath='yes' />
       </Component>
+	        <Component Id='ThinClientBBExernalXML' Directory='CORE_APPLICATIONS_THINCLIENT' Guid='8BC16B37-7A53-48F9-89AD-EE44F3E22BB5'>
+        <File Id='THINCLIENT_BBEXTERNAL_XML' Source='../!(wix.Core)/applications/!(wix.ThinClient)/bbexternal.xml' KeyPath='yes' />
+      </Component>
     </ComponentGroup>
   </Fragment>
 

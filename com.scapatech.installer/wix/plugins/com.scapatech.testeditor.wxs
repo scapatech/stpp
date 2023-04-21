@@ -874,6 +874,9 @@
             <Component Id="cmp84EDEF4CF504E7820F139B1F11C9967B" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="E95DB79A-0796-4464-B763-BF68D102B209">
                 <File Id="fil64E80701779E3FDCEFCDCA215EAA9530" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientScapaSocket.png" />
             </Component>
+            <Component Id="CMP_TESTEDITOR_THINCLIENT_SCRIPTING_API_PNG" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="335D196D-798F-4E61-85BE-A87845C63F2D">
+                <File Id="FILE_TESTEDITOR_THINCLIENT_SCRIPTING_API_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ScriptingAPI.png" />
+            </Component>
             <Component Id="cmpB9FF1E1AF403354CDC6D4C9EF9516D02" Directory="dir650E61B7FFEB6BB60649656B4F74818D" Guid="949923B9-4155-4111-A19F-C96D6298332F">
                 <File Id="filA17BCBF449BB8903603E05B02B34FB91" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\diagrams\ThinClientVDI.png" />
             </Component>
