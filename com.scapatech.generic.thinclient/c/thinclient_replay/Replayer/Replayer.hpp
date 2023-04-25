@@ -164,6 +164,9 @@ class Replayer
 		char *sessionValidationWindowTitle;
 		char *sessionValidationWindowProcess;
 		char *tmpConnectionFileName;
+		char* scriptUsr;
+		char* scriptDom;
+		char* scriptPwd;
 
 		BOOL replayerEngineUtilsLoaded;
 		BOOL thickClient;
@@ -523,6 +526,7 @@ class Replayer
 		int ThinClientSetScript(char *methodDesc, SE_HANDLE *handle, char *execute, char *script, char *initialize, char *genFiles, int type, BOOL bList, int listStartIndex);
 		int ThinClientSetScriptNames(char *methodDesc, SE_HANDLE *handle, char *scriptNames);
 		int ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, const signed int argsCount, const SE_REFER* args);
+		int ThinClientSetScriptUser(char *methodDesc, SE_HANDLE *handle, char *username, char* domain, char* password);
 		int ThinClientStartSession(char *methodDesc, SE_HANDLE *handle, char *initialize, char *finalize);
 		int ThinClientStartScript(char *methodDesc, SE_HANDLE *handle, int autoresonate, int bandwidth, int waitMultiplier, int picker);
 		int ThinClientListener(char *methodDesc, SE_HANDLE *handle, int autoresonate, int bandwidth, int waitMultiplier, int picker);

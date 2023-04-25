@@ -26,18 +26,86 @@ void MetaFrameAgent::RunScript()
 		{	//
 			//	We have a single valid script command
 			//
-			STARTUPINFO si;
-
+			BOOL processCreated = FALSE;
+			const size_t usernameSize = (executeUserName ? strlen(executeUserName) : 0) + 1;
+			
 			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Extracted script command index:%d:[%s] from command list:[%s]", scriptCmdIndex, currentScriptCmd, executeCommand);
 
-			memset(&si, 0, sizeof(si));
-			si.cb = sizeof(si);
-
-			if (CreateProcess(NULL, currentScriptCmd, NULL, NULL, TRUE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
+			if (usernameSize > 1)
 			{	//
-				//	We've launched the script process
+				// We want to run the Script as the specified user (by using CreateProcessWithLogonW)
 				//
-				logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcess(%s) succeeded. New process PID:[%d]", currentScriptCmd, scriptCmdProcess.dwProcessId);
+				const size_t domainSize = (executeUserDomain ? strlen(executeUserDomain) : 0) + 1;
+				const size_t pwdSize = (executeUserPassword ? strlen(executeUserPassword) : 0) + 1;
+
+				if (pwdSize > 1)
+				{
+					STARTUPINFOW si;
+					const size_t cmdSize = strlen(currentScriptCmd) + 1;
+					wchar_t* w_username = new wchar_t[usernameSize];
+					wchar_t* w_domain = domainSize > 1 ? new wchar_t[domainSize] : NULL;
+					wchar_t* w_password = new wchar_t[pwdSize];
+					wchar_t* w_cmd = new wchar_t[cmdSize];
+
+					mbstowcs(w_username, executeUserName, usernameSize);
+					if (w_domain)
+						mbstowcs(w_domain, executeUserDomain, domainSize);
+					mbstowcs(w_password, executeUserPassword, pwdSize);
+					mbstowcs(w_cmd, currentScriptCmd, cmdSize);
+
+					memset(&si, 0, sizeof(si));
+					si.cb = sizeof(si);
+
+					if (processCreated = CreateProcessWithLogonW(w_username, w_domain, w_password, LOGON_WITH_PROFILE, w_cmd, NULL, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
+						logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], succeeded. New Process-ID:[%d]", currentScriptCmd, executeUserName, executeUserDomain, scriptCmdProcess.dwProcessId);
+					else
+					{
+						char* sysErr = logger->GetSystemErrorMessage(GetLastError());
+
+						errMsg = (char*)realloc(errMsg, cmdSize + usernameSize + domainSize + strlen(sysErr) + 128);
+						sprintf(errMsg, "Script startup failed - System.CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], failed - %s\0", currentScriptCmd, executeUserName, executeUserDomain, sysErr);
+
+						free(sysErr);
+					}
+
+					delete[] w_username;
+					if (w_domain)
+						delete[] w_domain;
+					delete[] w_password;
+					delete[] w_cmd;
+				}
+				else
+				{
+					errMsg = (char*)realloc(errMsg, usernameSize + domainSize + 96);
+					sprintf(errMsg, "Cannot launch Script as User:[%s] of Domain:[%s] - No password specified.\0", executeUserName, executeUserDomain);
+				}
+			}
+			else
+			{	//
+				// We want to run the Script as the current user (by using CreateProcess)
+				//
+				STARTUPINFO si;
+
+				memset(&si, 0, sizeof(si));
+				si.cb = sizeof(si);
+
+				if (processCreated = CreateProcess(NULL, currentScriptCmd, NULL, NULL, TRUE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
+					logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcess(%s) succeeded. New Process-ID:[%d]", currentScriptCmd, scriptCmdProcess.dwProcessId);
+				else
+				{
+					char* sysErr = logger->GetSystemErrorMessage(GetLastError());
+
+					errMsg = (char*)realloc(errMsg, strlen(currentScriptCmd) + strlen(sysErr) + 96);
+					sprintf(errMsg, "Script startup failed - System.CreateProcess(%s) failed - %s\0", currentScriptCmd, sysErr);
+
+					free(sysErr);
+				}
+			}
+
+			if (processCreated)
+			{	//
+				//	We've successfully launched the script process
+				//
 
 				StartTestStopDetector(methodDesc);
 
@@ -195,13 +263,6 @@ void MetaFrameAgent::RunScript()
 				}
 
 				StopTestStopDetector(methodDesc);
-			}
-			else
-			{
-				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "System.CreateProcess(%s) failed", currentScriptCmd);
-
-				errMsg = (char*)realloc(errMsg, sizeof(char) * (strlen(currentScriptCmd) + strlen(logger->GetLogFilePath()) + 96));
-				sprintf(errMsg, "Script startup failed - System.CreateProcess(%s) failed - See server log (%s)\0", currentScriptCmd, logger->GetLogFilePath());
 			}
 		}
 		else

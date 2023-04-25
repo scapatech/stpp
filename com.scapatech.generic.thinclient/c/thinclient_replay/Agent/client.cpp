@@ -345,7 +345,7 @@ int MetaFrameAgent::ThinClientSetScript(char* callingMethod, Message* message)
 
 	scriptRecoveryCount = 0;
 
-	if((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZIZZIIIIIIIIIIIZI", &script, &initialize, &initScriptTimeout, &recover, &genFiles, &type, &sTimeout, &sScapaStartTimeout, &sScapaAutoBeginLoopTimeout, &sScapaFinishTimeout, &sScapaMainLoopTimeout, &sScriptShutdownTimeout, &sMaxTry, &doScreenDumpOnTimeout, &sCheckTestStoppedPeriod, &sRecoveryCommandTimeout, &finalize, &finiScriptTimeout)) == MESSAGE_SUCCESS)
+	if((sts = message->UnpackMessage(NULL, logger, logData, methodDesc, message->GetType(), "ZZIZZIIIIIIIIIIIZIZZX", &script, &initialize, &initScriptTimeout, &recover, &genFiles, &type, &sTimeout, &sScapaStartTimeout, &sScapaAutoBeginLoopTimeout, &sScapaFinishTimeout, &sScapaMainLoopTimeout, &sScriptShutdownTimeout, &sMaxTry, &doScreenDumpOnTimeout, &sCheckTestStoppedPeriod, &sRecoveryCommandTimeout, &finalize, &finiScriptTimeout, &executeUserName, &executeUserDomain, &executeUserPassword)) == MESSAGE_SUCCESS)
 	{
 		char *errorMsg = NULL;
 

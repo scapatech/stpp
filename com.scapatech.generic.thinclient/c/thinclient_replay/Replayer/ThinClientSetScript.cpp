@@ -119,7 +119,7 @@ int Replayer::SetScript(char *callingMethod, SE_HANDLE *handle)
 	sprintf(methodDesc, "%s::SetScript\0", callingMethod);
 
 	if ((sts = HandleMessageCode(methodDesc, handle, FALSE, Message::Write(	writeChannel, handle, logger, logData, methodDesc, channelTimeout, CHANNEL_TIMEOUT_DESC, LOG_ERROR, METAFRAME_CLIENT_RQ_SETSCRIPT,
-																			"ZZIZZIIIIIIIIIIIZI",
+																			"ZZIZZIIIIIIIIIIIZIZZX",
 																			denull(scriptCommand),
 																			denull(sessionInitialisationCommand),
 																			sessionInitialisationCommandTimeout,
@@ -137,7 +137,10 @@ int Replayer::SetScript(char *callingMethod, SE_HANDLE *handle)
 																			checkTestStoppedPeriod,
 																			scriptCleanupCommandTimeout,
 																			denull(sessionFinalisationCommand),
-																			sessionFinalisationCommandTimeout))) == REPLAYER_SUCCESS)
+																			sessionFinalisationCommandTimeout,
+																			denull(scriptUsr),
+																			denull(scriptDom),
+																			denull(scriptPwd)))) == REPLAYER_SUCCESS)
 		sts = AwaitMessage(methodDesc, METAFRAME_AGENT_RS_SETSCRIPT, handle);
 
 	free(methodDesc);
@@ -278,6 +281,54 @@ int Replayer::ThinClientSetScriptCryptKeys(char *methodDesc, SE_HANDLE *handle, 
 		free((void*)p_sizes);
 		free(keyId);
 		free(keyValDec);
+	}
+
+	LogStatus(methodDesc, handle, status, desc);
+
+	free(desc);
+
+	return status;
+}
+
+int Replayer::ThinClientSetScriptUser(char *methodDesc, SE_HANDLE *handle, char *username, char* domain, char* password)
+{
+	int status = REPLAYER_ERROR;
+
+	size_t usrLen = strlen(username);
+	size_t domLen = strlen(domain);
+	size_t pwdLen = strlen(password);
+
+	char *desc = (char*)malloc(usrLen + domLen + pwdLen + 48);
+
+	sprintf(desc, "Memory allocation failure\0");
+
+	if (logger->RealloChar(methodDesc, handle, logData, &scriptUsr, (int)usrLen + 1))
+	{
+		memcpy(scriptUsr, username, usrLen);
+		memset(scriptUsr + usrLen, 0, 1);
+
+		if (logger->RealloChar(methodDesc, handle, logData, &scriptDom, (int)domLen + 1))
+		{
+			memcpy(scriptDom, domain, domLen);
+			memset(scriptDom + domLen, 0, 1);
+
+			if (logger->RealloChar(methodDesc, handle, logData, &scriptPwd, (int)pwdLen + 1))
+			{
+				char* hiddenPassword = (char*)malloc(pwdLen + 1);
+
+				memcpy(scriptPwd, password, pwdLen);
+				memset(scriptPwd + pwdLen, 0, 1);
+
+				memset(hiddenPassword, '*', pwdLen);
+				memset(hiddenPassword + pwdLen, 0, 1);
+
+				sprintf(desc, "%s:[%s], %s:[%s], %s:[%s]\0", USERNAME_DESC, scriptUsr, DOMAIN_DESC, scriptDom, PASSWORD_DESC, hiddenPassword);
+
+				free(hiddenPassword);
+
+				status = REPLAYER_SUCCESS;
+			}
+		}
 	}
 
 	LogStatus(methodDesc, handle, status, desc);

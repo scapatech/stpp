@@ -1129,6 +1129,28 @@
 	</argument>
 </procedure>
 
+<procedure name="ThinClientSetScriptUser" method="31" detail="standard">
+	<describe>Configures the specified ThinClient Client so that the Script is run in the security context of the specified credentials (user, domain and password).</describe>
+	<describe>At runtime the credentials are passed to the Scapa Server Agent (metagent.exe) which launches the Script accordingly. In the absence of this function, the Script runs as whatever user the Scapa Server Agent runs as.</describe>
+	<member category="thinclientScript"/>
+	<argument intent="in" type="ThinClient_CLIENT">
+		<describe>Client</describe>
+		<describe>A handle to the ThinClient Client object whose Scapa Server Agent is to be given the credentials.</describe>
+	</argument>
+	<argument intent="in" type="ThinClient_USER">
+		<describe>Username</describe>
+		<describe>The name of the user. This is the name of the user account to log on to. If you use the UPN format, user@DNS_domain_name, the Domain argument must be &lt;empty-string&gt;</describe>
+	</argument>
+	<argument intent="in" type="string" >
+		<describe>Domain</describe>
+		<describe>The name of the domain or server whose account database contains the Username account. If this parameter is &lt;empty-string&gt;, the Username must be specified in UPN format.</describe>
+	</argument>
+	<argument intent="in" type="ThinClient_PASSWORD" password="yes">
+		<describe>Password</describe>
+		<describe>The password for the Username account.</describe>
+	</argument>
+</procedure>
+
 <procedure name="ThinClientLogging" method="25" detail="standard">
 	<describe>Initialises various logging control properties of the supplied ThinClient client object.</describe>
 	<member category="thinclientLogging"/>

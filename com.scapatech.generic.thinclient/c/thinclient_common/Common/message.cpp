@@ -184,6 +184,7 @@ int Message::PackList(char *format, va_list marker)
 			}
 			
 			case 'Z':
+			case 'X':
 			{
 				char *val = va_arg(marker, char *);
 
@@ -259,6 +260,7 @@ int Message::UnpackList(char *format, va_list marker)
 		switch (format[i])
 		{
 			case 'Z':
+			case 'X':
 			{
 				char *val = va_arg(marker, char *);
 				UnpackString(szMsg.data, val, &offset);
@@ -477,6 +479,7 @@ int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *ca
 		switch (format[i])
 		{
 			case 'Z':
+			case 'X':
 			{
 				char **arg = va_arg(list, char**);
 				
@@ -495,7 +498,7 @@ int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *ca
 							char postfix [] = "...(truncated)\0";
 							char *truncatedVal = (char*)malloc(sizeof(char) * (maxLen + 1));
 
-							if (i == starredIndex)
+							if (i == starredIndex || format[i] == 'X')
 								memset(truncatedVal, '*', maxLen - strlen(postfix));
 							else
 								memcpy(truncatedVal, *arg, maxLen - strlen(postfix));
@@ -511,7 +514,7 @@ int Message::UnpackList2(void* se, Logger *logger, LoggerUser *logData, char *ca
 						else
 						{
 							payloadDesc = (char*)realloc(payloadDesc, sizeof(char) * (payloadDescLen + len + 3));
-							if (i == starredIndex)
+							if (i == starredIndex || format[i] == 'X')
 							{
 								char* stars = (char*)malloc(len + 1);
 								memset(stars, '*', len);
@@ -691,6 +694,7 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 					}
 
 					case 'Z':
+					case 'X':
 					{
 						char *val = va_arg(list, char *);
 						int len = strlen(val);
@@ -704,7 +708,7 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 								char postfix[] = "...(truncated)\0";
 								char *truncatedVal = (char*)malloc(sizeof(char) * (maxLen + 1));
 
-								if (i == starredIndex)
+								if (i == starredIndex || format[i] == 'X')
 									memset(truncatedVal, '*', maxLen - strlen(postfix));
 								else
 									memcpy(truncatedVal, val, maxLen - strlen(postfix));
@@ -721,7 +725,7 @@ int Message::PackMessage(void* se, Logger *logger, LoggerUser *logData, char *ca
 							{
 								payloadDesc = (char*)realloc(payloadDesc, sizeof(char) * (payloadDescLen + len + 3));
 
-								if (i == starredIndex)
+								if (i == starredIndex || format[i] == 'X')
 								{
 									char* stars = (char*)malloc(len + 1);
 									memset(stars, '*', len);

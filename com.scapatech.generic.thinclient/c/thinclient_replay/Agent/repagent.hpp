@@ -109,6 +109,10 @@ class MetaFrameAgent
 		char *recoveryCommand;
 		char *currentScriptCmd;
 
+		char *executeUserName;
+		char *executeUserDomain;
+		char *executeUserPassword;
+
 		BOOL sessionValidated;
 		char *windowTitleValidator;
 		char *windowClassValidator;

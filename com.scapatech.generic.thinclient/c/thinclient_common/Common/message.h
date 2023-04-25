@@ -214,6 +214,10 @@
 #define METAGENT_DESC		"Server"
 #define SCRIPT_DESC			"Script"
 
+#define USERNAME_DESC	"Username"
+#define DOMAIN_DESC		"Domain"
+#define PASSWORD_DESC	"Password"
+
 #define SESSION_CLIENT_PRELAUNCH_CMD_DESC			"Pre-Connection-Command"
 #define SESSION_CLIENT_PRELAUNCH_CMD_TIMEOUT_DESC	"Pre-Connection-Command-Timeout"
 #define SESSION_CLIENT_PRELAUNCH_DELAY_DESC			"Pre-Connection-Delay"

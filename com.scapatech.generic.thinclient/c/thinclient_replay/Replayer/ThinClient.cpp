@@ -45,6 +45,7 @@ static int stdHandleTypes[] =		{SE_OPAQUE_T};
 static int stdHandleTypesVars[] =	{SE_OPAQUE_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_VARIABLE_T};
 static int stdStringDataTypes[] =	{SE_OPAQUE_T,SE_STRING_T}; 
 static int std2StringDataTypes[] =	{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T};
+static int std3StringDataTypes[] =	{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_STRING_T};
 static int tcStartupTypes[] =		{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T,SE_STRING_T,SE_INT_T,SE_INT_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T};
 static int tcLoggingTypes[] =		{SE_OPAQUE_T,SE_INT_T,SE_STRING_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_INT_T};
 static int tcStartupExTypes[] =		{SE_OPAQUE_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T,SE_STRING_T,SE_STRING_T,SE_INT_T,SE_INT_T,SE_INT_T,SE_STRING_T,SE_STRING_T,SE_STRING_T,SE_INT_T};
@@ -283,6 +284,16 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 															handle,
 															n_argument - rep->GetExtrargs(), arguments));
 			}
+		}
+		break;
+		case REPLAYER_METHOD_SCRIPT_USER:
+		{
+			if ((sts = validateArgs(methodDesc, handle, &nullData, 4, n_argument, arguments, std3StringDataTypes)) == REPLAYER_SUCCESS)
+				sts = (*(Replayer **)arguments[0].pvalue)->ThinClientSetScriptUser(	methodDesc,
+																					handle,
+																					(char*)SE_STRING_CHARS(arguments[1].pvalue),	// username
+																					(char*)SE_STRING_CHARS(arguments[2].pvalue),	// domain
+																					(char*)SE_STRING_CHARS(arguments[3].pvalue));	// password
 		}
 		break;
 		case REPLAYER_METHOD_INITIALIZE:
@@ -831,6 +842,10 @@ void GetMethodName(int method, char *name)
 	
 		case REPLAYER_METHOD_SCRIPT_KEYS:
 			sprintf(name, "ThinClientSetScriptCryptKeys\0");
+			break;
+
+		case REPLAYER_METHOD_SCRIPT_USER:
+			sprintf(name, "ThinClientSetScriptUser\0");
 			break;
 
 		case REPLAYER_METHOD_START:

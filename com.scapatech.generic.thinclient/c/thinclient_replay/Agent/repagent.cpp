@@ -112,6 +112,10 @@ MetaFrameAgent::MetaFrameAgent(char* methodDesc)
 	finalizeCommand = NULL;
 	recoveryCommand = NULL;
 
+	executeUserName = NULL;
+	executeUserDomain = NULL;
+	executeUserPassword = NULL;
+
 	currentScriptCmd = NULL;
 
 	sessionValidated = FALSE;
@@ -214,6 +218,10 @@ MetaFrameAgent::~MetaFrameAgent(void)
 	free(finalizeCommand);
 	free(recoveryCommand);
 	free(currentScriptCmd);
+
+	free(executeUserName);
+	free(executeUserDomain);
+	free(executeUserPassword);
 
 	free(windowTitleValidator);
 	free(windowClassValidator);

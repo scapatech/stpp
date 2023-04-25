@@ -47,6 +47,8 @@ class Logger
 		
 		void CopyLogData(LoggerUser *logData, LoggerUser *logDataCopy);
 		BOOL CheckLogFilePath(char* file);
+
+		char* GetSystemErrorMessage(int errCode);
 		
 		char *GetHostName();
 		void Log(void *engine, int type, int error, const char *component, LoggerUser *logData, char *msg, ...);

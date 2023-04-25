@@ -114,6 +114,9 @@ Replayer::Replayer(int extrargs)
 	sessionValidationWindowTitle = NULL;
 	sessionValidationWindowProcess = NULL;
 	tmpConnectionFileName = NULL;
+	scriptUsr = NULL;
+	scriptDom = NULL;
+	scriptPwd = NULL;
 
 	webserver = NULL;
 	webhome = (char*)malloc(sizeof(char) * 16);
@@ -243,6 +246,9 @@ Replayer::~Replayer(void)
 	free(sessionValidationWindowProcess);
 	free(tcpHost);
 	free(tmpConnectionFileName);
+	free(scriptUsr);
+	free(scriptDom);
+	free(scriptPwd);
 
 	CloseHandle(hKeepAliveEvent);
 

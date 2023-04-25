@@ -283,6 +283,21 @@ void Logger::SetLogFile(const char *file, BOOL deleteFile)
 	}
 }
 
+char* Logger::GetSystemErrorMessage(int errCode)
+{
+	LPTSTR lpMsgBuf = NULL;
+	char* sysErrMsg = NULL;
+
+	if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, errCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&lpMsgBuf, 0, NULL))
+		trim(lpMsgBuf, &sysErrMsg);
+	else
+		sprintf(sysErrMsg = (char*)malloc(56), "No message found for system errcode: %d", errCode);
+
+	LocalFree(lpMsgBuf);
+
+	return sysErrMsg;
+}
+
 void Logger::Log(void *engine, int type, int lastError, const char * component, LoggerUser *loggingUser, char *msg, ...)
 {
 	if ((type <= loggingUser->logLevel || type > LOG_DEBUG_PLUS) && LogUserById(loggingUser))
