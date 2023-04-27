@@ -721,6 +721,14 @@ UINT installConnector(char* connector, char* installDir, char* version)
 
 			result = runCommand(methodDesc, crcCmd);
 
+			if (strcmpi(connector, "com.scapatech.generic.thinclient") == 0)
+			{
+				sprintf(appxml, "%s%s%s\\applications\\%s\\bbexternal.xml\0", installDir, mbsCorePlugin, version, connector);
+				WcaLog(LOGMSG_STANDARD, "%s - BBExternal-\"%s\"", methodDesc, appxml);
+
+				result = amendFile(methodDesc, appxml, regex, dtdpath_good);
+			}
+
 			free(crcCmd);
 		}
 	}

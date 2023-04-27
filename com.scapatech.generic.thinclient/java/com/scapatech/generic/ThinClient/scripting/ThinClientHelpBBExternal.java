@@ -28,7 +28,7 @@ public class ThinClientHelpBBExternal extends ConnectorsHelpApplication
 		{
 			helpObjects = super.getHelpHelpObjects();
 		
-			helpObjects.add(6, new HelpObject(HelpObject.IMAGE_TYPE, TestEditorImageManager.INSTANCE.getHelpProviderIconPath(TestEditorImageManager.FOLDER_DIAGRAMS, "ScriptingAPI.png"), getHelpNameOfImplementingPlugin()));
+			helpObjects.add(3, new HelpObject(HelpObject.IMAGE_TYPE, TestEditorImageManager.INSTANCE.getHelpProviderIconPath(TestEditorImageManager.FOLDER_DIAGRAMS, "ScriptingAPI.png"), getHelpNameOfImplementingPlugin()));
 		}
 		
 		return helpObjects;

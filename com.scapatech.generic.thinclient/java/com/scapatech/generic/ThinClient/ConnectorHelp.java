@@ -10,6 +10,8 @@ import com.scapatech.ui.help.Help;
 import com.scapatech.ui.help.IHelp;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.application.Application;
+import com.scapatech.utils.logger.FileLogger;
+import com.scapatech.utils.logger.Logger;
 
 public class ConnectorHelp extends ConnectorsHelpApplication
 {
@@ -33,7 +35,9 @@ public class ConnectorHelp extends ConnectorsHelpApplication
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			FileLogger logger = new FileLogger("ThinClientConnectorHelp");
+			logger.error(getClass().getSimpleName(), "Failed to create Scripting Help", e);
+			logger.close();
 		}
 
 		guiHelp = new ThinClientHelpGUI(this);

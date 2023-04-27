@@ -35,6 +35,14 @@ public class ThinClientHelpExampleGeneralisation extends ThinClientHelp
 		html.append("<font color=\"gray\">#include</font> <font color=\"red\">&lt;bbexternal.h&gt;</font>\r\n");
 		html.append("<font color=\"gray\">#include</font> <font color=\"red\">&lt;stdio.h&gt;</font>\r\n");
 		html.append("\r\n");
+		html.append("<font color=\"green\">//================================================================================================================================\r\n");
+		html.append("//\r\n");
+		html.append("// The example illustrates how to use the Scapa Scripting API (specifically ScapaGetLocalString) to pick varied data values from\r\n");
+		html.append("// a global data-pool. The data-pool (which is created from a Generalisation File) is held locally (by the Scapa Server Agent)\r\n");
+		html.append("// but runtime selection of it's Variants (indices of data-rows) is subject to central control by the Client (Test).\r\n");
+		html.append("//\r\n");
+		html.append("//================================================================================================================================</font>\r\n");
+		html.append("\r\n");
 		html.append("<font color=\"gray\">#define</font> <font color=\"purple\">SUCCESS</font> 0\r\n");
 		html.append("\r\n");
 		html.append("<font color=\"gray\">#define</font> <font color=\"purple\">MONKEES</font>  <font color=\"red\">\"Monkees\"</font>  <font color=\"green\">// Group name (in Generalisation File).</font>\r\n");

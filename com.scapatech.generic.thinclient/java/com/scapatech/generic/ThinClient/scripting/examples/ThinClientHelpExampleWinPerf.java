@@ -86,7 +86,7 @@ public class ThinClientHelpExampleWinPerf extends ThinClientHelp
 		html.append("\t\t<font size=\"+1\"><b>ScapaWinPerfSetInstanceValue</b></font>(randomPctCounterId, fooInstanceId, ((<font color=\"blue\">double</font>)rand() % 100))/10; <font color=\"green\">// Random number between 0 and 100.</font>\r\n");
 		html.append("\t\t<font size=\"+1\"><b>ScapaWinPerfSetInstanceValue</b></font>(randomPctCounterId, barInstanceId, rand() % 30 + 20);          <font color=\"green\">// Random integer between 20 and 50.</font>\r\n");
 		html.append("\r\n");
-		html.append("\t\t<font size=\"+1\"><b>ScapaWinPerfSampleValues</b></font>(); <font color=\"green\">// Send the new Counter and Instance values to remote Client (this is a 'sample-point').</font>\r\n");
+		html.append("\t\t<font size=\"+1\"><b>ScapaWinPerfSampleValues</b></font>(); <font color=\"green\">// Send the new Counter and Instance values to remote Client (this is inherently a 'sample-point').</font>\r\n");
 		html.append("\r\n");
 		html.append("\t\titerationsCount++; <font color=\"green\">// Increment the iterations counter.</font>\r\n");
 		html.append("\r\n");

@@ -31,6 +31,15 @@ public class ThinClientHelpExampleTimersAndMessages extends ThinClientHelp
 		html.append("<div style=\"background: ghostwhite; margin: 10px; padding: 10px; border: 1px solid lightgray;\">\r\n");
 		html.append("<pre class=\"ccode\"><font color=\"gray\">#include</font> <font color=\"red\">&lt;bbexternal.h&gt;</font>\r\n");
 		html.append("\r\n");
+		html.append("<font color=\"green\">//============================================================================================================================================\r\n");
+		html.append("//\r\n");
+		html.append("// In this example some arbitrary Script activity is represented by the 2 functions; foo() and bar().\r\n");
+		html.append("//\r\n");
+		html.append("// The example illustrates how to use the Scapa Scripting API to time the 2 functions, and to record info, warning and error messages.\r\n");
+		html.append("// Timers/Timings and messages data are sent to the Client which stores them in Test results-data.\r\n");
+		html.append("//\r\n");
+		html.append("//============================================================================================================================================</font>\r\n");
+		html.append("\r\n");
 		html.append("<font color=\"gray\">#define</font> <font color=\"purple\">SUCCESS</font> 0\r\n");
 		html.append("<font color=\"gray\">#define</font> <font color=\"purple\">FAILURE</font> 1\r\n");
 		html.append("<font color=\"gray\">#define</font> <font color=\"purple\">WARNING</font> 2\r\n");
@@ -49,7 +58,7 @@ public class ThinClientHelpExampleTimersAndMessages extends ThinClientHelp
 		html.append("{\r\n");
 		html.append("\t<font color=\"blue\">int</font> result = <font color=\"purple\">SUCCESS</font>;\r\n");
 		html.append("\r\n");
-		html.append("\t<b>ScapaStart</b>();\t<font color=\"green\">// Connect to the Client; signalling the end of Script Initialisation.</font>\r\n");
+		html.append("\t<b>ScapaStart</b>();\t<font color=\"green\">// Connect to the Client and signal the end of Script Initialisation.</font>\r\n");
 		html.append("\r\n");
 		html.append("\t<font color=\"blue\">while</font> (<b>ScapaAutoBeginLoop</b>())\t<font color=\"green\">// While the Client/Test is running, wait for it to schedule a Script Main-Loop Iteration.</font>\r\n");
 		html.append("\t{\r\n");
