@@ -125,18 +125,11 @@
 		</DirectoryRef>
 	
 		<ComponentGroup Id='COMMON'>
-			<Component Id='Readme' Guid='CE910589-6788-42D1-8028-583C400E0481' Directory='INSTALLDIR'>
-				<File Id='README_HTML' Source='doc/readme.html' KeyPath='yes' />
-				<File Id='README_PDF' Source='doc/readme.pdf' KeyPath='no' />
-			</Component>
 			<Component Id='License' Guid='364DAC48-A6DC-418C-A070-A0AA524A56E2' Directory='INSTALLDIR'>
-				<File Id='LICENSE_HTML' Name='license.html' DiskId='1' Source='../!(wix.Product)/eclipse/feature/license.html' KeyPath='yes' />
-			</Component>
-			<Component Id='InstallationGuide' Guid='06EF3619-5011-4211-9BDC-3BAF6C1249B6' Directory='INSTALLDIR'>
-				<File Id='INSTALLATION_GUIDE' Name='Installation_Guide.pdf' DiskId='1' Source='doc/Installation_Guide.pdf' KeyPath='yes' />
+				<File Id='LICENSE_HTML' Name='license.html' DiskId='1' Source='../!(wix.Product)/eclipse/feature/License.html' KeyPath='yes' />
 				<Environment Id="Envar__SCAPA_INST" Action="create" Name="SCAPA_INST" System="yes" Value="[INSTALLDIR]" />
 				<Environment Id="Envar__SCAPA_ROOT" Action="create" Name="SCAPA_ROOT" System="yes" Value="[Dir__PLUGIN_CORE]" />
-		        <RegistryValue Id="Reg__SCAPA_INSTALL_MARKER" Root="HKLM" Key="SOFTWARE\[Manufacturer]\[ProductName]" Type="integer" Name="Installed" Value="1" />
+				<RegistryValue Id="Reg__SCAPA_INSTALL_MARKER" Root="HKLM" Key="SOFTWARE\[Manufacturer]\[ProductName]" Type="integer" Name="Installed" Value="1" />
 			</Component>
 		</ComponentGroup>
 		
