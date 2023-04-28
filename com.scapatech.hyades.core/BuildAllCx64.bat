@@ -32,7 +32,6 @@ REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuratio
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Rebuild;RDPChannel:Rebuild
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:web:Rebuild
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:sniffservice:Rebuild
-REM msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=x64 /t:odbc:Rebuild
 REM msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=x64 /t:CommandClient:Rebuild
 
 REM ### BUILD percentile.dll ###

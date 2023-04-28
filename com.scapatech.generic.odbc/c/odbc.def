@@ -1,5 +1,0 @@
-LIBRARY odbc
-EXPORTS
-	SE_ComponentInitialiseProcedure
-	SE_ComponentExecuteProcedure
-	SE_ComponentFinaliseProcedure

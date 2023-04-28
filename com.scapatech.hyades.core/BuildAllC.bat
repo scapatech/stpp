@@ -29,7 +29,6 @@ msbuild ..\com.scapatech.helper\src\cpp\helper.sln /p:Configuration=Release /p:P
 REM ### BUILDING CONNECTORS ###
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Rebuild;ICAChannel:Rebuild;RDPChannel:Rebuild;repagent:Rebuild;replayer:Rebuild
 msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=Win32 /t:web:Rebuild /t:sniffservice:Rebuild
-msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=Win32 /t:odbc:Rebuild
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Rebuild
 
 REM ### BUILD percentile.dll ###

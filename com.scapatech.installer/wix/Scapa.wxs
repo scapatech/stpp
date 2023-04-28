@@ -48,7 +48,6 @@
 		<WixVariable Id="CommandLine"       Value="com.scapatech.microsoft.commandline" />
 		<WixVariable Id="Web"               Value="com.scapatech.generic.web" />
 		<WixVariable Id="ScapaPapi"         Value="com.scapatech.scapapapi" />
-		<WixVariable Id="ODBC"              Value="com.scapatech.generic.odbc" />
 		<WixVariable Id="Peoplesoft"        Value="com.scapatech.peoplesoft" />
 		<WixVariable Id="RemedyWeb"         Value="com.scapatech.remedy.web" />
 	
@@ -156,7 +155,6 @@
 			<ComponentGroupRef Id='CompGrp__CommandLine_Client' />
 			<ComponentGroupRef Id='CompGrp__Web_Client' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Client' />
-			<ComponentGroupRef Id='CompGrp__ODBC_Client' />
 			<ComponentGroupRef Id='CompGrp__JRE' />
 			
 		</ComponentGroup>
@@ -170,7 +168,6 @@
 			<ComponentGroupRef Id='CompGrp__ThinClient_Controller' />
 			<ComponentGroupRef Id='CompGrp__Web_Controller' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Controller' />
-			<ComponentGroupRef Id='CompGrp__ODBC_Controller' />
 			<ComponentGroupRef Id='CompGrp__Peoplesoft_Controller' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Controller' />
 		</ComponentGroup>
@@ -189,7 +186,6 @@
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Application' />
 			<ComponentGroupRef Id='CompGrp__CommandLine_Application' />
 			<ComponentGroupRef Id='CompGrp__ThinClient_Application' />
-			<ComponentGroupRef Id='CompGrp__ODBC_Application' />
 			<ComponentGroupRef Id='CompGrp__Peoplesoft_Application' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Application' />
 			<!--<ComponentGroupRef Id='CompGrp__TestBench' />-->
@@ -307,12 +303,8 @@
 			<Custom Action="RunInstallScapaPapiCommand.SetParam" After="RunChangeScapaPapi2UseScapaApiCommand">$ScapaPapiApplicationXML=3</Custom>
 			<Custom Action="RunInstallScapaPapiCommand" After="RunInstallScapaPapiCommand.SetParam">$ScapaPapiApplicationXML=3</Custom>
 		
-			<!-- Create ODBC CRC -->
-			<Custom Action="RunInstallODBCCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__ODBCApplicationXML=3</Custom>
-			<Custom Action="RunInstallODBCCommand" After="RunInstallODBCCommand.SetParam">$Comp__ODBCApplicationXML=3</Custom>
-		
 			<!-- Create Peoplesoft CRC -->
-			<Custom Action="RunInstallPeoplesoftCommand.SetParam" After="RunInstallODBCCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
+			<Custom Action="RunInstallPeoplesoftCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
 			<Custom Action="RunInstallPeoplesoftCommand" After="RunInstallPeoplesoftCommand.SetParam">$Comp__PeoplesoftApplicationXML=3</Custom>
 		
 			<!-- Create RemedyWeb CRC -->

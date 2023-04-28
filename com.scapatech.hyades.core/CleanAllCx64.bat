@@ -23,7 +23,6 @@ REM msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuratio
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=x64 /t:bbextern:Clean;RDPChannel:Clean
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:web:Clean
 REM msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=x64 /t:sniffservice:Clean
-REM msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=x64 /t:odbc:Clean
 REM msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=x64 /t:CommandClient:Clean
 
 REM ### CLEANUP percentile.dll ###

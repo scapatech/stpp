@@ -21,7 +21,6 @@ msbuild ..\com.scapatech.helper\src\cpp\helper.sln /p:Configuration=Release /p:P
 REM ### CLEANING CONNECTORS ###
 msbuild ..\com.scapatech.generic.thinclient\c\thinclient.sln /p:Configuration=Release /p:Platform=Win32 /t:bbextern:Clean;ICAChannel:Clean;RDPChannel:Clean;repagent:Clean;replayer:Clean
 msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:Platform=Win32 /t:web:Clean /t:sniffservice:Clean
-msbuild ..\com.scapatech.generic.odbc\c\ODBC.sln /p:Configuration=Release /p:Platform=Win32 /t:odbc:Clean
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Clean
 
 REM ### CLEANUP percentile.dll ###
