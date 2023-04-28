@@ -5,7 +5,6 @@ import com.scapatech.testeditor.help.TestEditorHelp;
 import com.scapatech.testeditor.help.console.ConsoleHelpUserGuide;
 import com.scapatech.testeditor.help.products.ProductHelpCitrix;
 import com.scapatech.testeditor.help.products.ProductHelpMSRDP;
-import com.scapatech.testeditor.help.products.ProductHelpPeoplesoft;
 import com.scapatech.testeditor.help.products.ProductHelpRemedyWeb;
 import com.scapatech.testeditor.help.products.ProductHelpVMWareView;
 import com.scapatech.testeditor.help.scapaapi.ScapaApiHelpUserGuide;
@@ -27,7 +26,6 @@ public class STPPHelp extends TestEditorHelp
 	ProductHelpCitrix		xenHelp;
 	ProductHelpVMWareView	vmwareViewHelp;
 	ProductHelpRemedyWeb	remedyWebHelp;
-	ProductHelpPeoplesoft	peoplesoftHelp;
 
 	public STPPHelp()
 	{
@@ -45,7 +43,6 @@ public class STPPHelp extends TestEditorHelp
 		xenHelp				= new ProductHelpCitrix(this);
 		vmwareViewHelp		= new ProductHelpVMWareView(this);
 		remedyWebHelp		= new ProductHelpRemedyWeb(this);
-		peoplesoftHelp		= new ProductHelpPeoplesoft(this);
 		
 		subTopicProviders.add(introductionHelp);
 		subTopicProviders.add(acknowledgementsHelp);
@@ -60,7 +57,6 @@ public class STPPHelp extends TestEditorHelp
 		subTopicProviders.add(xenHelp);
 		subTopicProviders.add(vmwareViewHelp);
 		subTopicProviders.add(remedyWebHelp);
-		subTopicProviders.add(peoplesoftHelp);
 	}
 	
 	public STPPHelpIntroduction getIntroductionHelp()
@@ -111,10 +107,5 @@ public class STPPHelp extends TestEditorHelp
 	public ProductHelpRemedyWeb getRemedyWebHelp()
 	{
 		return remedyWebHelp;
-	}
-	
-	public ProductHelpPeoplesoft getPeoplesoftHelp()
-	{
-		return peoplesoftHelp;
 	}
 }

@@ -472,9 +472,6 @@
             <Component Id="cmp9ED187C2DAAF3EF0259AF52EEC546B4B" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="57B14463-D335-4F10-B379-B49932487250">
                 <File Id="fil3DBF3DDCAC21FC4F6C915E4317A6B82C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\pause.gif" />
             </Component>
-            <Component Id="cmp3E8B8F55ADFF28AAF2ED3195ACE6FD16" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="AD573F25-E869-4E87-A668-27AE26B7250F">
-                <File Id="filB8218828C737F966F540C4C58700980B" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\peoplesoft_32.png" />
-            </Component>
             <Component Id="cmpE9F79D26CE05238014E41350A2D7AC28" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="B40DA5DE-2A7E-4D4C-9DEB-7F6E870C7B52">
                 <File Id="fil82360629185102C081A020731DB66A5F" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\plus.gif" />
             </Component>

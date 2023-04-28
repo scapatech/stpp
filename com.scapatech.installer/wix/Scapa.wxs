@@ -48,7 +48,6 @@
 		<WixVariable Id="CommandLine"       Value="com.scapatech.microsoft.commandline" />
 		<WixVariable Id="Web"               Value="com.scapatech.generic.web" />
 		<WixVariable Id="ScapaPapi"         Value="com.scapatech.scapapapi" />
-		<WixVariable Id="Peoplesoft"        Value="com.scapatech.peoplesoft" />
 		<WixVariable Id="RemedyWeb"         Value="com.scapatech.remedy.web" />
 	
 		<Binary Id="CustomActions" SourceFile="..\com.scapatech.installer\C\CustomActions\Release\CustomActions.dll" />
@@ -168,7 +167,6 @@
 			<ComponentGroupRef Id='CompGrp__ThinClient_Controller' />
 			<ComponentGroupRef Id='CompGrp__Web_Controller' />
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Controller' />
-			<ComponentGroupRef Id='CompGrp__Peoplesoft_Controller' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Controller' />
 		</ComponentGroup>
 	
@@ -186,7 +184,6 @@
 			<ComponentGroupRef Id='CompGrp__ScapaPapi_Application' />
 			<ComponentGroupRef Id='CompGrp__CommandLine_Application' />
 			<ComponentGroupRef Id='CompGrp__ThinClient_Application' />
-			<ComponentGroupRef Id='CompGrp__Peoplesoft_Application' />
 			<ComponentGroupRef Id='CompGrp__RemedyWeb_Application' />
 			<!--<ComponentGroupRef Id='CompGrp__TestBench' />-->
 			<ComponentGroupRef Id='CompGrp__Console' />
@@ -303,12 +300,8 @@
 			<Custom Action="RunInstallScapaPapiCommand.SetParam" After="RunChangeScapaPapi2UseScapaApiCommand">$ScapaPapiApplicationXML=3</Custom>
 			<Custom Action="RunInstallScapaPapiCommand" After="RunInstallScapaPapiCommand.SetParam">$ScapaPapiApplicationXML=3</Custom>
 		
-			<!-- Create Peoplesoft CRC -->
-			<Custom Action="RunInstallPeoplesoftCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__PeoplesoftApplicationXML=3</Custom>
-			<Custom Action="RunInstallPeoplesoftCommand" After="RunInstallPeoplesoftCommand.SetParam">$Comp__PeoplesoftApplicationXML=3</Custom>
-		
 			<!-- Create RemedyWeb CRC -->
-			<Custom Action="RunInstallRemedyWebCommand.SetParam" After="RunInstallPeoplesoftCommand">$Comp__RemedyWebApplicationXML=3</Custom>
+			<Custom Action="RunInstallRemedyWebCommand.SetParam" After="RunInstallScapaPapiCommand">$Comp__RemedyWebApplicationXML=3</Custom>
 			<Custom Action="RunInstallRemedyWebCommand" After="RunInstallRemedyWebCommand.SetParam">$Comp__RemedyWebApplicationXML=3</Custom>
 		
 			<!-- Modify Eclipse dropin file com.scapatech.platform.link -->
