@@ -23,7 +23,6 @@ public class SUTHelpWWW extends TestEditorHelp
 		
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp("com.scapatech.generic.web")));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getRemedyWebHelp()));
-			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getPeoplesoftHelp()));
 		}
 
 		return relatedTopicProviders;

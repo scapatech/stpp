@@ -26,7 +26,6 @@ public class STPPHelpIntroduction extends TestEditorHelp
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getXenHelp()));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getVMWareViewHelp()));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getRemedyWebHelp()));
-			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getPeoplesoftHelp()));
 		}
 		
 		return relatedTopicProviders;

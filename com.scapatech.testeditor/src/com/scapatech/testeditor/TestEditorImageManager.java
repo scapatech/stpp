@@ -34,7 +34,6 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_CITRIX_32		= "citrix_32.png";
 	public static final String IMG_VMWARE_32		= "vmware_32.png";
 	public static final String IMG_BMC_32			= "bmc_32.png";
-	public static final String IMG_PEOPLESOFT_32	= "peoplesoft_32.png";
 	public static final String IMG_SCAPA_32			= "logo_red_32.png";
 	
 	public static final String IMG_SCAPA_RED	= "logo_red.gif";
@@ -560,7 +559,6 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_CITRIX_32);
 		add(FOLDER_CORE, IMG_VMWARE_32);
 		add(FOLDER_CORE, IMG_BMC_32);
-		add(FOLDER_CORE, IMG_PEOPLESOFT_32);
 		add(FOLDER_CORE, IMG_SCAPA_32);
 		
 		add(FOLDER_CORE, IMG_PROJECT);
