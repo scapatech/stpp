@@ -20,6 +20,7 @@ import com.scapatech.actions.ThinClient.model.properties.RCMillisecondsProperty;
 import com.scapatech.actions.ThinClient.model.properties.RCTaskProperty;
 import com.scapatech.actions.ThinClient.model.properties.RCTextProperty;
 import com.scapatech.actions.ThinClient.model.properties.UEKTaskProperty;
+import com.scapatech.actions.ThinClient.taskui.ThinClientTaskUI;
 import com.scapatech.controller.testeditmodel.TEMInvalidTestException;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.declare.TEMDeclareSection;
@@ -142,6 +143,7 @@ public class ThinClientTask extends UIElementAdapter
 	public static final String SESSION_TIMEOUT_RCPROP					=	"SessionTimeout";
 	public static final String MAX_RECONNECT_RCPROP						=	"MaxReconnect";	
 	public static final String SESSION_RECONNECTABLE_RCPROP				=	"SessionReconnectable";
+	public static final String SESSION_ON_DEMAND_RCPROP					=	"SessionOnDemand";
 	public static final String METAGENT_PORT_RCPROP						=	"MetagentPort";
 	public static final String SCRIPT_TIMEOUT_RCPROP					=	"ScriptTimeout";
 	public static final String SCRIPT_SCAPASTART_TIMEOUT_RCPROP			=	"ScriptScapaStartTimeout";
@@ -217,6 +219,8 @@ public class ThinClientTask extends UIElementAdapter
 		thinClientProcedureNames.add(SESSIONFINISH_CALL);
 		thinClientProcedureNames.add(CLEANUP_CALL);
 	}
+	
+	public static final String SCRIPTLIST_DELIM = "__SCAPA_CMDLIST_DELIM__";
 	
 	TEMTestComponent task;
 	
@@ -1481,7 +1485,7 @@ public class ThinClientTask extends UIElementAdapter
 			String script = ((DataTextProperty)getUIProperty(SCRIPT_EXECUTABLE_STDPROP)).getValue();
 			
 			if (script.length() > 0)
-				isScriptList = script.split(";").length > 1;
+				isScriptList = script.split(SCRIPTLIST_DELIM).length > 1;
 		}
 		
 		return isScriptList;

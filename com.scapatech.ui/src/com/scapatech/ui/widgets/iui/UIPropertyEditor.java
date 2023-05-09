@@ -47,6 +47,14 @@ public abstract class UIPropertyEditor extends Composite
 		label.setText(text);
 	}
 	
+	public void setToolTipText(String tooltip)
+	{
+		label.setToolTipText(tooltip);
+		Control widget = getWidget();
+		if (widget != null)
+			widget.setToolTipText(tooltip);
+	}
+	
 	public void refresh()
 	{
 		setText(getUIProperty().getName());
@@ -58,9 +66,10 @@ public abstract class UIPropertyEditor extends Composite
 	
 	public void setEnabled(boolean enabled)
 	{
-		super.setEnabled(enabled);
+		//super.setEnabled(enabled);
 		
-		label.setEnabled(enabled);
+		//label.setEnabled(enabled);
+		label.setForeground(getDisplay().getSystemColor(enabled ? SWT.COLOR_WIDGET_FOREGROUND : SWT.COLOR_WIDGET_NORMAL_SHADOW));
 		
 		setWidgetEnabled(enabled);
 	}

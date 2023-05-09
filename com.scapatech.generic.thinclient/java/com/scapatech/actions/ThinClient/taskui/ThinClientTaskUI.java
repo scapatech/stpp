@@ -72,6 +72,8 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 	{
 		super(parent, SWT.NONE);
 		
+		Composite spacer = null;
+		
 		task = tct;
 		this.uniqueSettingsId = (uniqueSettingsId += "\\" + getClass().getSimpleName());
 		
@@ -104,7 +106,6 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			tp.getLabel().setForeground(Display.getDefault().getSystemColor(SWT.COLOR_DARK_GRAY));
 		}
 		
-		Composite spacer = null;
 		spacer = new Composite(this, SWT.NONE);
 		spacer.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		spacer.setLayout(new GridLayout(2, false));
@@ -177,6 +178,21 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		
 		
 		// Session
+
+		/*
+		Composite sessionWidget = new Composite(session.getContent(), SWT.NONE);
+		sessionWidget.setLayout(new GridLayout());
+		//((GridLayout)scriptFunctionsSpacer.getLayout()).marginWidth = 5;
+		//((GridLayout)scriptFunctionsSpacer.getLayout()).marginHeight = 0;
+
+		persistentSessionEditor = new TaskUICheckPropertyEditor(sessionWidget);
+		if (!task.isReadOnly())
+			((Button)persistentSessionEditor.getWidget()).addSelectionListener(selectionListener);
+
+		sessionTabber = new PersistedTabFolder(sessionWidget, SWT.TOP, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Session"));
+		sessionTabber.setLayoutData(new GridData(GridData.FILL_BOTH));
+		*/
+		
 		sessionTabber = new PersistedTabFolder(session.getContent(), SWT.TOP, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Session"));
 		
 		tabItem = new CTabItem(sessionTabber.getTabFolder(), SWT.NONE);
@@ -223,10 +239,33 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		sessionTabber.tabsAdded();
 
 		// Script
+		
+		/*
+		Composite scriptWidget = new Composite(script.getContent(), SWT.NONE);
+		scriptWidget.setLayout(new GridLayout(2, false));
+		//((GridLayout)scriptFunctionsSpacer.getLayout()).marginWidth = 5;
+		//((GridLayout)scriptFunctionsSpacer.getLayout()).marginHeight = 0;
+
+		instrumentedScriptEditor = new TaskUICheckPropertyEditor(scriptWidget);
+		loopedScriptEditor = new TaskUICheckPropertyEditor(scriptWidget);
+		if (!task.isReadOnly())
+		{
+			((Button)instrumentedScriptEditor.getWidget()).addSelectionListener(selectionListener);
+			((Button)loopedScriptEditor.getWidget()).addSelectionListener(selectionListener);
+		}
+
+		scriptTabber = new PersistedTabFolder(scriptWidget, SWT.TOP, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Script"));
+		scriptTabber.setLayoutData(new GridData(GridData.FILL_BOTH));
+		((GridData)scriptTabber.getLayoutData()).horizontalSpan = 2;
+		*/
+		
 		scriptTabber = new PersistedTabFolder(script.getContent(), SWT.TOP, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Script"));		
 		
 		tabItem = new CTabItem(scriptTabber.getTabFolder(), SWT.NONE);
 		tabItem.setText("Launch");
+		
+		
+		
 		PersistedSashForm scriptExecutableSash = new PersistedSashForm(scriptTabber.getTabFolder(), SWT.VERTICAL, uniqueSettingsId == null ? null : (uniqueSettingsId + "\\Script\\Executable"), new int[]{32,32,36});
 
 		if (task.getScriptCallName().equals(ThinClientTask.SCRIPT_CALL))
@@ -296,15 +335,23 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		
 		public void widgetSelected(SelectionEvent arg0) 
 		{
-			super.widgetSelected(arg0);
+			boolean doit = true;
 			
-			try
+			//if (this == loopedScriptEditor && getWidgetSelection() && !task.getPersistentSession())
+			//	doit = MessageDialog.openConfirm(getShell(), getUIProperty().getName(), "NB: Persistent Session is implicit when Scapa Loop is specified.\n\nComponent will be automatically re-configured for Persistent Session if you continue.");
+			
+			if (doit)
 			{
-				((ITaskProperty)getUIProperty()).getTaskProperty().markDirty();
-			}
-			catch (Throwable t)
-			{
-				t.printStackTrace();
+				super.widgetSelected(arg0);
+				
+				try
+				{
+					((ITaskProperty)getUIProperty()).getTaskProperty().markDirty();
+				}
+				catch (Throwable t)
+				{
+					t.printStackTrace();
+				}
 			}
 		}
 	}
@@ -323,6 +370,8 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 		UIElementAdapter masks = task.getMasks();
 		
 		IUIProperty p;
+		
+		boolean enabled;
 		
 		if (masks == null || (p = masks.getUIProperty(ThinClientTask.MAX_RECONNECT_RCPROP)) == null || p.getVisible())
 			if ((p = task.getUIProperty(ThinClientTask.MAX_RECONNECT_RCPROP)) != null)
@@ -364,16 +413,36 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			if (tables[i] != null)
 				tables[i].setUIElement(task);
 		
-		persistentSessionEditor.setUIProperty(task.getUIProperty(ThinClientTask.PERSISTENT_SESSION_STDPROP));
-		persistentSessionEditor.setEnabled(!task.isReadOnly() && task.getUIProperty(ThinClientTask.PERSISTENT_SESSION_STDPROP).getVisible() && !task.getLoopedScript());
+		p = task.getUIProperty(ThinClientTask.PERSISTENT_SESSION_STDPROP);
+		persistentSessionEditor.setUIProperty(p);
+		persistentSessionEditor.setEnabled(enabled = (!task.isReadOnly() && p.getVisible() && !task.getLoopedScript()));
+		if (!enabled && task.getLoopedScript())
+			persistentSessionEditor.setToolTipText("Persistent Session is implicit when Script contains a Scapa Loop");
+		else
+			persistentSessionEditor.setToolTipText(p.getDescription());
 		
-		instrumentedScriptEditor.setUIProperty(task.getUIProperty(ThinClientTask.SCRIPT_INSTRUMENTED_STDPROP));
-		instrumentedScriptEditor.setEnabled(!task.isReadOnly() && !task.getLoopedScript());
-		
-		loopedScriptEditor.setUIProperty(task.getUIProperty(ThinClientTask.SCRIPT_LOOPED_STDPROP));
+		p = task.getUIProperty(ThinClientTask.SCRIPT_INSTRUMENTED_STDPROP);
+		instrumentedScriptEditor.setUIProperty(p);
+		instrumentedScriptEditor.setEnabled(enabled = (!task.isReadOnly() && !task.getLoopedScript()));
+		if (!enabled && task.getLoopedScript())
+			instrumentedScriptEditor.setToolTipText("Scapa Functions are implicit when Script contains a Scapa Loop");
+		else
+			instrumentedScriptEditor.setToolTipText(p.getDescription());
+		if (task.getIsScriptList())
+			instrumentedScriptEditor.setText("Scripts Contain Scapa Functions");
+		else
+			instrumentedScriptEditor.setText(p.getName());
+		instrumentedScriptEditor.layout(true);
+			
+		p = task.getUIProperty(ThinClientTask.SCRIPT_LOOPED_STDPROP);
+		loopedScriptEditor.setUIProperty(p);
 		loopedScriptEditor.setText("Scapa Loop");
+		loopedScriptEditor.setEnabled(enabled = (!task.isReadOnly() && (!task.getIsScriptList() || task.getLoopedScript())));
+		if (!enabled && task.getIsScriptList())
+			loopedScriptEditor.setToolTipText("Non-Looping Scripts are implicit when Script List contains more than 1 Script.");
+		else
+			loopedScriptEditor.setToolTipText(p.getDescription());
 		loopedScriptEditor.layout(true);
-		loopedScriptEditor.setEnabled(!task.isReadOnly() && !task.getIsScriptList());
 		
 		clientPathEditor.setDataTextProperty((DataTextProperty)task.getUIProperty(ThinClientTask.MANUAL_STDPROP));
 		//clientPathEditor.setEnabled(!task.isReadOnly());
@@ -632,7 +701,7 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 	{
 		public ScriptListEditor(Composite parent)
 		{
-			super(ThinClientTaskUI.this, parent, "__SCAPA_CMDLIST_DELIM__", true, true);
+			super(ThinClientTaskUI.this, parent, ThinClientTask.SCRIPTLIST_DELIM, true, true);
 		}
 		
 		protected void itemCountChanged(int oldCount, int newCount)

@@ -56,4 +56,9 @@ public class UICheckPropertyEditor extends UIPropertyEditor implements Selection
 		}
 		catch (Exception e){e.printStackTrace();}
 	}
+	
+	public boolean getWidgetSelection()
+	{
+		return checkBox.getSelection();
+	}
 }
