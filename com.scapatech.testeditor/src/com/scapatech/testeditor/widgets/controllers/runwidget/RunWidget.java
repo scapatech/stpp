@@ -116,7 +116,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		{
 			String image = i == 0 ? TestEditorImageManager.IMG_COMPONENT : (i == 1 ? TestEditorImageManager.IMG_AGENT : TestEditorImageManager.IMG_LOOP);
 			String tooltip = "";
-			int widthHint = i == 0 ? 30 : (i == 1 ? 50 : 60);
+			int widthHint = i == 0 ? 30 : (i == 1 ? 50 : 90);
 			int value = i == 0 ? 1 : (i == 1 ?1 : 0);
 		
 			if (i==0)
