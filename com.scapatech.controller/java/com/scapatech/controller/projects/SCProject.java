@@ -59,18 +59,35 @@ public class SCProject
 			
 			// Components
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS ComponentFolders(FolderId VARCHAR(32) PRIMARY KEY, ParentFolderId VARCHAR(32) REFERENCES ComponentFolders(FolderId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Description TEXT, CONSTRAINT UniqueFolderName UNIQUE (ParentFolderId, Name))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentFoldersParentFolderIdIndex ON ComponentFolders(ParentFolderId)");
+			
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS Components(ComponentId VARCHAR(32) PRIMARY KEY, FolderId VARCHAR(32) REFERENCES ComponentFolders(FolderId) ON DELETE CASCADE ON UPDATE CASCADE, Name VARCHAR(255) NOT NULL, Description TEXT, Connector VARCHAR(255) NOT NULL, Placeholders TEXT, WaitTime INTEGER NOT NULL, Hint INTEGER, Deprecated INTEGER NOT NULL, Behaviour BLOB NOT NULL, Size INTEGER NOT NULL, Digest TEXT NOT NULL, CONSTRAINT UniqueComponentNamePerFolderConstraint UNIQUE (Name, FolderId))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentsFolderIdIndex ON Components(FolderId)");
 			statement.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS UniqueComponentNamePerFolderIndex ON Components(Name, IFNULL(FolderId, ''))");
+			
 			
 			// Tests
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS ComponentMappings(MappingId VARCHAR(32) PRIMARY KEY, ComponentId VARCHAR(32) REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE)");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentMappingsComponentIdIndex ON ComponentMappings(ComponentId)");
+			
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS TestFolders(FolderId VARCHAR(32) PRIMARY KEY, ParentFolderId VARCHAR(32) REFERENCES TestFolders(FolderId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Description TEXT, CONSTRAINT UniqueFolderName UNIQUE (ParentFolderId, Name))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS TestFoldersParentFolderIdIndex ON TestFolders(ParentFolderId)");
+			
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS Tests(TestId VARCHAR(32) PRIMARY KEY, FolderId VARCHAR(32) REFERENCES TestFolders(FolderId) ON DELETE CASCADE ON UPDATE CASCADE, MappingId VARCHAR(32) REFERENCES ComponentMappings(MappingId) ON UPDATE CASCADE ON DELETE SET NULL, ResultsDatabaseId VARCHAR(32), Name VARCHAR(255) NOT NULL, Description TEXT, EngineHost VARCHAR(255), EnginePort INTEGER, LogLevel INTEGER, WaitTime INTEGER, CONSTRAINT UniqueName UNIQUE (Name))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS TestsFolderIdIndex ON Tests(FolderId)");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS TestsMappingIdIndex ON Tests(MappingId)");
+			
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS TestMappings(WorkflowMappingId VARCHAR(32) REFERENCES ComponentMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, Placeholder VARCHAR(255) NOT NULL, MappingId VARCHAR(32) REFERENCES ComponentMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, PRIMARY KEY(WorkflowMappingId, Placeholder))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS TestMappingsWorkflowMappingIdIndex ON TestMappings(WorkflowMappingId)");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS TestMappingsMappingIdIndex ON TestMappings(MappingId)");
 
+			
 			// Results Databases
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS ResultsDatabaseFolders(FolderId VARCHAR(32) PRIMARY KEY, ParentFolderId VARCHAR(32) REFERENCES ResultsDatabaseFolders(FolderId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Description TEXT, CONSTRAINT UniqueFolderName UNIQUE (ParentFolderId, Name))");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS ResultsDatabaseFoldersParentFolderIdIndex ON ResultsDatabaseFolders(ParentFolderId)");
+			
 			statement.executeUpdate("CREATE TABLE IF NOT EXISTS ResultsDatabases(ResultsDatabaseId VARCHAR(32) PRIMARY KEY, FolderId VARCHAR(32) REFERENCES ResultsDatabaseFolders(FolderId) ON DELETE CASCADE ON UPDATE CASCADE)");
+			statement.executeUpdate("CREATE INDEX IF NOT EXISTS ResultsDatabasesFoldersIdIndex ON ResultsDatabases(FolderId)");
 			statement.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS UniqueResultPerFolderIndex ON ResultsDatabases(ResultsDatabaseId, IFNULL(FolderId, ''))");
 		}
 		catch (Throwable t)
