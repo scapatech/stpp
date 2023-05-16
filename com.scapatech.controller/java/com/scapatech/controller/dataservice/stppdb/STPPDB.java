@@ -172,54 +172,108 @@ public class STPPDB
 				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ResultsDatabase(Name VARCHAR(255), Description TEXT)");
 				
-				String [] snapshotCreationSql = getSnapshotTablesCreationSql();
-				for (int i=0; i<snapshotCreationSql.length; i++)
-					statement.executeUpdate(snapshotCreationSql[i]);
+				String [] sqls = getSnapshotTablesCreationSqls();
+				for (int i=0; i<sqls.length; i++)
+					statement.executeUpdate(sqls[i]);
 				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Runs(RunId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ParentRunId INTEGER REFERENCES Runs(RunId) ON UPDATE CASCADE ON DELETE CASCADE, RunGuid INTEGER NOT NULL UNIQUE, SnapshotId VARCHAR(32) REFERENCES Snapshots(SnapshotId), Name VARCHAR(255) NOT NULL, RunLabel VARCHAR(255), TestSeqPickerStartIndex INTEGER NOT NULL, StartTime INTEGER, UTCOffset INTEGER, LastUpdateTime INTEGER, InitialisationStartTime INTEGER, InitialisationFinishTime INTEGER, StopTime INTEGER, AbortTime INTEGER, FinalisationStartTime INTEGER, FinalisationFinishTime INTEGER, TestControllerPort INTEGER)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS RunsParentRunIdIndex ON Runs(ParentRunId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS RunsSnapshotIdIndex ON Runs(SnapshotId)");
+				statement.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS RunsRunGuidIndex ON Runs(RunGuid)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS RunProperties(RunPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, RunId INTEGER REFERENCES Runs(RunId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Value VARCHAR(255) NOT NULL)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS RunPropertiesRunIdIndex ON RunProperties(RunId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ConnectorsLookup(ConnectorId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Components(ComponentId INTEGER PRIMARY KEY ASC AUTOINCREMENT, RunId INTEGER REFERENCES Runs(RunId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, ConnectorId INTEGER REFERENCES ConnectorsLookup(ConnectorId), Population INTEGER NOT NULL, Additional INTEGER NOT NULL, TaskSeqPickerStartIndex INTEGER NOT NULL, InitialisationConcurrency INTEGER NOT NULL, FinalisationConcurrency INTEGER NOT NULL, InitialisationStartTime INTEGER, InitialisationFinishTime INTEGER, InitialisationSuccessCount INTEGER, FinalisationStartTime INTEGER, FinalisationFinishTime INTEGER)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentsRunIdIndex ON Components(RunId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentsConnectorIdIndex ON Components(ConnectorId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ComponentProperties(ComponentPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Value VARCHAR(255) NOT NULL)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS ComponentPropertiesComponentIdIndex ON ComponentProperties(ComponentId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ControlsLookup(ControlId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS ControlChanges(ControlChangeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, ControlId INTEGER REFERENCES ControlsLookup(ControlId), Timestamp INTEGER NOT NULL, Value INTEGER NOT NULL)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS ControlChangesComponentIdIndex ON ControlChanges(ComponentId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS ControlChangesControlIdIndex ON ControlChanges(ControlId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS SectionTypesLookup(SectionTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");		
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Sections(SectionId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ParentSectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, SectionTypeId INTEGER REFERENCES SectionTypesLookup(SectionTypeId), Name VARCHAR(255) NOT NULL DEFAULT '')");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsParentSectionIdIndex ON Sections(ParentSectionId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsComponentIdIndex ON Sections(ComponentId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsSectionTypeIdIndex ON Sections(SectionTypeId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Timers(TimerId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255), IsSubSequence INTEGER, IsScriptBased INTEGER, IsEventBased INTEGER DEFAULT 1)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimersSectionsIdIndex ON Timers(SectionId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimersIsSubSequenceIndex ON Timers(IsSubSequence)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS TimerProperties(TimerPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, TimerId INTEGER REFERENCES Timers(TimerId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, Name VARCHAR(255) NOT NULL, Value VARCHAR(255) NOT NULL, UNIQUE (TimerId, AgentId, Iteration, Name))");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimerPropertiesTimerIdIndex ON TimerProperties(TimerId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS StdTimerProperties(StdTimerPropertyId INTEGER PRIMARY KEY ASC AUTOINCREMENT, TimerId INTEGER REFERENCES Timers(TimerId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, StdTimerPropertyLookupId INTEGER NOT NULL, Value VARCHAR(255) NOT NULL, UNIQUE (TimerId, AgentId, Iteration, StdTimerPropertyLookupId))");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS StdTimerPropertiesTimerIdIndex ON StdTimerProperties(TimerId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS StdTimerPropertiesLookup(StdTimerPropertyLookupId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL, ConnectorId REFERENCES ConnectorsLookup(ConnectorId))");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS StdTimerPropertiesLookupConnectorIdIndex ON StdTimerPropertiesLookup(ConnectorId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Timings(TimingId INTEGER PRIMARY KEY ASC AUTOINCREMENT, TimerId INTEGER REFERENCES Timers(TimerId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, StartTime INTEGER NOT NULL, FinishTime INTEGER, WaitTime INTEGER, FailCount INTEGER, StartConcurrency INTEGER, FinishConcurrency INTEGER)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimingsTimerIdIndex ON Timings(TimerId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimingsFinishTimeIndex ON Timings(FinishTime)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS LogLevelsLookup(LogLevelId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Logs(LogId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, Timestamp INTEGER NOT NULL, LogLevelId INTEGER REFERENCES LogLevelsLookup(LogLevelId), Message " + (maxLogMessageSize > 0 ? "VARCHAR(" + maxLogMessageSize + ")" : "TEXT") + ")");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS LogsSectionIdIndex ON Logs(SectionId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS LogsTimestampIndex ON Logs(Timestamp DESC)");
+
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS SegmentTypesLookup(SegmentTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Priority INTEGER NOT NULL, Description VARCHAR(255) NOT NULL)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Segments(SegmentId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SegmentTypeId INTEGER REFERENCES SegmentTypesLookup(SegmentTypeId), RunId INTEGER REFERENCES Runs(RunId) ON UPDATE CASCADE ON DELETE CASCADE, SectionTypeId INTEGER REFERENCES SectionTypesLookup(SectionTypeId) ON UPDATE CASCADE ON DELETE CASCADE, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, ControlChangeId INTEGER REFERENCES ControlChanges(ControlChangeId) ON UPDATE CASCADE ON DELETE CASCADE, Description VARCHAR(255) NOT NULL, StartTime INTEGER NOT NULL, FinishTime INTEGER, IsManual INTEGER DEFAULT 0, IsStable INTEGER DEFAULT 0, RunCount INTEGER, FailCount INTEGER)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SegmentsSegmentTypeIdIndex ON Segments(SegmentTypeId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SegmentsRunIdIndex ON Segments(RunId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SegmentsSectionTypeIdIndex ON Segments(SectionTypeId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SegmentsComponentIdIndex ON Segments(ComponentId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SegmentsControlChangeIdIndex ON Segments(ControlChangeId)");
 				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS HostsLookup(HostId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL UNIQUE)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS DataCollectorTypesLookup(DataCollectorTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Code VARCHAR(16) UNIQUE NOT NULL, Name VARCHAR(255) NOT NULL)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS MetricsLookup(MetricId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL, Type INTEGER NOT NULL, DataCollectorTypeId INTEGER REFERENCES DataCollectorTypesLookup(DataCollectorTypeId), UNIQUE (MetricId, Type, DataCollectorTypeId))");
-
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS MetricsLookupDataCollectorTypeIdIndex ON MetricsLookup(DataCollectorTypeId)");
+				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Samples(SampleId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, StartTime INTEGER NOT NULL, FinishTime INTEGER NOT NULL)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SamplesSectionIdIndex ON Samples(SectionId)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SamplesFinishTimeIndex ON Samples(FinishTime)");
 				
 				if (simpleSamplesMode)
+				{
 					statement.executeUpdate("CREATE TABLE IF NOT EXISTS SampledValues(SampledValueId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SampleId INTEGER REFERENCES Samples(SampleId) ON DELETE CASCADE, HostId INTEGER REFERENCES HostsLookup(HostId), MetricId INTEGER REFERENCES MetricsLookup(MetricId), Value DOUBLE NOT NULL)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledValuesSampleId ON SampledValues(SampleId)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledValuesHostIdIndex ON SampledValues(HostId)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledValuesMetricIdIndex ON SampledValues(MetricId)");
+				}
 				else
 				{
 					// NB: Although the SampledMetricId in the SampledValues table refers to the SampledMetrics table, it doesn't actually have a formal foreign-key constraint.
 					// This is not ideal, but with that foreign-key constraint in place it takes an unacceptably long time to delete Samples records (possibly because of a cyclical dependency of some kind ???).
 					
 					statement.executeUpdate("CREATE TABLE IF NOT EXISTS SampledMetrics(SampledMetricId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON DELETE CASCADE, HostId INTEGER REFERENCES HostsLookup(HostId), MetricId INTEGER REFERENCES MetricsLookup(MetricId))");
-					statement.executeUpdate("CREATE TABLE IF NOT EXISTS SampledValues(SampledValueId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SampleId INTEGER REFERENCES Samples(SampleId) ON DELETE CASCADE, SampledMetricId INTEGER, Value DOUBLE NOT NULL)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledMetricsSectionIdIndex ON SampledMetrics(SectionId)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledMetricsHostIdIndex ON SampledMetrics(HostId)");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampledMetricsMetricIdIndex ON SampledMetrics(MetricId)");
 					
+					statement.executeUpdate("CREATE TABLE IF NOT EXISTS SampledValues(SampledValueId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SampleId INTEGER REFERENCES Samples(SampleId) ON DELETE CASCADE, SampledMetricId INTEGER, Value DOUBLE NOT NULL)");
 					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SampleValuesSampleId ON SampledValues(SampleId)");	// An index on the column that references the Samples table seems to help deletion performance enormously.
 				}
 				
-				statement.executeUpdate(getAgentHostsTableCreationSql());
-				
-				statement.executeUpdate("CREATE INDEX IF NOT EXISTS RunsRunGuidIndex ON Runs(RunGuid)");
-				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimingsFinishTimeIndex ON Timings(FinishTime)");
-				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SamplesFinishTimeIndex ON Samples(FinishTime)");
-			
+				sqls = getAgentHostsTableCreationSqls();
+				for (int i=0; i<sqls.length; i++)
+					statement.executeUpdate(sqls[i]);
+
 				statement.close();
 				statement = null;
 				
@@ -253,20 +307,29 @@ public class STPPDB
 		}
 	}
 	
-	private String [] getSnapshotTablesCreationSql()
+	private String [] getSnapshotTablesCreationSqls()
 	{
 		return new String[]
 		{
 			"CREATE TABLE IF NOT EXISTS Behaviours(BehaviourId VARCHAR(32) PRIMARY KEY, Name VARCHAR(255) NOT NULL, Description TEXT, Connector VARCHAR(255) NOT NULL, Placeholders TEXT, WaitTime INTEGER NOT NULL, Hint INTEGER, Deprecated INTEGER NOT NULL, Behaviour BLOB NOT NULL, Size INTEGER NOT NULL, Digest TEXT NOT NULL, CONSTRAINT UniqueBehaviour UNIQUE (Digest))",
 			"CREATE TABLE IF NOT EXISTS BehaviourMappings(MappingId VARCHAR(32) PRIMARY KEY NOT NULL, BehaviourId VARCHAR(32) NOT NULL REFERENCES Behaviours(BehaviourId) ON UPDATE CASCADE ON DELETE CASCADE)",
 			"CREATE TABLE IF NOT EXISTS Snapshots(SnapshotId VARCHAR(32) PRIMARY KEY NOT NULL, MappingId VARCHAR(32) REFERENCES BehaviourMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255) NOT NULL, Description TEXT, EngineHost VARCHAR(255), EnginePort INTEGER, LogLevel INTEGER, WaitTime INTEGER, CONSTRAINT UniqueSnapshotName UNIQUE (Name))",
-			"CREATE TABLE IF NOT EXISTS SnapshotMappings(WorkflowMappingId VARCHAR(32) NOT NULL REFERENCES BehaviourMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, Placeholder VARCHAR(255) NOT NULL, MappingId VARCHAR(32) REFERENCES BehaviourMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, PRIMARY KEY(WorkflowMappingId, Placeholder))"
+			"CREATE TABLE IF NOT EXISTS SnapshotMappings(WorkflowMappingId VARCHAR(32) NOT NULL REFERENCES BehaviourMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, Placeholder VARCHAR(255) NOT NULL, MappingId VARCHAR(32) REFERENCES BehaviourMappings(MappingId) ON UPDATE CASCADE ON DELETE CASCADE, PRIMARY KEY(WorkflowMappingId, Placeholder))",
+			"CREATE INDEX IF NOT EXISTS BehaviourMappingsBehaviourIdIndex ON BehaviourMappings(BehaviourId)",
+			"CREATE INDEX IF NOT EXISTS SnapshotsMappingIdIndex ON Snapshots(MappingId)",
+			"CREATE INDEX IF NOT EXISTS SnapshotsMappingsWorkflowMappingIdIndex ON SnapshotMappings(WorkflowMappingId)",
+			"CREATE INDEX IF NOT EXISTS SnapshotsMappingsMappingIdIndex ON SnapshotMappings(MappingId)"
 		};
 	}
 	
-	private String getAgentHostsTableCreationSql()
+	private String [] getAgentHostsTableCreationSqls()
 	{
-		return "CREATE TABLE If NOT EXISTS AgentHosts(AgentId INTEGER NOT NULL, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, HostId INTEGER REFERENCES HostsLookup(HostId) ON UPDATE CASCADE ON DELETE CASCADE, PRIMARY KEY(AgentId, ComponentId, HostId))";
+		return new String[]
+		{
+				"CREATE TABLE If NOT EXISTS AgentHosts(AgentId INTEGER NOT NULL, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, HostId INTEGER REFERENCES HostsLookup(HostId) ON UPDATE CASCADE ON DELETE CASCADE, PRIMARY KEY(AgentId, ComponentId, HostId))",
+				"CREATE INDEX IF NOT EXISTS AgentHostsComponentIdIndex ON AgentHosts(ComponentId)",
+				"CREATE INDEX IF NOT EXISTS AgentHostsHostIdIndex ON AgentHosts(HostId)"
+		};
 	}
 	
 	public void finalise(String methodDesc) throws SCException
@@ -359,7 +422,7 @@ public class STPPDB
 				statement = connection.createStatement();
 				
 				// Create new Snapshots and Behaviours tables
-				String [] sqls = getSnapshotTablesCreationSql();
+				String [] sqls = getSnapshotTablesCreationSqls();
 				for (int i=0; i<sqls.length; i++)
 					statement.executeUpdate(sql = sqls[i]);
 				
@@ -470,8 +533,10 @@ public class STPPDB
 				
 				
 				// Create AgentHosts table
-				statement.executeUpdate(sql=getAgentHostsTableCreationSql());
-				
+				sqls = getAgentHostsTableCreationSqls();
+				for (int i=0; i<sqls.length; i++)
+					statement.executeUpdate(sql = sqls[i]);
+
 				statement.close();
 				statement = null;
 				
@@ -2992,9 +3057,11 @@ public class STPPDB
 	
 	class BatchUpdater implements Runnable
 	{
+		static final boolean synch = true;
+
 		boolean commitRequested;
 		boolean running;
-		
+	
 		public void run()
 		{
 			int updatePeriod = 5000;
@@ -3013,9 +3080,6 @@ public class STPPDB
 					
 					time = System.currentTimeMillis();
 
-					//commitSqlUpdate("UPDATE Runs SET LastUpdateTime=" + time + " WHERE RunId=" + myRunId);
-					//System.out.println("Set LastUpdateTime = " + time + " on Run:" + myRunId);
-					
 					runTimestamps.clear();
 					
 					for (int j=0; j<pending.length; j++)
@@ -3073,30 +3137,36 @@ public class STPPDB
 		
 		synchronized void awaitPending(String methodDesc)
 		{
-			methodDesc += ".awaitPending";
-			
-			if (running && pending())
+			if (synch)
 			{
-				logger.debug(methodDesc, "Waiting for any outstanding updates to be written to the database...");
+				methodDesc += ".awaitPending";
 				
-				commitRequested = true;
-				try{wait();}catch (InterruptedException e){};
-				
-				logger.debug(methodDesc, "Wait completed - Database is up-to-date");
+				if (running && pending())
+				{
+					logger.debug(methodDesc, "Waiting for any outstanding updates to be written to the database...");
+					
+					commitRequested = true;
+					try{wait();}catch (InterruptedException e){};
+					
+					logger.debug(methodDesc, "Wait completed - Database is up-to-date");
+				}
 			}
 		}
 		
 		synchronized void pendingCommitted()
 		{
-			String methodDesc = getClass().getSimpleName() + "::pendingCommitted()";
-			
-			if (commitRequested)
+			if (synch)
 			{
-				commitRequested = false;
+				String methodDesc = getClass().getSimpleName() + "::pendingCommitted()";
 				
-				notifyAll();
-				
-				logger.debug(methodDesc, "Notified any waiting threads that database is up-to-date.");
+				if (commitRequested)
+				{
+					commitRequested = false;
+					
+					notifyAll();
+					
+					logger.debug(methodDesc, "Notified any waiting threads that database is up-to-date.");
+				}
 			}
 		}
 	}
