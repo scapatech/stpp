@@ -242,7 +242,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			StppdbResultSet rs;
 			ScapaJapiController cntrlr = run.getScapaJapiController();
 
-			sql = "SELECT COUNT(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
+			sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
 			rs = run.stppdbQuery(cntrlr, sql);
 			summaryLabels[2].setText("" + rs.getCellAsIntWithDefault(0, 0, 0));
 			
