@@ -1785,6 +1785,8 @@ public class STPPDB
 			int calcRunCount = -1; 
 			int calcFailCount = -1;
 			
+			contemporise(methodDesc);	// Before calculating the Segment's final, stored Run-Count we must make sure all cached (batched) Timings data is written to the database.  
+			
 			StppdbQuery q = stppdbQuery(methodDesc, getCalculatedSegmentSummarySQL(segmentId));
 			if (q.getRowCount() > 0)
 			{
@@ -1914,9 +1916,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".createSegmentedTimingsQuery");
 		
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		StppdbTimingsReport report = new StppdbNamedSegmentsTimingsReport(connection, runGuid, metrics, sectionsFilter, componentsFilter, timersFilter, segmentsFilter, agentsFilter, iterationsFilter, showEmptyTimers, showNames);
 		
 		logger.verbose(methodDesc, "Performed Segmented-Timings-Query:[Run=" + runGuid + ", Sections(" + sectionsFilter + "), Components(" + componentsFilter + "), Timers(" + timersFilter + "), Segments(" + segmentsFilter + ")]");
@@ -1928,9 +1927,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".createPeriodicTimingsQuery");
 				
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		StppdbTimingsReport report = new StppdbPeriodicTimingsReport(connection, runGuid, metrics, sectionsFilter, componentsFilter, timersFilter, periodSize, periodCount, periodMaxTime, agentsFilter, iterationsFilter, showEmptyTimers, showNames);
 		
 		logger.verbose(methodDesc, "Performed Periodic-Timings-Query:[Run=" + runGuid + ", Sections(" + sectionsFilter + "), Components(" + componentsFilter + "), Timers(" + timersFilter + "), Period(Size:" + periodSize + ",Count:" + periodCount + ",Max:" + periodMaxTime + ")]");
@@ -1942,9 +1938,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".createSegmentedSamplesQuery");
 		
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		StppdbSamplesReport report = new StppdbNamedSegmentsSamplesReport(connection, runGuid, "", sectionsFilter, componentsFilter, sampledMetricsFilter, segmentsFilter, agentsFilter, iterationsFilter, showEmptyTimers, showNames);
 		
 		logger.verbose(methodDesc, "Performed Segmented-Samples-Query:[Run=" + runGuid + ", Sections(" + sectionsFilter + "), Components(" + componentsFilter + "), Sampled-Metrics(" + sampledMetricsFilter + "), Segments(" + segmentsFilter + ")]");
@@ -1956,9 +1949,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".createPeriodicSamplesQuery");
 		
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		StppdbSamplesReport report = new StppdbPeriodicSamplesReport(connection, runGuid, "", sectionsFilter, componentsFilter, sampledMetricsFilter, periodSize, periodCount, periodMaxTime, agentsFilter, iterationsFilter, showEmptyTimers, showNames);
 		
 		logger.verbose(methodDesc, "Performed Periodic-Samples-Query:[Run=" + runGuid + ", Sections(" + sectionsFilter + "), Components(" + componentsFilter + "), Sampled-Metrics(" + sampledMetricsFilter + "), Period(Size:" + periodSize + ",Count:" + periodCount + ",Max:" + periodMaxTime + ")]");
@@ -1983,9 +1973,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".stppdbQuery");
 		
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		StppdbQuery query = new StppdbQuery(connection, sql);
 		
 		logger.verbose(methodDesc, "Performed Database Query:[" + sql + "]");
@@ -2243,9 +2230,6 @@ public class STPPDB
 	{
 		methodDesc = methodDesc(methodDesc, ".stppdbUpdate");
 		
-		if (insertor != null)
-			insertor.awaitPending(methodDesc);	// Wait for any pending updates to the database to complete
-
 		commitSqlUpdate(sql);
 		
 		logger.verbose(methodDesc, "Performed Database Update:[" + sql + "]");
@@ -3057,8 +3041,6 @@ public class STPPDB
 	
 	class BatchUpdater implements Runnable
 	{
-		static final boolean synch = true;
-
 		boolean commitRequested;
 		boolean running;
 	
@@ -3137,36 +3119,30 @@ public class STPPDB
 		
 		synchronized void awaitPending(String methodDesc)
 		{
-			if (synch)
+			methodDesc += ".awaitPending";
+			
+			if (running && pending())
 			{
-				methodDesc += ".awaitPending";
+				logger.debug(methodDesc, "Waiting for any outstanding updates to be written to the database...");
 				
-				if (running && pending())
-				{
-					logger.debug(methodDesc, "Waiting for any outstanding updates to be written to the database...");
-					
-					commitRequested = true;
-					try{wait();}catch (InterruptedException e){};
-					
-					logger.debug(methodDesc, "Wait completed - Database is up-to-date");
-				}
+				commitRequested = true;
+				try{wait();}catch (InterruptedException e){};
+				
+				logger.debug(methodDesc, "Wait completed - Database is up-to-date");
 			}
 		}
 		
 		synchronized void pendingCommitted()
 		{
-			if (synch)
+			String methodDesc = getClass().getSimpleName() + "::pendingCommitted()";
+			
+			if (commitRequested)
 			{
-				String methodDesc = getClass().getSimpleName() + "::pendingCommitted()";
+				commitRequested = false;
 				
-				if (commitRequested)
-				{
-					commitRequested = false;
-					
-					notifyAll();
-					
-					logger.debug(methodDesc, "Notified any waiting threads that database is up-to-date.");
-				}
+				notifyAll();
+				
+				logger.debug(methodDesc, "Notified any waiting threads that database is up-to-date.");
 			}
 		}
 	}
@@ -3287,6 +3263,12 @@ public class STPPDB
 		return false;
 	}
 	
+	// Block until all cached test data (Timings, Logs, System, etc) is written to the database 
+	public void contemporise(String methodDesc)
+	{
+		if (insertor != null)
+			insertor.awaitPending(methodDesc);
+	}
 
 	////	General Utility		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
