@@ -215,13 +215,18 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 			
 			if (dataMax >= dataMin && dataMax > 0)
 			{
+				boolean autoScale = autoScaleButton.getSelection();
+				
 				double myMax = getValueInScaleUnits(maxDataValue = dataMax);
 				double myMin = getValueInScaleUnits(minDataValue = dataMin);
-
-				if ((!autoScaleButton.getSelection() || !configured) && maxVis > 0 && minVis >= 0 && maxVis > minVis)
+				 
+				if ((!autoScale || !configured) && maxVis > 0 && minVis >= 0 && maxVis > minVis)
 				{
-					myMax = maxVis;
-					myMin = minVis;
+					if (!autoScale || maxVis >= (myMax * 1.1))
+					{
+						myMax = maxVis;
+						myMin = minVis;
+					}
 				}
 				
 				double minRange = slider.getMinRange();
@@ -230,7 +235,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				
 				try
 				{
-					if (autoScaleButton.getSelection() && (!configured || myMax * 1.1 > slider.getMaxVisible()))
+					if (autoScale && (!configured || myMax * 1.1 > slider.getMaxVisible()))
 					{
 						myMax *= 1.1;
 						configured = false;
