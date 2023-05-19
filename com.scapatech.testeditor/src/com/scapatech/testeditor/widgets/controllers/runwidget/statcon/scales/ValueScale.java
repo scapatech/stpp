@@ -32,6 +32,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunningTest;
@@ -49,6 +50,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderEvent;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderListener;
+import com.scapatech.ui.widgets.zoomslider.ZoomSliderUtilities;
 
 public abstract	class ValueScale extends Composite implements ZoomSliderListener, ZoomControlBarListener, SelectionListener, IDialogSettingsProvider
 {
@@ -202,120 +204,74 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 	{
 		return value;
 	}
-
-	public boolean setDataRange(double min, double max) throws ZoomSliderConfigurationException
+	
+	public boolean setDataRange(double dataMin, double dataMax) throws ZoomSliderConfigurationException
 	{
 		boolean modified = false;
 		
 		if (!zooming)
 		{
-			if (max >= min && max > 0)
+			String methodDesc = getClass().getSimpleName() + "(" + slider.getTitle() + ").setDataRange(" + dataMin + "->" + dataMax + ")";
+			
+			if (dataMax >= dataMin && dataMax > 0)
 			{
-				minDataValue = min;
-				maxDataValue = max;
-				
-				max = getValueInScaleUnits(max);
-				min = getValueInScaleUnits(min);
-				
-				if (!autoScaleButton.getSelection() && maxVis > 0 && minVis >= 0 && maxVis > minVis)
+				double myMax = getValueInScaleUnits(maxDataValue = dataMax);
+				double myMin = getValueInScaleUnits(minDataValue = dataMin);
+
+				if ((!autoScaleButton.getSelection() || !configured) && maxVis > 0 && minVis >= 0 && maxVis > minVis)
 				{
-					max = maxVis;
-					min = minVis;
+					myMax = maxVis;
+					myMin = minVis;
 				}
 				
 				double minRange = slider.getMinRange();
-				if (max - min < minRange)
-					max = min + minRange;
+				if (minRange > 0.0 && myMax - myMin < minRange)
+					myMax = myMin + minRange;
 				
 				try
 				{
-					if (autoScaleButton.getSelection() && (!configured || max * 1.1 > slider.getMaxVisible()))
+					if (autoScaleButton.getSelection() && (!configured || myMax * 1.1 > slider.getMaxVisible()))
 					{
-						max *= 1.1;
+						myMax *= 1.1;
 						configured = false;
 					}
 					
 					if (!configured)
 					{
 						double oldLimit = slider.getMaxLimit();
+						double oldResolution = slider.getResolution();
+						double newLimit = getValueInScaleUnits(maxDataValue) * 7;
 						
-						slider.configure(0, getValueInScaleUnits(maxDataValue) * 7, 0, max, slider.getResolution());
+						if (newLimit <= myMax)
+							newLimit = myMax * 2;
+						
+						// Calculate an appropriate resolution based on the new range
+						int resolutionOom = ZoomSliderUtilities.calculateOOM(newLimit) - 4;	// i.e. divide the range into 10,000 ticks
+						double newRes = resolutionOom == 0 ? 1.0 : Double.parseDouble("1.0E" + resolutionOom); 
+						
+						slider.configure(0, newLimit, 0, myMax, newRes);
 						configured = true;
 						
-						modified = oldLimit != slider.getMaxLimit();
+						modified = oldLimit != slider.getMaxLimit() || oldResolution != slider.getResolution();
+						
+						//if (modified)
+						//	System.out.println(methodDesc + " " + slider.describeConfig());
 					}
 				}
 				catch (ZoomSliderConfigurationException e)
 				{
-					System.err.println("Cannot configure " + slider.getTitle() + " slider with data-range: " + min + ">" + max + " - " + e.getMessage());
+					TestEditorPlugin.logError(methodDesc, "ZoomSlider configuration failed", e);
 				}
 				
 				checkBreach();
 			}
+			else
+				TestEditorPlugin.logWarning(methodDesc, "Invalid Range");
 		}
 		
 		return modified; 
 	}
 
-	public boolean setDataRange_Old(double min, double max)
-	{
-		boolean modified = false;
-		
-		if (!zooming)
-		{
-			if (max >= min)
-			{
-				minDataValue = min;
-				maxDataValue = max;
-				
-				max = getValueInScaleUnits(max);
-				min = getValueInScaleUnits(min);
-				
-				if (!autoScaleButton.getSelection() && maxVis > 0 && minVis >= 0 && maxVis > minVis)
-				{
-					max = maxVis;
-					min = minVis;
-				}
-				
-				double minRange = slider.getMinRange();
-				if (max - min < minRange)
-					max = min + minRange;
-				
-				try
-				{
-					modified = expandSliderToAccomodateValue(max * 2);	// modified variable is used to indicate to caller that a layout is required (because max value has increased). 
-					
-					if (autoScaleButton.getSelection())
-					{
-						if (!configured || max * 1.1 > slider.getMaxVisible())
-						{
-							slider.setMaxVisible(max * 1.1);
-							configured = true;
-						}
-					}
-					else
-					{
-						if (!configured)
-						{
-							slider.configure(slider.getMinLimit(), slider.getMaxLimit(), min, max, slider.getResolution());
-							configured = true;
-						}
-					}
-				}
-				catch (ZoomSliderConfigurationException e)
-				{
-					System.err.println("Cannot configure " + slider.getTitle() + " slider with data-range: " + min + ">" + max + " - " + e.getMessage());
-				}
-				
-				checkBreach();
-			}
-			//else
-			//	System.out.println("Cannot configure " + slider.getTitle() + " slider with data-range: " + min + ">" + max + " - max must be greater than min.");
-		}
-		
-		return modified; 
-	}
-	
 	public boolean isConfigured()
 	{
 		return configured;

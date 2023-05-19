@@ -1589,4 +1589,9 @@ public class ZoomSlider extends Canvas
 		
 		super.dispose();
     }
+	
+	public String describeConfig()
+	{
+		return "Lim:[" + limit[MIN] + "->" + limit[MAX] + "] Vis:[" + visible[MIN] + "->" + visible[MAX] + "] Res:[" + resolution + "]";
+	}
 }

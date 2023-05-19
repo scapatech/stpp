@@ -284,7 +284,7 @@ public class Scales extends Composite
 					break;
 				}
 				
-				if (scale != null)
+				if (scale != null && max > 0 && max >= min)
 					if (scale.setDataRange(min, max))
 						modified = true;
 			}
