@@ -166,11 +166,13 @@ public class CtmRunHelper
 	
 	public boolean namedScriptsSupported()
 	{
+		String methodDesc = getClass().getSimpleName() + ".namedScriptsSupported";
+		
 		if (!sectionsTableUpgraded)
 			if (sectionsTableNeedsChecked)
 				try
 				{
-					run.stppdbQuery(null, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+					run.stppdbQuery(methodDesc, null, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
 					sectionsTableUpgraded = true;
 				}
 				catch (ScapaJapiException e){}
@@ -201,7 +203,9 @@ public class CtmRunHelper
 	{
 		try
 		{
-			StppdbResultSet rs = run.stppdbQuery(null, getScriptsSql());
+			String methodDesc = getClass().getSimpleName() + ".refreshScripts";
+			
+			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getScriptsSql());
 			
 			scripts.clear();
 			
@@ -265,8 +269,9 @@ public class CtmRunHelper
 		//ScapaJapiControllerSnapshotQuery q = run.getScapaJapiController().createSnapshotQuery(run.getCtmProject().getName(), run.getCtmSnapshot().getName(), getNamesSql(type));
 		//StppdbResultSet rs = new StppdbResultSet(q.getSerialisedResultSet());
 		//q.destroy();
+		String methodDesc = getClass().getSimpleName() + ".refreshNames(" + type + ")";
 		
-		StppdbResultSet rs = run.stppdbQuery(null, getNamesSql(type));
+		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getNamesSql(type));
 		
 		names[type].clear();
 
@@ -423,6 +428,8 @@ public class CtmRunHelper
 
 	private int [] getIds(int type)
 	{
+		String methodDesc = getClass().getSimpleName() + ".getIds(" + type + ")";
+		
 		int [] ids = new int[0];
 		
 		if (type == SECTION || type == SECTION_TYPE)
@@ -430,7 +437,7 @@ public class CtmRunHelper
 		
 		try
 		{
-			StppdbResultSet rs = run.stppdbQuery(null, getIdsSql(type));
+			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getIdsSql(type));
 			
 			ids = new int[rs.getRowCount()];
 			
@@ -597,7 +604,9 @@ public class CtmRunHelper
 	
 	public void refreshSegmentsData() throws ScapaJapiException
 	{
-		StppdbResultSet rs = run.stppdbQuery(null, getSegmentsSql());
+		String methodDesc = getClass().getSimpleName() + ".refreshSegmentsData";
+		
+		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getSegmentsSql());
 		
 		segments.clear();
 		
@@ -713,7 +722,9 @@ public class CtmRunHelper
 	
 	private void refreshTimersData() throws ScapaJapiException
 	{
-		StppdbResultSet rs = run.stppdbQuery(null, getTimersSql());
+		String methodDesc = getClass().getSimpleName() + ".refreshTimersData";
+		
+		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getTimersSql());
 		
 		timers.clear();
 		
@@ -822,7 +833,9 @@ public class CtmRunHelper
 	
 	public void refreshMetricsData() throws ScapaJapiException
 	{
-		StppdbResultSet rs = run.stppdbQuery(null, getSystemMetricsSql());
+		String methodDesc = getClass().getSimpleName() + ".refreshMetricsData";
+		
+		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getSystemMetricsSql());
 		
 		systemMetrics.clear();
 		

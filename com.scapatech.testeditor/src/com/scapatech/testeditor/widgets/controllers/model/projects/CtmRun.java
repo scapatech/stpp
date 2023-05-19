@@ -12,6 +12,7 @@ import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
+import com.scapatech.controller.dataservice.stppdb.StppdbQuery;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.testruntimemodel.macros.Macro;
 import com.scapatech.japi.ScapaJapiController;
@@ -388,9 +389,11 @@ public abstract class CtmRun extends CtmElement
 		}
 	}
 	
-	public StppdbResultSet stppdbQuery(ScapaJapiController cntrlr, String sql) throws ScapaJapiException
+	public StppdbResultSet stppdbQuery(String methodDesc, ScapaJapiController cntrlr, String sql) throws ScapaJapiException
 	{
+		long startTime = System.currentTimeMillis();
 		ScapaJapiDatabaseQueryResult dqr = connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).query(sql, false);
+		TestEditorPlugin.logInfo(methodDesc, "" + (System.currentTimeMillis() - startTime) + " ms");
 		StppdbResultSet rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
 		dqr.destroy();
 		
@@ -421,12 +424,14 @@ public abstract class CtmRun extends CtmElement
 	
 	protected long [] getLatestTimes(ScapaJapiController cntrlr) throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".getLatestTimes";
+		
 		long [] latestTimes = new long[runState.times.length];
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(cntrlr, "SELECT StartTime, LastUpdateTime, InitialisationStartTime, InitialisationFinishTime, StopTime, AbortTime, FinalisationStartTime, FinalisationFinishTime FROM Runs WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(methodDesc, cntrlr, "SELECT StartTime, LastUpdateTime, InitialisationStartTime, InitialisationFinishTime, StopTime, AbortTime, FinalisationStartTime, FinalisationFinishTime FROM Runs WHERE RunGuid=" + myRunId);
 			
 			try
 			{
@@ -461,12 +466,14 @@ public abstract class CtmRun extends CtmElement
 	
 	public int getLatestTestControllerPort() throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".getLatestTestControllerPort";
+		
 		int port = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(getScapaJapiController(), "SELECT TestControllerPort FROM Runs WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT TestControllerPort FROM Runs WHERE RunGuid=" + myRunId);
 			
 			try
 			{
@@ -483,12 +490,14 @@ public abstract class CtmRun extends CtmElement
 	
 	private int getLatestMaxAgentId() throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".getLatestMaxAgentId";
+		
 		int maxAgentId = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(getScapaJapiController(), "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
 			
 			try
 			{
@@ -505,12 +514,14 @@ public abstract class CtmRun extends CtmElement
 	
 	private int getLatestMaxIteration() throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".getLatestMaxIterations";
+		
 		int maxIteration = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
 			
 			try
 			{

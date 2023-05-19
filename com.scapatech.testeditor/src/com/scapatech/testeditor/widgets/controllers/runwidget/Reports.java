@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.controllers.runwidget;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdbRun;
@@ -33,6 +34,9 @@ public class Reports
 			String sectionTypesFilter = filterSectionTypeIds != null && filterSectionTypeIds.length < 4 ? serialiseFilters(filterSectionTypeIds) : "";
 
 			String segmentsMode = filters.getFilterSegmentsMode();
+			
+			String methodDesc = "Reports.do" + (segmentsMode.equalsIgnoreCase(IFilters.PERIODIC_MODE)?"Periodic":"Segmented") +  (timers?"Timings":"Metrics") + "ReportQuery";
+			long startTime = System.currentTimeMillis();
 			
 			// Note: 	We don't pass the filtered ComponentIds into the Scapa API report calls, which means that 
 			//			the back-end queries will never return ALL timer-metrics, or system-metrics, data for a given Component. 
@@ -103,6 +107,8 @@ public class Reports
 																											false);
 				}
 			}
+			
+			TestEditorPlugin.logInfo(methodDesc, "" + (System.currentTimeMillis() - startTime) + " ms");
 		}
 		
 		return query;

@@ -122,6 +122,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh(" + (force?"":"un") + "forced)";
+		
 		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTableViewer().getTable().getBackground()))
 			getTableViewer().getTable().setBackground(c);
@@ -141,7 +143,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				if (filters != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
 					resultSet = new StppdbResultSet("");
 				else
-					resultSet = run.stppdbQuery(null, getSQL());
+					resultSet = run.stppdbQuery(methodDesc, null, getSQL());
 			}
 			else
 				resultSet = new StppdbResultSet("");

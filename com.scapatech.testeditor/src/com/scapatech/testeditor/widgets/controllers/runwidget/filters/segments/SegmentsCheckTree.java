@@ -331,6 +331,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public void customiseSegment(long segmentId, int startTime, int finishTime) throws ScapaJapiException, SCException
 	{
+		String methodDesc = getClass().getSimpleName() + ".customiseSegment";
+		
 		Segment seg = ((SegmentsModel)element).getSegment(segmentId);
 	
 		if (seg != null)
@@ -357,7 +359,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			//run.getScapaJapiController().snapshotUpdate(prj.getName(), snp.getName(), sql);
 			run.stppdbUpdate(cntrlr, sql);
 			
-			StppdbResultSet tmp = run.stppdbQuery(cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}));
+			StppdbResultSet tmp = run.stppdbQuery(methodDesc, cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}));
 			if (tmp != null)
 			{
 				seg.runCount = tmp.getCellAsIntWithDefault(0, MODEL_ITERATIONS_COL, 0);
@@ -374,6 +376,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh(" + (force?"":"un") + "forced)";
+		
 		CtmRun run = parentRunWidget.getRun();
 		ScapaJapiController cntrlr = run.getScapaJapiController();
 		
@@ -393,7 +397,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					{
 						String oldStructureString = getResultSetStructureString();
 					
-						resultSet = run.stppdbQuery(cntrlr, getCachedRunCountSQL());
+						resultSet = run.stppdbQuery(methodDesc + ".1", cntrlr, getCachedRunCountSQL());
 						
 						if (oldStructureString.equals(getResultSetStructureString()))
 						{
@@ -406,7 +410,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				
 				if (fullRefresh)
 				{
-					resultSet = run.stppdbQuery(cntrlr, getCachedRunCountSQL());
+					resultSet = run.stppdbQuery(methodDesc + ".2", cntrlr, getCachedRunCountSQL());
 					setUIElement(createModel(), run.getUniqueSettingsId());
 					
 					refreshActiveSegments(true);
@@ -423,6 +427,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	private boolean refreshActiveSegments(boolean unfinishedSegmentsOnly) throws ScapaJapiException, SCException
 	{
+		String methodDesc = getClass().getSimpleName() + ".refreshActiveSegments";
+		
 		boolean ok = true;
 		
 		// First we have to construct an array of segment ids which are the selected custom segments
@@ -457,7 +463,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		
 		// Now we can pass the selected, custom, segment ids array into our sql function
 		
-		StppdbResultSet openSegments = parentRunWidget.getRun().stppdbQuery(null, getCalculatedRunCountSQL(unfinishedSegmentsOnly, segmentIds));
+		StppdbResultSet openSegments = parentRunWidget.getRun().stppdbQuery(methodDesc, null, getCalculatedRunCountSQL(unfinishedSegmentsOnly, segmentIds));
 		
 		for (int i=0; i<openSegments.getRowCount() && ok; i++)
 		{
@@ -893,6 +899,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public void addSegment(boolean openSegment) throws ScapaJapiException, SCException
 	{
+		String methodDesc = getClass().getSimpleName() + ".addSegment(" + (openSegment?"open":"closed") + ")";
+		
 		// Get the cntrlr/project/snapshot/runguid
 		CtmRun run = parentRunWidget.getRun();
 		ScapaJapiController cntrlr = run.getScapaJapiController();
@@ -920,14 +928,14 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		if (!componentId.equals("NULL"))
 			typeDesc = "TestComponent Custom";
 		String getTypeSql = "SELECT SegmentTypeId FROM SegmentTypesLookup WHERE Description='" + typeDesc + "'";
-		StppdbResultSet type = run.stppdbQuery(cntrlr, getTypeSql);
+		StppdbResultSet type = run.stppdbQuery(methodDesc + ".1", cntrlr, getTypeSql);
 		if (type.getRowCount() == 0)
 		{
 			String createTypeSql = "INSERT INTO SegmentTypesLookup VALUES(NULL, 1000, '" + typeDesc + "')";
 			run.stppdbUpdate(cntrlr, createTypeSql);
 			//cntrlr.snapshotUpdate(prj.getName(), snp.getName(), createTypeSql);
 			
-			type = run.stppdbQuery(cntrlr, getTypeSql);
+			type = run.stppdbQuery(methodDesc + ".2", cntrlr, getTypeSql);
 		}
 		
 		if (type.getRowCount() > 0)
@@ -947,7 +955,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				long finishTime = times[1];
 				
 				int sectionTypeId = 2;
-				StppdbResultSet sectionTypeRS = run.stppdbQuery(cntrlr, "SELECT SectionTypeId FROM SectionTypesLookup WHERE Name='Main Loop'");
+				StppdbResultSet sectionTypeRS = run.stppdbQuery(methodDesc + ".3", cntrlr, "SELECT SectionTypeId FROM SectionTypesLookup WHERE Name='Main Loop'");
 				if (sectionTypeRS.getRowCount() > 0)
 					sectionTypeId = sectionTypeRS.getCellAsInt(0, 0);
 				
@@ -961,7 +969,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					componentId = "=" + componentId;
 				
 				String getSegmentIdSql = "SELECT SegmentId FROM Segments JOIN Runs USING (RunId) WHERE RunGuid=" + runGuid + " AND SegmentTypeId=" + segmentType + " AND ComponentId" + componentId + " AND Segments.StartTime=" + startTime + " AND Segments.Description='" + dialog.getValue() + "' AND Segments.FinishTime" + (finishTime > 0 ? "=" + finishTime : " IS NULL");
-				StppdbResultSet segmentIdRS = run.stppdbQuery(cntrlr, getSegmentIdSql);
+				StppdbResultSet segmentIdRS = run.stppdbQuery(methodDesc + ".4", cntrlr, getSegmentIdSql);
 				
 				if (segmentIdRS.getRowCount() > 0)
 				{
@@ -969,7 +977,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					
 					if (finishTime > 0)
 					{
-						StppdbResultSet tmp = run.stppdbQuery(cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}));
+						StppdbResultSet tmp = run.stppdbQuery(methodDesc + ".5", cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}));
 						if (tmp != null)
 						{
 							int runCount = tmp.getCellAsIntWithDefault(0, MODEL_ITERATIONS_COL, 0);

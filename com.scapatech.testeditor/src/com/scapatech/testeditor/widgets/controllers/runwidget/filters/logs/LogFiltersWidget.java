@@ -216,13 +216,15 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 
 	private int [] getLogLevelIds(CtmRun run)
 	{
+		String methodDesc = getClass().getSimpleName() + ".getLogLevelIds";
+		
 		int [] ids = new int[0];
 		
 		try
 		{
 			if (run != null)
 			{
-				StppdbResultSet rs = run.stppdbQuery(null, "SELECT LogLevelId, Name FROM LogLevelsLookup");
+				StppdbResultSet rs = run.stppdbQuery(methodDesc, null, "SELECT LogLevelId, Name FROM LogLevelsLookup");
 				
 				int sectionTypeCount = rs.getRowCount(); // Should be 3
 				

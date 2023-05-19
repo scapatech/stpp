@@ -236,6 +236,8 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	
 	void updateSummary(boolean automatic) throws ScapaJapiException, SCException
 	{
+		String methodDesc = getClass().getSimpleName() + ".updateSummary(" + (automatic?"automatic":"manual") + ")";
+		
 		if (run != null)
 		{
 			String sql;
@@ -243,7 +245,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			ScapaJapiController cntrlr = run.getScapaJapiController();
 
 			sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
-			rs = run.stppdbQuery(cntrlr, sql);
+			rs = run.stppdbQuery(methodDesc + ".CountIterations", cntrlr, sql);
 			summaryLabels[2].setText("" + rs.getCellAsIntWithDefault(0, 0, 0));
 			
 			if (!automatic)
@@ -252,7 +254,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				int agentsCount = 0;
 				
 				sql = "SELECT Population FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(cntrlr, sql);
+				rs = run.stppdbQuery(methodDesc + ".Population", cntrlr, sql);
 				
 				componentsCount = rs.getRowCount();
 				for (int i=0; i<componentsCount; i++)

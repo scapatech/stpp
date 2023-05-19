@@ -155,12 +155,13 @@ public class PeriodFiltersWidget extends Composite implements IDialogSettingsPro
 	
 	private void updateRanges()
 	{
+		String methodDesc = getClass().getSimpleName() + ".updateRanges";
 		try
 		{
 			// Agents
 			String sql = "SELECT MAX(Timings.FinishTime)/1000 FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
 
-			StppdbResultSet rs = run.stppdbQuery(null, sql);
+			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, sql);
 			
 			if (rs != null && rs.getRowCount() > 0)
 			{

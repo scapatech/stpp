@@ -111,9 +111,11 @@ public class SystemCheckTree extends IdsCheckTree
 	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh(" + (force?"":"un") + "forced)";
+		
 		try
 		{
-			if (samplesTableExists || (force && parentRunWidget.getRun().stppdbQuery(null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'").getRowCount() > 0))  // Check the table exists
+			if (samplesTableExists || (force && parentRunWidget.getRun().stppdbQuery(methodDesc, null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'").getRowCount() > 0))  // Check the table exists
 				samplesTableExists = true;
 		}
 		catch (SCException e){}

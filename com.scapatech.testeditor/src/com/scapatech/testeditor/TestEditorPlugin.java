@@ -29,7 +29,6 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
@@ -38,9 +37,7 @@ import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.models.dirtiable.IEditorFrame;
-import com.scapatech.testeditor.properties.HTTPPropertyManager;
 import com.scapatech.testeditor.properties.WebPropertyManager;
-import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.utils.Utilities;

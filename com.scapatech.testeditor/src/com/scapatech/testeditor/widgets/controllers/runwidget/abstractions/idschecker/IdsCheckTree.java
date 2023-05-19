@@ -72,6 +72,8 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 	
 	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
 	{
+		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh";
+		
 		CtmRun run = parentRunWidget.getRun();
 		
 		//getTreeViewer().getTree().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
@@ -82,7 +84,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		{
 			String structureString = null;
 			
-			StppdbResultSet tmp = run.stppdbQuery(null, getSQL());
+			StppdbResultSet tmp = run.stppdbQuery(methodDesc, null, getSQL());
 			
 			try
 			{

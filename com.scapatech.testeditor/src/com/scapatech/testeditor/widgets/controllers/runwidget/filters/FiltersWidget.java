@@ -386,6 +386,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	private void updateSectionIds(CtmRun run, boolean force)
 	{
+		String methodDesc = getClass().getSimpleName() + ".updateSectionIds(" + (force?"":"un") + "forced)";
+		
 		if (componentsTree.getData("ScriptTypeId") == null || force)
 			try
 			{
@@ -408,7 +410,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				sql.append("\tSectionTypeId");
 				
 				//StppdbResultSet rs = run.stppdbQuery(null, "SELECT SectionTypeId, Name FROM SectionTypesLookup");
-				StppdbResultSet rs = run.stppdbQuery(null, sql.toString());
+				StppdbResultSet rs = run.stppdbQuery(methodDesc, null, sql.toString());
 				
 				int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
 				

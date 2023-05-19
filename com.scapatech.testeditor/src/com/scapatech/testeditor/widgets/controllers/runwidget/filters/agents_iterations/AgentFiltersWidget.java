@@ -62,6 +62,8 @@ public class AgentFiltersWidget extends Composite
 	
 	private void updateRanges() throws ScapaJapiException, SCException
 	{
+		String methodDesc = getClass().getSimpleName() + ".updateRanges";
+		
 		CtmRun run = parentRunWidget.getRun();
 		
 		if (run != null)
@@ -75,7 +77,7 @@ public class AgentFiltersWidget extends Composite
 			if (agentSelector.getIntegers().length > 0)
 			{
 				sql = "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(null, sql);
+				rs = run.stppdbQuery(methodDesc + ".Agents", null, sql);
 				agentSelector.setRange(1, rs.getCellAsIntWithDefault(0, 0, -1));
 			}
 
@@ -83,7 +85,7 @@ public class AgentFiltersWidget extends Composite
 			if (iterationSelector.getIntegers().length > 0)				
 			{
 				sql = "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(null, sql);
+				rs = run.stppdbQuery(methodDesc + ".Iterations", null, sql);
 				iterationSelector.setRange(1, rs.getCellAsIntWithDefault(0, 0, -1));
 			}
 		}
