@@ -385,18 +385,23 @@ public abstract class EventCoordinator implements Logger
 	    }
 	    catch(Exception e)
 	    {
+        	if (getLogger().getLogLevel() < Logger.DEBUG)
+        	{
+        		getLogger().setLogLevel(Logger.DEBUG);
+        		debug(name, "Logging level has been automatically raised to maximum (debug) on failure to handle Request event.");
+        	}
+    	
 	    	processingRequests = false;
-	    	
+
 	    	if (re.getType() != RequestEvent.PROGRAM_EXITS)
 	    	{
             	error(name, "Unexpected Fatal Exception", e);
-	    	
+            	
 	        	requestFailureMsg = e.getMessage();
 	        	
 	        	if (requestFailureMsg == null || requestFailureMsg.equals(""))
 	        		requestFailureMsg = "Unexpected " + e.getClass().getSimpleName();
 	    	}
-
 
 	    	if (e instanceof EngineException)
 	    		throw (EngineException)e;
@@ -729,6 +734,12 @@ public abstract class EventCoordinator implements Logger
         }
         catch (Throwable t)
         {
+        	if (getLogger().getLogLevel() < Logger.DEBUG)
+        	{
+        		getLogger().setLogLevel(Logger.DEBUG);
+        		debug(methodDesc, "Logging level has been automatically raised to maximum (debug) on failure to handle Notification event.");
+        	}
+	
         	processingNotifications = false;
         	
         	notificationFailureMsg = t.getMessage();

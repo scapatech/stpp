@@ -118,6 +118,7 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
 
     // Thread which eagerly reads messages from the engine
     Thread eagerReaderThread;
+    boolean eagerReaderOK = true;
 
     // MessageBuffer used to serialise transactions
     MessageBuffer eagerBuffer;
@@ -2159,7 +2160,43 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
 	        injectMessages.add(msg);
     	}
     }
-
+    
+    private void eagerReaderStart()
+    {
+        if (eagerReaderThread == null)
+        {
+            eagerReaderOK = true;
+            
+        	eagerReaderThread = new Thread(this);
+        	eagerReaderThread.setName(getClass().getSimpleName() + ":" + hashCode() + " - EagerReader");
+        	eagerReaderThread.start();
+        }
+    }
+    
+    private void eagerReaderStop()
+    {
+    	eagerReaderOK = false;
+    	
+    	if (eagerReaderThread != null)
+    	{	
+    	   	for (int i=0; i<10 && eagerReaderThread.isAlive(); i++)
+        		try{Thread.sleep(100);}catch(Throwable t){};
+        	
+        	if (eagerReaderThread.isAlive())
+        		try
+        		{
+        			eagerReaderThread.stop();
+        			eagerReaderThread = null;
+        		}
+        		catch(Throwable t)
+        		{
+        			t.printStackTrace();
+        		}
+        	else
+            	eagerReaderThread = null;
+    	}
+    }
+    
     /**
      * Run the Eager Reader Thread
      */
@@ -2167,11 +2204,9 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
     {
     	String methodDesc = getClass().getSimpleName() + ".run()";
     	
-        boolean ok = true;
-        
         Message tmp = null;
 
-        while (ok)
+        while (eagerReaderOK)
         {
         	if (getBufferEngineMessages())
         	{
@@ -2199,7 +2234,7 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
         		catch (Throwable t)
         		{
                     sprayEvent(methodDesc, new FailureEvent(this, Long.MAX_VALUE, -1,  -1, "Connection to Engine Closed"));
-                    ok = false;
+                    eagerReaderOK = false;
         		}
         	}
         	else
@@ -2215,14 +2250,14 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
 	            	else
 	            		tmp.recv(engineChannel);
 	            	
-	            	ok = handleMessage(tmp);
+	            	eagerReaderOK = handleMessage(tmp);
         		}
         		catch (Throwable t)
         		{
                     sprayEvent(methodDesc, new FailureEvent(this, Long.MAX_VALUE, -1,  -1, "Connection to Engine Closed"));
                     if (tmp != null)
                     	messagePool.put(tmp);
-                    ok = false;
+                    eagerReaderOK = false;
         		}
         	}
         }
@@ -2598,16 +2633,6 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
     		logger.debug(methodDesc, "There are no registered notification listeners for new notification event - " + e.describe());
     }
 
-    private void eagerReaderStart()
-    {
-        if (eagerReaderThread == null)
-        {
-        	eagerReaderThread = new Thread(this);
-        	eagerReaderThread.setName(getClass().getSimpleName() + ":" + hashCode() + " - EagerReader");
-        	eagerReaderThread.start();
-        }
-    }
-    
     public void abort()
     {
         try
@@ -2615,6 +2640,8 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
             engineChannel.disconnect();
         }
         catch (java.io.IOException e1){}
+        
+        eagerReaderStop();
     }
     
     public void disconnect()
@@ -2629,7 +2656,7 @@ public class EngineConnector extends Object implements EngineInterface, Runnable
     
     public void cleanup()
     {
-    	// do nothing
+    	eagerReaderStop();
     }
     
     public void autoTerminate(boolean abort, long delay)
