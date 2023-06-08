@@ -681,6 +681,7 @@ const static unsigned short SNP__GET_PARENT_RUNGUID					= 6034;
 const static unsigned short SNP__SAMPLES							= 6035;
 const static unsigned short SNP__HOST								= 6036;
 const static unsigned short	SNP__GET_CONTROL_CHANGE_ID				= 6037;
+const static unsigned short	SNP__BATCH								= 6038;
 
 const static unsigned short SNP__QUERY_CREATE							= 6101;
 const static unsigned short SNP__QUERY_DESTROY							= 6102;

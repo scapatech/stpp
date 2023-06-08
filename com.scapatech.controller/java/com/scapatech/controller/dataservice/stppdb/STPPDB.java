@@ -73,12 +73,15 @@ public class STPPDB
 	static final int DEFAULT_MAX_LOG_MESSAGE_SIZE = 256;
 	protected int maxLogMessageSize = DEFAULT_MAX_LOG_MESSAGE_SIZE;
 	
-	private static final int TIMINGS = 0;
-	private static final int LOGS = 1;
-	private static final int STD_TIMER_PROPS = 2;
-	private static final int TIMER_PROPS = 3;
-	private static final int CONTROLS = 4;
-	private static final int SAMPLED_VALUES = 5;
+	public static final int TIMINGS = 0;
+	public static final int LOGS = 1;
+	public static final int SAMPLED_VALUES = 2;
+	public static final int STD_TIMER_PROPS = 3;
+	public static final int TIMER_PROPS = 4;
+	public static final int CONTROLS = 5;
+	
+	
+	public static final String [] batchDescs = new String[]{"Timings", "Logs", "SampledValues", "StdTimerProps", "TimerProps", "ControlChanges"};
 	
 	protected Connection connection;
 	
@@ -280,13 +283,13 @@ public class STPPDB
 				pending = new BatchUpdate[6];
 				pending[TIMINGS] 			= new BatchUpdate("INSERT INTO Timings VALUES (?,?,?,?,?,?,?,?,?,?)", "Timings");
 				pending[LOGS] 				= new BatchUpdate("INSERT INTO Logs VALUES (?,?,?,?,?,?,?)", "Logs");
-				pending[STD_TIMER_PROPS] 	= new BatchUpdate("INSERT OR REPLACE INTO StdTimerProperties VALUES (?,?,?,?,?,?)", "StdTimerProperties");
-				pending[TIMER_PROPS]	 	= new BatchUpdate("INSERT OR REPLACE INTO TimerProperties VALUES (?,?,?,?,?,?)", "TimerProperties");
-				pending[CONTROLS] 			= new BatchUpdate("INSERT INTO ControlChanges VALUES (?,?,?,?,?)", "ControlChanges");
 				if (simpleSamplesMode)
 					pending[SAMPLED_VALUES] 			= new BatchUpdate("INSERT INTO SampledValues VALUES (?,?,?,?,?)", "Samples");
 				else
 					pending[SAMPLED_VALUES] 			= new BatchUpdate("INSERT INTO SampledValues VALUES (?,?,?,?)", "Samples");
+				pending[STD_TIMER_PROPS] 	= new BatchUpdate("INSERT OR REPLACE INTO StdTimerProperties VALUES (?,?,?,?,?,?)", "StdTimerProperties");
+				pending[TIMER_PROPS]	 	= new BatchUpdate("INSERT OR REPLACE INTO TimerProperties VALUES (?,?,?,?,?,?)", "TimerProperties");
+				pending[CONTROLS] 			= new BatchUpdate("INSERT INTO ControlChanges VALUES (?,?,?,?,?)", "ControlChanges");
 				
 				connection.setAutoCommit(false);
 				
@@ -3076,7 +3079,7 @@ public class STPPDB
 						catch (SQLException e)
 						{
 							fails++;
-							logger.warning(null, "Update Failed (" + pending[j].sql + ")", e);
+							logger.warning(null, batchDescs[j] + " Batch-Update Failed (" + pending[j].sql + ")", e);
 						}
 					}
 					

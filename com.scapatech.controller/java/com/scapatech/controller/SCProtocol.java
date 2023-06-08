@@ -598,6 +598,7 @@ public class SCProtocol
 	public static final short SNP__SAMPLES								= 6035;
 	public static final short SNP__HOST									= 6036;
 	public static final short SNP__GET_CONTROL_CHANGE_ID				= 6037;
+	public static final short SNP__BATCH								= 6038;
 	
 	public static final short SNP__QUERY_CREATE								= 6101;
 	public static final short SNP__QUERY_DESTROY							= 6102;

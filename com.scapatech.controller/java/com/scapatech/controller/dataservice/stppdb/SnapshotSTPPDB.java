@@ -11,14 +11,22 @@ import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.testcontroller.STCTest;
 import com.scapatech.controller.testruntimemodel.Modality;
 import com.scapatech.controller.testruntimemodel.ScapaTest;
+import com.scapatech.utils.ScapaBoost;
+import com.scapatech.utils.Utilities;
 
 public class SnapshotSTPPDB extends STPPDB
 {
+	public static boolean BATCH = true;
+	public static boolean ZIP_BATCH = false;
+	
 	Socket cntrlrSocket;
 	DataInputStream cntrlrIn;
 	DataOutputStream cntrlrOut;
 	
 	int snapshotConnectionId;
+	
+	BatchSender batchSender;
+	Batch [] batches = new Batch[6];
 	
 	public SnapshotSTPPDB(String methodDesc, STCTest test, boolean readOnly) throws SCException
 	{
@@ -45,6 +53,21 @@ public class SnapshotSTPPDB extends STPPDB
 				snapshotConnectionId = SCController.receiveSuccessInt(cntrlrIn, "Connect Snapshot");
 				
 				test.uiHarness.log(methodDesc(methodDesc, ".initialise"), "Successfully connected to Controller-managed STPPDB (Snapshot) database '" + dbPath + "'");
+				
+				if (BATCH)
+				{
+					batches[TIMINGS] = new Batch(TIMINGS);
+					batches[LOGS] = new Batch(LOGS);
+					batches[SAMPLED_VALUES] = new Batch(SAMPLED_VALUES);
+					batches[STD_TIMER_PROPS] = new Batch(STD_TIMER_PROPS);
+					batches[TIMER_PROPS] = new Batch(TIMER_PROPS);
+					batches[CONTROLS] = new Batch(CONTROLS);
+					
+					batchSender = new BatchSender();
+					updater = new Thread(new ThreadGroup(getClass().getSimpleName()), batchSender);
+					updater.setName(getClass().getSimpleName() + "::" + batchSender.getClass().getSimpleName());
+					updater.start();
+				}
 			}
 			catch (Exception e)
 			{
@@ -210,29 +233,6 @@ public class SnapshotSTPPDB extends STPPDB
 		}
 	}
 
-	/*
-	public int getSectionId(String methodDesc, int componentId, int sectionTypeId) throws SCException
-	{
-		try
-		{
-			synchronized(this)
-			{
-				cntrlrOut.writeShort(SCProtocol.SNP__GET_SECTION_ID);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(componentId);
-				cntrlrOut.writeInt(sectionTypeId);
-		
-				return SCController.receiveSuccessInt(cntrlrIn, "Get SectionId");
-			}
-		}
-		catch (Exception e)
-		{
-			throw getSCException(getClass().getSimpleName() + ".getSectionId() failed", e);
-		}
-	}
-	*/
-	
 	public int getSectionId(String methodDesc, int componentId, int parentSectionId, int sectionTypeId, String sectionName) throws SCException
 	{
 		try
@@ -673,25 +673,92 @@ public class SnapshotSTPPDB extends STPPDB
 		{
 			synchronized(this)
 			{
-				cntrlrOut.writeShort(SCProtocol.SNP__TIMING);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(timerId);
-				cntrlrOut.writeInt(agentId);
-				cntrlrOut.writeInt(iteration);
-				cntrlrOut.writeInt(startTime);
-				cntrlrOut.writeInt(finishTime);
-				cntrlrOut.writeInt(waitTime);
-				cntrlrOut.writeInt(failCount);
-				cntrlrOut.writeInt(startConcurrency);
-				cntrlrOut.writeInt(finishConcurrency);
-		
-				SCController.receiveSuccess(cntrlrIn, "Record Timing");
+				if (BATCH)
+				{
+					batches[TIMINGS].buffer.append(timerId);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(agentId);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(iteration);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(startTime);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(finishTime);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(waitTime);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(failCount);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(startConcurrency);
+					batches[TIMINGS].buffer.append(",");
+					batches[TIMINGS].buffer.append(finishConcurrency);
+					batches[TIMINGS].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__TIMING);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					cntrlrOut.writeInt(timerId);
+					cntrlrOut.writeInt(agentId);
+					cntrlrOut.writeInt(iteration);
+					cntrlrOut.writeInt(startTime);
+					cntrlrOut.writeInt(finishTime);
+					cntrlrOut.writeInt(waitTime);
+					cntrlrOut.writeInt(failCount);
+					cntrlrOut.writeInt(startConcurrency);
+					cntrlrOut.writeInt(finishConcurrency);
+			
+					SCController.receiveSuccess(cntrlrIn, "Record Timing");
+				}
 			}
 		}
 		catch (Exception e)
 		{
 			throw getSCException(getClass().getSimpleName() + ".timing() failed", e);
+		}
+	}
+	
+    public void log(int sectionId, int agentId, int iteration, int timestamp, int logLevelId, String message) throws SCException
+	{
+		try
+		{
+			synchronized(this)
+			{
+				if (BATCH)
+				{
+					batches[LOGS].buffer.append(sectionId);
+					batches[LOGS].buffer.append(",");
+					batches[LOGS].buffer.append(agentId);
+					batches[LOGS].buffer.append(",");
+					batches[LOGS].buffer.append(iteration);
+					batches[LOGS].buffer.append(",");
+					batches[LOGS].buffer.append(timestamp);
+					batches[LOGS].buffer.append(",");
+					batches[LOGS].buffer.append(logLevelId);
+					batches[LOGS].buffer.append(",");
+					batches[LOGS].buffer.append(ScapaBoost.base64Encode(message.getBytes()));
+					batches[LOGS].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__LOG);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					cntrlrOut.writeInt(sectionId);
+					cntrlrOut.writeInt(agentId);
+					cntrlrOut.writeInt(iteration);
+					cntrlrOut.writeInt(timestamp);
+					cntrlrOut.writeInt(logLevelId);
+					SCController.sendString(cntrlrOut, message);
+			
+					SCController.receiveSuccess(cntrlrIn, "Record Log-Message");
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			throw getSCException(getClass().getSimpleName() + ".log() failed", e);
 		}
 	}
 	
@@ -701,20 +768,44 @@ public class SnapshotSTPPDB extends STPPDB
 		{
 			synchronized(this)
 			{
-				cntrlrOut.writeShort(SCProtocol.SNP__SAMPLES);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				SCController.sendString(cntrlrOut, dcType);
-				SCController.sendString(cntrlrOut, report);
-				cntrlrOut.writeInt(sectionId);
-				cntrlrOut.writeInt(componentId);
-				cntrlrOut.writeInt(agentId);
-				cntrlrOut.writeInt(iteration);
-				cntrlrOut.writeInt(sampleIndex);
-				cntrlrOut.writeInt(duration);
-				cntrlrOut.writeInt(timeStamp);
-
-				SCController.receiveSuccess(cntrlrIn, "Record Samples");
+				if (BATCH)
+				{
+					batches[SAMPLED_VALUES].buffer.append(dcType);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(ScapaBoost.base64Encode(report.getBytes()));
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(sectionId);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(componentId);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(agentId);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(iteration);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(sampleIndex);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(duration);
+					batches[SAMPLED_VALUES].buffer.append(",");
+					batches[SAMPLED_VALUES].buffer.append(timeStamp);
+					batches[SAMPLED_VALUES].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__SAMPLES);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					SCController.sendString(cntrlrOut, dcType);
+					SCController.sendString(cntrlrOut, report);
+					cntrlrOut.writeInt(sectionId);
+					cntrlrOut.writeInt(componentId);
+					cntrlrOut.writeInt(agentId);
+					cntrlrOut.writeInt(iteration);
+					cntrlrOut.writeInt(sampleIndex);
+					cntrlrOut.writeInt(duration);
+					cntrlrOut.writeInt(timeStamp);
+	
+					SCController.receiveSuccess(cntrlrIn, "Record Samples");
+				}
 			}
 		}
 		catch (Exception e)
@@ -747,28 +838,43 @@ public class SnapshotSTPPDB extends STPPDB
     	
     }
 
-    public void log(int sectionId, int agentId, int iteration, int timestamp, int logLevelId, String message) throws SCException
+	public void stdTimerProperty(int timerId, int agentId, int iteration, int stdTimerPropertyId, String value) throws SCException
 	{
 		try
 		{
 			synchronized(this)
 			{
-				cntrlrOut.writeShort(SCProtocol.SNP__LOG);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(sectionId);
-				cntrlrOut.writeInt(agentId);
-				cntrlrOut.writeInt(iteration);
-				cntrlrOut.writeInt(timestamp);
-				cntrlrOut.writeInt(logLevelId);
-				SCController.sendString(cntrlrOut, message);
-		
-				SCController.receiveSuccess(cntrlrIn, "Record Log-Message");
+				if (BATCH)
+				{
+					batches[STD_TIMER_PROPS].buffer.append(timerId);
+					batches[STD_TIMER_PROPS].buffer.append(",");
+					batches[STD_TIMER_PROPS].buffer.append(agentId);
+					batches[STD_TIMER_PROPS].buffer.append(",");
+					batches[STD_TIMER_PROPS].buffer.append(iteration);
+					batches[STD_TIMER_PROPS].buffer.append(",");
+					batches[STD_TIMER_PROPS].buffer.append(stdTimerPropertyId);
+					batches[STD_TIMER_PROPS].buffer.append(",");
+					batches[STD_TIMER_PROPS].buffer.append(ScapaBoost.base64Encode(value.getBytes()));
+					batches[STD_TIMER_PROPS].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__STD_TIMER_PROPERTY);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					cntrlrOut.writeInt(timerId);
+					cntrlrOut.writeInt(agentId);
+					cntrlrOut.writeInt(iteration);
+					cntrlrOut.writeInt(stdTimerPropertyId);
+					SCController.sendString(cntrlrOut, value);
+			
+					SCController.receiveSuccess(cntrlrIn, "Record Std-Timer-Property");
+				}
 			}
 		}
 		catch (Exception e)
 		{
-			throw getSCException(getClass().getSimpleName() + ".log() failed", e);
+			throw getSCException(getClass().getSimpleName() + ".stdTimerProperty() failed", e);
 		}
 	}
 	
@@ -778,16 +884,32 @@ public class SnapshotSTPPDB extends STPPDB
 		{
 			synchronized(this)
 			{
-				cntrlrOut.writeShort(SCProtocol.SNP__TIMER_PROPERTY);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(timerId);
-				cntrlrOut.writeInt(agentId);
-				cntrlrOut.writeInt(iteration);
-				SCController.sendString(cntrlrOut, name);
-				SCController.sendString(cntrlrOut, value);
-		
-				SCController.receiveSuccess(cntrlrIn, "Record Timer-Property");
+				if (BATCH)
+				{
+					batches[TIMER_PROPS].buffer.append(timerId);
+					batches[TIMER_PROPS].buffer.append(",");
+					batches[TIMER_PROPS].buffer.append(agentId);
+					batches[TIMER_PROPS].buffer.append(",");
+					batches[TIMER_PROPS].buffer.append(iteration);
+					batches[TIMER_PROPS].buffer.append(",");
+					batches[TIMER_PROPS].buffer.append(ScapaBoost.base64Encode(name.getBytes()));
+					batches[TIMER_PROPS].buffer.append(",");
+					batches[TIMER_PROPS].buffer.append(ScapaBoost.base64Encode(value.getBytes()));
+					batches[TIMER_PROPS].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__TIMER_PROPERTY);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					cntrlrOut.writeInt(timerId);
+					cntrlrOut.writeInt(agentId);
+					cntrlrOut.writeInt(iteration);
+					SCController.sendString(cntrlrOut, name);
+					SCController.sendString(cntrlrOut, value);
+			
+					SCController.receiveSuccess(cntrlrIn, "Record Timer-Property");
+				}
 			}
 		}
 		catch (Exception e)
@@ -796,45 +918,35 @@ public class SnapshotSTPPDB extends STPPDB
 		}
 	}
 
-	public void stdTimerProperty(int timerId, int agentId, int iteration, int stdTimerPropertyId, String value) throws SCException
-	{
-		try
-		{
-			synchronized(this)
-			{
-				cntrlrOut.writeShort(SCProtocol.SNP__STD_TIMER_PROPERTY);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(timerId);
-				cntrlrOut.writeInt(agentId);
-				cntrlrOut.writeInt(iteration);
-				cntrlrOut.writeInt(stdTimerPropertyId);
-				SCController.sendString(cntrlrOut, value);
-		
-				SCController.receiveSuccess(cntrlrIn, "Record Std-Timer-Property");
-			}
-		}
-		catch (Exception e)
-		{
-			throw getSCException(getClass().getSimpleName() + ".stdTimerProperty() failed", e);
-		}
-	}
-	
 	public void controlChange(int componentId, int controlId, int timestamp, int value) throws SCException
 	{
 		try
 		{
 			synchronized(this)
 			{
-				cntrlrOut.writeShort(SCProtocol.SNP__CONTROL_CHANGE);
-				cntrlrOut.writeInt(snapshotConnectionId);
-		
-				cntrlrOut.writeInt(componentId);
-				cntrlrOut.writeInt(controlId);
-				cntrlrOut.writeInt(timestamp);
-				cntrlrOut.writeInt(value);
-		
-				SCController.receiveSuccess(cntrlrIn, "Record Control-Change");
+				if (BATCH)
+				{
+					batches[CONTROLS].buffer.append(componentId);
+					batches[CONTROLS].buffer.append(",");
+					batches[CONTROLS].buffer.append(controlId);
+					batches[CONTROLS].buffer.append(",");
+					batches[CONTROLS].buffer.append(timestamp);
+					batches[CONTROLS].buffer.append(",");
+					batches[CONTROLS].buffer.append(value);
+					batches[CONTROLS].buffer.append("\n");
+				}
+				else
+				{
+					cntrlrOut.writeShort(SCProtocol.SNP__CONTROL_CHANGE);
+					cntrlrOut.writeInt(snapshotConnectionId);
+			
+					cntrlrOut.writeInt(componentId);
+					cntrlrOut.writeInt(controlId);
+					cntrlrOut.writeInt(timestamp);
+					cntrlrOut.writeInt(value);
+			
+					SCController.receiveSuccess(cntrlrIn, "Record Control-Change");
+				}
 			}
 		}
 		catch (Exception e)
@@ -1833,7 +1945,15 @@ public class SnapshotSTPPDB extends STPPDB
 	{
 		SCException exc = null;
 		
-    	synchronized(this)
+		finished = true;	// Signal updater thread to finish
+		
+		if (updater != null)
+		{
+			try{updater.join();}catch (InterruptedException e){}	// Wait for updater thread to finish
+			updater = null;
+		}
+
+		synchronized(this)
 		{
     		if (cntrlrOut != null && cntrlrIn != null && cntrlrSocket != null && !cntrlrSocket.isClosed())
     		{
@@ -1859,5 +1979,70 @@ public class SnapshotSTPPDB extends STPPDB
     	
 		if (exc != null)
 			throw exc;
+	}
+    
+	class BatchSender implements Runnable
+	{
+		public void run()
+		{
+			int updatePeriod = 2000;
+			int littleSleep = 200;
+			long time;
+			
+			while (!finished)
+			{
+				try
+				{
+					for (int j=0; j<batches.length; j++)
+						batches[j].flush();
+					
+					time = 0L;
+					while(time < updatePeriod && !finished)
+					{
+						Thread.sleep(littleSleep);
+						time += littleSleep;
+					}
+				}
+				catch (Exception e)
+				{
+					logger.warning(null, "Unexpected " + e.getClass().getSimpleName(), e);
+				}
+			}
+		}
+	}
+	
+	class Batch
+	{
+		public int type;
+		public StringBuffer buffer;
+		
+		public Batch(int type)
+		{
+			this.type = type;
+			buffer = new StringBuffer();
+		}
+		
+		public void flush() throws IOException, SCException
+		{
+			synchronized(SnapshotSTPPDB.this)
+			{
+				if (buffer.length() > 0)
+				{
+					byte [] bytes = ZIP_BATCH ? Utilities.gzipString(buffer.toString()) : buffer.toString().getBytes();
+				
+					//logger.warning(getClass().getSimpleName() + "_" + STPPDB.batchDescs[type], "Flushing " + dataBytes.length + " bytes");
+					
+					buffer = new StringBuffer();
+					
+					cntrlrOut.writeShort(SCProtocol.SNP__BATCH);
+					cntrlrOut.writeInt(snapshotConnectionId);
+					cntrlrOut.writeInt(type);
+					cntrlrOut.writeLong(bytes.length);
+					cntrlrOut.write(bytes);
+					
+					SCController.receiveSuccess(cntrlrIn, "Send " + STPPDB.batchDescs[type] + " Batch");
+				}
+			}
+		}
 	}
 }

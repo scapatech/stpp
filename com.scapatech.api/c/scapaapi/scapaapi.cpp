@@ -458,6 +458,8 @@ char* GetMethodName(unsigned short method)
 			return "TestControllerSnapshotProxy_Host";
 		case SNP__GET_CONTROL_CHANGE_ID:
 			return "TestControllerSnapshotProxy_GetControlChangeId";
+		case SNP__BATCH:
+			return "TestControllerSnapshotProxy_Batch";
 		}
 	}
 	else if (method >= SNP_QUERY__CREATE)

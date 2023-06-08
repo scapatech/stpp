@@ -6,6 +6,11 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 
 import com.scapatech.controller.dataservice.stppdb.FileSTPPDB;
+import com.scapatech.controller.dataservice.stppdb.STPPDB;
+import com.scapatech.controller.dataservice.stppdb.SnapshotSTPPDB;
+import com.scapatech.utils.ScapaBoost;
+import com.scapatech.utils.ScapaBoostException;
+import com.scapatech.utils.Utilities;
 
 public class SCResultsDatabases
 {
@@ -196,6 +201,20 @@ public class SCResultsDatabases
 				case SCProtocol.SNP__GET_CONTROL_CHANGE_ID:
 					SCController.returnInt(conn.out, getControlChangeId(methodDesc, conn.in.readInt(), conn.in.readInt(), conn.in.readInt(), conn.in.readInt(), conn.in.readInt()));
 					break;
+
+				case SCProtocol.SNP__BATCH:
+				{
+					int snapshotConnectionId = conn.in.readInt();
+					int dataType = conn.in.readInt();
+					int dataLen = (int)conn.in.readLong();
+					byte [] data = new byte[dataLen];
+					conn.in.readFully(data);
+					
+					processBatchedData(methodDesc, snapshotConnectionId, dataType, data);
+					
+					SCController.writeSuccess(conn.out);
+				}
+				break;
 
 				case SCProtocol.SNP__QUERY_CREATE:
 					SCController.returnInt(conn.out, createQuery(methodDesc, conn.in.readInt(), SCController.receiveString(conn.in))); 
@@ -1113,6 +1132,59 @@ public class SCResultsDatabases
 			throw new SCException(SCProtocol.USEAGE_ERR, "Specified Path:[" + resultsDbWorkspacePath + "] does not represent a valid Results-Database identifier");
 		
 		return components;
+	}
+	
+	private void processBatchedData(String callerDesc, int snapshotConnectionId, int type, byte [] data) throws IOException, SCException
+	{
+		//controller.logger.warning(callerDesc, "SNP__BATCH(" + STPPDB.batchDescs[type] + ") - Received " + data.length + " bytes");
+
+		String stringData = new String(SnapshotSTPPDB.ZIP_BATCH ? Utilities.gunzip(data) : data);
+
+		if (!stringData.isEmpty())
+		{
+			String [] lines = stringData.split("\n");
+			String [] values;
+			
+			try
+			{
+				for (int i=0; i<lines.length; i++)
+				{
+					values = lines[i].split(",");
+					
+					switch (type)
+					{
+						case STPPDB.TIMINGS:
+							timing(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), Integer.parseInt(values[5]), Integer.parseInt(values[6]), Integer.parseInt(values[7]), Integer.parseInt(values[8]));
+							break;
+						case STPPDB.LOGS:
+							log(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), new String(ScapaBoost.base64Decode(values[5])));
+							break;
+						case STPPDB.SAMPLED_VALUES:
+							samples(snapshotConnectionId, values[0], new String(ScapaBoost.base64Decode(values[1])), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), Integer.parseInt(values[5]), Integer.parseInt(values[6]), Integer.parseInt(values[7]), Integer.parseInt(values[8]));
+							break;
+						case STPPDB.STD_TIMER_PROPS:
+							stdTimerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), new String(ScapaBoost.base64Decode(values[4])));
+							break;
+						case STPPDB.TIMER_PROPS:
+							timerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), new String(ScapaBoost.base64Decode(values[3])), new String(ScapaBoost.base64Decode(values[4])));
+							break;
+						case STPPDB.CONTROLS:
+							controlChange(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]));
+							break;
+						default:
+							throw new SCException(SCProtocol.INTERNAL_ERR, "Unrecognised batch data type: " + type);
+					}
+				}
+			}
+			catch (SCException e)
+			{
+				throw e;
+			}
+			catch (Exception e)
+			{
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Unexpected " + e.getClass().getSimpleName(), e);
+			}
+		}
 	}
 	
 	/**
