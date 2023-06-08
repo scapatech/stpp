@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
 
+import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.SnapshotSTPPDB;
@@ -26,6 +27,7 @@ import com.scapatech.engine.connector.ProgramAbortEvent;
 import com.scapatech.engine.connector.ProgramExitsEvent;
 import com.scapatech.engine.connector.ProgramFinishEvent;
 import com.scapatech.engine.utils.Bytevec;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.logger.FileLogger;
@@ -36,8 +38,15 @@ public class STCEventCoordinator extends EventCoordinator
 	public static Object engineCreationSerialiser = new Object();
 	
 	STCTestController stcTestController;
+	SCController scController;
 
 	int clientConnectionCount;
+	
+	public STCEventCoordinator(STCTestController testController, Socket clientSocket, SCController controller) throws ScapaJapiException
+	{
+		this(testController, clientSocket, controller.createTestControllerToken());
+		this.scController = controller;
+	}
 	
     public STCEventCoordinator(STCTestController controller, Socket clientSocket, String id)
     {
@@ -347,6 +356,235 @@ public class STCEventCoordinator extends EventCoordinator
         return (EngineConnector)ec;
     }
     
+    public void startEdgeFinder()
+    {
+    	Thread t = new Thread(threadGroup, new EdgeFinder());
+    	t.setName(EdgeFinder.class.getSimpleName());
+    	t.start();
+    }
+    
+    class EdgeFinder implements Runnable
+    {
+    	static final int PERIOD = 5000;
+    	static final int BUCKETS = 10;
+    	
+    	static final int INIT_CONCURRENCY = 50;
+    	static final int INIT_THINKTIME = 500;
+    	static final int MIN_THINKTIME = 500;
+
+    	static final int MIN_QLEN_HEALTH = 70;
+    	static final int MIN_CONC_HEALTH = 90;
+
+    	static final int MAX_QUEUELEN_SCORE = 5;
+    	static final int SMALL_SLEEP = 200;
+    	
+    	int maxConcurrency = 0;
+    	int drvConcurrency = -1;
+    	int drvThinkTime = -1; 
+    	
+    	public void run()
+    	{
+    		String methodDesc = "run()";
+    		Modality modality = test.getModality(0);
+    		int index = 0;
+        	int [] qlens = new int[BUCKETS];
+        	int [] concurrencyHealths = new int[BUCKETS];
+        	int [] changePercents = new int[BUCKETS];
+        	
+        	float qlenScore = 0;
+        	float maxQLenScore = BUCKETS * MAX_QUEUELEN_SCORE;
+        	float concScore = 0;
+        	int slept = 0;
+        	int drivingCntl = 0;
+        	int activeTasks = 0;
+        	int changePercent = 0;
+        	int concDiff = 0;
+        	int qlenDiff = 0;
+        	int diff = 0;
+        	boolean stable = false;
+        	float stabilityScore = 0;
+        	
+    		maxConcurrency = modality.getInitialiseSuccessCount();
+			for (int i=0; i<BUCKETS; i++)
+			{
+				qlens[i] = 0;
+				concurrencyHealths[i] = 100;
+				changePercents[i] = 1;
+			}
+
+			try
+    		{
+	    		while (!stable && processingNotifications && notificationQueue != null)
+	    		{
+	    			if (test.isInExecuteStage())
+	    			{
+		    			qlens[index] = notificationQueue.size();
+		    			
+		    			drivingCntl = modality.getDrivingCntl();
+		    			activeTasks = modality.getActiveTasks();
+		    			concurrencyHealths[index] = drivingCntl == 0 ? 100 : ((int)(((float)modality.getActiveTasks()/modality.getDrivingCntl()) * 100)); 
+		    			
+		    			qlenScore = 0;
+		    			concScore = 0;
+		    			stabilityScore = 0;
+		    			
+		    			int orderIndex = index;
+		    			int q = 0;
+		    			
+		    			for (int i=0; i<BUCKETS; i++)
+		    			{
+		    				if (orderIndex >= BUCKETS)
+		    					orderIndex = 0;
+		    				
+		    				q = qlens[orderIndex];
+		    				
+		    				qlenScore += q == 0 ? 0 : (q < 100 ? 1 : (q < 500 ? 2 : (q < 2000 ? 3 : (q < 10000 ? 4 : MAX_QUEUELEN_SCORE))));
+		    				concScore += concurrencyHealths[orderIndex];
+		    				stabilityScore += Math.abs(changePercents[orderIndex]);
+		    				
+		    				orderIndex++;
+		    			}
+
+		    			stable = stabilityScore <= 1;
+		    					
+		    			if (!stable)
+		    			{
+			    			qlenScore = maxQLenScore - qlenScore;
+			    			qlenScore = 100 * (qlenScore / maxQLenScore);
+			    			concScore = concScore/BUCKETS;
+			    			
+			    			changePercent = 0;
+			    			
+			    			concDiff = (int)concScore - MIN_CONC_HEALTH;
+			    			qlenDiff = (int)qlenScore - MIN_QLEN_HEALTH;
+			    			
+			    			boolean driveByConc = true;
+			    			
+			    			if (qlenDiff <= 0)
+			    			{
+			    				diff = qlenDiff;
+			    				driveByConc = false;
+			    			}
+			    			else if (concDiff > 0 && qlenDiff > 0)
+			    			{
+			    				if (qlenDiff < concDiff)
+			    				{
+			    					diff = qlenDiff;
+			    					driveByConc = false;
+			    				}
+			    				else
+			    					diff = concDiff;
+			    			}
+			    			else
+			    				diff = concDiff;
+			    			
+		    				if (diff > 1)
+		    					changePercent = diff >= 3 ? diff/3 : 1;
+		    				else if (diff < 1)
+		    					changePercent = diff <= 3 ? diff/3 : -1;
+	
+		    				changePercents[index] = changePercent;
+	
+		    				warning(methodDesc, "QLen: " + qlens[index] + ", QHealth: " + (int)qlenScore + "%, Conc: " + activeTasks + "/" + drivingCntl + ", ConcHealth: " + (int)concScore +  "%, Sleep: " + modality.getThinkTime() + "ms - " + (changePercent==0?"No-Change": ((changePercent < 0 ? "Decrease":"Increase") + "-Load: " + Math.abs(changePercent) + "% - DriveBy:" + (driveByConc?"CONC":"QLEN"))) + ", Stability: " + stabilityScore);
+		    				
+			    			if (changePercent != 0)
+			    				changeLoad(methodDesc, changePercent);
+			    			
+			    			index = index == (BUCKETS - 1) ? 0 : (index+1);
+			    			
+			    			slept = 0;
+			    			while(processingNotifications && slept <  PERIOD)
+			    			{
+			    				Thread.sleep(SMALL_SLEEP);
+			    				slept += SMALL_SLEEP;
+			    			}
+		    			}
+		    			else
+		    			{
+		    				warning(methodDesc, "Stablity Achieved");
+		    				
+		    				test.stop(methodDesc, false);
+		    			}
+	    			}
+	    		}
+    		}
+    		catch (Exception e)
+    		{
+    			error(methodDesc, "", e);
+    		}
+    	}
+    	
+        void changeLoad(String methodDesc, int percent)
+        {
+        	methodDesc = methodDesc + ".changeLoad(" + percent + "%)";
+        	
+    		try
+    		{
+    			Modality modality = test.getModality(0);
+    			
+	        	if (drvConcurrency == -1)
+	        	{
+	        		// Initial Load
+	        		modality.setDriveMode(methodDesc, Modality.NUMBER_MODE);
+	        		modality.setThinkTime(methodDesc, drvThinkTime = INIT_THINKTIME);
+	        		modality.setDriveControl(methodDesc, drvConcurrency = INIT_CONCURRENCY);
+	        		
+	        		int total = 0;
+	        		while ((modality.getActiveTasks()) < drvConcurrency && total < 30000)
+	        		{
+	        			try {Thread.sleep(1000);}catch(Exception e) {}
+	        			total += 1000;
+	        		}
+	        	}
+	        	else
+	        	{
+	        		if (drvThinkTime > MIN_THINKTIME)
+	        		{	
+	        			int diff = (int)(((float)percent * drvThinkTime)/100);
+	        			if (diff == 0)
+	        				diff = percent > 0 ? 1 : -1;
+
+	        			int newThinkTime = drvThinkTime - diff;
+	        			
+	        			if (newThinkTime != drvThinkTime)
+	        			{
+	        				if (newThinkTime < MIN_THINKTIME)
+	        					newThinkTime = MIN_THINKTIME;
+	        				
+	        				modality.setThinkTime(methodDesc, newThinkTime);
+			        		
+	        				drvThinkTime = newThinkTime;
+	        			}
+	        		}
+	        		else if (drvConcurrency < maxConcurrency)
+	        		{
+	        			int diff = (int)(((float)percent * drvConcurrency)/100);
+	        			if (diff == 0)
+	        				diff = percent > 0 ? 1 : -1;
+	        			
+	        			int newConcurrency = drvConcurrency + diff;
+	        			
+	        			if (newConcurrency != drvConcurrency)
+	        			{
+		        			if (newConcurrency > maxConcurrency)
+		        				newConcurrency = maxConcurrency;
+		        			else if (newConcurrency < 0)
+		        				newConcurrency = 0;
+		        			
+		        			modality.setDriveControl(methodDesc, newConcurrency);
+		        		
+	        				drvConcurrency = newConcurrency;
+	        			}
+	        		}
+	        	}
+        	}
+			catch (SCException e)
+			{
+				error(methodDesc, "", e);
+			}
+        }
+    }
+    
     void processLegacyEngineVariableUpdateRequest(String connectionName, DataInputStream inStream) throws SCException, IOException
     {
 		int varID = inStream.readInt();
@@ -431,7 +669,7 @@ public class STCEventCoordinator extends EventCoordinator
     	}
     	catch (EngineException e)
     	{
-    		
+    		error(getClass().getSimpleName() + ".processRequest()", "Fatal Engine Failure", e);
     	}
     	catch (ThreadDeath e)
     	{

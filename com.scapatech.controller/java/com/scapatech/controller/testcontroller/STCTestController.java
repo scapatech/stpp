@@ -92,7 +92,6 @@ public class STCTestController implements Logger
     {
     	String methodDesc = getClass().getSimpleName();
     	
-    	//logger = controller.getLogger();
     	logger = new FileLogger(methodDesc, startTime);
     	logger.setLogLevel(controller.getLogger().getLogLevel());
     	
@@ -108,7 +107,7 @@ public class STCTestController implements Logger
     	
     	try
 		{
-    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), controller.createTestControllerToken());
+    		eventCoordinator = new STCEventCoordinator(this, new Socket(uiHost, uiPort), controller);
 		}
     	catch (Exception e)
 		{

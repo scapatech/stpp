@@ -9,9 +9,11 @@ import java.sql.SQLException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import com.scapatech.controller.SCConnection;
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
+import com.scapatech.controller.SCResultsDatabases;
 import com.scapatech.controller.SCWorkspace;
 import com.scapatech.controller.dataservice.stppdb.SnapshotSTPPDB;
 import com.scapatech.controller.dataservice.stppdb.TestControllerSTPPDB;
@@ -48,6 +50,9 @@ public class STCTest extends ScapaTest
     
     ScapaJapiController compileTimeController = null;
     protected boolean compileTimeControllerAutoUnlocked = false;
+    
+    int localRDBConnectionId = 0;
+    SCConnection dummyConnection= null;
 	
     public STCTest(ITestHarness harness, String id) 
 	{ 
@@ -361,22 +366,50 @@ public class STCTest extends ScapaTest
     	
     	if (createStppdb())
     	{
+    		String rdbConnDesc = "Results-Database-Connection";
+    		
     		try
 			{
+				SCController scController = getEventCoordinator().scController;
+				
+				String inProcDesc = scController == null ? "" : " (Test-Controller is running 'in-process' with Scapa-Controller)";
+				
     			if (localStppdb)
     			{
 	    			if (stppdbHarness.getDBPath().length() == 0)
+	    			{
 	    				stppdbHarness.setDB(new TestControllerSTPPDB(methodDesc, this, readOnly));
+	    				warning(methodDesc, rdbConnDesc + " - Dedicated, direct to database file" + inProcDesc + ".");
+	    			}
+	    			else
+	    				warning(methodDesc, "Results Database is already set (to '" + stppdbHarness.getDBPath() + "')");
     			}
     			else
     			{
     				if (stppdbHarness.getDB() == null)
-    					stppdbHarness.setDB(new SnapshotSTPPDB(methodDesc, this, readOnly));
+    				{
+    					boolean inProcDirect = true;
+    					
+    					if (scController == null || !inProcDirect)
+    					{
+    						SnapshotSTPPDB snpStppdb = new SnapshotSTPPDB(methodDesc, this, readOnly);
+    						stppdbHarness.setDB(snpStppdb);
+    						warning(methodDesc, rdbConnDesc + " - Via socket to Scapa Controller's shared instance" + inProcDesc + ".");
+    					}
+    					else
+						{
+    						localRDBConnectionId = scController.resultsDatabases.connect(methodDesc, dummyConnection = new SCConnection(scController, null), new File(getResultFile()), readOnly);
+    						stppdbHarness.setDB(scController.resultsDatabases.getResultsDatabase(localRDBConnectionId));
+    						warning(methodDesc, rdbConnDesc + " - Direct to Scapa Controller's shared instance" + inProcDesc + ".");
+						}
+    				}
+    				else
+    					warning(methodDesc, "Results Database is already set (to '" + stppdbHarness.getDBPath() + "')");
     			}
 			}
 			catch (Throwable t)
 			{
-				error(methodDesc, "Failed to create STPPDB (results database)", t);
+				error(methodDesc, "Failed to create " + rdbConnDesc, t);
 			}
     	}
     }
@@ -493,8 +526,8 @@ public class STCTest extends ScapaTest
     {
     	stppdbFile = file;
     }
-    
- 	public String getProjectName()
+
+	public String getProjectName()
  	{
  		return projectName;
  	}
@@ -635,7 +668,7 @@ public class STCTest extends ScapaTest
         {
             //  Start the threads for each modality which pad out their metric history buffers with 'null' values
             for (int i=0; i<getModalities().size(); i++)
-                getModality(i).startPadder(timeStamp);
+            	getModality(i).startPadder(timeStamp);
 
             //try{Thread.sleep(1234);}catch(Throwable t){}
             
@@ -644,6 +677,9 @@ public class STCTest extends ScapaTest
             //    runningMacro.start();
         
             uiHarness.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+            
+            if (false && modalities.size() == 1 && modalities.get(0).getInitialiseSuccessCount() >= 500)
+            	getEventCoordinator().startEdgeFinder();
         } 
         
        	uiHarness.showControls(true);
@@ -686,7 +722,13 @@ public class STCTest extends ScapaTest
       	stopConditionLogger();
       	
       	stppdbHarness.runFailed(methodDesc, estimatedEngineTime());
-      	stppdbHarness.close();
+      	//stppdbHarness.close();
+      	
+      	if (localRDBConnectionId > 0 && getEventCoordinator().scController != null && dummyConnection != null)
+      		getEventCoordinator().scController.resultsDatabases.disconnect(methodDesc, dummyConnection, localRDBConnectionId);
+      	else
+      		stppdbHarness.close();
+      		
       	
       	telegrafHarness.close();
       	
@@ -702,8 +744,18 @@ public class STCTest extends ScapaTest
     	
     	uiHarness.stopGraphing();
     	
-    	stppdbHarness.close();
-    	
+      	if (localRDBConnectionId > 0 && getEventCoordinator().scController != null && dummyConnection != null)
+      		try
+      		{	
+      			getEventCoordinator().scController.resultsDatabases.disconnect(methodDesc, dummyConnection, localRDBConnectionId);
+      		}
+      		catch (Exception e)
+	      	{
+      			e.printStackTrace();
+	      	}
+      	else
+      		stppdbHarness.close();
+
     	telegrafHarness.close();
     	
         prepareForConfiguration();            
