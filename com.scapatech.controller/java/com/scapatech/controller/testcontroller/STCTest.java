@@ -379,7 +379,7 @@ public class STCTest extends ScapaTest
 	    			if (stppdbHarness.getDBPath().length() == 0)
 	    			{
 	    				stppdbHarness.setDB(new TestControllerSTPPDB(methodDesc, this, readOnly));
-	    				warning(methodDesc, rdbConnDesc + " - Dedicated, direct to database file" + inProcDesc + ".");
+	    				log(methodDesc, rdbConnDesc + " - Dedicated, direct to database file" + inProcDesc + ".");
 	    			}
 	    			else
 	    				warning(methodDesc, "Results Database is already set (to '" + stppdbHarness.getDBPath() + "')");
@@ -394,13 +394,13 @@ public class STCTest extends ScapaTest
     					{
     						SnapshotSTPPDB snpStppdb = new SnapshotSTPPDB(methodDesc, this, readOnly);
     						stppdbHarness.setDB(snpStppdb);
-    						warning(methodDesc, rdbConnDesc + " - Via socket to Scapa Controller's shared instance" + inProcDesc + ".");
+    						log(methodDesc, rdbConnDesc + " - Via socket to Scapa Controller's shared instance" + inProcDesc + ".");
     					}
     					else
 						{
     						localRDBConnectionId = scController.resultsDatabases.connect(methodDesc, dummyConnection = new SCConnection(scController, null), new File(getResultFile()), readOnly);
     						stppdbHarness.setDB(scController.resultsDatabases.getResultsDatabase(localRDBConnectionId));
-    						warning(methodDesc, rdbConnDesc + " - Direct to Scapa Controller's shared instance" + inProcDesc + ".");
+    						log(methodDesc, rdbConnDesc + " - Direct to Scapa Controller's shared instance" + inProcDesc + ".");
 						}
     				}
     				else
