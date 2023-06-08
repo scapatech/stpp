@@ -3129,7 +3129,7 @@ public class DomCentral
 	 *					<in>"AABB"</in>
 	 *				</data>
 	 *
-	 * @param data						The parent Element.
+	 * @param parent					The parent Element.
 	 * @param deep						if 'true' then remove deep "<string>" Elements.
 	 * @throws MediatorDomException		error.
 	 */
@@ -3213,7 +3213,7 @@ public class DomCentral
 	 *					<in>"AABB"</in>
 	 *				</data>
 	 *
-	 * @param data						The parent Element.
+	 * @param parent					The parent Element.
 	 * @param deep						if 'true' then remove deep "<string>" Elements.
 	 * @throws MediatorDomException		error.
 	 */
