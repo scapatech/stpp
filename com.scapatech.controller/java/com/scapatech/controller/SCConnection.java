@@ -371,6 +371,28 @@ public class SCConnection implements Runnable
 				}
 				else
 				{
+					ArrayList<String> args = new ArrayList<String>();
+					boolean debug = false;
+					
+					args.add("\"" + Utilities.getEnvironmentVariable("SCAPA_JRE_7_HOME", Utilities.stdPath("jre")) + "\\bin\\javaw.exe\"");
+					args.add("-Xms40m");
+					args.add("-Xmx" + Runtime.getRuntime().maxMemory()/1024/1024 + "m");
+					if (debug)
+						args.add("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=1044");
+					args.add("-classpath");
+					args.add(controller.getTestControllerClasspath());
+					args.add(STCTestController.class.getName());
+					args.add("\"" + Utilities.getStdPath() + "\"");
+					args.add("\"" + controller.getWorkspace() + "\"");
+					args.add(String.valueOf(controller.getPort()));
+					args.add(clientHostName);
+					args.add(String.valueOf(clientPort));
+					args.add(String.valueOf(getLogger().getLogLevel()));
+					args.add(controller.createTestControllerToken());
+					
+					ScapaProcess sp = new ScapaProcess(args.toArray(new String[args.size()]));
+ 					
+					/*
 					ScapaProcess sp = new ScapaProcess(new String[]{	//"cmd",
 																		//"/c",
 																		//"start",
@@ -380,6 +402,7 @@ public class SCConnection implements Runnable
 																		"-Xmx" + Runtime.getRuntime().maxMemory()/1024/1024 + "m",
 																		//"-Djava.library.path=\"" + System.getProperty("java.library.path") + ";;.\"",
 																		//"-Djava.library.path=\"%SystemRoot%\\system32;%SystemRoot%;C:\\Program Files (x86)\\Scapa Platform\\scapaapi\\x64;;.\"",
+																		"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=1044",
 																		"-classpath", 
 																		controller.getTestControllerClasspath(), 
 																		STCTestController.class.getName(), 
@@ -390,6 +413,7 @@ public class SCConnection implements Runnable
 																		String.valueOf(clientPort),
 																		String.valueOf(getLogger().getLogLevel()),
 																		controller.createTestControllerToken()});
+																		*/
 					
 					if (getLogger().getLogLevel() >= Logger.DEBUG)
 						getLogger().debug(methodDesc, "TestController-Launch-Command:[" + sp.getArgsString() + "]");
