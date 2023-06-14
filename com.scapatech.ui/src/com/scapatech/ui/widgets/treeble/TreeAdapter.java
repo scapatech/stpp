@@ -36,6 +36,7 @@ import org.eclipse.swt.widgets.TreeColumn;
 import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.ui.ScapaUIPlugin;
+import com.scapatech.ui.iui.element.UITreeElementAdapter;
 
 public abstract class TreeAdapter extends Treeble implements ITreeContentProvider, TreeListener
 {
@@ -309,8 +310,9 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 				
 				try
 				{
-					if (getTreeViewer().getExpandedState(elements[i]))
-						getVisibleElements(getChildren(elements[i]), visibleElements);
+					if ((!(elements[i] instanceof UITreeElementAdapter) || ((UITreeElementAdapter)elements[i]).canHaveChildren()))
+						if (getTreeViewer().getExpandedState(elements[i]))
+							getVisibleElements(getChildren(elements[i]), visibleElements);
 				}
 				catch (Exception e){};
 			}
@@ -341,8 +343,9 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 				
 				try
 				{
-					if (getTreeViewer().getExpandedState(elements[i]))
-						getVisibleElements(((MyTreeViewer)getTreeViewer()).elementCache.get(elements[i]), visibleElements);
+					if ((!(elements[i] instanceof UITreeElementAdapter) || ((UITreeElementAdapter)elements[i]).canHaveChildren()))
+						if (getTreeViewer().getExpandedState(elements[i]))
+							getVisibleElements(((MyTreeViewer)getTreeViewer()).elementCache.get(elements[i]), visibleElements);
 				}
 				catch (Exception e){};
 			}
@@ -367,7 +370,6 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 			catch (SWTException e){} // TreeItems may be disposed (e.g. if their parent has never been expanded)
 		}
 	}
-
 	
 	public int getContentWidth(int column, Object [] elements)
 	{
@@ -560,57 +562,61 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 				itemText = getItemBaseId(item);
 				itemData = item.getData();
 				
-				// Increment the counter for this unique name
-				itemNameCount = nameCounters.get(itemText);
-				nameCounters.put(itemText, itemNameCount = itemNameCount == null ? new Integer(0) : new Integer(itemNameCount.intValue() + 1));
-				
-				item.setData("index", itemNameCount);	// Cache the counter value in the TreeItem
-				
-				if (expansion != null)
+				if (itemData == null || !(itemData instanceof UITreeElementAdapter) || ((UITreeElementAdapter)itemData).canHaveChildren())
 				{
-					for (int j=0; !matched && j<expansion.children.size(); j++)
+					// Increment the counter for this unique name
+					itemNameCount = nameCounters.get(itemText);
+					nameCounters.put(itemText, itemNameCount = itemNameCount == null ? new Integer(0) : new Integer(itemNameCount.intValue() + 1));
+					
+					item.setData("index", itemNameCount);	// Cache the counter value in the TreeItem
+					
+					if (expansion != null)
 					{
-						name = expansion.children.get(j).getName();
-				
-						index = getNodeIndex(name);
-						name = getNodeId(name);
-						
-						if (name != null && (name.equals("*") || nodeEqualsId(item, name)))	// If the node matches the path segment (if there is one), we may need to physically expand the node
+						for (int j=0; !matched && j<expansion.children.size(); j++)
 						{
-							if (index == itemNameCount.intValue())
+							name = expansion.children.get(j).getName();
+					
+							index = getNodeIndex(name);
+							name = getNodeId(name);
+							
+							if (name != null && (name.equals("*") || nodeEqualsId(item, name)))	// If the node matches the path segment (if there is one), we may need to physically expand the node
 							{
-								matched = true;	 // Matched by name AND index
-								
-								childExpansion = expansion.children.get(j);
-								
-								expansion.children.remove(j);	// Once we've matched an expansion it won't be used again so we can remove it from its parent to help speed up later iterations.
-								
-								if (childExpansion.isLeaf)	
+								if (index == itemNameCount.intValue())
 								{
-									if (itemData != null)
+									matched = true;	 // Matched by name AND index
+									
+									childExpansion = expansion.children.get(j);
+									
+									expansion.children.remove(j);	// Once we've matched an expansion it won't be used again so we can remove it from its parent to help speed up later iterations.
+									
+									if (childExpansion.isLeaf)	
 									{
-										if (expandedIsDefault)
+										if (itemData != null)
 										{
-											if (getTreeViewer().getExpandedState(itemData))
-												getTreeViewer().setExpandedState(itemData, false);
-										}
-										else
-										{
-											if (!getTreeViewer().getExpandedState(itemData))
-												getTreeViewer().setExpandedState(itemData, true);
+											if (expandedIsDefault)
+											{
+												if (getTreeViewer().getExpandedState(itemData))
+													getTreeViewer().setExpandedState(itemData, false);
+											}
+											else
+											{
+												if (!getTreeViewer().getExpandedState(itemData))
+													getTreeViewer().setExpandedState(itemData, true);
+											}
 										}
 									}
 								}
 							}
 						}
 					}
-				}
-				
-				if (expandedIsDefault && itemData != null && (expansion == null || !matched || (childExpansion != null && !childExpansion.isLeaf)))
-					if (!getTreeViewer().getExpandedState(itemData))
-						getTreeViewer().setExpandedState(itemData, true);
+					
+					if (expandedIsDefault && itemData != null && (expansion == null || !matched || (childExpansion != null && !childExpansion.isLeaf)))
+						if (!getTreeViewer().getExpandedState(itemData))
+							getTreeViewer().setExpandedState(itemData, true);
 
-				expand(item.getItems(), childExpansion);	// Recursion
+					if (itemData == null || !(itemData instanceof UITreeElementAdapter) || ((UITreeElementAdapter)itemData).canHaveGrandchildren())
+						expand(item.getItems(), childExpansion);	// Recursion
+				}
 			}
 		}
 	}
@@ -974,7 +980,7 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 			
 			if (parent != null && children != null)
 				elementCache.put(parent, children);
-			
+
 			return children;
 		}
 	}

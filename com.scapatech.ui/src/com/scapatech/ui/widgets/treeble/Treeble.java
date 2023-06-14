@@ -75,6 +75,7 @@ import com.scapatech.ui.widgets.file.FileSelection;
 import com.scapatech.ui.widgets.verifylisteners.DoubleVerifyListener;
 import com.scapatech.ui.widgets.verifylisteners.FloatVerifyListener;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class Treeble extends Composite implements ITableLabelProvider, ICellModifier, ControlListener, ISelectionChangedListener, IDialogSettingsProvider, ICrypt
 {
@@ -127,6 +128,11 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	boolean showDecrypted = false;
 	
 	protected TableAdapterEditorActivationListener activationListener = new TableAdapterEditorActivationListener();
+	
+	protected LogStack getStringValueLogStack = new LogStack(this, "getStringValue()");
+	protected LogStack setRGBValueLogStack = new LogStack(this, "setRGBValue()");
+	protected LogStack getDialogSettingsLogStack = new LogStack(this, "getDialogSettings()");
+	protected LogStack putDialogSettingsLogStack = new LogStack(this, "putDialogSettings()");
 	
 	public Treeble(Composite parent, boolean openSettings, String uniqueSettingsId)
 	{
@@ -191,6 +197,25 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	
 	public void refresh()
 	{
+		configure();
+	}
+	
+	public void refresh(Object element, boolean updateStructure)
+	{
+		if (element == null)
+			configure();
+		else
+		{
+			if (updateStructure)
+				getViewer().refresh(element, updateStructure);
+			else
+				getViewer().update(element, null);
+		}
+	}
+
+	/*
+	public void refresh()
+	{
 		Display.getDefault().syncExec(new Refresher(null, false));
 	}
 	
@@ -223,6 +248,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 			}
 		}
 	}
+	*/
 
 	
 	public void layoutTreeble()

@@ -56,7 +56,17 @@ public abstract class UITreeElementAdapter extends UIElementAdapter implements I
 	{
 		return children.size() > 0;
 	}
+
+	public boolean canHaveChildren()
+	{
+		return true;
+	}
 	
+	public boolean canHaveGrandchildren()
+	{
+		return true;
+	}
+
 	private IUITreeElement getChildByDomNodeName(String dnn)
 	{
 		for (int i=0; i<children.size(); i++)
