@@ -237,46 +237,6 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	return 0;
 }
 
-void run_decryption()
-{
-	int rtn = 0;
-
-	ScapaStart();
-
-	while (ScapaAutoBeginLoop())
-	{
-		if ((rtn = ScapaTimer("Wibble", "start")) == 0)
-		{
-			char msg[32];
-
-			rtn = ScapaDecrypt("elbbiW", msg, 32);
-
-			MessageBox(NULL, msg, "Deeecrypted", MB_OK);
-
-			//rtn = ScapaTimer("Wibble", "abort");
-			
-			//sprintf(msg, "Abort=%d", rtn);
-
-			ScapaMsg(msg);
-
-			ScapaTimer("Wibble", "finish");
-		}
-
-		/*
-		ScapaSetTimer("Waggle", 2300, 0);
-		ScapaSetTimer(title, 1700, 321);
-		ScapaSetTimer("WhatWhatWhat!", 1000, 500);
-		ScapaTimer("Wibble2", "start");
-		ScapaTimer("Wibble2", "finish");
-		ScapaTimer("Wibble", "finish");
-		*/
-		
-		ScapaAutoEndLoop(rtn);
-	}
-	
-	ScapaFinish(rtn);
-}
-
 void run()
 {
 	int rtn = 0;
