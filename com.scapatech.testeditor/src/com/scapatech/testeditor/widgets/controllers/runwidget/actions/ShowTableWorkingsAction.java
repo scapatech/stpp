@@ -10,10 +10,10 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Text;
 
-import com.scapatech.japi.ScapaJapiControllerSnapshotQuery;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.TimersTree;
 import com.scapatech.utils.json.JSONArray;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowTableWorkingsAction extends Action
 {
@@ -31,21 +31,21 @@ public class ShowTableWorkingsAction extends Action
 	
 	public void run()
 	{
-		String methodDesc = getClass().getSimpleName() + ".run()";
+		LogStack logStack = new LogStack(this, getText());
 		boolean useConch = false;
 		boolean gotConch = false;
 		try
 		{
 			if (useConch)
 			{
-				timersTree.getRunWidget().getRun().getCtmControllers().requestConch(methodDesc);
+				timersTree.getRunWidget().getRun().getCtmControllers().requestConch(logStack.methodDesc());
 				gotConch = true;
 			}
 			
 			api = timersTree.getTimingsApiDesc();
 			
 			//ScapaJapiControllerSnapshotQuery reportQuery = timersTree.doTimingsReportQuery();
-			ScapaJapiDatabaseQueryResult reportQuery = timersTree.doTimingsReportQuery();
+			ScapaJapiDatabaseQueryResult reportQuery = timersTree.doTimingsReportQuery(logStack);
 			//sql = reportQuery.getSQL();
 			sql = reportQuery.getFormattedResultSet("sql");
 			reportQuery.destroy();
@@ -60,7 +60,7 @@ public class ShowTableWorkingsAction extends Action
 		}
 		
 		if (gotConch)
-			timersTree.getRunWidget().getRun().getCtmControllers().relinquishConch(methodDesc, false);
+			timersTree.getRunWidget().getRun().getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 	}
 	
 	class WorkingsWizard extends Wizard

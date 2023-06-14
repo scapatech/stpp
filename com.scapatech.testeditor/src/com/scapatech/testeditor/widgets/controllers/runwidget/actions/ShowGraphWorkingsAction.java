@@ -14,6 +14,7 @@ import org.eclipse.swt.widgets.Text;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
 import com.scapatech.utils.json.JSONArray;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowGraphWorkingsAction extends Action
 {
@@ -36,20 +37,21 @@ public class ShowGraphWorkingsAction extends Action
 	
 	public void run()
 	{
-		String methodDesc = getClass().getSimpleName() + ".run()";
+		LogStack logStack = new LogStack(this, getText());
+		
 		boolean useConch = false;
 		boolean gotConch = false;
 		try
 		{
 			if (useConch)
 			{
-				statCon.getRunWidget().getRun().getCtmControllers().requestConch(methodDesc);
+				statCon.getRunWidget().getRun().getCtmControllers().requestConch(logStack.methodDesc());
 				gotConch = true;
 			}
 			
 			if (statCon.getFilterShowTimers())
 			{
-				ScapaJapiDatabaseQueryResult reportQuery = statCon.doTimingsReportQuery();
+				ScapaJapiDatabaseQueryResult reportQuery = statCon.doTimingsReportQuery(logStack);
 				sql = reportQuery.getFormattedResultSet("sql");
 				reportQuery.destroy();
 				
@@ -60,7 +62,7 @@ public class ShowGraphWorkingsAction extends Action
 			
 			if (statCon.getFilterShowSystem())
 			{
-				ScapaJapiDatabaseQueryResult reportQuery = statCon.doSystemReportQuery();
+				ScapaJapiDatabaseQueryResult reportQuery = statCon.doSystemReportQuery(logStack);
 				systemSql = reportQuery.getFormattedResultSet("sql");
 				reportQuery.destroy();
 				
@@ -78,7 +80,7 @@ public class ShowGraphWorkingsAction extends Action
 		}
 		
 		if (gotConch)
-			statCon.getRunWidget().getRun().getCtmControllers().relinquishConch(methodDesc, false);
+			statCon.getRunWidget().getRun().getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 	}
 	
 	class WorkingsWizard extends Wizard

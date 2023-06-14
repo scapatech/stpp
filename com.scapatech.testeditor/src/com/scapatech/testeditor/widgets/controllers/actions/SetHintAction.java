@@ -25,6 +25,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTask;
 import com.scapatech.testeditor.widgets.testcomponent.toggle.TestComponentMultiWidget;
+import com.scapatech.utils.logger.LogStack;
 
 public class SetHintAction extends ControllersTreeAction
 {
@@ -38,7 +39,7 @@ public class SetHintAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement selected = getSingleSelected(controllersTree);
 

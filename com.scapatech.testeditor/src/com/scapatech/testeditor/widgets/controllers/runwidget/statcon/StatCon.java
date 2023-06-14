@@ -15,6 +15,7 @@ import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
@@ -55,6 +56,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomImageBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.LogStack;
 
 public class StatCon extends Composite implements ControlListener, IFilters, IShowSQL, IShowJSON, IShowTitles, IDialogSettingsProvider
 {
@@ -191,20 +193,24 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		timeScale.setRun(run);
 	}
 	
-	public void updateUI(boolean refreshReport, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
+	public void updateUI(LogStack logStack, boolean refreshReport, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{
-		boolean scalesChanged = valueScales.updateUI();	// 
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"") + ")", true);
 		
-		if (browser != null /*&& !browser.getBounds().isEmpty()*/)
+		boolean scalesChanged = valueScales.updateUI();
+		
+		//if (!browser.getBounds().isEmpty())
 		{
 			if (refreshReport)
 			{
 				if (automatic)
 					timeScale.configure(true);
 				
-				timersModel = new TimersModel(run, parentRunWidget, getReportMetrics(), this, timingsReport(), true);
+				timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), this, timingsReport(logStack), true);
 				
-				samplesModel = new SystemModel(run, parentRunWidget, this, systemReport(), true);
+				System.out.println("BrowserBounds:[" + browser.getBounds().width + " x " + browser.getBounds().height + "], TimeScale:[" + timeScale.getZoomSlider().getMinVisible() + " -> " + timeScale.getZoomSlider().getMaxVisible() + "], TimersModel:[" + timersModel.getMinTime() + " -> " + timersModel.getMaxTime() + "]");
+				
+				samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
 			}
 			
 			if (!automatic)
@@ -217,19 +223,21 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			if (scalesChanged)
 				scalesChanged();
 
-			configureSegments();
+			configureSegments(logStack);
 			
-			updateGraphs();
+			updateGraphs(logStack);
 			
 			valueScales.configureIndicators(timeScale.getIndicatedValue(), getFilterPeriodSize());
 			
-			valueScales.configureControls();
+			valueScales.configureControls(logStack);
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
-	public void updateGraphs() throws SCException
+	public void updateGraphs(LogStack logStack) throws SCException
 	{
-		browser.setText(cachedHtml = getGraphsHtml());
+		browser.setText(cachedHtml = getGraphsHtml(logStack));
 		
 		//try{Utilities.stringToFile("c:\\scapa\\temp\\statcon.html", cachedHtml);}catch (Throwable ignore){}	// Send the newly generated html to a file (for debugging)
 	}
@@ -251,13 +259,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		browser.addControlListener(this);
 	}
 	
-	public void configureSegments()
+	public void configureSegments(LogStack logStack)
 	{
 		ArrayList<CustomSegment> selected = new ArrayList<CustomSegment>();
 		
 		if (getFilterBySegments())
 		{
-			SegmentData [] segs = parentRunWidget.getCheckedSegmentsData();
+			SegmentData [] segs = parentRunWidget.getCheckedSegmentsData(logStack);
 			
 			//int [] segmentIds = statCon.getFilterCustomSegmentIds();
 			long id = 0;
@@ -480,6 +488,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					}
 					else	// User released one of the mouse buttons
 					{
+						LogStack logStack = new LogStack(this, "zoomControlBarChanged()");
+						
 						CtmRun run = getRunWidget().getRun();
 	
 						// Convert utc to engine-time
@@ -500,9 +510,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 							
 							getRunWidget().customiseSegment(data.segmentId, (int)start, (int)finish);
 							
-							browser.setText(cachedHtml = getGraphsHtml());
+							browser.setText(cachedHtml = getGraphsHtml(logStack));
 							
-							getRunWidget().updateTable(true);
+							getRunWidget().updateTable(logStack, true);
 						}
 						catch (Throwable t)
 						{
@@ -538,9 +548,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return timeWindow;
 	}
 	
-	public long [] getNewSegmentStartFinish(boolean openSegment) throws ScapaJapiException, SCException
+	public long [] getNewSegmentStartFinish(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
-		return timeScale.getNewSegmentStartFinish(openSegment);
+		return timeScale.getNewSegmentStartFinish(logStack, openSegment);
 	}
 	
 	public StppdbMetrics getReportMetrics()
@@ -599,15 +609,16 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return highRes;
 	}
 	
-	public void setHighRes(boolean highRes)
+	public void setHighRes(LogStack logStack, boolean highRes)
 	{
 		if (this.highRes != highRes)
 		{
+			logStack.startMethod(this, "setHighRes(" + highRes + ")");
+			
 			this.highRes = highRes;
 			
 			if (run != null)
 			{
-				String methodDesc = getClass().getSimpleName() + ".setHighRes(" + highRes + ")";
 				boolean useConch = false;
 				boolean gotConch = false;
 				
@@ -615,11 +626,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				{
 					if (useConch)
 					{
-						run.getCtmControllers().requestConch(methodDesc);
+						run.getCtmControllers().requestConch(logStack.methodDesc());
 						gotConch = true;
 					}
 
-					updateUI(true, false);
+					updateUI(logStack, true, false);
 				}
 				catch (Exception e)
 				{
@@ -627,10 +638,12 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 				
 				if (gotConch)
-					run.getCtmControllers().relinquishConch(methodDesc, false);
+					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 				
 				getSettings().save();
 			}
+			
+			logStack.finishMethod();
 		}
 	}
 	
@@ -639,15 +652,16 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return showTitles;
 	}
 	
-	public void setShowTitles(boolean showLabels)
+	public void setShowTitles(LogStack logStack, boolean showLabels)
 	{
 		if (this.showTitles != showLabels)
 		{
+			logStack.startMethod(this, "setShowTitles(" + showLabels + ")");
+			
 			this.showTitles = showLabels;
 			
 			if (run != null)
 			{
-				String methodDesc = getClass().getSimpleName() + ".setShowTitles(" + showLabels + ")";
 				boolean useConch = false;
 				boolean gotConch = false;
 				
@@ -655,11 +669,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				{
 					if (useConch)
 					{
-						run.getCtmControllers().requestConch(methodDesc);
+						run.getCtmControllers().requestConch(logStack.methodDesc());
 						gotConch = true;
 					}
 
-					updateUI(true, false);
+					updateUI(logStack, true, false);
 				}
 				catch (Exception e)
 				{
@@ -667,10 +681,12 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 				
 				if (gotConch)
-					run.getCtmControllers().relinquishConch(methodDesc, false);
+					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 				
 				getSettings().save();
 			}
+			
+			logStack.finishMethod();
 		}
 	}
 
@@ -712,13 +728,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		browser.setText("");
 	}
 	
-	public StppdbResultSet timingsReport() throws ScapaJapiException
+	public StppdbResultSet timingsReport(LogStack logStack) throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
 		if (getFilterShowTimers() && getFilterTimerIds().length > 0)
 		{	
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery();
+			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
 			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 			query.destroy();
 			
@@ -739,13 +755,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return rs;
 	}
 	
-	public StppdbResultSet systemReport() throws ScapaJapiException
+	public StppdbResultSet systemReport(LogStack logStack) throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
 		if (getFilterShowSystem() && getFilterMetricIds().length > 0)
 		{	
-			ScapaJapiDatabaseQueryResult query = doSystemReportQuery();
+			ScapaJapiDatabaseQueryResult query = doSystemReportQuery(logStack);
 			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 			query.destroy();
 		}
@@ -757,20 +773,23 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return "Statistical Report JSON Resultset";
 	}
 
-	public String getJSON()
+	public String getJSON(LogStack logStack)
 	{
+		logStack.startMethod(this, "getJSON()");
+
+		String json = "";
+		
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery();
-			String json = query.getFormattedResultSet("json");
+			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
+			json = query.getFormattedResultSet("json");
 			query.destroy();
-			return json;
-			
 		}
-		catch (Exception e)
-		{
-			return "";
-		}
+		catch (Exception e){}
+		
+		logStack.finishMethod();
+		
+		return json;
 	}
 	
 	public String getSQLName()
@@ -778,11 +797,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return "Statistical Report SQL Query";
 	}
 	
-	public String getSQL() 
+	public String getSQL(LogStack logStack) 
 	{
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery();
+			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
 			String sql = query.getFormattedResultSet("sql");
 			query.destroy();
 			return sql;
@@ -794,9 +813,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		}
 	}
 	
-	public ScapaJapiDatabaseQueryResult doTimingsReportQuery() throws ScapaJapiException
+	public ScapaJapiDatabaseQueryResult doTimingsReportQuery(LogStack logStack) throws ScapaJapiException
 	{
-		return Reports.doReportQuery(run, getReportMetrics(), this, true, false, true);
+		return Reports.doReportQuery(logStack, run, getReportMetrics(), this, true, false, true);
 	}
 	
 	public String getTimingsApiDesc() throws ScapaJapiException
@@ -804,9 +823,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return Reports.describeReportQuery(run, getReportMetrics(), this, true, false, true);
 	}
 	
-	public ScapaJapiDatabaseQueryResult doSystemReportQuery() throws ScapaJapiException
+	public ScapaJapiDatabaseQueryResult doSystemReportQuery(LogStack logStack) throws ScapaJapiException
 	{
-		return Reports.doReportQuery(run, null, this, true, false, false);
+		return Reports.doReportQuery(logStack, run, null, this, true, false, false);
 	}
 
 	public String getSystemApiDesc() throws ScapaJapiException
@@ -876,8 +895,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		svgHtml.append(indent + "\n");
 	}
 	
-	public String getGraphsHtml() throws SCException
+	public String getGraphsHtml(LogStack logStack) throws SCException
 	{
+		logStack.startMethod(this, "getGraphsHtml()");
+		
 		boolean [] scaleShown = new boolean[Scales.SCALES_COUNT];
 		double [] scaleMin = new double[Scales.SCALES_COUNT];
 		double [] scaleMax = new double[Scales.SCALES_COUNT];
@@ -1463,7 +1484,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\n");
 
 			html.append("\t\t// Timers Names\n");
-			html.append("\t\tvar timerNames = " + getRunWidget().getCheckedTimersNamesJSON() + "\n");
+			html.append("\t\tvar timerNames = " + getRunWidget().getCheckedTimersNamesJSON(logStack) + "\n");
 			html.append("\n");
 
 			html.append("\t\t// Timers/Metrics Colours\n");
@@ -1475,7 +1496,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\tvar selectedTimerIndex = -1;\n");
 			if (selectedTimerId > 0)
 			{
-				html.append("\t\tselectedTimerText = \"" + parentRunWidget.getRun().helper.getTimerName((int)selectedTimerId) + "\";\n");
+				html.append("\t\tselectedTimerText = \"" + parentRunWidget.getRun().helper.getTimerName(logStack, (int)selectedTimerId) + "\";\n");
 				html.append("\t\tselectedTimerMetric = \"" + parentRunWidget.getSelectedTimerMetric() + "\";\n");
 			}
 			html.append("\n");
@@ -1663,7 +1684,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			{
 				long metricId = getSelectedMetricId();
 				if (metricId > 0)
-					html.append("\t\tselectedSystemMetricText = \"" + parentRunWidget.getRun().helper.getSystemMetricName((int)metricId) + "\";\n");
+					html.append("\t\tselectedSystemMetricText = \"" + parentRunWidget.getRun().helper.getSystemMetricName(logStack, (int)metricId) + "\";\n");
 			}
 
 			html.append("\n");
@@ -1892,6 +1913,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		html.append("\n");
 		html.append("</html>");
 		
+		logStack.finishMethod();
+		
 		return html.toString();
 	}
 	
@@ -1943,9 +1966,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		{
 			try
 			{
+				LogStack logStack = new LogStack(this, "controlResized(RESIZE_STARTED)");
+				
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(getClass().getSimpleName() + ".controlResized(RESIZE_STARTED)");
+					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 				
@@ -1963,15 +1988,17 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		{
 			public void run()
 			{
+				LogStack logStack = new LogStack(this, "controlResized(RESIZE_FINISHED)");
+				
 				try
 				{
 					timeScale.positionIndicatorBar();
-					updateUI(true, false);
+					updateUI(logStack, true, false);
 				}
 				catch (Throwable ignore){}
 				
 				if (gotConch)
-					run.getCtmControllers().relinquishConch(getClass().getSimpleName() + ".controlResized(RESIZE_FINISHED)", false);
+					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 			}
 		}
 	}
@@ -2079,6 +2106,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			int tickSize = getFilterPeriodSize();
 
 			double dataRange = getFilterPeriodMaxTime() - timeScale.getZoomSlider().pixel2Value(0);
+			
+			//dataRange = timeScale.getZoomSlider().getMaxVisible() - timeScale.getZoomSlider().getMinVisible();
 		
 			int periodCount = ((int)dataRange/tickSize) + 2;
 		
@@ -2100,6 +2129,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser
 			int tickSize = getFilterPeriodSize();
 			double edgeValue = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
+			
+			//edgeValue = timeScale.getZoomSlider().getMaxVisible();
 			
 			long max = ((long)edgeValue/tickSize) * tickSize; 	// round down to nearest tick value
 			max += tickSize;									// add one tick to take it beyond the browser's edge.

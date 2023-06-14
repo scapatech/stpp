@@ -32,6 +32,7 @@ import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.iui.properties.UIRGBProperty;
 import com.scapatech.utils.json.JSONArray;
 import com.scapatech.utils.json.JSONObject;
+import com.scapatech.utils.logger.LogStack;
 
 public class TimersCheckTree extends IdsCheckTree
 {
@@ -46,8 +47,8 @@ public class TimersCheckTree extends IdsCheckTree
 	
 	Hashtable<Integer, RGB> timerColours = new Hashtable<Integer, RGB>();
 	
-	TreebleColumn [] columns = new TreebleColumn[]{	new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true),
-													new TreebleColumn("", TreebleColumn.EXPAND_NONE, true)};
+	TreebleColumn [] columns = new TreebleColumn[]{	new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, false),
+													new TreebleColumn("", TreebleColumn.EXPAND_USER, false, 40)};
 	
 	int [] filteredSectionTypeIds;
 	int [] filteredComponentIds;
@@ -89,7 +90,7 @@ public class TimersCheckTree extends IdsCheckTree
 		}
 	}
 	
-	public String getSQL() 
+	public String getSQL(LogStack logStack) 
 	{
 		StringBuffer sql = new StringBuffer();
 		
@@ -110,7 +111,7 @@ public class TimersCheckTree extends IdsCheckTree
 		return sql.toString();
 	}
 
-	public IdsCheckTreeElement createModel() throws SCException
+	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
 		/*
 		if (resultSet != null)
@@ -122,7 +123,7 @@ public class TimersCheckTree extends IdsCheckTree
 		}
 		*/
 		
-		return new TimersModel();
+		return new TimersModel(logStack);
 	}
 	
 	protected String getResultSetStructureString() throws SCException
@@ -186,7 +187,6 @@ public class TimersCheckTree extends IdsCheckTree
 			
 			super.setRGBValue(element, column, rgb); // Call the super method (to clear the Treeble's image cache).
 			
-			String methodDesc = getClass().getSimpleName() + "setRGBValue";
 			boolean useConch = false;
 			boolean gotConch = false;
 			CtmRun run = parentRunWidget.getRun();
@@ -195,11 +195,11 @@ public class TimersCheckTree extends IdsCheckTree
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(setRGBValueLogStack.methodDesc());
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(false);
+				parentRunWidget.updateStats(setRGBValueLogStack, false);
 				//parentRunWidget.updateTable(false);
 				
 				getSettings().save();
@@ -210,7 +210,7 @@ public class TimersCheckTree extends IdsCheckTree
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(setRGBValueLogStack.methodDesc(), false);
 		}
 	}
 	
@@ -246,10 +246,10 @@ public class TimersCheckTree extends IdsCheckTree
 			return null;
 	}
 	
-	public String getCheckedTimersNamesJSON()
+	public String getCheckedTimersNamesJSON(LogStack logStack)
 	{
 		if (element != null && element instanceof TimersModel)
-			return ((TimersModel)element).getCheckedTimersNamesJSON();
+			return ((TimersModel)element).getCheckedTimersNamesJSON(logStack);
 		else
 			return "[]";
 	}
@@ -262,7 +262,7 @@ public class TimersCheckTree extends IdsCheckTree
 		
 		if (e.detail == SWT.CHECK && run != null)
 		{
-			String methodDesc = getClass().getSimpleName() + "widgetSelected";
+			LogStack logStack = new LogStack(this, "widgetSelected()");
 			boolean useConch = false;
 			boolean gotConch = false;
 
@@ -270,12 +270,12 @@ public class TimersCheckTree extends IdsCheckTree
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(true);
-				parentRunWidget.updateTable(true);
+				parentRunWidget.updateStats(logStack, true);
+				parentRunWidget.updateTable(logStack, true);
 				
 				getSettings().save();
 			}
@@ -285,13 +285,13 @@ public class TimersCheckTree extends IdsCheckTree
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 	}
 	
 	class TimersModel extends IdsCheckTreeElement
 	{
-		public TimersModel() throws SCException
+		public TimersModel(LogStack logStack) throws SCException
 		{
 			super(null, 0);
 			
@@ -299,16 +299,18 @@ public class TimersCheckTree extends IdsCheckTree
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
 			filteredScriptIds = parentRunWidget.getFilters().getFilterScriptIds();
 			
-			open(0);
+			logStack.startMethod(this, "open()");
+			open(logStack, 0);
+			logStack.finishMethod();
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			while (row < resultSet.getRowCount())
 			{
 				IdsCheckTreeElement element = resultSet.getCellAsIntWithDefault(row, 0, 0) == 0 ? new Timer(this) : new Component(this);
 				
-				row = element.open(row);
+				row = element.open(logStack, row);
 				
 				children.add(element);
 			}
@@ -358,12 +360,12 @@ public class TimersCheckTree extends IdsCheckTree
 			return resultSet;
 		}
 		
-		public String getCheckedTimersNamesJSON()
+		public String getCheckedTimersNamesJSON(LogStack logStack)
 		{
 			JSONArray data = new JSONArray();
 			
 			for (int i=0; i<children.size(); i++)
-				((Component)children.get(i)).getCheckedTimersNamesJSON(data);
+				((Component)children.get(i)).getCheckedTimersNamesJSON(logStack, data);
 			
 			return data.toString();
 		}
@@ -445,7 +447,7 @@ public class TimersCheckTree extends IdsCheckTree
 			return false;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			Section section;
@@ -456,7 +458,7 @@ public class TimersCheckTree extends IdsCheckTree
 			{
 				sectionId = resultSet.getCellAsInt(row, 1);
 
-				parentId = getRun().helper.getScriptParent(sectionId);
+				parentId = getRun().helper.getScriptParent(logStack, sectionId);
 				
 				if (parentId > 0)
 				{
@@ -469,7 +471,7 @@ public class TimersCheckTree extends IdsCheckTree
 						{
 							Section parentSection = (Section)children.get(i); 
 							Script script = new Script(parentSection);
-							row = script.open(row);
+							row = script.open(logStack, row);
 							parentSection.add(script);
 						}
 					
@@ -484,7 +486,7 @@ public class TimersCheckTree extends IdsCheckTree
 					// Otherwise, must be a root Section
 					
 					children.add(section = new Section(this));
-					row = section.open(row);
+					row = section.open(logStack, row);
 				}
 			}
 			
@@ -498,11 +500,11 @@ public class TimersCheckTree extends IdsCheckTree
 					((Section)children.get(i)).getCheckedTimerIds(checkedTimerIds);
 		}
 		
-		public void getCheckedTimersNamesJSON(JSONArray data)
+		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isChecked() && isFiltered())
 				for (int i=0; i<children.size(); i++)
-					((Section)children.get(i)).getCheckedTimersNamesJSON(data);
+					((Section)children.get(i)).getCheckedTimersNamesJSON(logStack, data);
 		}
 
 		public void getTimersColoursJSON(JSONArray data)
@@ -532,8 +534,9 @@ public class TimersCheckTree extends IdsCheckTree
 		{
 			RGB rgb = null;
 
+			LogStack logStack = new LogStack(this, "getControlColour()");
 			for (int i=0; i<children.size(); i++)
-				if (getRun().helper.getSectionTypeId((int)((Section)children.get(i)).getId()) == 2)
+				if (getRun().helper.getSectionTypeId(logStack, (int)((Section)children.get(i)).getId()) == 2)
 				{
 					rgb = ((Section)children.get(i)).getControlColour(metricId);
 					break;
@@ -579,7 +582,7 @@ public class TimersCheckTree extends IdsCheckTree
 			return false;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 
@@ -587,9 +590,9 @@ public class TimersCheckTree extends IdsCheckTree
 			{
 				Timer timer = new Timer(this);
 				
-				row = timer.open(row);
+				row = timer.open(logStack, row);
 				
-				if (!getRun().helper.isTimerSubSequence((int)timer.getId()))
+				if (!getRun().helper.isTimerSubSequence(logStack, (int)timer.getId()))
 				{
 					totalTimer = timer;
 					isTimer = true;
@@ -658,7 +661,7 @@ public class TimersCheckTree extends IdsCheckTree
 			}
 		}
 		
-		public void getCheckedTimersNamesJSON(JSONArray data)
+		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isFiltered())
 			{
@@ -669,16 +672,16 @@ public class TimersCheckTree extends IdsCheckTree
 					{
 						JSONObject timer = new JSONObject();
 						timer.put(TIMER, id);
-						timer.put(NAME, present(0));
+						timer.put(NAME, present(logStack, 0));
 						data.put(timer);
 					}
 				}
 				
 				for (int i=0; i<children.size(); i++)
 					if (children.get(i) instanceof Timer)
-						((Timer)children.get(i)).getCheckedTimersNamesJSON(data);
+						((Timer)children.get(i)).getCheckedTimersNamesJSON(logStack, data);
 					else if (children.get(i) instanceof Script)
-						((Script)children.get(i)).getCheckedTimersNamesJSON(data);
+						((Script)children.get(i)).getCheckedTimersNamesJSON(logStack, data);
 			}
 		}
 
@@ -775,7 +778,7 @@ public class TimersCheckTree extends IdsCheckTree
 			checked = true;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 
@@ -783,7 +786,7 @@ public class TimersCheckTree extends IdsCheckTree
 			{
 				Timer timer = new Timer(this);
 				
-				row = timer.open(row);
+				row = timer.open(logStack, row);
 				
 				children.add(timer);
 			}
@@ -809,11 +812,11 @@ public class TimersCheckTree extends IdsCheckTree
 							checkedTimerIds.add(new Integer((int)((Timer)children.get(i)).getId()));
 		}
 		
-		public void getCheckedTimersNamesJSON(JSONArray data)
+		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isChecked() && isFiltered())
 				for (int i=0; i<children.size(); i++)
-					((Timer)children.get(i)).getCheckedTimersNamesJSON(data);
+					((Timer)children.get(i)).getCheckedTimersNamesJSON(logStack, data);
 		}
 		
 		public void getTimersColoursJSON(JSONArray data)
@@ -850,6 +853,11 @@ public class TimersCheckTree extends IdsCheckTree
 			for (int i=0; i<children.size(); i++)
 				((Timer)children.get(i)).putDialogSettings(settings);
 		}
+		
+		public boolean canHaveGrandchildren()
+		{
+			return false;
+		}
 	}
 
 	class Timer extends IdsCheckTreeTimer implements IColour
@@ -859,18 +867,18 @@ public class TimersCheckTree extends IdsCheckTree
 			super(parent, 2);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			
-			configure(getRun().helper.isTimerScriptBased((int)id), getRun().helper.isTimerEventBased((int)id));
+			configure(getRun().helper.isTimerScriptBased(logStack, (int)id), getRun().helper.isTimerEventBased(logStack, (int)id));
 			
 			return row + 1;
 		}
 		
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
-			return column == 1 ? "red" : super.present(column);
+			return column == 1 ? "red" : super.present(logStack, column);
 		}
 		
 		public void setColour(RGB rgb)
@@ -895,13 +903,13 @@ public class TimersCheckTree extends IdsCheckTree
 			return getTimerMetricColour(getColour(), metric);
 		}
 		
-		public void getCheckedTimersNamesJSON(JSONArray data)
+		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isChecked())
 			{
 				JSONObject timer = new JSONObject();
 				timer.put(TIMER, id);
-				timer.put(NAME, present(0));
+				timer.put(NAME, present(logStack, 0));
 				data.put(timer);
 			}
 		}
@@ -946,6 +954,11 @@ public class TimersCheckTree extends IdsCheckTree
 			
 			if (timerSettings != null)
 				setColour(UIRGBProperty.string2RGB(timerSettings.get(COLOUR)));
+		}
+		
+		public boolean canHaveChildren()
+		{
+			return false;
 		}
 	}
 	

@@ -14,6 +14,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeComponent;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeElement;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeScript;
+import com.scapatech.utils.logger.LogStack;
 
 public class ComponentsCheckTree extends IdsCheckTree
 {
@@ -29,7 +30,7 @@ public class ComponentsCheckTree extends IdsCheckTree
 		return "Components";
 	}
 
-	public IdsCheckTreeElement createModel() throws SCException
+	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
 		/*
 		if (resultSet != null)
@@ -41,7 +42,7 @@ public class ComponentsCheckTree extends IdsCheckTree
 		}
 		*/
 	
-		return new ComponentsModel();
+		return new ComponentsModel(logStack);
 	}
 	
 	public int [] getCheckedComponentIds()
@@ -60,13 +61,14 @@ public class ComponentsCheckTree extends IdsCheckTree
 			return new int[0];
 	}
 
-	public String getSQL() 
+	public String getSQL(LogStack logStack) 
 	{
+		logStack.startMethod(this, "getSQL()");
 		StringBuffer sql = new StringBuffer();
 		
 		int [] mainSectionTypes = parentRunWidget.getFilters().getFilterSectionTypeIds(true);
 		
-		if (mainSectionTypes.length > 0 && getCtmRun().helper.namedScriptsSupported())
+		if (mainSectionTypes.length > 0 && getCtmRun().helper.namedScriptsSupported(logStack))
 		{
 			sql.append("SELECT\n");
 			sql.append("\tSections.ComponentId,\n");
@@ -108,14 +110,16 @@ public class ComponentsCheckTree extends IdsCheckTree
 			sql.append("ORDER BY\n");
 			sql.append("\tComponentId");
 		}
+		
+		logStack.finishMethod();
 
 		return sql.toString();
 	}
 	
-	public void updateUI(boolean automatic)
+	public void updateUI(LogStack logStack, boolean automatic)
 	{
 		getTreeViewer().getTree().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
-		try{scapaJapiRefresh(!automatic);}catch (ScapaJapiException e){}
+		try{scapaJapiRefresh(logStack, !automatic);}catch (ScapaJapiException e){}
 	}
 	
 	protected String getResultSetStructureString() throws SCException
@@ -139,20 +143,24 @@ public class ComponentsCheckTree extends IdsCheckTree
 
 	class ComponentsModel extends IdsCheckTreeElement
 	{
-		public ComponentsModel() throws SCException
+		public ComponentsModel(LogStack logStack) throws SCException
 		{
 			super(null, 0);
 			
-			open(0);
+			logStack.startMethod(this, "open()");
+			open(logStack, 0);
+			logStack.finishMethod();
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
+			Component element;
+			
 			while (row < resultSet.getRowCount())
 			{
-				IdsCheckTreeElement element = new Component(this);
+				element = new Component(this);
 				
-				row = element.open(row);
+				row = element.open(logStack, row);
 				
 				children.add(element);
 			}
@@ -221,31 +229,32 @@ public class ComponentsCheckTree extends IdsCheckTree
 			return false;
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			Script script = null;
 
 			id = resultSet.getCellAsInt(row++, idColumn);
 			
-			if (getCtmRun().helper.namedScriptsSupported())
+			if (getCtmRun().helper.namedScriptsSupported(logStack))
 			{
 				while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id)
 				{
-					String name = getCtmRun().helper.getSectionName(resultSet.getCellAsInt(row, idColumn+1));
+					String name = getCtmRun().helper.getSectionName(logStack, resultSet.getCellAsInt(row, idColumn+1));
 				
 					script = null;
 
 					// A single Script node in this tree represent up to to 3 different Scripts (if commonly named Scripts exist in all 3 of the main sections).
 					for (int i=0; i<children.size() && script == null; i++)
-						if (((Script)children.get(i)).present(0).equals(name))
+						if (((Script)children.get(i)).present(logStack, 0).equals(name))
 							script = (Script)children.get(i);
 					
 					if (script == null)
 						children.add(script = new Script(this));
 
-					row = script.open(row);
+					row = script.open(logStack, row);
 				}
 			}
+			
 			return row;
 		}
 		
@@ -274,7 +283,7 @@ public class ComponentsCheckTree extends IdsCheckTree
 			checked = true;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			Long newBoy = new Long(resultSet.getCellAsLong(row, idColumn));
 			

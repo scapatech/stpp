@@ -1,7 +1,6 @@
 package com.scapatech.testeditor.views;
 
 import org.eclipse.gef.ui.actions.ActionRegistry;
-import org.eclipse.jface.action.CoolBarManager;
 import org.eclipse.jface.action.GroupMarker;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
@@ -18,6 +17,7 @@ import org.eclipse.ui.handlers.IHandlerService;
 import org.eclipse.ui.internal.WorkbenchWindow;
 
 import com.scapatech.ui.views.control.IActionPlatform;
+import com.scapatech.utils.logger.LogStack;
 
 /**
  * This class presents the Frame (main window) as an IActionPlatform
@@ -139,7 +139,7 @@ public class FrameActionPlatform implements IActionPlatform
 		}
 	}
 
-	public void refreshActions()
+	public void refreshActions(LogStack logStack)
 	{
 	}
 

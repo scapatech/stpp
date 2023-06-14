@@ -20,6 +20,7 @@ import com.scapatech.ui.widgets.IntegerSelector;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 public class PeriodFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener
 {
@@ -148,20 +149,23 @@ public class PeriodFiltersWidget extends Composite implements IDialogSettingsPro
 		//updateRanges();
 	}
 	
-	public void updateUI()
+	public void updateUI(LogStack logStack)
 	{
-		updateRanges();
+		logStack.startMethod(this, "updateUI()");
+		updateRanges(logStack);
+		logStack.finishMethod();
 	}
 	
-	private void updateRanges()
+	private void updateRanges(LogStack logStack)
 	{
-		String methodDesc = getClass().getSimpleName() + ".updateRanges";
+		logStack.startMethod(this, "updateRanges()");
+		
 		try
 		{
 			// Agents
 			String sql = "SELECT MAX(Timings.FinishTime)/1000 FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
 
-			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, sql);
+			StppdbResultSet rs = run.stppdbQuery(logStack, null, sql, "GetLatestTimingTime");
 			
 			if (rs != null && rs.getRowCount() > 0)
 			{
@@ -176,6 +180,8 @@ public class PeriodFiltersWidget extends Composite implements IDialogSettingsPro
 		{
 			e.printStackTrace();
 		}
+		
+		logStack.finishMethod();
 	}
 	
 	class MyIntegerSelector extends Composite implements IDialogSettingsProvider

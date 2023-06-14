@@ -9,6 +9,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDb;
+import com.scapatech.utils.logger.LogStack;
 
 public class VacuumAction extends ControllersTreeAction
 {
@@ -33,7 +34,7 @@ public class VacuumAction extends ControllersTreeAction
 		return true;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement element = null;
 		Iterator<?> selection = ((IStructuredSelection)controllersTree.getViewer().getSelection()).iterator();

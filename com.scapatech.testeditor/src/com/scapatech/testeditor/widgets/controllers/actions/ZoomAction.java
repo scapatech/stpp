@@ -10,6 +10,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.ui.iui.element.IUITreeElement;
+import com.scapatech.utils.logger.LogStack;
 
 public class ZoomAction extends ControllersTreeAction
 {
@@ -36,7 +37,7 @@ public class ZoomAction extends ControllersTreeAction
 			element.setChecked(!controllers.getZoomee().equals(""));
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();
 		

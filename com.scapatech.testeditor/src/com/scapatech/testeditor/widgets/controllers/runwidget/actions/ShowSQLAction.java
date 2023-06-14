@@ -5,6 +5,7 @@ import org.eclipse.swt.widgets.Shell;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.BigTextDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowSQLAction extends Action
 {
@@ -20,6 +21,6 @@ public class ShowSQLAction extends Action
 	
 	public void run()
 	{
-		new BigTextDialog(shell, sqlSource.getSQLName(), sqlSource.getSQL()).open();
+		new BigTextDialog(shell, sqlSource.getSQLName(), sqlSource.getSQL(new LogStack(this, getText()))).open();
 	}
 }

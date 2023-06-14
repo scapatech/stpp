@@ -23,6 +23,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilt
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 public class SegmentFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener
 {
@@ -159,8 +160,10 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	}
 	*/
 	
-	public void updateUI(boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
 	{
+		logStack.startMethod(this, "updateUI()", true);
+		
 		Control topControl = segmentsTree;
 
 		if (parentRunWidget.getFilters().getFilterSectionTypeIds(true).length == 0)
@@ -177,10 +180,7 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		}
 		else
 		{
-			//if (!automatic)
-			//	systemTree.getSettings().save();
-			
-			segmentsTree.scapaJapiRefresh(!automatic);
+			segmentsTree.scapaJapiRefresh(logStack, !automatic);
 			
 			setActive(useSegmentsButton.getSelection());
 		}
@@ -190,9 +190,10 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 			((StackLayout)mainComposite.getLayout()).topControl = topControl;
 			mainComposite.layout();
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 
-	
 	public void setActive(boolean active)
 	{
 		Color oldColour = segmentsTree.getTreeViewer().getTree().getBackground();
@@ -229,9 +230,9 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		return segmentsTree.getCheckedComponentSegmentIds(componentId);
 	}
 
-	public SegmentData getSegmentData(int segmentId)
+	public SegmentData getSegmentData(LogStack logStack, int segmentId)
 	{
-		return segmentsTree.getSegmentData(segmentId);
+		return segmentsTree.getSegmentData(logStack, segmentId);
 	}
 
 	int getSelectedModeIndex()
@@ -291,6 +292,8 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
+		LogStack logStack = new LogStack(this, "widgetSelected()");
+		
 		boolean handled = false;
 		boolean updateResultsWidget = false;
 
@@ -332,8 +335,8 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		
 		if (updateResultsWidget)
 		{
-			parentRunWidget.updateStats(false);
-			parentRunWidget.updateTable(true);
+			parentRunWidget.updateStats(logStack, false);
+			parentRunWidget.updateTable(logStack, true);
 		}
 	}
 	

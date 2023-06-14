@@ -5,6 +5,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentsCheckTree;
+import com.scapatech.utils.logger.LogStack;
 
 public class SegmentAddAction extends Action
 {
@@ -21,7 +22,8 @@ public class SegmentAddAction extends Action
 	{
 		try
 		{
-			segmentsTree.addSegment(false);
+			LogStack logStack = new LogStack(this, getText());
+			segmentsTree.addSegment(logStack, false);
 		}
 		catch (Throwable t)
 		{

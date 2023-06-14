@@ -4,6 +4,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.utils.logger.LogStack;
 
 public class TimingsPresentationAction extends Action
 {
@@ -22,6 +23,6 @@ public class TimingsPresentationAction extends Action
 	
 	public void run()
 	{
-		runWidget.setTimingsPresentation(timingsPresentation);
+		runWidget.setTimingsPresentation(new LogStack(this, getText()), timingsPresentation);
 	}
 }

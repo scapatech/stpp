@@ -17,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTas
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshot;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.LogStack;
 
 public class RunTestAction extends ControllersTreeAction
 {
@@ -35,7 +36,7 @@ public class RunTestAction extends ControllersTreeAction
 		return true;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception 
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		ArrayList<CtmElement> as = getApplicableSelection(controllersTree);
 		

@@ -30,6 +30,7 @@ import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.CtmException;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.ui.views.control.ControlView;
+import com.scapatech.utils.logger.LogStack;
 
 public class ControllersView extends ControlView implements IEditorFrame, SelectionListener, ISelectionProvider
 {
@@ -46,7 +47,7 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 
 	FrameActionPlatform frame;
 	
-	private ListenerList selectionChangedListeners = new ListenerList();
+	private ListenerList<ISelectionChangedListener> selectionChangedListeners = new ListenerList<ISelectionChangedListener>();
 	
 	public ControllersView()
 	{
@@ -187,12 +188,12 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 			controllersTree.setSelectionDisplayer(selectionDisplayer);
 	}
 	
-	public void createActions()
+	public void createActions(LogStack logStack)
 	{
 		if (newUI && controllersWidget != null)
-			controllersWidget.createActions();
+			controllersWidget.createActions(logStack);
 		else if (controllersTree != null)
-			controllersTree.createActions();
+			controllersTree.createActions(logStack);
 	}
 	
 	public ControllersTree getControllersTree()
@@ -241,7 +242,7 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 		
 		if (controllersTree != null)
 		{
-			String methodDesc = event.getClass().getSimpleName();
+			LogStack logStack = new LogStack(getPartName(), "SelectionChanged");
 			
 			try
 			{
@@ -249,7 +250,7 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 				boolean conchRequested = false;
 				if (!event.getSelection().isEmpty() && useConch)
 				{
-					controllersTree.getCtmControllers().requestConch(methodDesc);
+					controllersTree.getCtmControllers().requestConch(logStack.methodDesc());
 					conchRequested = true;
 				}
 				
@@ -266,14 +267,14 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 				
 				// Refresh the selection displayer, i.e. the console widget
 				if (root != null)
-					controllersTree.fireSelectionChange(new StructuredSelection(root));
+					controllersTree.fireSelectionChange(logStack, new StructuredSelection(root));
 				else
-					controllersTree.fireSelectionChange();
+					controllersTree.fireSelectionChange(logStack);
 				
 				super.selectionChanged(event);
 				
 				if (conchRequested)
-					controllersTree.getCtmControllers().relinquishConch(methodDesc, true);
+					controllersTree.getCtmControllers().relinquishConch(logStack.methodDesc(), true);
 			}
 			catch (CtmException e)
 			{
@@ -302,9 +303,9 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 			TestEditorPlugin.updateFrame(selectionType, controllersTree.getSelectionDescription() + ((selectionDescription == null || selectionDescription.trim().equals("")) ? "" : ("\\\\" + selectionDescription)));
 	}
 	
-	public void refreshActions()
+	public void refreshActions(LogStack logStack)
 	{
-		super.refreshActions();
+		super.refreshActions(logStack);
 		updateFrame();
 	}
 	

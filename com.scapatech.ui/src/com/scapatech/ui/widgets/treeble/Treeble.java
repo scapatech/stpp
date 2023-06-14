@@ -130,6 +130,7 @@ public abstract class Treeble extends Composite implements ITableLabelProvider, 
 	protected TableAdapterEditorActivationListener activationListener = new TableAdapterEditorActivationListener();
 	
 	protected LogStack getStringValueLogStack = new LogStack(this, "getStringValue()");
+	protected LogStack getColumnImagelogStack = new LogStack(this, "getColumnImage()");
 	protected LogStack setRGBValueLogStack = new LogStack(this, "setRGBValue()");
 	protected LogStack getDialogSettingsLogStack = new LogStack(this, "getDialogSettings()");
 	protected LogStack putDialogSettingsLogStack = new LogStack(this, "putDialogSettings()");

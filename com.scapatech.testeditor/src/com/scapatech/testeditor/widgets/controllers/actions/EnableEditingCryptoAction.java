@@ -12,6 +12,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.EditingCryptoDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class EnableEditingCryptoAction extends ControllersTreeAction
 {
@@ -38,7 +39,7 @@ public class EnableEditingCryptoAction extends ControllersTreeAction
 			}
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (controller != null || ((controller = getParentControllerFromSelection(controllersTree)) != null ))
 		{

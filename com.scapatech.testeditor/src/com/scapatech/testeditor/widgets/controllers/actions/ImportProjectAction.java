@@ -28,6 +28,7 @@ import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.files.CtmFolder;
 import com.scapatech.ui.widgets.dialogs.PersistedBoundsDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class ImportProjectAction extends ControllersTreeAction
 {
@@ -50,7 +51,7 @@ public class ImportProjectAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if ((postActionSelectionParent = getNewProjectParentFromSelection(controllersTree)) != null)
 		{

@@ -2,14 +2,10 @@ package com.scapatech.testeditor.widgets.controllers;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
-import org.eclipse.jface.action.IMenuListener;
-import org.eclipse.jface.action.IMenuManager;
-import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Menu;
 
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -21,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest
 import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
+import com.scapatech.utils.logger.LogStack;
 
 public class TestTree extends UIElementTreeble
 {
@@ -249,9 +246,11 @@ public class TestTree extends UIElementTreeble
 				
 				if (mapping.isMapped())
 				{
+					LogStack logStack = new LogStack(this, TestEditorPlugin.getString("EDIT_MAPPED_TASK"));
+					
 					String path = (mapping.getMappedComponentIdsPath() + mapping.getMappedComponentId()).replaceAll("\\\\", ControllersTree.ITEM_LEVEL_SEPARATOR);
 
-					ControllersTreeAction.getControllersTree().setSelected(((CtmTestMapping)element).getCtmProject().getTasksFolder(), new String[]{path}, false, true);
+					ControllersTreeAction.getControllersTree().setSelected(logStack, ((CtmTestMapping)element).getCtmProject().getTasksFolder(), new String[]{path}, false, true);
 				}
 				else
 					MessageDialog.openInformation(getShell(), TestEditorPlugin.getString("EDIT_MAPPED_TASK"), TestEditorPlugin.getString("NO_TASK_MAPPED", mapping.getPresentationName()));

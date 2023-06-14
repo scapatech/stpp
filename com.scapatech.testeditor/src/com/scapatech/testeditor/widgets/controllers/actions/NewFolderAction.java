@@ -17,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectResultsFolder;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTasksFolder;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTestsFolder;
+import com.scapatech.utils.logger.LogStack;
 
 public class NewFolderAction extends ControllersTreeAction
 {
@@ -30,7 +31,7 @@ public class NewFolderAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if ((postActionSelectionParent = getNewFolderParentFromSelection(controllersTree)) != null)
 		{

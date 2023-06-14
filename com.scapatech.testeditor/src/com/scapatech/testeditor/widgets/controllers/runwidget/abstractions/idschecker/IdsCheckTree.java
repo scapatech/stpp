@@ -24,6 +24,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShow
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAction;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class IdsCheckTree extends UIElementTreeble implements IRunQueryTreeble, SelectionListener, IShowSQL, IShowJSON
 {
@@ -53,7 +54,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 	
 	public abstract String getQueryName();
 	
-	public abstract IdsCheckTreeElement createModel() throws SCException;
+	public abstract IdsCheckTreeElement createModel(LogStack logStack) throws SCException;
 	
 	public boolean isRefreshed()
 	{
@@ -70,9 +71,9 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		return null;
 	}
 	
-	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
+	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh";
+		logStack.startMethod(this, "scapaJapiRefresh(" + (force?"force":"") + ")");
 		
 		CtmRun run = parentRunWidget.getRun();
 		
@@ -84,7 +85,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		{
 			String structureString = null;
 			
-			StppdbResultSet tmp = run.stppdbQuery(methodDesc, null, getSQL());
+			StppdbResultSet tmp = run.stppdbQuery(logStack, null, getSQL(logStack), getSQLName());
 			
 			try
 			{
@@ -98,7 +99,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 				// Its only really structure changes we're interested in. There shouldn't be any values that change over time.
 				
 				if (structureChanged)
-					setUIElement(createModel(), run.getUniqueSettingsId());
+					setUIElement(createModel(logStack), run.getUniqueSettingsId());
 				//else
 				//	refreshVisibleItems();
 			}
@@ -109,6 +110,8 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		}
 		
 		refreshed = true;
+		
+		logStack.finishMethod();
 	}
 	
 	public void fillContributionManager(IContributionManager manager)
@@ -139,14 +142,14 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		return getClass().getSimpleName() + " SQL Query";
 	}
 
-	public abstract String getSQL(); 
+	public abstract String getSQL(LogStack logStack); 
 
 	public String getJSONName()
 	{
 		return getClass().getSimpleName() + " JSON Resultset";
 	}
 
-	public String getJSON()
+	public String getJSON(LogStack logStack)
 	{
 		return "";
 	}
@@ -169,7 +172,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		if (resultSet != null)
 			try
 			{
-				return ((IdsCheckTreeElement)element).present(column);
+				return ((IdsCheckTreeElement)element).present(getStringValueLogStack, column);
 			}
 			catch (Throwable t)
 			{
@@ -205,7 +208,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 				
 				for (int i=0; i<checkedNodesFromSettings.length; i++)
 				{
-					IdsCheckTreeElement tmpElement = ((IdsCheckTreeElement)element).getModelElement(checkedNodesFromSettings[i]);
+					IdsCheckTreeElement tmpElement = ((IdsCheckTreeElement)element).getModelElement(new LogStack(this, "applySettings()"), checkedNodesFromSettings[i]);
 					
 					if (tmpElement != null)
 						tmpElement.setChecked(true);
@@ -275,7 +278,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		for (int i=0; i<sections.length; i++)
 		{
 			ArrayList<String> checkedNodeIds = new ArrayList<String>();
-			((IdsCheckTreeElement)element).getCheckedModelElementIds(checkedNodeIds);
+			((IdsCheckTreeElement)element).getCheckedModelElementIds(getDialogSettingsLogStack, checkedNodeIds);
 			sections[i].put(CHECKED_NODES, checkedNodeIds.toArray(new String[checkedNodeIds.size()]));
 		}
 	}	
@@ -313,13 +316,13 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		return ((IdsCheckTreeElement)getSelectedObject()).getImage();
 	}
 	
-	public String getSelectionLabel()
+	public String getSelectionLabel(LogStack logStack)
 	{
 		IdsCheckTreeElement selected = (IdsCheckTreeElement)getSelectedObject(); 
-		return selected.getClass().getSimpleName() + " - " + selected.present(0);
+		return selected.getClass().getSimpleName() + " - " + selected.present(logStack, 0);
 	}
 	
-	public String getSelectionDetail()
+	public String getSelectionDetail(LogStack logStack)
 	{
 		return "";
 	}

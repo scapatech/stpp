@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.controllers.actions;
 import org.eclipse.jface.dialogs.Dialog;
 
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
+import com.scapatech.utils.logger.LogStack;
 
 public class DebugAPIAction extends ControllersTreeAction
 {
@@ -16,7 +17,7 @@ public class DebugAPIAction extends ControllersTreeAction
 		return true;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		int logLevel = controllersTree.getCtmControllers().scapaapi().getLogLevel();
 		DebugDialog dd = new DebugDialog(controllersTree.getShell(), commandName, "ScapaAPI", logLevel);

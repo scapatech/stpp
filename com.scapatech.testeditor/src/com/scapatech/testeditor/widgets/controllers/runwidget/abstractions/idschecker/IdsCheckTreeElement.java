@@ -10,6 +10,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.ui.iui.element.UITreeElementAdapter;
 import com.scapatech.ui.widgets.treeble.TreeAdapter;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 {
@@ -24,7 +25,7 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		this.idColumn = idColumn;
 	}
 	
-	public abstract int open(int row) throws SCException;
+	public abstract int open(LogStack logStack, int row) throws SCException;
 	
 	public boolean isTargetIdType()
 	{
@@ -62,7 +63,7 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		return filteredChildren.toArray(new IUITreeElement[filteredChildren.size()]);
 	}
 
-	public String present(int column)
+	public String present(LogStack logStack, int column)
 	{
 		return "" + id;
 	}
@@ -72,7 +73,7 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		return null;
 	}
 	
-	public String getIdPath()
+	public String getIdPath(LogStack logStack)
 	{
 		StringBuffer path = new StringBuffer();
 		
@@ -81,17 +82,17 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		while (parent != null)
 		{
 			if (parent.getParent() != null)
-				path.insert(0, parent.present(0) + TreeAdapter.ITEM_LEVEL_SEPARATOR);
+				path.insert(0, parent.present(logStack, 0) + TreeAdapter.ITEM_LEVEL_SEPARATOR);
 			
 			parent = (IdsCheckTreeElement)parent.getParent();
 		}
 		
-		path.append(present(0));
+		path.append(present(logStack, 0));
 		
 		return path.toString();
 	}
 	
-	public IdsCheckTreeElement getModelElement(String idPath)
+	public IdsCheckTreeElement getModelElement(LogStack logStack, String idPath)
 	{
 		int idx = idPath.indexOf(TreeAdapter.ITEM_LEVEL_SEPARATOR);
 		
@@ -99,10 +100,10 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		String remainderId = idx > 0 ? idPath.substring(idx + TreeAdapter.ITEM_LEVEL_SEPARATOR.length()) : "";
 		
 		for (int i=0; i<children.size(); i++)
-			if ((((IdsCheckTreeElement)children.get(i)).present(0).equals(childName)))
+			if ((((IdsCheckTreeElement)children.get(i)).present(logStack, 0).equals(childName)))
 			{
 				if (remainderId.length() > 0)
-					return ((IdsCheckTreeElement)children.get(i)).getModelElement(remainderId);
+					return ((IdsCheckTreeElement)children.get(i)).getModelElement(logStack, remainderId);
 				else
 					return (IdsCheckTreeElement)children.get(i);
 			}
@@ -110,13 +111,13 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 		return null;
 	}
 	
-	public void getCheckedModelElementIds(ArrayList<String> checkedElementIds)
+	public void getCheckedModelElementIds(LogStack logStack, ArrayList<String> checkedElementIds)
 	{
 		if (isChecked())
-			checkedElementIds.add(getIdPath());
+			checkedElementIds.add(getIdPath(logStack));
 		
 		for (int i=0; i<children.size(); i++)
-			((IdsCheckTreeElement)children.get(i)).getCheckedModelElementIds(checkedElementIds);
+			((IdsCheckTreeElement)children.get(i)).getCheckedModelElementIds(logStack, checkedElementIds);
 	}
 	
 	public void checkAll(boolean checked)

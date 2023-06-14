@@ -4,6 +4,7 @@ import org.eclipse.jface.dialogs.Dialog;
 
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
+import com.scapatech.utils.logger.LogStack;
 
 public class DebugAction extends ControllersTreeAction
 {
@@ -19,7 +20,7 @@ public class DebugAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (controller != null)
 		{

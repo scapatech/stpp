@@ -6,6 +6,7 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestController;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.utils.logger.LogStack;
 
 /**
  * This class is essentially just a wrapper around a ScapaJapiTestController.
@@ -25,12 +26,14 @@ public class RunningTest
 	int maxPopulationSize = 0;
 	int maxWaitTime = 0;
 	
-	public RunningTest(CtmRun run) throws ScapaJapiException
+	public RunningTest(LogStack logStack, CtmRun run) throws ScapaJapiException
 	{
+		logStack.startMethod(this, "constructor");
+		
 		this.run = run;
 		
 		int testControllerPort = 0;
-		if (run != null && run.isAbortable() && (testControllerPort = run.getLatestTestControllerPort()) > 0)
+		if (run != null && run.isAbortable() && (testControllerPort = run.getLatestTestControllerPort(logStack)) > 0)
 		{
 			testController = run.getScapaJapiController().testControllerConnect(testControllerPort);
 			
@@ -49,6 +52,8 @@ public class RunningTest
 					maxWaitTime = tmp;
 			}
 		}
+		
+		logStack.finishMethod();
 	}
 	
 	public ScapaJapiTestController getTestController()

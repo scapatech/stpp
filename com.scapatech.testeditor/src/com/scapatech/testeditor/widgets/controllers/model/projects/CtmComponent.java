@@ -24,6 +24,7 @@ import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.views.control.IActionPlatform;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class CtmComponent extends CtmElement implements ITestComponentWrapper, IDirtiable
 {
@@ -217,9 +218,9 @@ public abstract class CtmComponent extends CtmElement implements ITestComponentW
 		return this;
 	}
 	
-	public void createDynamicActions(ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
+	public void createDynamicActions(LogStack logStack, ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
 	{
-		super.createDynamicActions(controlView, controllersTree, platform);
+		super.createDynamicActions(logStack, controlView, controllersTree, platform);
 		
 		try
 		{

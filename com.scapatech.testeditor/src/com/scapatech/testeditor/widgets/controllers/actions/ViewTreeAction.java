@@ -12,6 +12,7 @@ import org.eclipse.ui.menus.UIElement;
 import com.scapatech.testeditor.views.ConsoleView;
 import com.scapatech.testeditor.views.ControllersView;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
+import com.scapatech.utils.logger.LogStack;
 
 public class ViewTreeAction extends ControllersTreeAction implements IPartListener2
 {
@@ -38,7 +39,7 @@ public class ViewTreeAction extends ControllersTreeAction implements IPartListen
 		element.setChecked(activePage.getPartState(consoleViewRef) != IWorkbenchPage.STATE_MAXIMIZED);
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		//getConsoleView().toggleViewState();
 		activePage.toggleZoom(consoleViewRef);	// Why is this not working? - In the Eclipse code, WorkbenchPage calls getActiveElement which returns null for some reason???

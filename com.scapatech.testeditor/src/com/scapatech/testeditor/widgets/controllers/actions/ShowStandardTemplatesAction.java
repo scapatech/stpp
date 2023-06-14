@@ -7,6 +7,7 @@ import org.eclipse.ui.menus.UIElement;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowStandardTemplatesAction extends ControllersTreeAction
 {
@@ -25,7 +26,7 @@ public class ShowStandardTemplatesAction extends ControllersTreeAction
 			element.setChecked(controllers.getShowSpecialFolder(CtmControllerSpecialFolder.STANDARD_TEMPLATES));
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();
 		

@@ -1,6 +1,7 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker;
 
 import com.scapatech.controller.SCException;
+import com.scapatech.utils.logger.LogStack;
 
 public 	class IdsCheckTreeMessageModel extends IdsCheckTreeElement
 {
@@ -20,18 +21,18 @@ public 	class IdsCheckTreeMessageModel extends IdsCheckTreeElement
 			this.msg = msg;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			return row;
 		}
 		
-		public String present(int col)
+		public String present(LogStack logStack, int col)
 		{
 			return col == 0 ? msg : ""; 
 		}
 	}
 
-	public int open(int row) throws SCException
+	public int open(LogStack logStack, int row) throws SCException
 	{
 		return row;
 	}

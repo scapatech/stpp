@@ -11,6 +11,7 @@ import com.scapatech.testeditor.views.ConsoleView;
 import com.scapatech.testeditor.views.ControllersView;
 import com.scapatech.testeditor.widgets.controllers.ConsoleWidget;
 import com.scapatech.testeditor.widgets.controllers.actions.ControllersTreeAction;
+import com.scapatech.utils.logger.LogStack;
 
 public class ConsoleWorkbenchAdvisor extends WorkbenchAdvisor
 {
@@ -37,6 +38,8 @@ public class ConsoleWorkbenchAdvisor extends WorkbenchAdvisor
 	{
 		super.postStartup();
 		
+		LogStack logStack = new LogStack(this, "postStartup()");
+		
 		ControllersView controllersView = ControllersTreeAction.getControllersView();
 		//ControllersTree controllersTree = controllersView.getControllersTree();
 		ConsoleView consoleView = ControllersTreeAction.getConsoleView();
@@ -57,7 +60,7 @@ public class ConsoleWorkbenchAdvisor extends WorkbenchAdvisor
 		}
 		consoleWidget.selectionChanged(controllersView, selection);
 		
-		controllersView.refreshActions(); // Refresh all commands and frame title
+		controllersView.refreshActions(logStack); // Refresh all commands and frame title
 		
 		controllersView.startPolling();	// Start the main UI-auto-refresh polling thread
 	}

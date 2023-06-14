@@ -23,6 +23,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTes
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectUserFolder;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDb;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
+import com.scapatech.utils.logger.LogStack;
 
 public class MoveAction extends ControllersTreeAction
 {
@@ -52,7 +53,7 @@ public class MoveAction extends ControllersTreeAction
 		return true;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		String errMsg = null;
 		CtmProject theProject = null, project = null;

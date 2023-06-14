@@ -15,6 +15,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.Treeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
+import com.scapatech.utils.logger.LogStack;
 
 public class MetricsTable extends TableAdapter
 {
@@ -111,7 +112,7 @@ public class MetricsTable extends TableAdapter
 			
 			// 1st column is metric name column
 			int iCol = (NAME_COL = 0);
-			cols.add(new TreebleColumn("Timer-Metrics", TreebleColumn.EXPAND_AUTO, true));	
+			cols.add(new TreebleColumn("Timer-Metrics", TreebleColumn.EXPAND_AUTO, false));	
 			
 			// 2nd column covers both the Cnt and Avg aggregations (depending on the metric)
 			CNT_AVG_COL = ++iCol;
@@ -253,8 +254,8 @@ public class MetricsTable extends TableAdapter
 			aggregationIndex = metrics.getAggregationIndex(StppdbMetrics.getDefaultAggregation(metricId));
 		
 		((StppdbMetric)element).selectedAggregations[aggregationIndex] = newValue.booleanValue();
-		
-		updateRunWidget(getClass().getSimpleName() + "_METRIC_(" + ((StppdbMetric)element).id + ")_" + (newValue.booleanValue()?"SELECTED":"DESELECTED"), true);
+
+		updateRunWidget(new LogStack(this, "Metric_(" + ((StppdbMetric)element).id + ")_" + (newValue.booleanValue()?"SELECTED":"DESELECTED")), true);
 	}
 	
 	public String[] getComboChoices(Object element, int column)
@@ -291,12 +292,17 @@ public class MetricsTable extends TableAdapter
 	
 	public void setIntegerValue(Object element, int column, Integer newValue)
 	{
-		if (column == UNITS_COL)
-		{
-			if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-				parentRunWidget.setTimingsPresentation(RunWidget.responseTimeUnits[newValue.intValue()]);
-			else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-				parentRunWidget.setThroughputPresentation(RunWidget.throughputUnits[newValue.intValue()]);
+		if (element != null)
+		{	
+			if (column == UNITS_COL)
+			{
+				LogStack logStack = new LogStack(this, "setUnits(Metric:" + ((StppdbMetric)element).id + ", Value:" + newValue + ")");
+				
+				if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
+					parentRunWidget.setTimingsPresentation(logStack, RunWidget.responseTimeUnits[newValue.intValue()]);
+				else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
+					parentRunWidget.setThroughputPresentation(logStack, RunWidget.throughputUnits[newValue.intValue()]);
+			}
 		}
 	}
 	
@@ -332,8 +338,10 @@ public class MetricsTable extends TableAdapter
 		return imageId == null ? null : TestEditorImageManager.INSTANCE.getImage(imageId);		
 	}
 	
-	void updateRunWidget(String methodDesc, boolean refreshReport)
+	void updateRunWidget(LogStack logStack, boolean refreshReport)
 	{
+		logStack.startMethod(this, "updateRunWidget(" + (refreshReport?"refreshReport":"") + ")");
+		
 		CtmRun run = parentRunWidget.getRun();
 		
 		if (run != null)
@@ -345,12 +353,12 @@ public class MetricsTable extends TableAdapter
 			{
 				if (refreshReport && useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(refreshReport);
-				parentRunWidget.updateTable(refreshReport);
+				parentRunWidget.updateStats(logStack, refreshReport);
+				parentRunWidget.updateTable(logStack, refreshReport);
 			}
 			catch(Throwable t)
 			{
@@ -358,9 +366,11 @@ public class MetricsTable extends TableAdapter
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		
 			getSettings().save();
 		}
+		
+		logStack.finishMethod();
 	}
 }

@@ -10,6 +10,7 @@ import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
 import com.scapatech.ui.widgets.Debugger;
+import com.scapatech.utils.logger.LogStack;
 
 public class AbortTestAction extends ControllersTreeAction
 {
@@ -25,7 +26,7 @@ public class AbortTestAction extends ControllersTreeAction
 		return run != null && run.isAbortable();
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception 
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		ArrayList<CtmElement> abortableRuns = getApplicableSelection(controllersTree);
 		
@@ -41,7 +42,7 @@ public class AbortTestAction extends ControllersTreeAction
 					
 					try
 					{
-						run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort()).abortTest();
+						run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack)).abortTest();
 					}
 					catch (Exception e)
 					{

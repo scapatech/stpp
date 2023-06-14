@@ -43,6 +43,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.Ct
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
 import com.scapatech.ui.widgets.Debugger;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class ControllersTreeAction extends AbstractHandler implements IElementUpdater
 {
@@ -58,7 +59,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	protected boolean postActionSelectionExpanded = false;
 	protected boolean postActionSelectionFullScan = false;
 	
-	public abstract void run(String commandName, ControllersTree controllersTree) throws Exception;
+	public abstract void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception;
 	
 	public boolean enabled(ControllersTree controllersTree)
 	{
@@ -84,7 +85,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	{
 		String commandName = getCommandName(event);
 		String commandId = getCommandId(event);
-		String methodDesc = getClass().getSimpleName() + "(" + commandName + ").execute";
+		LogStack logStack = new LogStack(this, commandName);
 		ExecutionException exc = null;
 		
 		ControllersView controllersView = getControllersView(event);
@@ -106,7 +107,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 					{
 						if (requiresConch())
 						{
-							controllers.requestConch(methodDesc);
+							controllers.requestConch(logStack.methodDesc());
 							gotConch = true;
 						}
 						
@@ -123,7 +124,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 			
 						try
 						{
-							run(commandName, controllersTree);
+							run(logStack, commandName, controllersTree);
 						}
 						catch (Exception e)
 						{
@@ -171,14 +172,14 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 							if (postActionSelection != null)
 							{
 								controllersTree.getTreeViewer().setSelection(postActionSelection, true);
-								controllersTree.fireSelectionChange(postActionSelection);
+								controllersTree.fireSelectionChange(logStack, postActionSelection);
 								controllersView.doSelectionChange();
 							}
 							else if (postActionSelectionParent != null && postActionSelectionId != null)
 							{
 								try
 								{
-									controllersTree.setSelected(postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
+									controllersTree.setSelected(logStack, postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
 									controllersView.doSelectionChange();
 								}
 								catch (ScapaJapiException e)
@@ -197,7 +198,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 					}
 					
 					if (gotConch)
-						controllers.relinquishConch(methodDesc, immediateConchRefresh);
+						controllers.relinquishConch(logStack.methodDesc(), immediateConchRefresh);
 				}
 				else
 					exc = new ExecutionException(CtmControllers.class.getSimpleName() + " not found");

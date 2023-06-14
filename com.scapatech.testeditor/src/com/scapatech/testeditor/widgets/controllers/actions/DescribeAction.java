@@ -22,6 +22,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.Ct
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshot;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.BigTextDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class DescribeAction extends ControllersTreeAction
 {
@@ -53,7 +54,7 @@ public class DescribeAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement selected = getSingleSelected(controllersTree);
 

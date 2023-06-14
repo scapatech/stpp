@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.utils.logger.LogStack;
 import com.scapatech.utils.logger.Logger;
 
 /**
@@ -117,10 +118,12 @@ public class CtmPoller implements Runnable
 		{
 			if (running())
 			{
+				LogStack logStack = new LogStack(this, "run()");
 				long start = System.currentTimeMillis();
-				pollee.refreshElements(refreshNodes, autoSelect);
 				
-				TestEditorPlugin.debugger.debug(getClass().getSimpleName() + ".run", "Refreshed UI in " + (System.currentTimeMillis() - start) + " ms");
+				pollee.refreshElements(logStack, refreshNodes, autoSelect);
+				
+				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Refreshed UI in " + (System.currentTimeMillis() - start) + " ms");
 			}
 		}
 	}

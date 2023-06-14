@@ -12,6 +12,7 @@ import com.scapatech.testeditor.views.ControllersView;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.ui.widgets.PersistedTabFolder;
+import com.scapatech.utils.logger.LogStack;
 
 public class ControllersWidget extends Composite implements SelectionListener
 {
@@ -135,16 +136,16 @@ public class ControllersWidget extends Composite implements SelectionListener
 			analyseTree.setSelectionDisplayer(selectionDisplayer);
 	}
 	
-	public void createActions()
+	public void createActions(LogStack logStack)
 	{
 		if (fullTree != null && fullModel != null)
-			fullTree.createActions();
+			fullTree.createActions(logStack);
 		if (editTree != null && editModel != null)
-			editTree.createActions();
+			editTree.createActions(logStack);
 		if (runTree != null && runModel != null)
-			runTree.createActions();
+			runTree.createActions(logStack);
 		if (analyseTree != null && analyseModel != null)
-			analyseTree.createActions();
+			analyseTree.createActions(logStack);
 	}
 	
 	public ControllersTree getControllersTree()

@@ -51,6 +51,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderEvent;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderListener;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderUtilities;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract	class ValueScale extends Composite implements ZoomSliderListener, ZoomControlBarListener, SelectionListener, IDialogSettingsProvider
 {
@@ -486,6 +487,8 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 	
 	public void zoomSliderChanged(ZoomSliderEvent event)
 	{
+		LogStack logStack = new LogStack(this, "zoomSliderChanged()");
+		
 		checkBreach();
 
 		if (!zooming)
@@ -519,14 +522,14 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				try
 				{
 					//getStatCon().updateGraphs();
-					getStatCon().updateUI(false, false);
+					getStatCon().updateUI(logStack, false, false);
 					
 				}
 				catch (Exception e){e.printStackTrace();}
 			
 				if (conchRequestor != null)
 				{
-					getRun().getCtmControllers().relinquishConch(getClass().getSimpleName() + ".zoomSliderChanged_FINISHED", false);
+					getRun().getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 					conchRequestor = null;
 				}
 			}
@@ -614,12 +617,14 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 
 	public void widgetSelected(SelectionEvent evt)
 	{
+		LogStack logStack = new LogStack(this, "widgetSelected()");
+		
 		try
 		{
 			if (evt.getSource() == autoScaleButton)
 			{
 				if (autoScaleButton.getSelection())
-					getStatCon().updateUI(false, false);
+					getStatCon().updateUI(logStack, false, false);
 		
 				getSettings().save();
 			}

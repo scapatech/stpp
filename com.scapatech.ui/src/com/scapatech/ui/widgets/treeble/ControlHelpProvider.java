@@ -11,6 +11,7 @@ import com.scapatech.ui.help.IHelp;
 import com.scapatech.ui.help.deprecated.HelpProviderUtils;
 import com.scapatech.ui.help.deprecated.TypedHelpProvider;
 import com.scapatech.ui.views.control.IActionPlatform;
+import com.scapatech.utils.logger.LogStack;
 
 public class ControlHelpProvider extends TypedHelpProvider implements IActionPlatform
 {
@@ -35,7 +36,7 @@ public class ControlHelpProvider extends TypedHelpProvider implements IActionPla
 	{
 	}
 	
-	public void refreshActions()
+	public void refreshActions(LogStack logStack)
 	{
 	}
 	

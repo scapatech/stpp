@@ -34,8 +34,10 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
 import com.scapatech.testeditor.widgets.controllers.model.tasks.CtmTask;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentFiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.SimpleTimersTree;
 import com.scapatech.testeditor.widgets.testcomponent.toggle.TestComponentToggleWidget;
+import com.scapatech.utils.logger.LogStack;
 
 public class ConsoleWidget extends Composite implements ISelectionListener, IEditProvider, ISelectionDisplayer
 {
@@ -87,10 +89,10 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		if (part != null && part instanceof IEditorFrame)
 			parentEditorFrame = (IEditorFrame)part;
 		
-		selectionChanged(selection);
+		selectionHasChanged(new LogStack(this, "SelectionChanged"), selection);
 	}
 	
-	public void selectionChanged(ISelection selection)
+	public void selectionHasChanged(LogStack logStack, ISelection selection)
 	{
 		model = null;
 		
@@ -130,6 +132,8 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 
 	private void updateUI()
 	{
+		LogStack logStack = new LogStack(this, "updateUI()");
+		
 		removeControl();
 		
 		try
@@ -183,8 +187,11 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 					}
 					else
 					{
-						widget = new SimpleTimersTree(widgetParent);
-						((SimpleTimersTree)widget).setRun((CtmRun)model);
+						widget = new MessageWidget(widgetParent);
+						((MessageWidget)widget).setMessage(model.getClass().getName(), MessageWidget.TYPE_INFO);
+
+						//widget = new SimpleTimersTree(widgetParent);
+						//((SimpleTimersTree)widget).setRun((CtmRun)model);
 					}
 				}
 				else if (model instanceof CtmFile)
@@ -251,7 +258,7 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		if (widget instanceof RunWidget)
 			((RunWidget)widget).updateUI(false);
 		else if (widget instanceof SimpleTimersTree)
-			((SimpleTimersTree)widget).updateUI(false);
+			((SimpleTimersTree)widget).updateUI(logStack, false);
 	}
 	
 	private void removeControl()

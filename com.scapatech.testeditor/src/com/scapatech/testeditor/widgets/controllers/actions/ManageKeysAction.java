@@ -7,6 +7,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.EncryptorsDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class ManageKeysAction extends ControllersTreeAction
 {
@@ -17,7 +18,7 @@ public class ManageKeysAction extends ControllersTreeAction
 		return (controller = getParentControllerFromSelection(controllersTree)) != null;
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (controller != null || ((controller = getParentControllerFromSelection(controllersTree)) != null ))
 		{

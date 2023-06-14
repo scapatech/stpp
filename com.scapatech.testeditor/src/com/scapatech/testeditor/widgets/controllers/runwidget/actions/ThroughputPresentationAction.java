@@ -4,6 +4,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.utils.logger.LogStack;
 
 public class ThroughputPresentationAction extends Action
 {
@@ -22,6 +23,6 @@ public class ThroughputPresentationAction extends Action
 	
 	public void run()
 	{
-		runWidget.setThroughputPresentation(throughputPresentation);
+		runWidget.setThroughputPresentation(new LogStack(this, "run()"), throughputPresentation);
 	}
 }

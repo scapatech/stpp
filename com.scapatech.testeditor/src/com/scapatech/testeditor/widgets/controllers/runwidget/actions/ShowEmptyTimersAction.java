@@ -4,6 +4,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.TimersTree;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowEmptyTimersAction extends Action
 {
@@ -20,6 +21,6 @@ public class ShowEmptyTimersAction extends Action
 	
 	public void run()
 	{
-		timersTree.setShowEmptyTimers(isChecked());
+		timersTree.setShowEmptyTimers(new LogStack(this, getText()), isChecked());
 	}
 }

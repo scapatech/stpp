@@ -12,6 +12,7 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.IntegerSelector;
+import com.scapatech.utils.logger.LogStack;
 
 public class IdSelector extends Composite
 {
@@ -82,7 +83,7 @@ public class IdSelector extends Composite
 		
 		if (run != null)
 		{
-			String methodDesc = getClass().getSimpleName() + "." + this.getClass().getSimpleName() + "_VALUE_CHANGED";
+			LogStack logStack = new LogStack(this, "apply()");
 
 			boolean useConch = false;
 			boolean gotConch = false;
@@ -91,13 +92,13 @@ public class IdSelector extends Composite
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);	// we need to get the conch (for exclusive access to ControllerConnection, which is not thread-safe)
+					run.getCtmControllers().requestConch(logStack.methodDesc());	// we need to get the conch (for exclusive access to ControllerConnection, which is not thread-safe)
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(true);
-				parentRunWidget.updateTable(true);
-				parentRunWidget.updateLogs();
+				parentRunWidget.updateStats(logStack, true);
+				parentRunWidget.updateTable(logStack, true);
+				parentRunWidget.updateLogs(logStack);
 			}
 			catch (Throwable t)
 			{
@@ -105,7 +106,7 @@ public class IdSelector extends Composite
 			}
 			
 			if (useConch && gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 	}
 

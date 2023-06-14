@@ -12,7 +12,6 @@ import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
-import com.scapatech.controller.dataservice.stppdb.StppdbQuery;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.testruntimemodel.macros.Macro;
 import com.scapatech.japi.ScapaJapiController;
@@ -31,6 +30,7 @@ import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunnin
 import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.views.control.IActionPlatform;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class CtmRun extends CtmElement
 {
@@ -389,11 +389,14 @@ public abstract class CtmRun extends CtmElement
 		}
 	}
 	
-	public StppdbResultSet stppdbQuery(String methodDesc, ScapaJapiController cntrlr, String sql) throws ScapaJapiException
+	public StppdbResultSet stppdbQuery(LogStack logStack, ScapaJapiController cntrlr, String sql, String sqlDesc) throws ScapaJapiException
 	{
-		long startTime = System.currentTimeMillis();
+		logStack.startMethod(this, "stppdbQuery(" + sqlDesc + ")", true);
+		//long startTime = System.currentTimeMillis();
 		ScapaJapiDatabaseQueryResult dqr = connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).query(sql, false);
-		TestEditorPlugin.logInfo(methodDesc, "" + (System.currentTimeMillis() - startTime) + " ms");
+		//TestEditorPlugin.debugger.log(logStack.methodDesc(), "QueryTime: " + (System.currentTimeMillis() - startTime) + " ms");
+		logStack.finishMethod(TestEditorPlugin.debugger);
+		
 		StppdbResultSet rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
 		dqr.destroy();
 		
@@ -412,8 +415,6 @@ public abstract class CtmRun extends CtmElement
 	}
 	*/
 	
-
-	
 	protected abstract String getLatestName(ScapaJapiController cntrlr) throws ScapaJapiException;
 	
 	protected abstract String getLatestDescription(ScapaJapiController cntrlr) throws ScapaJapiException;
@@ -422,16 +423,14 @@ public abstract class CtmRun extends CtmElement
 	
 	protected abstract int getLatestRunsCount(ScapaJapiController cntrlr) throws ScapaJapiException;
 	
-	protected long [] getLatestTimes(ScapaJapiController cntrlr) throws ScapaJapiException
+	protected long [] getLatestTimes(LogStack logStack, ScapaJapiController cntrlr) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".getLatestTimes";
-		
 		long [] latestTimes = new long[runState.times.length];
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(methodDesc, cntrlr, "SELECT StartTime, LastUpdateTime, InitialisationStartTime, InitialisationFinishTime, StopTime, AbortTime, FinalisationStartTime, FinalisationFinishTime FROM Runs WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(logStack, cntrlr, "SELECT StartTime, LastUpdateTime, InitialisationStartTime, InitialisationFinishTime, StopTime, AbortTime, FinalisationStartTime, FinalisationFinishTime FROM Runs WHERE RunGuid=" + myRunId, "getLatestTimes");
 			
 			try
 			{
@@ -464,16 +463,14 @@ public abstract class CtmRun extends CtmElement
 		return latestTimes;
 	}
 	
-	public int getLatestTestControllerPort() throws ScapaJapiException
+	public int getLatestTestControllerPort(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".getLatestTestControllerPort";
-		
 		int port = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT TestControllerPort FROM Runs WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), "SELECT TestControllerPort FROM Runs WHERE RunGuid=" + myRunId, "getLatestTestControllerPort");
 			
 			try
 			{
@@ -488,16 +485,14 @@ public abstract class CtmRun extends CtmElement
 		return port;
 	}
 	
-	private int getLatestMaxAgentId() throws ScapaJapiException
+	private int getLatestMaxAgentId(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".getLatestMaxAgentId";
-		
 		int maxAgentId = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId, "GetLatestMaxAgentId");
 			
 			try
 			{
@@ -508,20 +503,18 @@ public abstract class CtmRun extends CtmElement
 				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error while retrieving Max-Agent-Id", e);
 			}
 		}
-				
+		
 		return maxAgentId;
 	}
 	
-	private int getLatestMaxIteration() throws ScapaJapiException
+	private int getLatestMaxIteration(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".getLatestMaxIterations";
-		
 		int maxIteration = 0;
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(methodDesc, getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId);
+			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId, "getLatestMaxIteration");
 			
 			try
 			{
@@ -548,18 +541,21 @@ public abstract class CtmRun extends CtmElement
 		return false;
 	}
 	
-	public boolean isStoppableRightNow()
+	public boolean isStoppableRightNow(LogStack logStack)
 	{
+		logStack.startMethod(this, "isStoppableRightNow()");
+		boolean stoppable = false;
 		try
 		{
-			getLatestTimes(getScapaJapiController());
-			return isStoppable();
+			getLatestTimes(logStack, getScapaJapiController());
+			stoppable = isStoppable();
 		}
 		catch (ScapaJapiException e)
 		{
 			
 		}
-		return false;
+		logStack.finishMethod();
+		return stoppable;
 	}
 	
 	public boolean isStoppable()
@@ -605,11 +601,13 @@ public abstract class CtmRun extends CtmElement
 		return runState.times[CtmRunState.INI_FINISH_TIME];
 	}
 	
-	public long getDefaultSegmentFinishTime() throws ScapaJapiException, SCException
+	public long getDefaultSegmentFinishTime(LogStack logStack) throws ScapaJapiException, SCException
 	{
+		logStack.startMethod(this, "getDefaultSegmentFinishTime()");
+		
 		long finTim = 0;
 		
-		getLatestTimes(getScapaJapiController());
+		getLatestTimes(logStack, getScapaJapiController());
 		
 		if (runState.times[CtmRunState.INI_FINISH_TIME] > 0)
 		{
@@ -621,6 +619,7 @@ public abstract class CtmRun extends CtmElement
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, "Test is not yet initialised");
 		
+		logStack.finishMethod();
 		return finTim;
 	}
 	
@@ -634,18 +633,26 @@ public abstract class CtmRun extends CtmElement
 			return -1;
 	}
 	
-	public int getMaxAgentId() throws ScapaJapiException
+	public int getMaxAgentId(LogStack logStack) throws ScapaJapiException
 	{
 		if (runState.maxAgentId < 1)
-			runState.maxAgentId = getLatestMaxAgentId();
+		{
+			logStack.startMethod(this, "getMaxAgentId()");
+			runState.maxAgentId = getLatestMaxAgentId(logStack);
+			logStack.finishMethod();
+		}
 		
 		return runState.maxAgentId;
 	}
 	
-	public int getMaxIteration() throws ScapaJapiException
+	public int getMaxIteration(LogStack logStack) throws ScapaJapiException
 	{
 		if (runState.maxIteration < 1 || isAbortable())
-			runState.maxIteration = getLatestMaxIteration();
+		{
+			logStack.startMethod(this, "getMaxIteration()");
+			runState.maxIteration = getLatestMaxIteration(logStack);
+			logStack.finishMethod();
+		}
 		
 		return runState.maxIteration;
 	}
@@ -691,17 +698,17 @@ public abstract class CtmRun extends CtmElement
 		return this;
 	}
 	
-	public void createDynamicActions(ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
+	public void createDynamicActions(LogStack logStack, ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
 	{
-		super.createDynamicActions(controlView, controllersTree, platform);
+		super.createDynamicActions(logStack, controlView, controllersTree, platform);
 		
 		try
 		{
 			//run.scapaapi().setLogLevel(4);
 			
-			int testControllerPort = getLatestTestControllerPort();
+			int testControllerPort = getLatestTestControllerPort(logStack);
 			
-			if (testControllerPort > 0 && isStoppableRightNow())
+			if (testControllerPort > 0 && isStoppableRightNow(logStack))
 			{
 				RuntimeComponent [] runtimeComponents = null;
 				
@@ -778,7 +785,7 @@ public abstract class CtmRun extends CtmElement
 		}
 		catch (ScapaJapiException e)
 		{
-			TestEditorPlugin.logError(getClass().getSimpleName() + ".createDynamicAction()", "Unexpected " + e.getClass().getSimpleName() + " while constructing Run's dynamic menu-items.", e);
+			TestEditorPlugin.logError(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " while constructing Run's dynamic menu-items.", e);
 		}
 	}
 

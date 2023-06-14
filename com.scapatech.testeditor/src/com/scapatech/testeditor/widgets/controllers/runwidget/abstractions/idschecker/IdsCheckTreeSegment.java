@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsc
 import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class IdsCheckTreeSegment extends IdsCheckTreeElement
 {
@@ -13,16 +14,18 @@ public abstract class IdsCheckTreeSegment extends IdsCheckTreeElement
 		super(parent, idColumn);
 	}
 	
-	public String present(int column)
+	public String present(LogStack logStack, int column)
 	{
-		return column == 0 ? getRun().helper.getSegmentName((int)id) : "";
+		return column == 0 ? getRun().helper.getSegmentName(logStack, (int)id) : "";
 	}
 	
 	public Image getImage()
 	{
+		LogStack logStack = new LogStack(this, "getImage()");
+		
 		String imageId = TestEditorImageManager.IMG_MARK;
-		boolean openSegment = getRun().helper.getSegmentFinishTime((int)id) == 0;
-		boolean componentSegment = getRun().helper.getSegmentComponent((int)id) != 0;
+		boolean openSegment = getRun().helper.getSegmentFinishTime(logStack, (int)id) == 0;
+		boolean componentSegment = getRun().helper.getSegmentComponent(logStack, (int)id) != 0;
 		boolean customSegment = getRun().helper.isSegmentCustom((int)id);
 		
 		if (openSegment)

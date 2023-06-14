@@ -8,6 +8,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+import com.scapatech.utils.logger.LogStack;
 
 public class DebugTestAction extends ControllersTreeAction
 {
@@ -28,7 +29,7 @@ public class DebugTestAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception 
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		CtmElement element = getSingleSelected(controllersTree);
 		CtmRun run = null;
@@ -42,7 +43,7 @@ public class DebugTestAction extends ControllersTreeAction
 		
 		if (run != null)
 		{
-			ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort());
+			ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack));
 			
 			int logLevel = testController.getLogLevel();
 			DebugDialog dd = new DebugDialog(controllersTree.getShell(), commandName, "TestController", logLevel);

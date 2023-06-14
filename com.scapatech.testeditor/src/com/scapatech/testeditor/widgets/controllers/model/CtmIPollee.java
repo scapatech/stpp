@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.eclipse.swt.widgets.Display;
 
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.utils.logger.LogStack;
 
 public interface CtmIPollee
 {
@@ -12,7 +13,7 @@ public interface CtmIPollee
 	
 	public Display getDisplay();
 	
-	public void refreshElements(ArrayList<CtmElement> modelElements, ArrayList<CtmElement> autoSelect);
+	public void refreshElements(LogStack logStack, ArrayList<CtmElement> modelElements, ArrayList<CtmElement> autoSelect);
 	
 	public boolean isPolleeExpanded(CtmElement modelElement);
 	

@@ -14,6 +14,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.taskbench.testcomponent.editors.ExecutionCryptoDialog;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class EnableExecutionCryptoAction extends ControllersTreeAction
 {
@@ -42,7 +43,7 @@ public class EnableExecutionCryptoAction extends ControllersTreeAction
 			}
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (controller != null || ((controller = getParentControllerFromSelection(controllersTree)) != null ))
 		{

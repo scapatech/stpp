@@ -8,6 +8,7 @@ import com.scapatech.testeditor.widgets.controllers.IUpdateable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowJSONAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAction;
+import com.scapatech.utils.logger.LogStack;
 
 public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateable
 {
@@ -174,15 +175,17 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 	 */
 	public void iUIUpdate()
 	{
+		LogStack logStack = new LogStack(this, "AutoRefresh");
+		
 		if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
 		{
-			updateUI(false);
+			updateUI(logStack, false);
 		}
 		else
 		{
 			if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
 			{
-				updateUI(false);
+				updateUI(logStack, false);
 			}
 		}
 	}

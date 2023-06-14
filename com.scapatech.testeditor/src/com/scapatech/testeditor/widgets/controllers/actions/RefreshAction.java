@@ -6,6 +6,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
+import com.scapatech.utils.logger.LogStack;
 
 public class RefreshAction extends ControllersTreeAction
 {
@@ -14,7 +15,7 @@ public class RefreshAction extends ControllersTreeAction
 		return true;
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		postActionSelection = controllersTree.getViewer().getSelection();
 		

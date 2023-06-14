@@ -6,6 +6,7 @@ import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.utils.logger.LogStack;
 
 public class UpgradeAction extends ControllersTreeAction
 {
@@ -26,7 +27,7 @@ public class UpgradeAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmController controller = getCtmControllerFromSelection(controllersTree);
 		

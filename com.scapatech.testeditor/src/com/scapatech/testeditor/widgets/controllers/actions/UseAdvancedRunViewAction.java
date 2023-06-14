@@ -9,6 +9,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+import com.scapatech.utils.logger.LogStack;
 
 public class UseAdvancedRunViewAction extends ControllersTreeAction
 {
@@ -27,7 +28,7 @@ public class UseAdvancedRunViewAction extends ControllersTreeAction
 			element.setChecked(controllers.getUseAdvancedRunView());
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		List selectionList = controllersTree.getSelectedObjects();
 		Object selected;

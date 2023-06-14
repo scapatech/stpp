@@ -17,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTas
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTestsFolder;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDb;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
+import com.scapatech.utils.logger.LogStack;
 
 public class NewTaskAction extends ControllersTreeAction
 {
@@ -39,7 +40,7 @@ public class NewTaskAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmProject project = getParentProjectFromSelection(controllersTree);
 		

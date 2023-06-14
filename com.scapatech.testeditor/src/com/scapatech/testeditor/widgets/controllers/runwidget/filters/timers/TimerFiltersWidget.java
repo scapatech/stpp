@@ -22,6 +22,7 @@ import com.scapatech.ui.widgets.PersistedSashForm;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 public class TimerFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener
 {
@@ -104,8 +105,11 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		metricsTable.updateUI();
 	}
 	
-	public void updateUI(boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
 	{
+		//String myMethodDesc = methodDesc + "::" + getClass().getSimpleName() + ".updateUI()";
+		logStack.startMethod(this, "updateUI()", true);
+		
 		Control topControl = timersTree;
 
 		if (!automatic)
@@ -128,7 +132,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 			if (!automatic)
 				timersTree.getSettings().save();
 			
-			timersTree.scapaJapiRefresh(!automatic);
+			timersTree.scapaJapiRefresh(logStack, !automatic);
 			
 			setActive(useTimersButton.getSelection());
 		}
@@ -138,6 +142,8 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 			((StackLayout)timersTreeComposite.getLayout()).topControl = topControl;
 			timersTreeComposite.layout();
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
 	public void setActive(boolean active)
@@ -182,6 +188,8 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
+		LogStack logStack = new LogStack(this, "widgetSelected()");
+		
 		boolean updateGraphsWidget = false;
 		boolean updateTableWidget = false;
 		boolean refreshModel = true;
@@ -216,10 +224,10 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		}
 		
 		if (updateGraphsWidget)
-			parentRunWidget.updateStats(refreshModel);
+			parentRunWidget.updateStats(logStack, refreshModel);
 
 		if (updateTableWidget)
-			parentRunWidget.updateTable(refreshModel);
+			parentRunWidget.updateTable(logStack, refreshModel);
 	}
 	
 	public ScapaDialogSettings getSettings()

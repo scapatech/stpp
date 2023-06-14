@@ -21,6 +21,7 @@ import com.scapatech.ui.widgets.IntegerSelector;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 /**
  * This class is no longer used and probably redundant.
@@ -55,19 +56,21 @@ public class AgentFiltersWidget extends Composite
 		iterationSelector.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 	}
 	
-	public void updateUI() throws ScapaJapiException, SCException
+	public void updateUI(LogStack logStack) throws ScapaJapiException, SCException
 	{
-		updateRanges();
+		logStack.startMethod(this, "updateUI()");
+		updateRanges(logStack);
+		logStack.finishMethod();
 	}
 	
-	private void updateRanges() throws ScapaJapiException, SCException
+	private void updateRanges(LogStack logStack) throws ScapaJapiException, SCException
 	{
-		String methodDesc = getClass().getSimpleName() + ".updateRanges";
-		
 		CtmRun run = parentRunWidget.getRun();
 		
 		if (run != null)
 		{
+			logStack.startMethod(this, "updateRanges()");
+		
 			String sql;
 			StppdbResultSet rs;
 			
@@ -77,7 +80,9 @@ public class AgentFiltersWidget extends Composite
 			if (agentSelector.getIntegers().length > 0)
 			{
 				sql = "SELECT MAX(Population) FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(methodDesc + ".Agents", null, sql);
+
+				rs = run.stppdbQuery(logStack, null, sql, "GetMaxAgentId");
+				
 				agentSelector.setRange(1, rs.getCellAsIntWithDefault(0, 0, -1));
 			}
 
@@ -85,9 +90,13 @@ public class AgentFiltersWidget extends Composite
 			if (iterationSelector.getIntegers().length > 0)				
 			{
 				sql = "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(methodDesc + ".Iterations", null, sql);
+				
+				rs = run.stppdbQuery(logStack, null, sql, "GetMaxIteration");
+				
 				iterationSelector.setRange(1, rs.getCellAsIntWithDefault(0, 0, -1));
 			}
+			
+			logStack.finishMethod();
 		}
 	}
 	
@@ -104,7 +113,7 @@ public class AgentFiltersWidget extends Composite
 		
 		if (run != null)
 		{
-			String methodDesc = AgentFiltersWidget.this.getClass().getSimpleName() + "." + this.getClass().getSimpleName() + "_VALUE_CHANGED";
+			LogStack logStack = new LogStack(this, "apply(" + (updateRanges?"updateRanges":"") + ")");
 
 			boolean useConch = false;
 			boolean gotConch = false;
@@ -112,16 +121,16 @@ public class AgentFiltersWidget extends Composite
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);	// we need to get the conch (for exclusive access to ControllerConnection, which is not thread-safe)
+					run.getCtmControllers().requestConch(logStack.methodDesc());	// we need to get the conch (for exclusive access to ControllerConnection, which is not thread-safe)
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(true);
-				parentRunWidget.updateTable(true);
-				parentRunWidget.updateLogs();
+				parentRunWidget.updateStats(logStack, true);
+				parentRunWidget.updateTable(logStack, true);
+				parentRunWidget.updateLogs(logStack);
 				
 				if (updateRanges)
-					updateRanges();
+					updateRanges(logStack);
 			}
 			catch (Throwable t)
 			{
@@ -129,7 +138,7 @@ public class AgentFiltersWidget extends Composite
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 	}
 	

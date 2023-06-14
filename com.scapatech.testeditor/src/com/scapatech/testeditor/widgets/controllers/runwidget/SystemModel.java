@@ -18,6 +18,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSegment;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.Scales;
 import com.scapatech.ui.iui.element.IUITreeElement;
+import com.scapatech.utils.logger.LogStack;
 
 public class SystemModel extends IdsCheckTreeElement
 {
@@ -42,7 +43,7 @@ public class SystemModel extends IdsCheckTreeElement
 	
 	Hashtable<Long, Double> indicatedSampleValues = new Hashtable<Long, Double>();	
 	
-	public SystemModel(CtmRun run, RunWidget runWidget, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException, ScapaJapiException
+	public SystemModel(LogStack logStack, CtmRun run, RunWidget runWidget, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException, ScapaJapiException
 	{
 		super(null, 0);
 		
@@ -63,7 +64,10 @@ public class SystemModel extends IdsCheckTreeElement
 		{
 			setStppdbResultSet(resultSet);
 			metricScales = runWidget.getMetricScaleIds();
-			open(0);
+			
+			logStack.startMethod(this, "open()");
+			open(logStack, 0);
+			logStack.finishMethod();
 		}
 		else
 			systemData = new StppdbResultSet("");
@@ -80,13 +84,13 @@ public class SystemModel extends IdsCheckTreeElement
 		return systemData;
 	}
 	
-	public int open(int row) throws SCException
+	public int open(LogStack logStack, int row) throws SCException
 	{
 		Component component;
 		while (row < rowCount)
 		{
 			children.add(component = new Component(this));
-			row = component.open(row);
+			row = component.open(logStack, row);
 		}
 		
 		return row;
@@ -150,7 +154,7 @@ public class SystemModel extends IdsCheckTreeElement
 			super(parent, 0);
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = systemData.getCellAsInt(row, idColumn);
 			IdsCheckTreeElement child;
@@ -161,17 +165,17 @@ public class SystemModel extends IdsCheckTreeElement
 				if (periodic)
 				{
 					children.add(child = new Period(this));
-					row = ((Period)child).open(row);
+					row = ((Period)child).open(logStack, row);
 				}
 				else if (showSegments)
 				{
 					children.add(child = new Segment(this));
-					row = ((Segment)child).open(row);
+					row = ((Segment)child).open(logStack, row);
 				}
 				else
 				{
 					children.add(child = new Section(this));
-					row = ((Section)child).open(row);
+					row = ((Section)child).open(logStack, row);
 				}
 			}
 			
@@ -196,7 +200,7 @@ public class SystemModel extends IdsCheckTreeElement
 			super(parent, 1);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = systemData.getCellAsInt(row, idColumn);
 			Section section;
@@ -204,7 +208,7 @@ public class SystemModel extends IdsCheckTreeElement
 			while (row < rowCount && systemData.getCellAsInt(row, idColumn) == id && systemData.getCellAsInt(row, idColumn-1) == ((IdsCheckTreeElement)getParent()).getId())
 			{
 				children.add(section = new Section(this));
-				row = section.open(row);
+				row = section.open(logStack, row);
 			}
 			
 			return row;
@@ -218,7 +222,7 @@ public class SystemModel extends IdsCheckTreeElement
 			super(parent);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = systemData.getCellAsLong(row, idColumn);	// The id of a Period is its timestamp
 			Section section;
@@ -232,7 +236,7 @@ public class SystemModel extends IdsCheckTreeElement
 			while (row < rowCount && systemData.getCellAsLong(row, idColumn) == id && systemData.getCellAsInt(row, idColumn-1) == ((IdsCheckTreeElement)getParent()).getId())
 			{
 				children.add(section = new Section(this));
-				row = section.open(row);
+				row = section.open(logStack, row);
 			}
 			
 			return row;
@@ -243,7 +247,7 @@ public class SystemModel extends IdsCheckTreeElement
 			return id; 	// The id of a Period is its timestamp
 		}
 
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			return column == 0 ? ("" + id/1000 + " - " + (id + filters.getFilterPeriodSize())/1000 + " seconds") : "";
 		}
@@ -267,7 +271,7 @@ public class SystemModel extends IdsCheckTreeElement
 			super(parent, showSegments ? 2 : 1);
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = systemData.getCellAsInt(row, idColumn);
 			Sample sample;
@@ -275,7 +279,7 @@ public class SystemModel extends IdsCheckTreeElement
 			while (row < rowCount && systemData.getCellAsInt(row, idColumn) == id && (!showSegments || systemData.getCellAsLong(row, idColumn - 1) == ((IdsCheckTreeElement)getParent()).getId()))
 			{
 				children.add(sample = new Sample(this));
-				row = sample.open(row);
+				row = sample.open(logStack, row);
 			}
 			
 			return row;
@@ -298,7 +302,7 @@ public class SystemModel extends IdsCheckTreeElement
 			super(parent, showSegments?3:2);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			this.row = row;
 			id = systemData.getCellAsInt(row, idColumn);
@@ -326,10 +330,10 @@ public class SystemModel extends IdsCheckTreeElement
 			return row + 1;
 		}
 		
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			if (column == 0)
-				return super.present(0);
+				return super.present(logStack, 0);
 			
 			try
 			{

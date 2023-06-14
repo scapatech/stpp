@@ -5,6 +5,7 @@ import org.eclipse.swt.widgets.Shell;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.BigTextDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowJSONAction extends Action
 {
@@ -21,6 +22,6 @@ public class ShowJSONAction extends Action
 	
 	public void run()
 	{
-		new BigTextDialog(shell, jsonSource.getJSONName(), jsonSource.getJSON()).open();
+		new BigTextDialog(shell, jsonSource.getJSONName(), jsonSource.getJSON(new LogStack(this, getText()))).open();
 	}
 }

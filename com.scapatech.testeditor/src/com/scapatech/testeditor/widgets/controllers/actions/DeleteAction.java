@@ -35,6 +35,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.Ct
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
 import com.scapatech.ui.widgets.Debugger;
+import com.scapatech.utils.logger.LogStack;
 
 public class DeleteAction extends EditorAction
 {
@@ -60,7 +61,7 @@ public class DeleteAction extends EditorAction
 		return element instanceof CtmControllerSpecialFolder || element instanceof CtmProjectTestsRootFolder || element instanceof CtmProjectTasksRootFolder  || element instanceof CtmProjectResultsRootFolder ? false : true;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		//String methodDesc = getClass().getSimpleName() + "(" + commandName + ").run";
 		

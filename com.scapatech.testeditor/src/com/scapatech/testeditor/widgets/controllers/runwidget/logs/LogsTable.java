@@ -28,6 +28,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAct
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
+import com.scapatech.utils.logger.LogStack;
 
 public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQL, IShowTitles
 {
@@ -120,9 +121,9 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		this.refreshed = refreshed;
 	}
 	
-	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
+	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh(" + (force?"":"un") + "forced)";
+		logStack.startMethod(this, ".scapaJapiRefresh(" + (force?"force":"") + ")");
 		
 		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTableViewer().getTable().getBackground()))
@@ -143,7 +144,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				if (filters != null && (filters.getFilterSectionTypeIds(true).length == 0 || filters.getFilterComponentIds().length == 0 || filters.getFilterLogLevelIds().length == 0))
 					resultSet = new StppdbResultSet("");
 				else
-					resultSet = run.stppdbQuery(methodDesc, null, getSQL());
+					resultSet = run.stppdbQuery(logStack, null, getSQL(logStack), getSQLName());
 			}
 			else
 				resultSet = new StppdbResultSet("");
@@ -165,6 +166,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		{
 			throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
 		}
+		
+		logStack.finishMethod();
 	}
 
 	public String getQueryName()
@@ -177,7 +180,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		return getQueryName();
 	}
 	
-	public String getJSON()
+	public String getJSON(LogStack logStack)
 	{
 		return "";
 	}
@@ -187,8 +190,10 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		return getQueryName() + " JSON Resultset";
 	}
 
-	public String getSQL() 
+	public String getSQL(LogStack logStack) 
 	{
+		logStack.startMethod(this, "getSQL()");
+		
 		StringBuffer sql = new StringBuffer();
 		
 		StringBuffer sectionsClause = new StringBuffer();
@@ -214,7 +219,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				
 				for (int i=0; i<sectionTypesIds.length; i++)
 				{
-					if (parentRunWidget.getRun().helper.getSectionTypeName(sectionTypesIds[i]).equals("Script"))
+					if (parentRunWidget.getRun().helper.getSectionTypeName(logStack, sectionTypesIds[i]).equals("Script"))
 					{
 						int [] scriptIds = filters.getFilterScriptIds();
 						
@@ -302,8 +307,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 			
 			for (int i=0; i<segments.length; i++)
 			{
-				int segStartTime = run.helper.getSegmentStartTime(segments[i]);
-				int segFinishTime = run.helper.getSegmentFinishTime(segments[i]);
+				int segStartTime = run.helper.getSegmentStartTime(logStack, segments[i]);
+				int segFinishTime = run.helper.getSegmentFinishTime(logStack, segments[i]);
 				
 				if (segStartTime > 0)
 				{
@@ -324,8 +329,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				
 				for (int j=0; j<componentSegments.length; j++)
 				{
-					int segStartTime = run.helper.getSegmentStartTime(componentSegments[j]);
-					int segFinishTime = run.helper.getSegmentFinishTime(componentSegments[j]);
+					int segStartTime = run.helper.getSegmentStartTime(logStack, componentSegments[j]);
+					int segFinishTime = run.helper.getSegmentFinishTime(logStack, componentSegments[j]);
 					
 					if (segStartTime > 0)
 					{
@@ -393,6 +398,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		sql.append("\tLogId");
 		if (maxRows > 0)
 			sql.append(" DESC\nLIMIT " + maxRows);
+		
+		logStack.finishMethod();
 	    
 		return sql.toString();
 	}
@@ -448,13 +455,13 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				else if (column == TIMESTAMP_TABLE_COL)
 					return (run.sameDay() ? timeFormat : dateFormat).format(new Date(run.getStartTime() + resultSet.getCellAsInt(row, TIMESTAMP_RS_COL)));
 				else if (column == COMPONENT_TABLE_COL)
-					return run.helper.getComponentName(resultSet.getCellAsInt(row, COMPONENT_RS_COL));
+					return run.helper.getComponentName(getStringValueLogStack, resultSet.getCellAsInt(row, COMPONENT_RS_COL));
 				else if (showScripts && column == SCRIPT_TABLE_COL)
 				{
 					int sectionId = resultSet.getCellAsInt(row, SECTION_RS_COL);
 					
-					if (run.helper.getScriptParent(sectionId) > 0)
-						return run.helper.getSectionName(sectionId);
+					if (run.helper.getScriptParent(getStringValueLogStack, sectionId) > 0)
+						return run.helper.getSectionName(getStringValueLogStack, sectionId);
 					else
 						return TestEditorPlugin.getString("GENERIC_TYPE_NONE");
 				}
@@ -493,12 +500,13 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 			{
 				try
 				{
+					
 					int sectionId = resultSet.getCellAsInt(getRowFromIndex((Integer)element), 2);
-					int parentSectionId = run.helper.getScriptParent(sectionId);
+					int parentSectionId = run.helper.getScriptParent(getColumnImagelogStack, sectionId);
 					if (parentSectionId > 0)
 						sectionId = parentSectionId;
 							
-					int sectionTypeId = run.helper.getSectionTypeId(sectionId);
+					int sectionTypeId = run.helper.getSectionTypeId(getColumnImagelogStack, sectionId);
 					
 					if (sectionTypeId > 0 && sectionTypeId < 4)
 						return TestEditorImageManager.INSTANCE.getImage(sectionTypeId == 2 ? TestEditorImageManager.IMG_LOOP : (sectionTypeId == 1 ? TestEditorImageManager.IMG_INITIALISE : TestEditorImageManager.IMG_FINALISE));
@@ -552,7 +560,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		return getColumnImage((Integer)getSelectedObject(), TYPE_TABLE_COL);
 	}
 	
-	public String getSelectionLabel()
+	public String getSelectionLabel(LogStack logStack)
 	{
 		StringBuffer buf = new StringBuffer();
 		
@@ -563,11 +571,11 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 			try
 			{
 				int sectionId = resultSet.getCellAsInt(getRowFromIndex(selected), SECTION_RS_COL);
-				int parentSectionId = run.helper.getScriptParent(sectionId);
+				int parentSectionId = run.helper.getScriptParent(logStack, sectionId);
 				if (parentSectionId > 0)
 					sectionId = parentSectionId;
 				
-				buf.append(run.helper.getSectionName(sectionId) + " - "); 
+				buf.append(run.helper.getSectionName(logStack, sectionId) + " - "); 
 			}
 			catch (SCException ignore){}
 			
@@ -582,7 +590,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		return buf.toString();
 	}
 	
-	public String getSelectionDetail()
+	public String getSelectionDetail(LogStack logStack)
 	{
 		return getStringValue((Integer)getSelectedObject(), MSG_TABLE_COL); 
 	}
@@ -598,7 +606,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		return showTitles;
 	}
 	
-	public void setShowTitles(boolean showTitles)
+	public void setShowTitles(LogStack logStack, boolean showTitles)
 	{
 		this.showTitles = showTitles;
 		configure();

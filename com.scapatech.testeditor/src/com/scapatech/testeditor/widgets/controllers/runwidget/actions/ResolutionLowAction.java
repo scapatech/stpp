@@ -4,6 +4,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
+import com.scapatech.utils.logger.LogStack;
 
 public class ResolutionLowAction extends Action
 {
@@ -19,6 +20,6 @@ public class ResolutionLowAction extends Action
 	
 	public void run()
 	{
-		statCon.setHighRes(false);
+		statCon.setHighRes(new LogStack(this, "run()"), false);
 	}
 }

@@ -5,6 +5,7 @@ import org.eclipse.swt.widgets.Shell;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.utils.logger.LogStack;
 
 public interface IRunQueryTreeble
 {
@@ -14,19 +15,19 @@ public interface IRunQueryTreeble
 
 	public String getQueryName();
 	
-	public String getSQL();
+	public String getSQL(LogStack logStack);
 	
-	public String getJSON();
+	public String getJSON(LogStack logStack);
 	
 	public boolean isRefreshed();
 	
 	public void markRefreshed(boolean refreshed);
 	
-	public void scapaJapiRefresh(boolean force) throws ScapaJapiException;
+	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException;
 	
 	public Image getSelectionImage();
 	
-	public String getSelectionLabel();
+	public String getSelectionLabel(LogStack logStack);
 	
-	public String getSelectionDetail();
+	public String getSelectionDetail(LogStack logStack);
 }

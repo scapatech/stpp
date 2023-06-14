@@ -22,6 +22,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.Ct
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshot;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
+import com.scapatech.utils.logger.LogStack;
 
 public class RenameAction extends ControllersTreeAction
 {
@@ -51,7 +52,7 @@ public class RenameAction extends ControllersTreeAction
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement selected = getSingleSelected(controllersTree);
 
@@ -81,7 +82,7 @@ public class RenameAction extends ControllersTreeAction
 						MessageDialog.openWarning(controllersTree.getShell(), commandName, "The user interface preferences associated with " + selected.getTypeLabel() + " '" + selected.getTreeLabel() + "' were lost because their location could not be modified.\n\n" + e.getClass().getName() + "\n" + e.getMessage());
 					}
 					
-					controllersTree.setSelected(parent, new String[]{newName}, false, false);
+					controllersTree.setSelected(logStack, parent, new String[]{newName}, false, false);
 				}
 				else if (selected instanceof CtmProjectTasksFolder)
 				{

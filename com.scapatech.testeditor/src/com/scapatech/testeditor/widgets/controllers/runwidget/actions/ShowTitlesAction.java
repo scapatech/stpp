@@ -4,6 +4,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowTitles;
+import com.scapatech.utils.logger.LogStack;
 
 public class ShowTitlesAction extends Action
 {
@@ -20,6 +21,6 @@ public class ShowTitlesAction extends Action
 	
 	public void run()
 	{
-		widget.setShowTitles(isChecked());
+		widget.setShowTitles(new LogStack(this, "run()"), isChecked());
 	}
 }

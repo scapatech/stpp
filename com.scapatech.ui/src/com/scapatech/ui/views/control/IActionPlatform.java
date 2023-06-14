@@ -5,6 +5,8 @@ import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.viewers.ISelectionProvider;
 import org.eclipse.ui.IWorkbenchPart;
 
+import com.scapatech.utils.logger.LogStack;
+
 public interface IActionPlatform 
 {
 	public static final String GROUP_NEW = "com.scapatech.itsa.control.group.new"; //$NON-NLS-1$
@@ -21,7 +23,7 @@ public interface IActionPlatform
 	
 	public void createItem(IContributionItem item, boolean isToolbar, boolean isMenu, String group);
 	
-	public void refreshActions();
+	public void refreshActions(LogStack logStack);
 	
 	public IWorkbenchPart getWorkbenchPart();
 	

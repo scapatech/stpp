@@ -29,6 +29,7 @@ import com.scapatech.ui.widgets.treeble.IPersist;
 import com.scapatech.ui.widgets.treeble.TreeAdapter;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.iui.properties.IUIProperty;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class CtmElement extends UITreeElementIPropertySource implements IPersist
 {
@@ -445,7 +446,7 @@ public abstract class CtmElement extends UITreeElementIPropertySource implements
 		return null;
 	}
 	
-	public void createDynamicActions(ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
+	public void createDynamicActions(LogStack logStack, ControlView controlView, ControllersTree controllersTree, IActionPlatform platform)
 	{
 		// Do nothing
 	}

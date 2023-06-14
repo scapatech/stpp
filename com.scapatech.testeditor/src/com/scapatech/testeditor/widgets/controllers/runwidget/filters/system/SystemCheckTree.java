@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.dialogs.InputDialog;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
@@ -38,6 +39,7 @@ import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.iui.properties.UIRGBProperty;
 import com.scapatech.utils.json.JSONArray;
 import com.scapatech.utils.json.JSONObject;
+import com.scapatech.utils.logger.LogStack;
 
 public class SystemCheckTree extends IdsCheckTree
 {
@@ -109,19 +111,21 @@ public class SystemCheckTree extends IdsCheckTree
 		scales.add(new Scale(Scales.UNTITLED_SCALE, 0));
 	}
 	
-	public void scapaJapiRefresh(boolean force) throws ScapaJapiException
+	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".scapaJapiRefresh(" + (force?"":"un") + "forced)";
+		logStack.startMethod(this, ".scapaJapiRefresh(" + (force?"force":"") + ")");
 		
 		try
 		{
-			if (samplesTableExists || (force && parentRunWidget.getRun().stppdbQuery(methodDesc, null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'").getRowCount() > 0))  // Check the table exists
+			if (samplesTableExists || (force && parentRunWidget.getRun().stppdbQuery(logStack, null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'", "CheckSamplesTableExists").getRowCount() > 0))  // Check the table exists
 				samplesTableExists = true;
 		}
 		catch (SCException e){}
 		
 		if (samplesTableExists)
-			super.scapaJapiRefresh(force);
+			super.scapaJapiRefresh(logStack, force);
+		
+		logStack.finishMethod();
 	}
 
 	public String getQueryName()
@@ -162,7 +166,7 @@ public class SystemCheckTree extends IdsCheckTree
 		}
 	}
 
-	public String getSQL() 
+	public String getSQL(LogStack logStack) 
 	{
 		StringBuffer sql = new StringBuffer();
 		
@@ -187,7 +191,7 @@ public class SystemCheckTree extends IdsCheckTree
 		return sql.toString();
 	}
 
-	public IdsCheckTreeElement createModel() throws SCException
+	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
 		/*
 		if (resultSet != null)
@@ -199,7 +203,7 @@ public class SystemCheckTree extends IdsCheckTree
 		}
 		*/
 
-		return new SampledMetricsModel();
+		return new SampledMetricsModel(logStack);
 	}
 	
 	protected String getResultSetStructureString() throws SCException
@@ -270,7 +274,6 @@ public class SystemCheckTree extends IdsCheckTree
 			
 			super.setRGBValue(element, column, rgb); // Call the super method (to clear the Treeble's image cache).
 			
-			String methodDesc = getClass().getSimpleName() + "setRGBValue";
 			boolean useConch = false;
 			boolean gotConch = false;
 			CtmRun run = parentRunWidget.getRun();
@@ -279,11 +282,11 @@ public class SystemCheckTree extends IdsCheckTree
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(setRGBValueLogStack.methodDesc());
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(false);
+				parentRunWidget.updateStats(setRGBValueLogStack, false);
 				
 				getSettings().save();
 			}
@@ -293,7 +296,7 @@ public class SystemCheckTree extends IdsCheckTree
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(setRGBValueLogStack.methodDesc(), false);
 		}
 	}
 	
@@ -356,9 +359,15 @@ public class SystemCheckTree extends IdsCheckTree
 							
 							for (int i=0; i<scales.size(); i++)
 							{
-								//if (name.equals(scales.get(i)))
+								if (name.equals(scales.get(i).getName()))
+								{
+									MessageDialog.openError(getShell(), "Create Vertical Scale", "Name '" + name + "' already used");
+								}
+								else
+								{
+									// Create the new scale (not implemented yet).
+								}
 							}
-							
 						}
 					}
 				}
@@ -451,7 +460,7 @@ public class SystemCheckTree extends IdsCheckTree
 	
 	class SampledMetricsModel extends IdsCheckTreeElement
 	{
-		public SampledMetricsModel() throws SCException
+		public SampledMetricsModel(LogStack logStack) throws SCException
 		{
 			super(null, 0);
 			
@@ -459,19 +468,21 @@ public class SystemCheckTree extends IdsCheckTree
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
 			filteredScriptIds = parentRunWidget.getFilters().getFilterScriptIds();
 			
-			open(0);
+			logStack.startMethod(this, "open()");
+			open(logStack, 0);
+			logStack.finishMethod();
 			
 			if (applyDefaultSettings)
-				defaultSettings();
+				defaultSettings(logStack);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			Component component;
 			while (row < resultSet.getRowCount())
 			{
 				children.add(component = new Component(this));
-				row = component.open(row);
+				row = component.open(logStack, row);
 			}
 			
 			return row;
@@ -558,12 +569,12 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 		
-		public void defaultSettings()
+		public void defaultSettings(LogStack logStack)
 		{
 			ArrayList<String> checkedPaths = new ArrayList<String>();
 			
 			for (int i=0; i<children.size(); i++)
-				((Component)children.get(i)).defaultSettings(checkedPaths);
+				((Component)children.get(i)).defaultSettings(logStack, checkedPaths);
 			
 			setCheckedPaths(checkedPaths.toArray(new String[checkedPaths.size()]));
 		}
@@ -589,7 +600,7 @@ public class SystemCheckTree extends IdsCheckTree
 			checked = true;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			Section section;
@@ -601,7 +612,7 @@ public class SystemCheckTree extends IdsCheckTree
 			{
 				sectionId = resultSet.getCellAsInt(row, 1);
 
-				parentId = getRun().helper.getScriptParent(sectionId);
+				parentId = getRun().helper.getScriptParent(logStack, sectionId);
 				
 				if (parentId > 0)
 				{
@@ -621,7 +632,7 @@ public class SystemCheckTree extends IdsCheckTree
 					}
 
 					Script script = new Script(parentSection);
-					row = script.open(row);
+					row = script.open(logStack, row);
 					parentSection.add(script);
 				}
 				else
@@ -629,7 +640,7 @@ public class SystemCheckTree extends IdsCheckTree
 					// Otherwise, must be a root Section
 					
 					children.add(section = new Section(this));
-					row = section.open(row);
+					row = section.open(logStack, row);
 				}
 			}
 			
@@ -687,15 +698,15 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 		
-		public void defaultSettings(ArrayList<String> checkedPaths)
+		public void defaultSettings(LogStack logStack, ArrayList<String> checkedPaths)
 		{
-			String path = present(0);
+			String path = present(logStack, 0);
 			
 			addToExpanded(path, false);
 			checkedPaths.add(path);
 
 			for (int i=0; i<children.size(); i++)
-				((Section)children.get(i)).defaultSettings(path, checkedPaths);
+				((Section)children.get(i)).defaultSettings(logStack, path, checkedPaths);
 		}
 
 		public void getDialogSettings(IDialogSettings settings)
@@ -740,7 +751,7 @@ public class SystemCheckTree extends IdsCheckTree
 			return false;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			
@@ -752,7 +763,7 @@ public class SystemCheckTree extends IdsCheckTree
 				
 				children.add(host);
 				
-				row = host.open(row);
+				row = host.open(logStack, row);
 			}
 			
 			return row;
@@ -829,9 +840,9 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 		
-		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
+		public void defaultSettings(LogStack logStack, String parent, ArrayList<String> checkedPaths)
 		{
-			String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
+			String path = parent + ITEM_LEVEL_SEPARATOR + present(logStack, 0);
 			IdsCheckTreeElement child;
 			
 			addToExpanded(path, false);
@@ -839,9 +850,9 @@ public class SystemCheckTree extends IdsCheckTree
 
 			for (int i=0; i<children.size(); i++)
 				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Host)
-					((Host)child).defaultSettings(path, checkedPaths);
+					((Host)child).defaultSettings(logStack, path, checkedPaths);
 				else if ((child) instanceof Script)
-					((Script)child).defaultSettings(path, checkedPaths);
+					((Script)child).defaultSettings(logStack, path, checkedPaths);
 		}
 
 		public void getDialogSettings(IDialogSettings settings)
@@ -887,7 +898,7 @@ public class SystemCheckTree extends IdsCheckTree
 			return false;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			
@@ -899,7 +910,7 @@ public class SystemCheckTree extends IdsCheckTree
 				
 				children.add(host);
 				
-				row = host.open(row);
+				row = host.open(logStack, row);
 			}
 			
 			return row;
@@ -943,15 +954,15 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 		
-		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
+		public void defaultSettings(LogStack logStack, String parent, ArrayList<String> checkedPaths)
 		{
-			String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
+			String path = parent + ITEM_LEVEL_SEPARATOR + present(logStack, 0);
 			
 			addToExpanded(path, false);
 			checkedPaths.add(path);
 
 			for (int i=0; i<children.size(); i++)
-				((Host)children.get(i)).defaultSettings(path, checkedPaths);
+				((Host)children.get(i)).defaultSettings(logStack, path, checkedPaths);
 		}
 
 		public void getDialogSettings(IDialogSettings settings)
@@ -980,7 +991,7 @@ public class SystemCheckTree extends IdsCheckTree
 			return false;
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			
@@ -989,7 +1000,7 @@ public class SystemCheckTree extends IdsCheckTree
 
 			while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id && /*resultSet.getCellAsInt(row, COMPONENT_COL) == parentComponentId &&*/ resultSet.getCellAsInt(row, SECTION_COL) == parentSectionId)
 			{
-				String path = getRun().helper.getSystemMetricName(resultSet.getCellAsInt(row, METRIC_NAME_COL));
+				String path = getRun().helper.getSystemMetricName(new LogStack(this, "open(row:" + row + ")"), resultSet.getCellAsInt(row, METRIC_NAME_COL));
 				Sample sample = getDeepestSample(path);
 				
 				if (sample != null)
@@ -999,7 +1010,7 @@ public class SystemCheckTree extends IdsCheckTree
 					
 					String spaff = sample.getPath();
 	
-					row = newSample.open(row, path.substring(spaff.length()));
+					row = newSample.open(logStack, row, path.substring(spaff.length()));
 				}
 				else
 				{
@@ -1007,7 +1018,7 @@ public class SystemCheckTree extends IdsCheckTree
 					
 					children.add(sample);
 					
-					row = sample.open(row, path);
+					row = sample.open(logStack, row, path);
 				}
 			}
 			
@@ -1067,15 +1078,15 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 		
-		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
+		public void defaultSettings(LogStack logStack, String parent, ArrayList<String> checkedPaths)
 		{
-			String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
+			String path = parent + ITEM_LEVEL_SEPARATOR + present(logStack, 0);
 			
 			addToExpanded(path, false);
 			checkedPaths.add(path);
 
 			for (int i=0; i<children.size(); i++)
-				((Sample)children.get(i)).defaultSettings(path, checkedPaths);
+				((Sample)children.get(i)).defaultSettings(logStack, path, checkedPaths);
 		}
 
 		public void getDialogSettings(IDialogSettings settings)
@@ -1126,12 +1137,12 @@ public class SystemCheckTree extends IdsCheckTree
 			return sample;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
-			return open(row, super.present(0));
+			return open(logStack, row, super.present(logStack, 0));
 		}
 		
-		public int open(int row, String path) throws SCException
+		public int open(LogStack logStack, int row, String path) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			
@@ -1170,13 +1181,13 @@ public class SystemCheckTree extends IdsCheckTree
 						Sample sample = new Sample(instanceSample);
 						instanceSample.addChild(sample);
 					
-						row = sample.open(row, "\\" + sp.child);
+						row = sample.open(logStack, row, "\\" + sp.child);
 					}
 					else
 					{
 						Sample sample = new Sample(this);
 						children.add(sample);
-						row = sample.open(row, "\\" + sp.child);
+						row = sample.open(logStack, row, "\\" + sp.child);
 					}
 				}
 			}
@@ -1184,8 +1195,8 @@ public class SystemCheckTree extends IdsCheckTree
 			if (sp.child == null)
 			{
 				metricId = tmpMetricId;
-				agentType = parentRunWidget.getRun().helper.getSystemMetricAgentTypeId(metricId);
-				metricType = parentRunWidget.getRun().helper.getSystemMetricType(metricId);
+				agentType = parentRunWidget.getRun().helper.getSystemMetricAgentTypeId(logStack, metricId);
+				metricType = parentRunWidget.getRun().helper.getSystemMetricType(logStack, metricId);
 				
 				checked = false;
 			}
@@ -1193,7 +1204,7 @@ public class SystemCheckTree extends IdsCheckTree
 			return row;
 		}
 		
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			if (column == NAME_COL)
 				return present;
@@ -1229,14 +1240,14 @@ public class SystemCheckTree extends IdsCheckTree
 				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_WIN_OBJECT);
 		}
 
-		public void defaultSettings(String parent, ArrayList<String> checkedPaths)
+		public void defaultSettings(LogStack logStack, String parent, ArrayList<String> checkedPaths)
 		{
 			if (!isTargetIdType())	// A non-leaf node
 			{
-				String path = parent + ITEM_LEVEL_SEPARATOR + present(0);
+				String path = parent + ITEM_LEVEL_SEPARATOR + present(logStack, 0);
 				checkedPaths.add(path);
 				for (int i=0; i<children.size(); i++)
-					((Sample)children.get(i)).defaultSettings(path, checkedPaths);
+					((Sample)children.get(i)).defaultSettings(logStack, path, checkedPaths);
 			}
 		}
 		
@@ -1353,7 +1364,7 @@ public class SystemCheckTree extends IdsCheckTree
 					systemMetric.put(SAMPLEDMETRIC, id);
 					jsonAddColour(getColour(), systemMetric);
 					systemMetric.put(SCALE, getScale().getId());
-					systemMetric.put(NAME, getRun().helper.getSystemMetricName(metricId));
+					systemMetric.put(NAME, getRun().helper.getSystemMetricName(new LogStack(this, "getMetricsPresentationJSON()"), metricId));
 					data.put(systemMetric);
 				}
 			}
@@ -1539,7 +1550,7 @@ public class SystemCheckTree extends IdsCheckTree
 			}
 		}
 		else if (element != null && element instanceof SampledMetricsModel)
-			((SampledMetricsModel)element).defaultSettings();
+			((SampledMetricsModel)element).defaultSettings(putDialogSettingsLogStack);
 		else
 			applyDefaultSettings = true;
 	}
@@ -1593,23 +1604,5 @@ public class SystemCheckTree extends IdsCheckTree
 	    Color colour = Color.getHSBColor(hue, sat, bri);
 	    
 	    return new RGB(colour.getRed(), colour.getGreen(), colour.getBlue());
-	}
-	
-	private String getModelElementPath(IdsCheckTreeElement element)
-	{
-		IdsCheckTreeElement parent = (IdsCheckTreeElement)element.getParent();
-		
-		StringBuffer buffer = new StringBuffer(getItemId(element.present(0), 0));
-		
-		while (parent != null && !(parent instanceof SampledMetricsModel))
-		{
-			IdsCheckTreeElement grandParent = (IdsCheckTreeElement)parent.getParent();
-			
-			buffer.insert(0, getItemId(parent.present(0), 0) + ITEM_LEVEL_SEPARATOR);
-
-			parent = grandParent;
-		}
-		
-		return buffer.toString();
 	}
 }

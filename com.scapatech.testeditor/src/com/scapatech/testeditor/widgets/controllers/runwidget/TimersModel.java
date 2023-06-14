@@ -19,6 +19,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSegment;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeTimer;
 import com.scapatech.ui.iui.element.IUITreeElement;
+import com.scapatech.utils.logger.LogStack;
 
 public class TimersModel extends IdsCheckTreeElement
 {
@@ -62,7 +63,7 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	Hashtable<Long, Integer> indicatedTimerRows = new Hashtable<Long, Integer>();	// Maps timerIds to the result-set row numbers of those Timers within the 'indicated' period
 	
-	public TimersModel(CtmRun run, RunWidget runWidget, StppdbMetrics reportMetrics, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException
+	public TimersModel(LogStack logStack, CtmRun run, RunWidget runWidget, StppdbMetrics reportMetrics, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException
 	{
 		super(null, 0);
 		
@@ -75,7 +76,9 @@ public class TimersModel extends IdsCheckTreeElement
 
 		initialiseColumnsFromMetrics();
 		
-		open(0);
+		logStack.startMethod(this, "open()");
+		open(logStack, 0);
+		logStack.finishMethod();
 	}
 	
 	public void initialiseColumnsFromMetrics()
@@ -105,7 +108,7 @@ public class TimersModel extends IdsCheckTreeElement
 		}
 	}
 	
-	public int open(int row) throws SCException
+	public int open(LogStack logStack, int row) throws SCException
 	{
 		/*if (resultSet != null)
 		{
@@ -121,7 +124,7 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			children.add(component);
 			
-			row = component.open(row);
+			row = component.open(logStack, row);
 		}
 		
 		return row;
@@ -436,7 +439,7 @@ public class TimersModel extends IdsCheckTreeElement
 			super(parent, 0);
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			IdsCheckTreeElement child;
@@ -447,18 +450,18 @@ public class TimersModel extends IdsCheckTreeElement
 				if (filters.getFilterSegmentsMode().equalsIgnoreCase(IFilters.PERIODIC_MODE))
 				{
 					children.add(child = new Period(this));
-					row = ((Period)child).open(row);
+					row = ((Period)child).open(logStack, row);
 				}
 				else if (showSegments)
 				{
 					children.add(child = new Segment(this));
-					row = ((Segment)child).open(row);
+					row = ((Segment)child).open(logStack, row);
 				}
-				else if ((parentId = run.helper.getScriptParent(resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?2:1), 0))) == 0)
+				else if ((parentId = run.helper.getScriptParent(logStack, resultSet.getCellAsIntWithDefault(row, idColumn + (showSegments?2:1), 0))) == 0)
 				{
 					// Its a root Section
 					children.add(child = new Section(this));
-					row = ((Section)child).open(row);
+					row = ((Section)child).open(logStack, row);
 				}
 				else
 				{
@@ -473,7 +476,7 @@ public class TimersModel extends IdsCheckTreeElement
 						children.add(parentSection = new Section(this, parentId));
 
 					child = new Section(parentSection);
-					row = ((Section)child).open(row);
+					row = ((Section)child).open(logStack, row);
 
 					parentSection.add((Section)child);
 				}
@@ -500,7 +503,7 @@ public class TimersModel extends IdsCheckTreeElement
 			super(parent, 1);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			Section section;
@@ -509,10 +512,10 @@ public class TimersModel extends IdsCheckTreeElement
 			{
 				int parentId = 0;
 				
-				if ((parentId = run.helper.getScriptParent(resultSet.getCellAsIntWithDefault(row, idColumn + 1, 0))) == 0)
+				if ((parentId = run.helper.getScriptParent(logStack, resultSet.getCellAsIntWithDefault(row, idColumn + 1, 0))) == 0)
 				{
 					children.add(section = new Section(this));
-					row = section.open(row);
+					row = section.open(logStack, row);
 				}
 				else
 				{
@@ -526,7 +529,7 @@ public class TimersModel extends IdsCheckTreeElement
 						children.add(parentSection = new Section(this, parentId));
 
 					section = new Section(parentSection);
-					row = section.open(row);
+					row = section.open(logStack, row);
 
 					parentSection.add(section);
 				}
@@ -543,7 +546,7 @@ public class TimersModel extends IdsCheckTreeElement
 			super(parent);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsLong(row, idColumn);	// The id of a Period is its timestamp
 			Section section;
@@ -557,7 +560,7 @@ public class TimersModel extends IdsCheckTreeElement
 			while (row < rowCount && resultSet.getCellAsLong(row, idColumn) == id && resultSet.getCellAsInt(row, idColumn-1) == ((IdsCheckTreeElement)getParent()).getId())
 			{
 				children.add(section = new Section(this));
-				row = section.open(row);
+				row = section.open(logStack, row);
 			}
 			
 			return row;
@@ -568,7 +571,7 @@ public class TimersModel extends IdsCheckTreeElement
 			return id; 	// The id of a Period is its timestamp
 		}
 
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			return column == 0 ? ("" + id/1000 + " - " + (id + filters.getFilterPeriodSize())/1000 + " seconds") : "";
 		}
@@ -601,14 +604,14 @@ public class TimersModel extends IdsCheckTreeElement
 			this.id = id;
 		}
 
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			id = resultSet.getCellAsInt(row, idColumn);
 			Timer timer;
 			
 			boolean parentIsScript = false;	
 			
-			long parentId = (IdsCheckTreeElement)getParent() instanceof Period ? 0 : run.helper.getScriptParent((int)id);
+			long parentId = (IdsCheckTreeElement)getParent() instanceof Period ? 0 : run.helper.getScriptParent(logStack, (int)id);
 			if (parentId == 0)
 				parentId = resultSet.getCellAsLongWithDefault(row, idColumn - 1, 0);
 			else
@@ -618,9 +621,9 @@ public class TimersModel extends IdsCheckTreeElement
 			{
 				timer = new Timer(this);
 				
-				row = timer.open(row);
+				row = timer.open(logStack, row);
 				
-				if (!getRun().helper.isTimerSubSequence((int)timer.getId()))
+				if (!getRun().helper.isTimerSubSequence(logStack, (int)timer.getId()))
 				{
 					totalRow = row - 1;
 					totalTimerId = timer.getId();
@@ -637,10 +640,10 @@ public class TimersModel extends IdsCheckTreeElement
 			return row;
 		}
 
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			if (column == 0)
-				return super.present(column);
+				return super.present(logStack, column);
 			
 			try
 			{
@@ -687,22 +690,22 @@ public class TimersModel extends IdsCheckTreeElement
 			super(parent, showSegments?3:2);
 		}
 		
-		public int open(int row) throws SCException
+		public int open(LogStack logStack, int row) throws SCException
 		{
 			this.row = row;
 			id = resultSet.getCellAsInt(row, idColumn);
 			
-			configure(getRun().helper.isTimerScriptBased((int)id), getRun().helper.isTimerEventBased((int)id));
+			configure(getRun().helper.isTimerScriptBased(logStack, (int)id), getRun().helper.isTimerEventBased(logStack, (int)id));
 			
 			checkRange(row, idColumn);
 			
 			return row + 1;
 		}
 		
-		public String present(int column)
+		public String present(LogStack logStack, int column)
 		{
 			if (column == 0)
-				return super.present(0);
+				return super.present(logStack, 0);
 			
 			try
 			{

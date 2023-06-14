@@ -21,6 +21,7 @@ import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTask;
+import com.scapatech.utils.logger.LogStack;
 
 /**
  * Component types are no longer supported and this class is redundant 
@@ -40,7 +41,7 @@ public class SetTypeAction extends ControllersTreeAction implements IStructuredC
 		return false;
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement selected = getSingleSelected(controllersTree);
 

@@ -19,6 +19,7 @@ import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.widgets.dialogs.BooleanDialog;
 import com.scapatech.ui.widgets.verifylisteners.FloatVerifyListener;
 import com.scapatech.ui.widgets.verifylisteners.IntegerVerifyListener;
+import com.scapatech.utils.logger.LogStack;
 
 public class RuntimeControlAction extends Action
 {
@@ -75,7 +76,7 @@ public class RuntimeControlAction extends Action
 	
 	public void run()
 	{
-		String methodDesc = getClass().getSimpleName() + "(" + metricName + ").run";
+		LogStack logStack = new LogStack(this, metricName + "_run()");
 		boolean useConch = false;
 		boolean conchRequested = false;
 		
@@ -83,7 +84,7 @@ public class RuntimeControlAction extends Action
 		{
 			if (useConch)
 			{
-				controllersTree.getCtmControllers().requestConch(methodDesc);
+				controllersTree.getCtmControllers().requestConch(logStack.methodDesc());
 				conchRequested = true;
 			}
 			
@@ -92,7 +93,7 @@ public class RuntimeControlAction extends Action
 			
 			try
 			{
-				testController = ctmRun.getScapaJapiController().testControllerConnect(ctmRun.getLatestTestControllerPort());
+				testController = ctmRun.getScapaJapiController().testControllerConnect(ctmRun.getLatestTestControllerPort(logStack));
 				component = testController.getTestComponent(componentName);
 				// TODO - Check if we might leak TestComponent handles in native Scapa API code here, i.e. when does the TestComponent handle get released...shouldn't it be automatically released when the java ScapaJapiTestControllerComponent object is disposed??
 	
@@ -182,7 +183,7 @@ public class RuntimeControlAction extends Action
 			if (testController != null)try{testController.disconnect();}catch(ScapaJapiException e){}
 			
 			if (refreshActionsAfterwards && controlView != null)
-				controlView.refreshActions();
+				controlView.refreshActions(logStack);
 		}
 		catch (CtmException e)
 		{
@@ -191,7 +192,7 @@ public class RuntimeControlAction extends Action
 		catch (InterruptedException ignore){}
 		
 		if (conchRequested)
-			controllersTree.getCtmControllers().relinquishConch(methodDesc, true);
+			controllersTree.getCtmControllers().relinquishConch(logStack.methodDesc(), true);
 	}
 	
 	class ControlValidator implements IInputValidator

@@ -19,6 +19,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
 import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
+import com.scapatech.utils.logger.LogStack;
 
 public class Scales extends Composite
 {
@@ -324,8 +325,10 @@ public class Scales extends Composite
 				((SystemScale)scales[i]).configureSystemIndicators(indicatedSystemValues, metrics2Scales);
 	}
 	
-	public void configureControls() throws ScapaJapiException
+	public void configureControls(LogStack logStack) throws ScapaJapiException
 	{
+		logStack.startMethod(this, "configureControls");
+		
 		RunningTest runningTest = parentRunWidget.getRunningTest();
 		
 		for (int i=0; i<scales.length; i++)
@@ -336,14 +339,14 @@ public class Scales extends Composite
 		{
 			try
 			{
-				boolean testIsControllable = parentRunWidget.getRun().isStoppableRightNow();
+				boolean testIsControllable = parentRunWidget.getRun().isStoppableRightNow(logStack);
 				
 				Hashtable<String, Integer> componentNames2Ids = new Hashtable<String, Integer>();
 				
 				int [] filteredComponentIds = getStatCon().getFilterComponentIds();
 				
 				for (int i=0; i<filteredComponentIds.length; i++)
-					componentNames2Ids.put(parentRunWidget.getRun().helper.getComponentName(filteredComponentIds[i]), new Integer(filteredComponentIds[i]));
+					componentNames2Ids.put(parentRunWidget.getRun().helper.getComponentName(logStack, filteredComponentIds[i]), new Integer(filteredComponentIds[i]));
 				
 				if (scales[CONCURRENCY_SCALE] != null)
 					testIsControllable = ((ConcurrencyScale)scales[CONCURRENCY_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
@@ -359,6 +362,8 @@ public class Scales extends Composite
 				t.printStackTrace();
 			}
 		}
+		
+		logStack.finishMethod();
 	}
 
 	

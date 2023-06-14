@@ -31,6 +31,7 @@ import com.scapatech.ui.help.deprecated.HelpProviderUtils;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class ControlView extends ViewPart implements IActionPlatform, ISelectionChangedListener, IHelp, DisposeListener, IDialogSettingsProvider
 {
@@ -52,7 +53,7 @@ public abstract class ControlView extends ViewPart implements IActionPlatform, I
 			getSite().setSelectionProvider(provider);
 	}
 	
-	public void refreshActions()
+	public void refreshActions(LogStack logStack)
 	{
 		if (popupMenuManager != null)
 		{
@@ -74,7 +75,7 @@ public abstract class ControlView extends ViewPart implements IActionPlatform, I
 		for (int i=0; i<popupMenuManager.getItems().length; i++)
 			getViewSite().getActionBars().getToolBarManager().add(popupMenuManager.getItems()[i]);
 		
-		createActions();
+		createActions(logStack);
 
 		Control control = getControlForPopupMenu();
 		if (control != null)
@@ -118,7 +119,7 @@ public abstract class ControlView extends ViewPart implements IActionPlatform, I
 
 	public void getDialogSettings(IDialogSettings settings){}
 	
-	public void createActions(){}
+	public void createActions(LogStack logStack){}
 	
 	public void setFocus()
 	{
@@ -202,7 +203,10 @@ public abstract class ControlView extends ViewPart implements IActionPlatform, I
 	
 	public void selectionChanged(SelectionChangedEvent event)
 	{
-		refreshActions();
+		LogStack logStack = new LogStack(getPartName(), "SelectionChanged");
+		
+		refreshActions(logStack);
+		
 		//updateActions();
 	}
 	

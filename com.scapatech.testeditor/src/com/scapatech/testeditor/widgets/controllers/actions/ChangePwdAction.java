@@ -7,6 +7,7 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
+import com.scapatech.utils.logger.LogStack;
 
 public class ChangePwdAction extends ControllersTreeAction
 {
@@ -25,7 +26,7 @@ public class ChangePwdAction extends ControllersTreeAction
 		}
 	}
 
-	public void run(String commandName, ControllersTree controllersTree) throws Exception
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (controller != null || ((controller = getParentControllerFromSelection(controllersTree)) != null ))
 		{

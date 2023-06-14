@@ -28,6 +28,7 @@ import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.verifylisteners.IntegerVerifyListener;
+import com.scapatech.utils.logger.LogStack;
 
 public class LogFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener, ModifyListener
 {
@@ -207,24 +208,26 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 		settings.put(MAX_LOGS, maxLogsText.getText());
 	}
 	
-	public void setRun(CtmRun run)
+	public void setRun(LogStack logStack, CtmRun run)
 	{
-		getLogLevelIds(run);
+		logStack.startMethod(this, "setRun()");
+		
+		getLogLevelIds(logStack, run);
 			
 		setUniqueSettingsId(run.getUniqueSettingsId());
+		
+		logStack.finishMethod();
 	}
 
-	private int [] getLogLevelIds(CtmRun run)
+	private int [] getLogLevelIds(LogStack logStack, CtmRun run)
 	{
-		String methodDesc = getClass().getSimpleName() + ".getLogLevelIds";
-		
 		int [] ids = new int[0];
 		
 		try
 		{
 			if (run != null)
 			{
-				StppdbResultSet rs = run.stppdbQuery(methodDesc, null, "SELECT LogLevelId, Name FROM LogLevelsLookup");
+				StppdbResultSet rs = run.stppdbQuery(logStack, null, "SELECT LogLevelId, Name FROM LogLevelsLookup", "GetLogLevelIds");
 				
 				int sectionTypeCount = rs.getRowCount(); // Should be 3
 				
@@ -293,18 +296,19 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 			CtmRun run = parentRunWidget.getRun();
 			if (run != null)
 			{
-				String methodDesc = getClass().getSimpleName() + "_APPY_LOG_FILTER";
+				LogStack logStack = new LogStack(this, "LogsFilterChanged");
+				
 				boolean useConch = false;
 				boolean gotConch = false;
 				try
 				{
 					if (useConch)
 					{
-						run.getCtmControllers().requestConch(methodDesc);
+						run.getCtmControllers().requestConch(logStack.methodDesc());
 						gotConch = true;
 					}
 					
-					parentRunWidget.updateLogs();
+					parentRunWidget.updateLogs(logStack);
 				}
 				catch (Throwable t)
 				{
@@ -312,7 +316,7 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 				}
 				
 				if (gotConch)
-					run.getCtmControllers().relinquishConch(methodDesc, false);
+					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 			}
 			
 			if (e.getSource() == maxLogsButton || e.getSource() == applyMaxLogsItem)

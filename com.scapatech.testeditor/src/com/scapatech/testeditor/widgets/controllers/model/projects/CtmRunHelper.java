@@ -1,11 +1,13 @@
 package com.scapatech.testeditor.widgets.controllers.model.projects;
 
+import java.util.Enumeration;
 import java.util.Hashtable;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.utils.logger.LogStack;
 
 /**
  * Retrieves and caches various data (names, etc) about a CtmRun
@@ -20,6 +22,8 @@ public class CtmRunHelper
 	static final int SEGMENT_TYPE	= 5;
 	static final int METRIC			= 6;
 	static final int HOST			= 7;
+	
+	static final String [] typeNames = new String[] {"Section", "Segment", "Timer", "Component", "SectionType", "SegmentType", "Metric", "Host"};
 	
 	static final int SEG_TYPE			= 0;
 	static final int SEG_COMPONENT		= 1;
@@ -64,59 +68,64 @@ public class CtmRunHelper
 		scripts = new Hashtable<Integer, Integer>();
 	}
 	
-	public String getSectionName(int id)
+	public String getSectionName(LogStack logStack, int id)
 	{
-		return getPresentationName(SECTION, id);
+		return getPresentationName(logStack, SECTION, id);
 	}
 	
-	public String getSectionTypeName(int id)
+	public String getSectionTypeName(LogStack logStack, int id)
 	{
-		return getPresentationName(SECTION_TYPE, id);
+		return getPresentationName(logStack, SECTION_TYPE, id);
 	}
 	
-	public String getSegmentName(int id)
+	public String getSegmentName(LogStack logStack, int id)
 	{
-		return getPresentationName(SEGMENT, id);
+		return getPresentationName(logStack, SEGMENT, id);
+	}
+	
+	public String getSegmentTypeName(LogStack logStack, int id)
+	{
+		return getPresentationName(logStack, SEGMENT_TYPE, id);
+	}
+	
+	public String getTimerName(LogStack logStack, int id)
+	{
+		return getPresentationName(logStack, TIMER, id);
+	}
+	
+	public String getMetricName(LogStack logStack, int id)
+	{
+		return getPresentationName(logStack, METRIC, id);
 	}
 
-	public String getTimerName(int id)
+	public String getComponentName(LogStack logStack, int id)
 	{
-		return getPresentationName(TIMER, id);
+		return getPresentationName(logStack, COMPONENT, id);
 	}
 	
-	public String getMetricName(int id)
+	public String getHostName(LogStack logStack, int id)
 	{
-		return getPresentationName(METRIC, id);
-	}
-
-	public String getComponentName(int id)
-	{
-		return getPresentationName(COMPONENT, id);
+		return getPresentationName(logStack, HOST, id);
 	}
 	
-	public String getHostName(int id)
+	public int getSectionTypeId(LogStack logStack, int id)
 	{
-		return getPresentationName(HOST, id);
-	}
-	
-	public int getSectionTypeId(int id)
-	{
-		int index = getSectionIndex(id);
+		int index = getSectionIndex(logStack, id);
 		
 		if (index == -1)
 		{
 			sectionIdsCache = null;
-			index = getSectionIndex(id);
+			index = getSectionIndex(logStack, id);
 		}
 		
 		if (index >= 0)
 		{
-			int [] sectionTypeIds = getSectionTypeIds();
+			int [] sectionTypeIds = getSectionTypeIds(logStack);
 			
 			if (index >= sectionTypeIds.length)
 			{
 				sectionTypeIdsCache = null;
-				sectionTypeIds = getSectionTypeIds();
+				sectionTypeIds = getSectionTypeIds(logStack);
 			}
 			
 			if (index < sectionTypeIds.length)
@@ -152,10 +161,10 @@ public class CtmRunHelper
 		return 0;
 	}
 	
-	private int getSectionIndex(int sectionId)
+	private int getSectionIndex(LogStack logStack, int sectionId)
 	{
 		int index = -1;
-		int [] sectionIds = getSectionIds();
+		int [] sectionIds = getSectionIds(logStack);
 		
 		for (int i=0; i<sectionIds.length; i++)
 			if (sectionId == sectionIds[i])
@@ -164,15 +173,14 @@ public class CtmRunHelper
 		return index;
 	}
 	
-	public boolean namedScriptsSupported()
+	public boolean namedScriptsSupported(LogStack logStack)
 	{
-		String methodDesc = getClass().getSimpleName() + ".namedScriptsSupported";
-		
 		if (!sectionsTableUpgraded)
 			if (sectionsTableNeedsChecked)
 				try
 				{
-					run.stppdbQuery(methodDesc, null, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+					run.stppdbQuery(logStack, null, "SELECT ParentSectionId, Name FROM Sections LIMIT 1", "AreNamedScriptsSupported").close();
+					
 					sectionsTableUpgraded = true;
 				}
 				catch (ScapaJapiException e){}
@@ -180,39 +188,54 @@ public class CtmRunHelper
 		return sectionsTableUpgraded;
 	}
 	
-	public int getScriptParent(int scriptId)
+	public int getScriptParent(LogStack logStack, int scriptId)
 	{
+		logStack.startMethod(this, "getScriptParent(" + scriptId + ")");
+		
 		Integer script = new Integer(scriptId);
 		Integer parent = scripts.get(script);
 		
-		if (parent == null && namedScriptsSupported())
+		if (parent == null && namedScriptsSupported(logStack))
 		{
-			refreshScripts();
+			refreshScripts(logStack);
 			parent = scripts.get(script);
 		}
 		
-		return parent == null ? 0 : parent.intValue();
+		logStack.finishMethod();
+		
+		return parent == null || parent.intValue() < 0 ? 0 : parent.intValue();
 	}
 	
 	public int getScriptsCount()
 	{
-		return scripts.size();
+		int count = 0;
+		Enumeration<Integer> sectionIds = scripts.keys();
+		while (sectionIds.hasMoreElements())
+			if (sectionIds.nextElement().intValue() > 0)
+				count++;
+		
+		return count;
 	}
 	
-	private void refreshScripts()
+	public void refreshScripts(LogStack logStack)
 	{
 		try
 		{
-			String methodDesc = getClass().getSimpleName() + ".refreshScripts";
-			
-			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getScriptsSql());
-			
-			scripts.clear();
+			StppdbResultSet rs = run.stppdbQuery(logStack, null, getScriptsSql(), "RefreshScripts");
 			
 			int count = rs.getRowCount();
+			Integer scriptId, parentId, currentParentId;
 			
 			for (int i=0; i<count; i++)
-				scripts.put(new Integer(rs.getCellAsInt(i, 0)), new Integer(rs.getCellAsInt(i, 1)));
+			{
+				scriptId = new Integer(rs.getCellAsInt(i, 0));
+				parentId = new Integer(rs.getCellAsIntWithDefault(i, 1, -1));
+
+				if ((currentParentId = scripts.get(scriptId)) == null)
+					scripts.put(scriptId, parentId);
+				else if (!currentParentId.equals(parentId))
+					scripts.replace(scriptId, parentId);
+			}
 		}
 		catch (Exception e)
 		{
@@ -229,22 +252,17 @@ public class CtmRunHelper
 		sql.append("\tParentSectionId\n");
 		sql.append("FROM\n");
 		sql.append("\tSections\n");
-		sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+		//sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
 		sql.append("\tJOIN Components USING (ComponentId)\n");
 		sql.append("\tJOIN Runs USING (RunId)\n");
 		sql.append("WHERE\n");
 		sql.append("\tRunGuid=" + run.getRunId() + "\n");
-		sql.append("\tAND SectionTypesLookup.Name='Script'");
+		//sql.append("\tAND SectionTypesLookup.Name='Script'");
 		
 		return sql.toString();
 	}
 
-	public String getSegmentTypeName(int id)
-	{
-		return getPresentationName(SEGMENT_TYPE, id);
-	}
-	
-	private String getPresentationName(int type, int id)
+	private String getPresentationName(LogStack logStack, int type, int id)
 	{
 		String name = names[type].get(new Integer(id));
 		
@@ -252,7 +270,7 @@ public class CtmRunHelper
 		{
 			try
 			{
-				refreshNames(type);
+				refreshNames(logStack, type);
 				name = names[type].get(new Integer(id));
 			}
 			catch (ScapaJapiException e)
@@ -264,14 +282,16 @@ public class CtmRunHelper
 		return name == null ? "" + id : name;
 	}
 	
-	private void refreshNames(int type) throws ScapaJapiException
+	private String getCacheTypeName(int type)
 	{
-		//ScapaJapiControllerSnapshotQuery q = run.getScapaJapiController().createSnapshotQuery(run.getCtmProject().getName(), run.getCtmSnapshot().getName(), getNamesSql(type));
-		//StppdbResultSet rs = new StppdbResultSet(q.getSerialisedResultSet());
-		//q.destroy();
-		String methodDesc = getClass().getSimpleName() + ".refreshNames(" + type + ")";
+		return type >= 0 && type < typeNames.length ? typeNames[type] : ("Type#" + type);
+	}
+	
+	private void refreshNames(LogStack logStack, int type) throws ScapaJapiException
+	{
+		logStack.startMethod(this, null);
 		
-		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getNamesSql(type));
+		StppdbResultSet rs = run.stppdbQuery(logStack, null, getNamesSql(logStack, type), "Refresh" + getCacheTypeName(type) + "Names");
 		
 		names[type].clear();
 
@@ -289,10 +309,14 @@ public class CtmRunHelper
 		{
 			throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + rs.getClass().getSimpleName(), e);
 		}
+		
+		logStack.finishMethod();
 	}
 
-	private String getNamesSql(int type)
+	private String getNamesSql(LogStack logStack, int type)
 	{
+		logStack.startMethod(this, "getNamesSql(" + type + ")");
+		
 		StringBuffer sql = new StringBuffer();
 		
 		sql.append("SELECT\n");
@@ -302,7 +326,7 @@ public class CtmRunHelper
 		case SECTION:
 
 			sql.append("\tSectionId,\n");
-			if (namedScriptsSupported())
+			if (namedScriptsSupported(logStack))
 				sql.append("\tSections.Name\n");
 			else
 				sql.append("\tSectionTypesLookup.Name\n");
@@ -344,7 +368,7 @@ public class CtmRunHelper
 		{
 			case SECTION:
 				sql.append("\tSections\n");
-				if (!namedScriptsSupported())
+				if (!namedScriptsSupported(logStack))
 					sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
 				sql.append("\tJOIN Components USING (ComponentId)\n");
 				break;
@@ -383,52 +407,54 @@ public class CtmRunHelper
 			sql.append("\tRunGuid=" + run.getRunId());
 		}
 		
+		logStack.finishMethod();
+		
 		return sql.toString();
 	}
 	
-	public int [] getSectionIds()
+	public int [] getSectionIds(LogStack logStack)
 	{
-		return sectionIdsCache == null ? sectionIdsCache = getIds(SECTION) : sectionIdsCache;
+		return sectionIdsCache == null ? sectionIdsCache = getIds(logStack, SECTION) : sectionIdsCache;
 	}
 	
-	public int [] getSectionTypeIds()
+	public int [] getSectionTypeIds(LogStack logStack)
 	{
-		return sectionTypeIdsCache == null ? sectionTypeIdsCache = getIds(SECTION_TYPE) : sectionTypeIdsCache;
+		return sectionTypeIdsCache == null ? sectionTypeIdsCache = getIds(logStack, SECTION_TYPE) : sectionTypeIdsCache;
 	}
 
-	public int [] getSegmentIds()
+	public int [] getSegmentIds(LogStack logStack)
 	{
-		return getIds(SEGMENT);
+		return getIds(logStack, SEGMENT);
 	}
 	
-	public int [] getTimerIds()
+	public int [] getTimerIds(LogStack logStack)
 	{
-		return getIds(TIMER);
+		return getIds(logStack, TIMER);
 	}
 	
-	public int [] getComponentIds()
+	public int [] getComponentIds(LogStack logStack)
 	{
-		return componentIdsCache == null ? componentIdsCache = getIds(COMPONENT) : componentIdsCache;
+		return componentIdsCache == null ? componentIdsCache = getIds(logStack, COMPONENT) : componentIdsCache;
 	}
 
-	public int [] getSementTypeIds()
+	public int [] getSementTypeIds(LogStack logStack)
 	{
-		return getIds(SEGMENT_TYPE);
+		return getIds(logStack, SEGMENT_TYPE);
 	}
 
-	public int [] getMetricIds()
+	public int [] getMetricIds(LogStack logStack)
 	{
-		return getIds(METRIC);
+		return getIds(logStack, METRIC);
 	}
 	
-	public int [] getHostIds()
+	public int [] getHostIds(LogStack logStack)
 	{
-		return getIds(HOST);
+		return getIds(logStack, HOST);
 	}
 
-	private int [] getIds(int type)
+	private int [] getIds(LogStack logStack, int type)
 	{
-		String methodDesc = getClass().getSimpleName() + ".getIds(" + type + ")";
+		logStack.startMethod(this, null);
 		
 		int [] ids = new int[0];
 		
@@ -437,7 +463,7 @@ public class CtmRunHelper
 		
 		try
 		{
-			StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getIdsSql(type));
+			StppdbResultSet rs = run.stppdbQuery(logStack, null, getIdsSql(type), "Get" + getCacheTypeName(type) + "Ids");
 			
 			ids = new int[rs.getRowCount()];
 			
@@ -448,6 +474,8 @@ public class CtmRunHelper
 		{
 			e.printStackTrace();
 		}
+		
+		logStack.finishMethod();
 		
 		return ids;
 	}
@@ -531,29 +559,29 @@ public class CtmRunHelper
 		return sql.toString();
 	}
 	
-	public int getSegmentStartTime(int id)
+	public int getSegmentStartTime(LogStack logStack, int id)
 	{
-		return getSegmentData(SEG_START_TIME, id);
+		return getSegmentData(logStack, SEG_START_TIME, id);
 	}
 	
-	public void setSegmentStartTime(int id, int startTime)
+	public void setSegmentStartTime(LogStack logStack, int id, int startTime)
 	{
-		setSegmentData(SEG_START_TIME, id, startTime);
+		setSegmentData(logStack, SEG_START_TIME, id, startTime);
 	}
 	
-	public int getSegmentFinishTime(int id)
+	public int getSegmentFinishTime(LogStack logStack, int id)
 	{
-		return getSegmentData(SEG_FINISH_TIME, id);
+		return getSegmentData(logStack, SEG_FINISH_TIME, id);
 	}
 	
-	public void setSegmentFinishTime(int id, int finishTime)
+	public void setSegmentFinishTime(LogStack logStack, int id, int finishTime)
 	{
-		setSegmentData(SEG_FINISH_TIME, id, finishTime);
+		setSegmentData(logStack, SEG_FINISH_TIME, id, finishTime);
 	}
 
-	public int getSegmentComponent(int id)
+	public int getSegmentComponent(LogStack logStack, int id)
 	{
-		return getSegmentData(SEG_COMPONENT, id);
+		return getSegmentData(logStack, SEG_COMPONENT, id);
 	}
 	
 	public boolean isSegmentCustom(int id)
@@ -562,15 +590,17 @@ public class CtmRunHelper
 		return segmentData != null && (segmentData.typeDesc.equalsIgnoreCase("Test Custom") || segmentData.typeDesc.equalsIgnoreCase("TestComponent Custom"));
 	}
 
-	public int getSegmentData(int type, int id)
+	public int getSegmentData(LogStack logStack, int type, int id)
 	{
+		logStack.startMethod(this, "getSegmentData()");
+		
 		SegmentData segmentData = segments.get(new Integer(id));
 		
 		if (segmentData == null)
 		{
 			try
 			{
-				refreshSegmentsData();
+				refreshSegmentsData(logStack);
 				segmentData = segments.get(new Integer(id));
 			}
 			catch (ScapaJapiException e)
@@ -579,18 +609,22 @@ public class CtmRunHelper
 			}
 		}
 		
+		logStack.finishMethod();
+		
 		return segmentData == null ? 0 : segmentData.data[type];
 	}
 	
-	public void setSegmentData(int type, int id, int newValue)
+	public void setSegmentData(LogStack logStack, int type, int id, int newValue)
 	{
+		logStack.startMethod(this, "setSegmentData()");
+		
 		SegmentData segmentData = segments.get(new Integer(id));
 		
 		if (segmentData == null)
 		{
 			try
 			{
-				refreshSegmentsData();
+				refreshSegmentsData(logStack);
 				segmentData = segments.get(new Integer(id));
 				
 				segmentData.data[type] = newValue;
@@ -600,13 +634,13 @@ public class CtmRunHelper
 				e.printStackTrace();
 			}
 		}
+		
+		logStack.finishMethod();
 	}
 	
-	public void refreshSegmentsData() throws ScapaJapiException
+	public void refreshSegmentsData(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".refreshSegmentsData";
-		
-		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getSegmentsSql());
+		StppdbResultSet rs = run.stppdbQuery(logStack, null, getSegmentsSql(), "GetSegmentsData");
 		
 		segments.clear();
 		
@@ -682,49 +716,66 @@ public class CtmRunHelper
 		}
 	}
 	
-	private TimerData getTimerData(int id)
+	private TimerData getTimerData(LogStack logStack, int id)
 	{
 		TimerData timerData = timers.get(new Integer(id));
 		
 		if (timerData == null)
 		{
+			logStack.startMethod(this, "getTimerData(" + id + ")");
+
 			try
 			{
-				refreshTimersData();
+				refreshTimersData(logStack);
 				timerData = timers.get(new Integer(id));
 			}
 			catch(ScapaJapiException e)
 			{
 				e.printStackTrace();
 			}
+			
+			logStack.finishMethod();
 		}
 		
 		return timerData;
 	}
 	
-	public boolean isTimerSubSequence(int id)
+	public boolean isTimerSubSequence(LogStack logStack, int id)
 	{
-		TimerData timerData = getTimerData(id);
+		logStack.startMethod(this, "isTimerSubSequence(" + id + ")");
+		
+		TimerData timerData = getTimerData(logStack, id);
+		
+		logStack.finishMethod();
+		
 		return timerData == null ? true : timerData.isSubSequence;
 	}
 	
-	public boolean isTimerScriptBased(int id)
+	public boolean isTimerScriptBased(LogStack logStack, int id)
 	{
-		TimerData timerData = getTimerData(id);
+		logStack.startMethod(this, "isTimerScriptBased(" + id + ")");
+		
+		TimerData timerData = getTimerData(logStack, id);
+		
+		logStack.finishMethod();
+		
 		return timerData == null ? false : timerData.isScriptBased;
 	}
 	
-	public boolean isTimerEventBased(int id)
+	public boolean isTimerEventBased(LogStack logStack, int id)
 	{
-		TimerData timerData = getTimerData(id);
+		logStack.startMethod(this, "isTimerEventBased(" + id + ")");
+		
+		TimerData timerData = getTimerData(logStack, id);
+		
+		logStack.finishMethod();
+		
 		return timerData == null ? true : timerData.isEventBased;
 	}
 	
-	private void refreshTimersData() throws ScapaJapiException
+	private void refreshTimersData(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".refreshTimersData";
-		
-		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getTimersSql());
+		StppdbResultSet rs = run.stppdbQuery(logStack, null, getTimersSql(), "RefreshTimersData");
 		
 		timers.clear();
 		
@@ -794,32 +845,38 @@ public class CtmRunHelper
 		}
 	}
 	
-	public String getSystemMetricName(int id)
+	public String getSystemMetricName(LogStack logStack, int id)
 	{
-		SystemMetricData smd = getSystemMetricData(id);
+		logStack.startMethod(this, "getSystemMetricName(" + id + ")");
+		SystemMetricData smd = getSystemMetricData(logStack, id);
+		logStack.finishMethod();
 		return smd == null ? "Unknown" : smd.name;
 	}
 
-	public int getSystemMetricType(int id)
+	public int getSystemMetricType(LogStack logStack, int id)
 	{
-		SystemMetricData smd = getSystemMetricData(id);
+		logStack.startMethod(this, "getSystemMetricType(" + id + ")");
+		SystemMetricData smd = getSystemMetricData(logStack, id);
+		logStack.finishMethod();
 		return smd == null ? 0 : smd.type;
 	}
 
-	public int getSystemMetricAgentTypeId(int id)
+	public int getSystemMetricAgentTypeId(LogStack logStack, int id)
 	{
-		SystemMetricData smd = getSystemMetricData(id);
+		SystemMetricData smd = getSystemMetricData(logStack, id);
 		return smd == null ? 0 : smd.agentTypeId;
 	}
-	SystemMetricData getSystemMetricData(int id)
+	SystemMetricData getSystemMetricData(LogStack logStack, int id)
 	{
+		logStack.startMethod(this, "getSystemMetricData(" + id + ")");
+		
 		SystemMetricData metricData = systemMetrics.get(new Integer(id));
 		
 		if (metricData == null)
 		{
 			try
 			{
-				refreshMetricsData();
+				refreshMetricsData(logStack);
 				metricData = systemMetrics.get(new Integer(id));
 			}
 			catch (ScapaJapiException e)
@@ -828,14 +885,14 @@ public class CtmRunHelper
 			}
 		}
 		
+		logStack.finishMethod();
+		
 		return metricData;
 	}
 	
-	public void refreshMetricsData() throws ScapaJapiException
+	public void refreshMetricsData(LogStack logStack) throws ScapaJapiException
 	{
-		String methodDesc = getClass().getSimpleName() + ".refreshMetricsData";
-		
-		StppdbResultSet rs = run.stppdbQuery(methodDesc, null, getSystemMetricsSql());
+		StppdbResultSet rs = run.stppdbQuery(logStack, null, getSystemMetricsSql(), "RefreshSystemData");
 		
 		systemMetrics.clear();
 		

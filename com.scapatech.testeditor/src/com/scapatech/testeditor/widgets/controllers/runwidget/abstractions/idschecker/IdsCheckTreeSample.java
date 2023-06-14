@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsc
 import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.utils.logger.LogStack;
 
 public abstract class IdsCheckTreeSample extends IdsCheckTreeElement
 {
@@ -11,9 +12,9 @@ public abstract class IdsCheckTreeSample extends IdsCheckTreeElement
 		super(parent, idColumn);
 	}
 	
-	public String present(int column)
+	public String present(LogStack logStack, int column)
 	{
-		return column == 0 ? getRun().helper.getSystemMetricName((int)id) : "";
+		return column == 0 ? getRun().helper.getSystemMetricName(logStack, (int)id) : "";
 	}
 	
 	public Image getImage()

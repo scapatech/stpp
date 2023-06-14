@@ -21,6 +21,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.logger.LogStack;
 
 public class SystemFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener
 {
@@ -93,8 +94,10 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		systemTree.setRun(run);
 	}
 	
-	public void updateUI(boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
 	{
+		logStack.startMethod(this, "updateUI()", true);
+		
 		Control topControl = systemTree;
 
 		if (parentRunWidget.getFilters().getFilterSectionTypeIds(true).length == 0)
@@ -114,7 +117,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 			if (!automatic)
 				systemTree.getSettings().save();
 
-			systemTree.scapaJapiRefresh(!automatic);
+			systemTree.scapaJapiRefresh(logStack, !automatic);
 			
 			setActive(useSystemButton.getSelection());
 		}
@@ -124,6 +127,8 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 			((StackLayout)systemTreeComposite.getLayout()).topControl = topControl;
 			systemTreeComposite.layout();
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 
 	public void setActive(boolean active)
@@ -160,6 +165,8 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
+		LogStack logStack = new LogStack(this, "widgetSelected()");
+		
 		boolean updateResultsWidget = false;
 		boolean refreshModel = true;
 
@@ -186,7 +193,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		if (updateResultsWidget)
 		{
-			parentRunWidget.updateStats(refreshModel);
+			parentRunWidget.updateStats(logStack, refreshModel);
 			//parentRunWidget.updateTable(refreshModel);
 		}
 	}

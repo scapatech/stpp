@@ -22,6 +22,7 @@ import com.scapatech.controller.testruntimemodel.ScapaTest;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ITitleCustomisor;
 import com.scapatech.testeditor.widgets.controllers.IUpdateable;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -36,6 +37,7 @@ import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.PersistedSashForm;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
+import com.scapatech.utils.logger.LogStack;
 
 public class RunWidget extends PersistedSashForm implements ISelectionChangedListener, IUpdateable, ITitleCustomisor
 {
@@ -174,17 +176,19 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public void setRun(CtmRun ctmRun) throws ZoomSliderConfigurationException
 	{
 		this.run = ctmRun;
-
+		
+		LogStack logStack = new LogStack(this, "setRun(" + (run==null?"null":run.getRunId()) + ")", true);
+		
 		try
 		{
 			if (run != null && run.isAbortable())
-				runningTest = new RunningTest(run);
+				runningTest = new RunningTest(logStack, run);
 			else
 				disconnectTestController();
 		}
 		catch (ScapaJapiException e)
 		{
-			e.printStackTrace();
+			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to connect to running Test", e);
 		}
 
 		everWasAbortable = runningTest != null;
@@ -192,8 +196,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
-		filtersWidget.setRun(run);
-		resultsWidget.setRun(run);
+		filtersWidget.setRun(logStack, run);
+		if (resultsWidget != null)
+			resultsWidget.setRun(run);
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
 	public void dispose()
@@ -215,9 +222,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		super.dispose();
 	}
 	
-	public SegmentData [] getCheckedSegmentsData()
+	public SegmentData [] getCheckedSegmentsData(LogStack logStack)
 	{
-		return filtersWidget.getVisibleCheckedSegmentsData();
+		return filtersWidget.getVisibleCheckedSegmentsData(logStack);
 	}
 	
 	private void disconnectTestController()
@@ -234,18 +241,19 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			}
 	}
 	
-	void updateSummary(boolean automatic) throws ScapaJapiException, SCException
+	void updateSummary(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
-		String methodDesc = getClass().getSimpleName() + ".updateSummary(" + (automatic?"automatic":"manual") + ")";
-		
 		if (run != null)
 		{
+			logStack.startMethod(this, "updateSummary()", true);
+			
 			String sql;
 			StppdbResultSet rs;
 			ScapaJapiController cntrlr = run.getScapaJapiController();
 
 			sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
-			rs = run.stppdbQuery(methodDesc + ".CountIterations", cntrlr, sql);
+			rs = run.stppdbQuery(logStack, cntrlr, sql, "CountIterations");
+			
 			summaryLabels[2].setText("" + rs.getCellAsIntWithDefault(0, 0, 0));
 			
 			if (!automatic)
@@ -254,7 +262,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				int agentsCount = 0;
 				
 				sql = "SELECT Population FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(methodDesc + ".Population", cntrlr, sql);
+				rs = run.stppdbQuery(logStack, cntrlr, sql, "GetPopulation");
 				
 				componentsCount = rs.getRowCount();
 				for (int i=0; i<componentsCount; i++)
@@ -265,6 +273,8 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				
 				summaryComposite.layout(true);
 			}
+			
+			logStack.finishMethod(TestEditorPlugin.debugger);
 		}
 	}
 	
@@ -277,21 +287,26 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	 */
 	public void updateUI(boolean automatic)	// If automatic is true then the calling thread is the main ui polling thread
 	{
+		LogStack logStack = new LogStack(this, "updateUI(" + (automatic?"auto":"user") + ")", true);
+
 		try
 		{
 			if (run != null && !run.isAbortable())
 				disconnectTestController();
 			
-			updateSummary(automatic);
+			updateSummary(logStack, automatic);
 			
-			filtersWidget.updateUI(automatic);
+			filtersWidget.updateUI(logStack, automatic);
 			
-			resultsWidget.updateUI(filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
+			if (resultsWidget != null)
+				resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
 		}
 		catch (Throwable t)
 		{
 			reportUIFailure(t);
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
 	/*
@@ -325,20 +340,21 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	/*
 	 * Update the main composite to show either the staton widget, or the logs widget, or both
 	 */
-	public void updateShown() throws SCException, ScapaJapiException, ZoomSliderConfigurationException
+	public void updateShown(LogStack logStack) throws SCException, ScapaJapiException, ZoomSliderConfigurationException
 	{
-		resultsWidget.updateUI(filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), false);
+		if (resultsWidget != null)
+			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), false);
 	}
 	
 	/*
 	 * Update just the statcon widget
 	 */
-	public void updateStats(boolean refreshReport)
+	public void updateStats(LogStack logStack, boolean refreshReport)
 	{
 		if (statCon != null && !statCon.isDisposed())
 			try
 			{
-				statCon.updateUI(refreshReport, false);
+				statCon.updateUI(logStack, refreshReport, false);
 			}
 			catch (Throwable e)
 			{
@@ -350,12 +366,12 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	/*
 	 * Update just the table widget
 	 */
-	public void updateTable(boolean refreshReport)
+	public void updateTable(LogStack logStack, boolean refreshReport)
 	{
 		if (statsTable != null && !statsTable.isDisposed())
 			try
 			{
-				statsTable.updateUI(refreshReport);
+				statsTable.updateUI(logStack, refreshReport);
 			}
 			catch (Throwable e)
 			{
@@ -368,14 +384,14 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	/*
 	 * Update just the logs widget
 	 */
-	public void updateLogs()
+	public void updateLogs(LogStack logStack)
 	{
 		if (logsTable != null && !logsTable.isDisposed())
 		{
 			try
 			{
 				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh(true);
+				logsTable.scapaJapiRefresh(logStack, true);
 			}
 			catch (Throwable e)
 			{
@@ -402,18 +418,18 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	*/
 	 
 	
-	public long [] getNewSegmentStartFinish(boolean openSegment) throws ScapaJapiException, SCException
+	public long [] getNewSegmentStartFinish(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
 		if (statCon != null && !statCon.isDisposed())
 		{
-			return statCon.getNewSegmentStartFinish(openSegment);
+			return statCon.getNewSegmentStartFinish(logStack, openSegment);
 		}
 		else
 		{
 			// Statcon is not visible, just return the full main-loop span
 			
 			long start = run.getInitialisationFinishTime() - run.getStartTime();
-			long finish = run.getDefaultSegmentFinishTime() - run.getStartTime();
+			long finish = run.getDefaultSegmentFinishTime(logStack) - run.getStartTime();
 			
 			if (finish == 0 && !openSegment)
 				finish =  - run.getLastUpdateTime() - run.getStartTime();
@@ -467,9 +483,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget.getTimersColoursJSON(metricIds);
 	}
 
-	public String getCheckedTimersNamesJSON()
+	public String getCheckedTimersNamesJSON(LogStack logStack)
 	{
-		return filtersWidget.getCheckedTimersNamesJSON();
+		return filtersWidget.getCheckedTimersNamesJSON(logStack);
 	}
 	
 	public RGB getTimerColor(long timerId, String metricId, String aggregationId)
@@ -528,13 +544,13 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		Debugger.showErrorDialog(getShell(), "Run Refresh Failed", "Unexpected " + t.getClass().getSimpleName() + " refreshing Run presentation", t);
 	}
 	
-	public void setTimingsPresentation(String tp)
+	public void setTimingsPresentation(LogStack logStack, String tp)
 	{
+		logStack.startMethod(this, "setTimingsPresentation(" + tp + ")");
 		this.timingsPresentation = tp;
 		
 		if (run != null)
 		{
-			String methodDesc = getClass().getSimpleName() + ".setTimingsPresentation(" + tp + ")";
 			boolean useConch = false;
 			boolean gotConch = false;
 			
@@ -542,16 +558,16 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 
-				filtersWidget.updateUI(false);
+				filtersWidget.updateUI(logStack, false);
 				
 				if (getMetrics().includes(StppdbMetrics.MET_RESP_TIME_ID) || getMetrics().includes(StppdbMetrics.MET_WAIT_TIME_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
 				{
-					updateStats(false);
-					updateTable(false);
+					updateStats(logStack, false);
+					updateTable(logStack, false);
 				}
 			}
 			catch (Exception e)
@@ -560,10 +576,12 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 		
 		getSettings().save();
+		
+		logStack.finishMethod();
 	}
 	
 	public String getTimingsPresentation()
@@ -579,13 +597,14 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return -1;
 	}
 	
-	public void setThroughputPresentation(String tp)
+	public void setThroughputPresentation(LogStack logStack, String tp)
 	{
+		logStack.startMethod(this, "setThroughputPresentation(" + tp + ")");
+		
 		this.throughputPresentation = tp;
 		
 		if (run != null)
 		{
-			String methodDesc = getClass().getSimpleName() + ".setThroughputPresentation(" + tp + ")";
 			boolean useConch = false;
 			boolean gotConch = false;
 			
@@ -593,18 +612,18 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			{
 				if (useConch)
 				{
-					run.getCtmControllers().requestConch(methodDesc);
+					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 				
-				filtersWidget.updateUI(false);
+				filtersWidget.updateUI(logStack, false);
 				
 				if (getMetrics().includes(StppdbMetrics.MET_THROUGHPUT_ID) || getMetrics().includes(StppdbMetrics.MET_STRT_THRU_ID) || getMetrics().includes(StppdbMetrics.MET_FINI_THRU_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
 				{
 					//if (statCon != null)
 					//	statCon.updateUnits();
-					updateStats(false);
-					updateTable(false);
+					updateStats(logStack, false);
+					updateTable(logStack, false);
 				}
 			}
 			catch (Exception e)
@@ -613,10 +632,12 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			}
 			
 			if (gotConch)
-				run.getCtmControllers().relinquishConch(methodDesc, false);
+				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 
 		getSettings().save();
+		
+		logStack.finishMethod();
 	}
 	
 	public String getThroughputPresentation()
@@ -734,9 +755,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			
 			if (treeble != null)
 			{
+				LogStack logStack = new LogStack(this, "selectionChanged()");
+				
 				selectionImage = treeble.getSelectionImage();
-				selectionLabel = treeble.getSelectionLabel();
-				selectionDetail= treeble.getSelectionDetail();
+				selectionLabel = treeble.getSelectionLabel(logStack);
+				selectionDetail= treeble.getSelectionDetail(logStack);
 			}
 		}
 		
@@ -764,8 +787,10 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				logsTable.setRun(run);
 		}
 		
-		public void updateUI(boolean showStats, boolean showTable, boolean showLogs, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
+		public void updateUI(LogStack logStack, boolean showStats, boolean showTable, boolean showLogs, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 		{
+			logStack.startMethod(this, "updateUI()", true);
+			
 			boolean showingStats = statCon != null && !statCon.isDisposed();
 			boolean showingTable = statsTable != null && !statsTable.isDisposed();
 			boolean showingLogs = logsTable != null && !logsTable.isDisposed();
@@ -862,7 +887,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				if (newStatCon)
 					statCon.setRun(run);
 				
-				statCon.updateUI(true, automatic);
+				statCon.updateUI(logStack, true, automatic);
 			}
 			
 			if (showingTable)
@@ -870,7 +895,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				if (newStatsTable)
 					statsTable.setRun(run);
 				
-				statsTable.updateUI(!automatic);
+				statsTable.updateUI(logStack, !automatic);
 			}
 			
 			if (showingLogs)
@@ -879,8 +904,10 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 					logsTable.setRun(run);
 				
 				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh(!automatic);
+				logsTable.scapaJapiRefresh(logStack, !automatic);
 			}
+			
+			logStack.finishMethod(TestEditorPlugin.debugger);
 		}
 	}
 }

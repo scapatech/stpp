@@ -42,6 +42,7 @@ import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.FileLogger;
+import com.scapatech.utils.logger.Logger;
 
 /**
  * The main plugin class.
@@ -88,7 +89,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 		logFileName = Utilities.removeSpaces(logFileName);
 
 		debugger = new FileLogger(logFileName);
-		//debugger.setLogLevel(Logger.DEBUG);
+		//debugger.setLogLevel(Logger.INFO);
 		
 		if (DBG.check("stdout2file"))
 		{
@@ -425,6 +426,40 @@ public class TestEditorPlugin extends AbstractUIPlugin
     {
     	DBG.error(method, msg, t);
     }
+    
+    /**
+     * Construct a methodDesc from the current Thread's stack-trace.
+     * 
+    public static String methodDesc(Class ceiling)
+    {
+    	StringBuffer buf = new StringBuffer();
+    	StackTraceElement [] stack = Thread.currentThread().getStackTrace();
+    	int i=stack.length - 1;
+    	String stackClassName = null;
+    	String lastClassName = null;
+    	
+    	while (i > 1 && !stack[i].getClassName().equals(ceiling.getName()))
+    		i--;
+    	
+    	while (i > 1)
+    	{
+    		stackClassName = stack[i].getClassName();
+   			stackClassName = stackClassName.substring(stackClassName.lastIndexOf('.') + 1);
+    		
+    		if (lastClassName != null && lastClassName.equals(stackClassName))
+    			buf.append(".");
+    		else
+    			buf.append((lastClassName == null ? "" : "::") + stackClassName + ".");
+    		
+    		buf.append(stack[i].getMethodName() + "()");
+    		
+    		lastClassName = stackClassName;
+    		i--;
+    	}
+    	
+    	return buf.toString();
+    }
+    */
     
 	/*
 	 * Updates the Frame (main window) title, and enables/disables its standard

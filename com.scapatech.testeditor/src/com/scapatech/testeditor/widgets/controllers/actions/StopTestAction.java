@@ -9,6 +9,7 @@ import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
 import com.scapatech.ui.widgets.Debugger;
+import com.scapatech.utils.logger.LogStack;
 
 public class StopTestAction extends ControllersTreeAction
 {
@@ -24,7 +25,7 @@ public class StopTestAction extends ControllersTreeAction
 		return run != null && run.isStoppable();
 	}
 	
-	public void run(String commandName, ControllersTree controllersTree) throws Exception 
+	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		ArrayList<CtmElement> as = getApplicableSelection(controllersTree);
 		
@@ -36,7 +37,7 @@ public class StopTestAction extends ControllersTreeAction
 			
 			try
 			{
-				ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort());
+				ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack));
 				testController.stopTest();
 				testController.disconnect();
 			}

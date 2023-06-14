@@ -8,6 +8,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdbRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
+import com.scapatech.utils.logger.LogStack;
 
 public class Reports
 {
@@ -22,7 +23,7 @@ public class Reports
 		return result.toString();
 	}
 	
-	public static ScapaJapiDatabaseQueryResult doReportQuery(CtmRun run, StppdbMetrics metrics, IFilters filters, boolean showEmpties, boolean showNames, boolean timers) throws ScapaJapiException
+	public static ScapaJapiDatabaseQueryResult doReportQuery(LogStack logStack, CtmRun run, StppdbMetrics metrics, IFilters filters, boolean showEmpties, boolean showNames, boolean timers) throws ScapaJapiException
 	{
 		ScapaJapiDatabaseQueryResult query = null;
 		String myRunId = run.getRunId();
@@ -35,7 +36,8 @@ public class Reports
 
 			String segmentsMode = filters.getFilterSegmentsMode();
 			
-			String methodDesc = "Reports.do" + (segmentsMode.equalsIgnoreCase(IFilters.PERIODIC_MODE)?"Periodic":"Segmented") +  (timers?"Timings":"Metrics") + "ReportQuery";
+			logStack.startMethod(run, "do" + (segmentsMode.equalsIgnoreCase(IFilters.PERIODIC_MODE)?"Periodic":"Segmented") +  (timers?"Timings":"Metrics") + "ReportQuery()");
+			
 			long startTime = System.currentTimeMillis();
 			
 			// Note: 	We don't pass the filtered ComponentIds into the Scapa API report calls, which means that 
@@ -46,6 +48,8 @@ public class Reports
 			{
 				if (timers)
 				{
+					//System.out.println("TimingsReport:[" + filters.getFilterPeriodSize() + ", " + filters.getFilterPeriodCount() + ", " + filters.getFilterPeriodMaxTime() + "]");
+					
 					query = run.connectDatabase(run.getScapaJapiController()).stppdbPeriodicTimingsQuery(	myRunId,
 																											filters.getFilterPeriodSize(),
 																											filters.getFilterPeriodCount(),
@@ -108,7 +112,9 @@ public class Reports
 				}
 			}
 			
-			TestEditorPlugin.logInfo(methodDesc, "" + (System.currentTimeMillis() - startTime) + " ms");
+			TestEditorPlugin.debugger.log(logStack.methodDesc(), "QueryTime: " + (System.currentTimeMillis() - startTime) + " ms");
+			
+			logStack.finishMethod();
 		}
 		
 		return query;

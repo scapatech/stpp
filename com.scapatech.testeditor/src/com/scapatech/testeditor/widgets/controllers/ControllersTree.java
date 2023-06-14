@@ -50,6 +50,7 @@ import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.Utilities;
+import com.scapatech.utils.logger.LogStack;
 
 public class ControllersTree extends UIElementTreeble implements CtmIPollee
 {
@@ -201,16 +202,16 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		return cp;
 	}
 	
-	public void fireSelectionChange()
+	public void fireSelectionChange(LogStack logStack)
 	{
 		if (selectionDisplayer != null)
-			selectionDisplayer.selectionChanged(getTreeViewer().getSelection());
+			selectionDisplayer.selectionHasChanged(logStack, getTreeViewer().getSelection());
 	}
 	
-	public void fireSelectionChange(ISelection selection)
+	public void fireSelectionChange(LogStack logStack, ISelection selection)
 	{
 		if (selectionDisplayer != null)
-			selectionDisplayer.selectionChanged(selection);
+			selectionDisplayer.selectionHasChanged(logStack, selection);
 	}
 
 	public CtmControllers getCtmControllers()
@@ -276,8 +277,10 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		}
 	}
 	
-	public void setSelected(CtmElement parent, String [] selectedIds, boolean expanded, boolean fullScan) throws ScapaJapiException
+	public void setSelected(LogStack logStack, CtmElement parent, String [] selectedIds, boolean expanded, boolean fullScan) throws ScapaJapiException
 	{
+		logStack.startMethod(this, "setSelected()");
+		
 		List<String> selectedPaths = new ArrayList<String>();
 		
 		expandAndSynch(parent, fullScan);
@@ -326,10 +329,12 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			
 			viewer.setSelection(new StructuredSelection(selectedObjects), true);
 			
-			fireSelectionChange();
+			fireSelectionChange(logStack);
 		}
 		
 		getSettings().save();
+		
+		logStack.finishMethod();
 	}
 	
 	public void applyExpansion(CtmElement element)
@@ -365,8 +370,10 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		return (CtmResultsDb)((CtmControllers)element).getModelElementFromTreeAdapterPath(fullPath);
 	}
 
-	public void refreshElements(ArrayList<CtmElement> elements, ArrayList<CtmElement> autoSelect)
+	public void refreshElements(LogStack logStack, ArrayList<CtmElement> elements, ArrayList<CtmElement> autoSelect)
 	{
+		logStack.startMethod(this, "refreshElements()");
+		
 		boolean refreshActions = false;	// We'll refresh the View's actions if any of the changed elements are currently selected.
 		
 		List selectionBefore = ((StructuredSelection)getTreeViewer().getSelection()).toList();
@@ -400,7 +407,7 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		if (refreshActions)
 		{
 			if (actionPlatform != null)
-				actionPlatform.refreshActions();
+				actionPlatform.refreshActions(logStack);
 		}
 		
 		if (selectionDisplayer != null)
@@ -429,7 +436,7 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 
 			if (selectionChanged)
 			{
-				selectionDisplayer.selectionChanged(getTreeViewer().getSelection());
+				selectionDisplayer.selectionHasChanged(logStack, getTreeViewer().getSelection());
 				
 				ControllersView view = ControllersTreeAction.getControllersView();
 				if (view != null)
@@ -438,6 +445,8 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			else
 				selectionDisplayer.update();
 		}
+		
+		logStack.finishMethod();
 	}
 
 	public CtmElement getVisibleAncestor(CtmElement node)
@@ -507,12 +516,12 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		return expandedNodes;
 	}
 
-	public void createActions()
+	public void createActions(LogStack logStack)
 	{
-		createActions(actionPlatform);
+		createActions(logStack, actionPlatform);
 	}
 	
-	public void createActions(IActionPlatform platform)
+	public void createActions(LogStack logStack, IActionPlatform platform)
 	{
 		// Note - we depend on this function only being called by a thread with exclusive access to Scapa API (e.g. one with the conch)
 		
@@ -529,7 +538,7 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 					CtmElement dynamicActionsElement = ((CtmElement)selection.getFirstElement()).getDynamicActionsElement();
 					
 					if (dynamicActionsElement != null)
-						dynamicActionsElement.createDynamicActions(controlView, this, platform);
+						dynamicActionsElement.createDynamicActions(logStack, controlView, this, platform);
 				}
 				catch(ClassCastException ignore){}
 			}

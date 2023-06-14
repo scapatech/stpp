@@ -30,6 +30,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderEvent;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderListener;
+import com.scapatech.utils.logger.LogStack;
 
 public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomControlBarListener, SelectionListener, IDialogSettingsProvider
 {
@@ -148,18 +149,22 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 			}
 			
 		    int pxr = slider.getPixelRange();
-		    double minTicks = ((double)pxr)/(ZoomSlider.MAX_TICKWIDTH * 0.9);
 		    
-		    double diff = maxVis - minVis;
-		    double ticks = ((double)diff)/1000;
-		    
-		    while (ticks < minTicks)
+		    if (pxr > 0)
 		    {
-				minVis -= (dataRange/18.0);
-				maxVis += (dataRange/18.0);
-				
-			    diff = maxVis - minVis;
-			    ticks = ((double)diff)/1000;
+			    double minTicks = ((double)pxr)/(ZoomSlider.MAX_TICKWIDTH * 0.9);
+			    
+			    double diff = maxVis - minVis;
+			    double ticks = ((double)diff)/1000;
+			    
+			    while (ticks < minTicks)
+			    {
+					minVis -= (dataRange/18.0);
+					maxVis += (dataRange/18.0);
+					
+				    diff = maxVis - minVis;
+				    ticks = ((double)diff)/1000;
+			    }
 		    }
 			
 			// Actually configure the scale  
@@ -321,8 +326,10 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		return indicatorsBar != null ? indicatorsBar.getValue() : slider.getMaxVisible();
 	}
 	
-	public long [] getNewSegmentStartFinish(boolean openSegment) throws ScapaJapiException, SCException
+	public long [] getNewSegmentStartFinish(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
+		logStack.startMethod(this, "getNewSegmentStartFinish()");
+		
 		long start = 0;
 		long finish = 0;
 		
@@ -331,7 +338,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		// All times are UTC until we convert to engine-time at the end
 		
 		long mainLoopStart = run.getInitialisationFinishTime();	
-		long mainLoopEnd = run.getDefaultSegmentFinishTime();	// This will be zero if test is still running
+		long mainLoopEnd = run.getDefaultSegmentFinishTime(logStack);	// This will be zero if test is still running
 		long minVisible = (long)slider.getMinVisible();
 		long maxVisible = (long)slider.getMaxVisible();
 		long minViable = minVisible;
@@ -374,6 +381,8 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		start -= run.getStartTime();
 		if (finish > 0)
 			finish -= run.getStartTime();
+		
+		logStack.finishMethod();
 		
 		return new long[]{start, finish};
 	}
@@ -451,12 +460,14 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 			
 			if (doit)
 			{
+				LogStack logStack = new LogStack(this, "zoomSliderChanged()");
+				
 				try
 				{
 					indicatorsBarPercentage = -1;
 					configure(event.action == ZoomSliderEvent.TRANSPOSED);
-					statCon.updateUI(true, false);
-					statCon.getRunWidget().updateLogs();
+					statCon.updateUI(logStack, true, false);
+					statCon.getRunWidget().updateLogs(logStack);
 				}
 				catch (Exception e){e.printStackTrace();}
 				
@@ -504,27 +515,26 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 					statCon.getRunWidget().setZooming(zooming);
 					boolean useConch = false;
 					boolean gotConch = false;
-					String methodDesc = getClass().getSimpleName() + "_autoscale";
+					LogStack logStack = new LogStack(this, "widgetSelected()");
 					
 					try
 					{
 						if (useConch)
 						{
-							statCon.getRunWidget().getRun().getCtmControllers().requestConch(methodDesc);
+							statCon.getRunWidget().getRun().getCtmControllers().requestConch(logStack.methodDesc());
 							gotConch = true;
 						}
 						
 						configure(false);
-						statCon.updateUI(true, false);
+						statCon.updateUI(logStack, true, false);
 					}
 					catch (Exception e)
 					{
-						System.err.println(methodDesc + " failed to get the conch");
 						e.printStackTrace();
 					}
 
 					if (gotConch)
-						statCon.getRunWidget().getRun().getCtmControllers().relinquishConch(methodDesc, false);
+						statCon.getRunWidget().getRun().getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 					
 					zooming = false;
 					statCon.getRunWidget().setZooming(zooming);
@@ -571,13 +581,15 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 					
 					if (conchRequestor.gotConch)
 					{
+						LogStack logStack = new LogStack(this, "zoomControlBarChanged()");
+						
 						indicatorsBarPercentage = (indicatorsBar.getValue() - slider.getMinVisible()) / (slider.getMaxVisible() - slider.getMinVisible());
 						
 						positionIndicatorBar();
 						
 						try
 						{
-							statCon.updateUI(false, false);
+							statCon.updateUI(logStack, false, false);
 						}
 						catch (Exception e){e.printStackTrace();}
 				
