@@ -254,41 +254,6 @@ public class TimersCheckTree extends IdsCheckTree
 			return "[]";
 	}
 
-	public void widgetSelected(SelectionEvent e)
-	{
-		super.widgetSelected(e);
-		
-		CtmRun run = parentRunWidget.getRun();
-		
-		if (e.detail == SWT.CHECK && run != null)
-		{
-			LogStack logStack = new LogStack(this, "widgetSelected()");
-			boolean useConch = false;
-			boolean gotConch = false;
-
-			try
-			{
-				if (useConch)
-				{
-					run.getCtmControllers().requestConch(logStack.methodDesc());
-					gotConch = true;
-				}
-				
-				parentRunWidget.updateStats(logStack, true);
-				parentRunWidget.updateTable(logStack, true);
-				
-				getSettings().save();
-			}
-			catch (Throwable t)
-			{
-				parentRunWidget.reportUIFailure(t);
-			}
-			
-			if (gotConch)
-				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
-		}
-	}
-	
 	class TimersModel extends IdsCheckTreeElement
 	{
 		public TimersModel(LogStack logStack) throws SCException
