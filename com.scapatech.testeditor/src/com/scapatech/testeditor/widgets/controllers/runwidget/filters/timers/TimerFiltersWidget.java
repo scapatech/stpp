@@ -12,12 +12,15 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.ui.widgets.PersistedSashForm;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
@@ -190,12 +193,16 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 	{
 		LogStack logStack = new LogStack(this, "widgetSelected()");
 		
+		boolean showTimers = useTimersButton.getSelection();
 		boolean updateGraphsWidget = false;
 		boolean updateTableWidget = false;
 		boolean refreshModel = true;
+		boolean saveSettings = false;
 
 		if (e.getSource() == useTimersButton)
 		{
+			logStack = new LogStack(this, FiltersWidget.showHideDesc(showTimers, "Timers"));
+			
 			if (!isBlocked())
 			{
 				updateGraphsWidget = true;
@@ -203,24 +210,36 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 				
 				setActive(useTimersButton.getSelection());
 			}
-			getSettings().save();
-		}
-		else if (useTimersButton.getSelection() && e.getSource() == timersTree.getTreeViewer().getTree())
-		{
-			updateGraphsWidget = true;
 			
-			if (e.detail == SWT.CHECK)
-			{
-				getSettings().save();
-				updateTableWidget = true;
-			}
-			else
-				refreshModel = false;
+			saveSettings = true;
 		}
-		else if (useTimersButton.getSelection() && e.getSource() == metricsTable.getTableViewer().getTable())
+		else if (showTimers)
 		{
-			updateGraphsWidget = true;
-			refreshModel = false;
+			if (e.getSource() == timersTree.getTreeViewer().getTree())
+			{
+				updateGraphsWidget = true;
+				
+				if (e.detail == SWT.CHECK)
+				{
+					logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Timer"));
+					
+					updateTableWidget = true;
+					saveSettings = true;
+				}
+				else
+				{
+					logStack = new LogStack(this, "TimerSelected");
+					
+					refreshModel = false;
+				}
+			}
+			else if (e.getSource() == metricsTable.getTableViewer().getTable())
+			{
+				logStack = new LogStack(this, "MetricSelected");
+
+				updateGraphsWidget = true;
+				refreshModel = false;
+			}
 		}
 		
 		if (updateGraphsWidget)
@@ -228,6 +247,9 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 
 		if (updateTableWidget)
 			parentRunWidget.updateTable(logStack, refreshModel);
+		
+		if (saveSettings)
+			getSettings().save();
 	}
 	
 	public ScapaDialogSettings getSettings()

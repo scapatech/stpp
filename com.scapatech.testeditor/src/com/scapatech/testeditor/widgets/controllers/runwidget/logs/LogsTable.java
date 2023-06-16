@@ -123,7 +123,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	
 	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
 	{
-		logStack.startMethod(this, ".scapaJapiRefresh(" + (force?"force":"") + ")");
+		logStack.startMethod(this, "scapaJapiRefresh(" + (force?"force":"") + ")");
 		
 		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTableViewer().getTable().getBackground()))

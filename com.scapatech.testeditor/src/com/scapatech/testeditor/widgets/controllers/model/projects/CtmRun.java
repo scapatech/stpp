@@ -392,9 +392,7 @@ public abstract class CtmRun extends CtmElement
 	public StppdbResultSet stppdbQuery(LogStack logStack, ScapaJapiController cntrlr, String sql, String sqlDesc) throws ScapaJapiException
 	{
 		logStack.startMethod(this, "stppdbQuery(" + sqlDesc + ")", true);
-		//long startTime = System.currentTimeMillis();
 		ScapaJapiDatabaseQueryResult dqr = connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).query(sql, false);
-		//TestEditorPlugin.debugger.log(logStack.methodDesc(), "QueryTime: " + (System.currentTimeMillis() - startTime) + " ms");
 		logStack.finishMethod(TestEditorPlugin.debugger);
 		
 		StppdbResultSet rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
@@ -408,13 +406,6 @@ public abstract class CtmRun extends CtmElement
 		connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).update(sql);
 	}
 
-	/*
-	public StppdbResultSet quickQuery2(String sql) throws ScapaJapiException
-	{
-		return stppdbQuery(getScapaJapiController(), sql);
-	}
-	*/
-	
 	protected abstract String getLatestName(ScapaJapiController cntrlr) throws ScapaJapiException;
 	
 	protected abstract String getLatestDescription(ScapaJapiController cntrlr) throws ScapaJapiException;

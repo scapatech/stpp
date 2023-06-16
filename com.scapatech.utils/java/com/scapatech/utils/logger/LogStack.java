@@ -60,7 +60,7 @@ public class LogStack extends ArrayList<LogStackClass>
 			element = get(i);
 			
 			if (lastElement == null || lastElement.obj != element.obj)
-    			buf.append((lastElement == null ? "#" : "::") + element.obj.getClass().getSimpleName());
+    			buf.append((lastElement == null ? "" : "::") + element.obj.getClass().getSimpleName());
     		
 			if (element.method != null && !element.equals(""))
 				buf.append("." + element.method);

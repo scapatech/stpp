@@ -526,7 +526,10 @@ import sun.management.VMManagement;
         return clean.toString();
     }//end method
 
-	public static String removeSpaces(String spaced)
+    /*
+     * Replaces spaces and tabs with underscores
+     */
+    public static String removeSpaces(String spaced)
 	{
         char [] a = spaced.toCharArray();
 
@@ -544,6 +547,25 @@ import sun.management.VMManagement;
         return new String(a);
 	}
 	
+    /*
+     * Removes spaces and tabs completely
+     */
+    public static String removeSpaces2(String spaced)
+	{
+        char [] a = spaced.toCharArray();
+		StringBuffer unspaced = new StringBuffer();
+
+        for (int i = 0; i < a.length; i++)
+        {
+            char c = a[i];
+
+            if (!((c == ' ') || (c == '\t')))
+            	unspaced.append(c);
+        }
+              
+        return unspaced.toString();
+	}
+
 	/*
 	 * Inserts a specified number of tab characters at the start of the supplied
 	 * StringBuffer, and at the the start of every newline it contains except the last.

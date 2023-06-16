@@ -13,11 +13,13 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
@@ -169,26 +171,35 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		boolean updateResultsWidget = false;
 		boolean refreshModel = true;
+		boolean showSystemMetrics = useSystemButton.getSelection();
 
 		if (e.getSource() == useSystemButton)
 		{
+			logStack = new LogStack(this, FiltersWidget.showHideDesc(showSystemMetrics, "SystemMetrics"));
+			
 			if (!isBlocked())
 			{
 				updateResultsWidget = true;
-				setActive(useSystemButton.getSelection());
+				setActive(showSystemMetrics);
 			}
 			getSettings().save();
 		}
-		else if (e.getSource() == systemTree.getTreeViewer().getTree() && useSystemButton.getSelection())
+		else if (showSystemMetrics && e.getSource() == systemTree.getTreeViewer().getTree())
 		{
 			updateResultsWidget = true;
 			
 			if (e.detail == SWT.CHECK)
 			{
+				logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "SystemMetric"));
+				
 				getSettings().save();
 			}
 			else
+			{
+				logStack = new LogStack(this, "SystemMetricSelected");
+				
 				refreshModel = false;
+			}
 		}
 		
 		if (updateResultsWidget)

@@ -13,6 +13,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.japi.ScapaJapiException;
@@ -20,6 +21,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
@@ -296,6 +298,7 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		
 		boolean handled = false;
 		boolean updateResultsWidget = false;
+		boolean saveSettings = false;
 
 		/*
 		for (int i=0; i<modeButtons.length && !handled; i++)
@@ -304,8 +307,11 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 			{
 				if (modeButtons[i].getSelection())	// Only do anything on button selects (not on de-selects).
 				{
+					logStack = new LogStack(this, modeButtons[i].getText() + "SegmentsModeSelected");
+					
 					updateResultsWidget = true;
-					getSettings().save();
+					saveSettings = true;
+					
 					setMode();
 				}
 			}
@@ -314,21 +320,29 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 
 		if (!handled)
 		{
+			boolean showSegments = useSegmentsButton.getSelection();
+			
 			if (e.getSource() == useSegmentsButton)
 			{
+				logStack = new LogStack(this, FiltersWidget.showHideDesc(showSegments, "Segments"));
+				
 				if (!isBlocked())
 				{
 					updateResultsWidget = true;
 					setActive(useSegmentsButton.getSelection());
 				}
-				getSettings().save();
+				
+				saveSettings = true;
+				
 			}
-			else if (e.getSource() == segmentsTree.getTreeViewer().getTree())
+			else if (showSegments && e.getSource() == segmentsTree.getTreeViewer().getTree())
 			{
 				if (e.detail == SWT.CHECK)
 				{
+					logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Segment"));
+					
 					updateResultsWidget = true;
-					getSettings().save();
+					saveSettings = true;
 				}
 			}
 		}
@@ -338,6 +352,9 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 			parentRunWidget.updateStats(logStack, false);
 			parentRunWidget.updateTable(logStack, true);
 		}
+		
+		if (saveSettings)
+			getSettings().save();
 	}
 	
 	public ScapaDialogSettings getSettings()

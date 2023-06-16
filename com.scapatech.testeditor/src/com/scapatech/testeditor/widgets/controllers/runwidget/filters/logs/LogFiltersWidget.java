@@ -24,6 +24,7 @@ import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
@@ -256,19 +257,26 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
+		LogStack logStack = new LogStack(this, "widgetSelected()");
 		boolean doIt = false;
 		
+		
 		for (int i=0; i<logTypeButtons.length && !doIt; i++)
-			doIt = e.getSource() == logTypeButtons[i];
+			if (doIt = (e.getSource() == logTypeButtons[i]))
+				logStack = new LogStack(this, FiltersWidget.showHideDesc(logTypeButtons[i].getSelection(), logTypeButtons[i].getText() + "LevelLogs"));
 		
 		if (!doIt)
 		{
 			if ((doIt = e.getSource() == maxLogsButton))
 			{
+				logStack = new LogStack(this, (maxLogsButton.getSelection() ? "A" : "Dea") + "ctivateMaxLogsFilter");
+				
 				maxLogsText.setEnabled(maxLogsButton.getSelection());
 			}
 			else if ((doIt = e.getSource() == applyMaxLogsItem))
 			{
+				logStack = new LogStack(this, "ApplyMaxLogsFilter");
+				
 				try
 				{
 					if (Integer.parseInt(maxLogsText.getText()) == 0)
@@ -281,12 +289,14 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 			}
 			else if (e.getSource() == containingTextButton)
 			{
+				logStack = new LogStack(this, (containingTextButton.getSelection() ? "A" : "Dea") + "ctivateContainingTextFilter");
+				
 				containingTextText.setEnabled(containingTextButton.getSelection());
 				
 				doIt = !containingTextText.getText().equals("");
 			}
-			else
-				doIt = e.getSource() == applyContainingTextItem;
+			else if (doIt = e.getSource() == applyContainingTextItem)
+				logStack = new LogStack(this, "ApplyContainingTextFilter");
 		}
 				
 		if (doIt)
@@ -296,8 +306,6 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 			CtmRun run = parentRunWidget.getRun();
 			if (run != null)
 			{
-				LogStack logStack = new LogStack(this, "LogsFilterChanged");
-				
 				boolean useConch = false;
 				boolean gotConch = false;
 				try

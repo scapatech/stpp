@@ -15,6 +15,8 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 
@@ -39,6 +41,7 @@ import com.scapatech.ui.widgets.PersistedTabFolder;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
 
 public 	class FiltersWidget extends Composite implements IFilters, IDialogSettingsProvider, SelectionListener
@@ -69,7 +72,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	Button [] 				sectionButtons = new Button[3];
 	String []				sectionButtonNames = new String[]{"Initialisation", "Main Loop", "Finalisation"};
-
+	
 	Button					showAgentsFilterButton;
 	Button					showIterationsFilterButton;
 
@@ -287,6 +290,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		logStack.startMethod(this,  "updateUI()", true);
 		
+		/*
 		int maxAgentId = parentRunWidget.getRun().getMaxAgentId(logStack);
 		int maxIteration = parentRunWidget.getRun().getMaxIteration(logStack);
 
@@ -309,8 +313,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 
 		if (iterFilterWidget != null)
 			iterFilterWidget.updateUI(maxIteration);
-
+		*/
 		
+
 		rightComp.layout(true);
 		
 		updateSectionIds(logStack, parentRunWidget.getRun(), !automatic);	// Cache Section Ids from database
@@ -444,8 +449,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	}
 	public void widgetSelected(SelectionEvent e)
 	{
-		LogStack logStack = new LogStack(this, ".widgetSelected()");
-		String methodDesc = logStack.methodDesc();
+		LogStack logStack = new LogStack(this, "widgetSelected()");
 		
 		boolean handled = false;
 		
@@ -459,7 +463,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		{
 			if (handled = e.getSource() == detailTabber.getTabFolder())
 			{
-				methodDesc = getClass().getSimpleName() + ".TabChanged";
+				logStack = new LogStack(this, detailTabber.getTabFolder().getSelection().getText() + "TabSelected");
 				
 				detailTabChanged = true;
 			}
@@ -467,6 +471,13 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			{
 				Button button = (Button)e.getSource();
 				
+				if (button == showStatsButton)
+					logStack = new LogStack(this, showHideDesc(button.getSelection(), "GraphsArea"));
+				else if (button == showTableButton)
+					logStack = new LogStack(this, showHideDesc(button.getSelection(), "TimersTable"));
+				else
+					logStack = new LogStack(this, showHideDesc(button.getSelection(), "LogsTable"));
+
 				if (!(showStatsButton.getSelection() || showTableButton.getSelection() || showLogsButton.getSelection()))
 				{
 					if (lastShowButton == null)
@@ -487,7 +498,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			}
 			else if (handled = e.getSource() == showAgentsFilterButton)
 			{
-				methodDesc = getClass().getSimpleName() + "." + (showAgentsFilterButton.getSelection() ? "Show" : "Hide") + "AgentsFilterWidget";
+				logStack = new LogStack(this, showHideDesc(showAgentsFilterButton.getSelection(), "AgentSelector"));
 				
 				showHideAgentSelector();
 				
@@ -500,7 +511,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			}
 			else if (handled = e.getSource() == showIterationsFilterButton)
 			{
-				methodDesc = getClass().getSimpleName() + "." + (showAgentsFilterButton.getSelection() ? "Show" : "Hide") + "IterationsFilterWidget";
+				logStack = new LogStack(this, showHideDesc(showIterationsFilterButton.getSelection(), "IterationSelector"));
 				
 				showHideIterationSelector();
 				
@@ -515,6 +526,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			for (int i=0; i<sectionButtons.length && !handled; i++)
 				if ((handled = e.getSource() == sectionButtons[i]))
 				{
+					logStack = new LogStack(this, showHideDesc(sectionButtons[i].getSelection(), Utilities.removeSpaces2(sectionButtonNames[i]) + "Section"));
+					
 					refreshFilters = true;
 					refreshComponents = true;
 					saveSettings = true;
@@ -522,7 +535,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					
 			if (!handled && e.detail == SWT.CHECK)
 				if (handled = e.getSource() == componentsTree.getTreeViewer().getTree())
+				{
+					logStack = new LogStack(this, showHideDesc(((TreeItem)e.item).getChecked(), ((TreeItem)e.item).getData().getClass().getSimpleName()));
+
 					refreshFilters = true;
+				}
 			
 			if (handled)
 			{
@@ -534,7 +551,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					{
 						if (useConch)
 						{
-							parentRunWidget.getRun().getCtmControllers().requestConch(methodDesc);
+							parentRunWidget.getRun().getCtmControllers().requestConch(logStack.methodDesc());
 							gotConch = true;
 						}
 						
@@ -573,7 +590,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					}
 					
 					if (gotConch)
-						parentRunWidget.getRun().getCtmControllers().relinquishConch(methodDesc, false);
+						parentRunWidget.getRun().getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 				}
 				
 				if (saveSettings)
@@ -584,6 +601,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		{
 			parentRunWidget.reportUIFailure(ex);
 		}
+	}
+	
+	public static String showHideDesc(boolean show, String desc)
+	{
+		return (show ? "Show":"Hide") + desc; 
 	}
 	
 	private void showHideAgentSelector() throws SCException, ScapaJapiException
