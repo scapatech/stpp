@@ -940,7 +940,7 @@ int CreateStppdbSegmentedTimingsQuery(ScapaAPIClient* client, int* errId, int* e
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, methodDesc, DATABASE_CONNECTION, connectionId, DATABASE_CONNECTION__STPPDB_SEGMENTED_TIMINGS_QUERY_CREATE, "");
 
-	EnterCriticalSection(&databaseConnectionMngmntSerialiser);
+	EnterCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if ((rtn = GetDatabaseConnectionIndexById(client, TRUE, errId, errMsgLen, myMethodDesc, connectionId, &index)) == SUCCESS)
 	{
@@ -999,7 +999,7 @@ int CreateStppdbSegmentedTimingsQuery(ScapaAPIClient* client, int* errId, int* e
 		}
 	}
 
-	LeaveCriticalSection(&databaseConnectionMngmntSerialiser);
+	LeaveCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -1091,7 +1091,7 @@ int CreateStppdbPeriodicTimingsQuery(ScapaAPIClient* client, int* errId, int* er
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, methodDesc, DATABASE_CONNECTION, connectionId, DATABASE_CONNECTION__STPPDB_PERIODIC_TIMINGS_QUERY_CREATE, "");
 
-	EnterCriticalSection(&databaseConnectionMngmntSerialiser);
+	EnterCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if ((rtn = GetDatabaseConnectionIndexById(client, TRUE, errId, errMsgLen, myMethodDesc, connectionId, &index)) == SUCCESS)
 	{
@@ -1152,7 +1152,7 @@ int CreateStppdbPeriodicTimingsQuery(ScapaAPIClient* client, int* errId, int* er
 		}
 	}
 
-	LeaveCriticalSection(&databaseConnectionMngmntSerialiser);
+	LeaveCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -1251,7 +1251,7 @@ int CreateStppdbSegmentedSamplesQuery(ScapaAPIClient* client, int* errId, int* e
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, methodDesc, DATABASE_CONNECTION, connectionId, DATABASE_CONNECTION__STPPDB_SEGMENTED_SAMPLES_QUERY_CREATE, "");
 
-	EnterCriticalSection(&databaseConnectionMngmntSerialiser);
+	EnterCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if ((rtn = GetDatabaseConnectionIndexById(client, TRUE, errId, errMsgLen, myMethodDesc, connectionId, &index)) == SUCCESS)
 	{
@@ -1310,7 +1310,7 @@ int CreateStppdbSegmentedSamplesQuery(ScapaAPIClient* client, int* errId, int* e
 		}
 	}
 
-	LeaveCriticalSection(&databaseConnectionMngmntSerialiser);
+	LeaveCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if (freeMethod)
 		free(myMethodDesc);
@@ -1397,7 +1397,7 @@ int CreateStppdbPeriodicSamplesQuery(ScapaAPIClient* client, int* errId, int* er
 	char *myMethodDesc = NULL;
 	BOOL freeMethod = constructMethodDesc(&myMethodDesc, methodDesc, DATABASE_CONNECTION, connectionId, DATABASE_CONNECTION__STPPDB_PERIODIC_SAMPLES_QUERY_CREATE, "");
 
-	EnterCriticalSection(&databaseConnectionMngmntSerialiser);
+	EnterCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if ((rtn = GetDatabaseConnectionIndexById(client, TRUE, errId, errMsgLen, myMethodDesc, connectionId, &index)) == SUCCESS)
 	{
@@ -1458,7 +1458,7 @@ int CreateStppdbPeriodicSamplesQuery(ScapaAPIClient* client, int* errId, int* er
 		}
 	}
 
-	LeaveCriticalSection(&databaseConnectionMngmntSerialiser);
+	LeaveCriticalSection(&databaseQueryMngmntSerialiser);
 
 	if (freeMethod)
 		free(myMethodDesc);
