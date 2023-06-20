@@ -172,7 +172,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 							if (postActionSelection != null)
 							{
 								controllersTree.getTreeViewer().setSelection(postActionSelection, true);
-								controllersTree.fireSelectionChange(logStack, postActionSelection);
+								//controllersTree.fireSelectionChange(logStack, postActionSelection);
 								controllersView.doSelectionChange();
 							}
 							else if (postActionSelectionParent != null && postActionSelectionId != null)
