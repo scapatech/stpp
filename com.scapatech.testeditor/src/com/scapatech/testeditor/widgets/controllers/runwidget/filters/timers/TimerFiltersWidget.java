@@ -12,10 +12,10 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 
+import com.scapatech.controller.SCException;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -108,9 +108,8 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		metricsTable.updateUI();
 	}
 	
-	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
-		//String myMethodDesc = methodDesc + "::" + getClass().getSimpleName() + ".updateUI()";
 		logStack.startMethod(this, "updateUI()", true);
 		
 		Control topControl = timersTree;
@@ -135,7 +134,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 			if (!automatic)
 				timersTree.getSettings().save();
 			
-			timersTree.scapaJapiRefresh(logStack, !automatic);
+			timersTree.updateUI(logStack, true, automatic);
 			
 			setActive(useTimersButton.getSelection());
 		}

@@ -15,7 +15,6 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
@@ -268,7 +267,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		detailTabber.getTabFolder().addSelectionListener(this);
 	}
 	
-	public void setRun(LogStack logStack, CtmRun run)
+	public void setRun(LogStack logStack, CtmRun run) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "setRun()");
 		
@@ -290,7 +289,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		logStack.startMethod(this,  "updateUI()", true);
 		
-		/*
 		int maxAgentId = parentRunWidget.getRun().getMaxAgentId(logStack);
 		int maxIteration = parentRunWidget.getRun().getMaxIteration(logStack);
 
@@ -313,14 +311,12 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 
 		if (iterFilterWidget != null)
 			iterFilterWidget.updateUI(maxIteration);
-		*/
 		
-
 		rightComp.layout(true);
 		
 		updateSectionIds(logStack, parentRunWidget.getRun(), !automatic);	// Cache Section Ids from database
 		
-		componentsTree.updateUI(logStack, automatic);
+		componentsTree.updateUI(logStack, true, automatic);
 		
 		if (automatic)
 		{
@@ -392,52 +388,47 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return settings == null ? (settings = uniqueSettingsId == null ? new NullDialogSettings() : new ScapaDialogSettings(this, uniqueSettingsId + "\\" + getClass().getSimpleName())) : settings;
 	}
 	
-	private void updateSectionIds(LogStack logStack, CtmRun run, boolean force)
+	private void updateSectionIds(LogStack logStack, CtmRun run, boolean force) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "updateSectionIds(" + (force?"force":"") + ")");
 		
 		if (componentsTree.getData("ScriptTypeId") == null || force)
-			try
-			{
-				StringBuffer sql = new StringBuffer();
-				
-				sql.append("SELECT\n");
-				sql.append("\tSectionId,\n");
-				sql.append("\tSectionTypeId,\n");
-				sql.append("\tSectionTypesLookup.Name\n");
-				sql.append("FROM\n");
-				sql.append("\tSections\n");
-				sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
-				sql.append("\tJOIN Components USING (ComponentId)\n");
-				sql.append("\tJOIN Runs USING (RunId)\n");
-				sql.append("WHERE\n");
-				sql.append("Runs.RunGuid=" + parentRunWidget.getRun().getRunId() + "\n");
-				sql.append("GROUP BY\n");
-				sql.append("\tSectionTypeId\n");
-				sql.append("ORDER BY\n");
-				sql.append("\tSectionTypeId");
-				
-				StppdbResultSet rs = run.stppdbQuery(logStack, null, sql.toString(), "GetSectionTypeIds");
-				
-				int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
-				
-				for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
-					for (int j=0; j<sectionButtons.length; j++)
+		{
+			StringBuffer sql = new StringBuffer();
+			
+			sql.append("SELECT\n");
+			sql.append("\tSectionId,\n");
+			sql.append("\tSectionTypeId,\n");
+			sql.append("\tSectionTypesLookup.Name\n");
+			sql.append("FROM\n");
+			sql.append("\tSections\n");
+			sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
+			sql.append("\tJOIN Components USING (ComponentId)\n");
+			sql.append("\tJOIN Runs USING (RunId)\n");
+			sql.append("WHERE\n");
+			sql.append("Runs.RunGuid=" + parentRunWidget.getRun().getRunId() + "\n");
+			sql.append("GROUP BY\n");
+			sql.append("\tSectionTypeId\n");
+			sql.append("ORDER BY\n");
+			sql.append("\tSectionTypeId");
+			
+			StppdbResultSet rs = run.stppdbQuery(logStack, null, sql.toString(), "GetSectionTypeIds");
+			
+			int sectionTypeCount = rs.getRowCount(); // Should be 3 (actually it could be 4 now, with the new Script Section).
+			
+			for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
+				for (int j=0; j<sectionButtons.length; j++)
+				{
+					if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
 					{
-						if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
-						{
-							sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
-							sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
-						}
+						sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
+						sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
 					}
-				
-				if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
-					componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-			}
+				}
+			
+			if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
+				componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));
+		}
 		
 		logStack.finishMethod();
 	}
@@ -565,7 +556,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 						else
 						{
 							if (refreshComponents)
-								componentsTree.updateUI(logStack, false);
+								componentsTree.updateUI(logStack, true, false);
 							
 							if (refreshFilters)
 							{// A Section or Component check-box has been pressed	
@@ -580,7 +571,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 							{
 								parentRunWidget.updateStats(logStack, true);
 								parentRunWidget.updateTable(logStack, true);
-								parentRunWidget.updateLogs(logStack);
+								parentRunWidget.updateLogs(logStack, true);
 							}
 						}
 					}

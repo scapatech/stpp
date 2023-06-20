@@ -16,6 +16,7 @@ import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
 
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.dirtiable.IEdit;
 import com.scapatech.testeditor.models.dirtiable.IEditProvider;
 import com.scapatech.testeditor.models.dirtiable.IEditorFrame;
@@ -258,7 +259,14 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		if (widget instanceof RunWidget)
 			((RunWidget)widget).updateUI(false);
 		else if (widget instanceof SimpleTimersTree)
-			((SimpleTimersTree)widget).updateUI(logStack, false);
+			try
+			{
+				((SimpleTimersTree)widget).updateUI(logStack, true, false);
+			}
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
 	}
 	
 	private void removeControl()

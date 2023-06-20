@@ -3,6 +3,7 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.abstractions;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Shell;
 
+import com.scapatech.controller.SCException;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.utils.logger.LogStack;
@@ -19,11 +20,7 @@ public interface IRunQueryTreeble
 	
 	public String getJSON(LogStack logStack);
 	
-	public boolean isRefreshed();
-	
-	public void markRefreshed(boolean refreshed);
-	
-	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException;
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException;
 	
 	public Image getSelectionImage();
 	

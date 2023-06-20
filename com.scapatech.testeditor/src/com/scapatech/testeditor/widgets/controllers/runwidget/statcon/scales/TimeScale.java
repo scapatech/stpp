@@ -194,7 +194,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		//	slider.removeZoomControlBar(indicatorsBar);
 	}
 
-	public void configure(boolean transpose) throws ZoomSliderConfigurationException
+	public boolean configure(boolean transpose) throws ZoomSliderConfigurationException
 	{
 		double tmp = maxDataValue;
 		maxDataValue = statCon.getRunWidget().getRun().getLastUpdateTime();
@@ -263,6 +263,8 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		
 		checkBreach();
 		positionIndicatorBar();
+		
+		return visRangeChanged;
 	}
 
 	void checkBreach()
@@ -467,7 +469,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 					indicatorsBarPercentage = -1;
 					configure(event.action == ZoomSliderEvent.TRANSPOSED);
 					statCon.updateUI(logStack, true, false);
-					statCon.getRunWidget().updateLogs(logStack);
+					statCon.getRunWidget().updateLogs(logStack, true);
 				}
 				catch (Exception e){e.printStackTrace();}
 				

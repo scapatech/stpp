@@ -1138,6 +1138,21 @@ import sun.management.VMManagement;
         return weacc.getValue();
     }
     
+    public static String describeThrowable(Throwable t)
+    {
+    	String msg = t.getMessage();
+    	
+    	if (msg != null)
+    	{
+    		msg = msg.trim();
+    		
+    		if (!msg.equals(""))
+    	    	return t.getClass().getSimpleName() + " - " + msg;
+    	}
+    	
+    	return t.getClass().getSimpleName();
+    }
+    
     public static ArrayList<String> sortAlphabetically(ArrayList<String> input)
     {
 		while (!isSorted(input))

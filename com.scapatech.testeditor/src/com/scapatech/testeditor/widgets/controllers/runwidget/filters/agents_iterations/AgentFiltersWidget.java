@@ -127,7 +127,7 @@ public class AgentFiltersWidget extends Composite
 				
 				parentRunWidget.updateStats(logStack, true);
 				parentRunWidget.updateTable(logStack, true);
-				parentRunWidget.updateLogs(logStack);
+				parentRunWidget.updateLogs(logStack, true);
 				
 				if (updateRanges)
 					updateRanges(logStack);

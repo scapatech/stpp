@@ -8,12 +8,14 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiDatabaseConnection;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
+import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.SelectionDialog;
 import com.scapatech.testeditor.widgets.controllers.SelectionTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTask;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbSnapshot;
 import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest;
 import com.scapatech.utils.Utilities;
@@ -147,13 +149,20 @@ public class RunTestAction extends ControllersTreeAction
 								}
 			
 								// There's no api yet to get the SnapshotId of a Run, so...	
-								ScapaJapiDatabaseConnection db = cntrlr.stppdbFileDatabaseConnect(dbPath);
-								ScapaJapiDatabaseQueryResult q = db.query("SELECT SnapshotId FROM Runs WHERE RunGuid=" + runGuid, false);
-								String snapshotId = q.getCellValueWithDefault(0, 0, true, "");
-								if (!Utilities.isBlank(snapshotId))
-									newSelectionPath.append(ControllersTree.ITEM_LEVEL_SEPARATOR + snapshotId);
-								q.destroy();
-								db.destroy();
+								ScapaJapiDatabaseConnection db = null;
+								ScapaJapiDatabaseQueryResult q = null;
+								try
+								{
+									db = cntrlr.stppdbFileDatabaseConnect(dbPath);
+									q = db.query("SELECT SnapshotId FROM Runs WHERE RunGuid=" + runGuid, false);
+									String snapshotId = q.getCellValueWithDefault(0, 0, true, "");
+
+									if (!Utilities.isBlank(snapshotId))
+										newSelectionPath.append(ControllersTree.ITEM_LEVEL_SEPARATOR + snapshotId);
+								}
+								catch(ScapaJapiException e){}
+								CtmRun.destroyQueryResult(logStack.methodDesc(), q);
+								CtmRun.destroyDatabaseConnection(logStack.methodDesc(), db);
 								
 								newSelectionPath.append(ControllersTree.ITEM_LEVEL_SEPARATOR + runGuid);
 								

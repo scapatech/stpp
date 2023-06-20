@@ -371,12 +371,13 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		}
 	}
 	
-	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
-		logStack.startMethod(this, "scapaJapiRefresh(" + (force?"force":"") + ")");
+		// Note: the refreshData argument is currently ignored.
+		
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + ")");
 		
 		CtmRun run = parentRunWidget.getRun();
-		ScapaJapiController cntrlr = run.getScapaJapiController();
 		
 		if (run == null)
 			setUIElement(null);
@@ -384,43 +385,36 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		{
 			boolean fullRefresh = true;
 			
-			try
+			ScapaJapiController cntrlr = run.getScapaJapiController();
+			
+			if (automatic && element != null && element instanceof SegmentsModel)
 			{
-				if (!force && element != null && element instanceof SegmentsModel)
-				{
-					StppdbResultSet currentResultSet = resultSet;
-					
-					if (currentResultSet != null)
-					{
-						String oldStructureString = getResultSetStructureString();
-
-						resultSet = run.stppdbQuery(logStack, cntrlr, getCachedRunCountSQL(), "GetSegmentRunCounts");
-						
-						if (oldStructureString.equals(getResultSetStructureString()))
-						{
-							resultSet = currentResultSet;
-							
-							fullRefresh = !refreshActiveSegments(logStack, true);
-						}
-					}
-				}
+				StppdbResultSet currentResultSet = resultSet;
 				
-				if (fullRefresh)
+				if (currentResultSet != null)
 				{
+					String oldStructureString = getResultSetStructureString();
+
 					resultSet = run.stppdbQuery(logStack, cntrlr, getCachedRunCountSQL(), "GetSegmentRunCounts");
 					
-					setUIElement(createModel(logStack), run.getUniqueSettingsId());
-					
-					refreshActiveSegments(logStack, true);
+					if (oldStructureString.equals(getResultSetStructureString()))
+					{
+						resultSet = currentResultSet;
+						
+						fullRefresh = !refreshActiveSegments(logStack, true);
+					}
 				}
 			}
-			catch (SCException e)
+			
+			if (fullRefresh)
 			{
-				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
+				resultSet = run.stppdbQuery(logStack, cntrlr, getCachedRunCountSQL(), "GetSegmentRunCounts(FULL-REFRESH");
+				
+				setUIElement(createModel(logStack), run.getUniqueSettingsId());
+				
+				refreshActiveSegments(logStack, true);
 			}
 		}
-		
-		markRefreshed(true);
 		
 		logStack.finishMethod();
 	}
@@ -1033,7 +1027,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					}
 					
 					// Refresh the tree
-					scapaJapiRefresh(logStack, true);
+					updateUI(logStack, true, false);
 
 					Segment data = ((SegmentsModel)element).getSegment(segmentId);
 					
@@ -1072,7 +1066,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					String sql = "DELETE FROM Segments WHERE SegmentId=" + segmentId;
 					run.stppdbUpdate(cntrlr, sql);
 					
-					scapaJapiRefresh(logStack, true);
+					updateUI(logStack, true, false);
 					
 					if (checked)
 					{
@@ -1103,7 +1097,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				String sql = "UPDATE Segments SET FinishTime=" + (run.getMaxMainLoopTime() - run.getStartTime()) + " WHERE SegmentId=" + segmentId;
 				run.stppdbUpdate(cntrlr, sql);
 						
-				scapaJapiRefresh(logStack, true);
+				updateUI(logStack, true, false);
 				
 				if (checked)
 				{

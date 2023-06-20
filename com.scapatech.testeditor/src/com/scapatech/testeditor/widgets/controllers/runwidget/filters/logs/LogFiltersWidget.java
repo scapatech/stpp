@@ -316,7 +316,7 @@ public class LogFiltersWidget extends Composite implements IDialogSettingsProvid
 						gotConch = true;
 					}
 					
-					parentRunWidget.updateLogs(logStack);
+					parentRunWidget.updateLogs(logStack, true);
 				}
 				catch (Throwable t)
 				{

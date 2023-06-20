@@ -7,7 +7,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.TimersTree;
 import com.scapatech.ui.widgets.dialogs.PersistedBoundsDialog;
 import com.scapatech.utils.logger.LogStack;
@@ -59,11 +58,11 @@ public class SelectMetricsAction extends Action
 			
 			try
 			{
-				timersTree.scapaJapiRefresh(new LogStack(this, getText()), true);
+				timersTree.updateUI(new LogStack(this, getText()), true, false);
 			}
-			catch (ScapaJapiException e)
+			catch (Exception e)
 			{
-				e.printStackTrace();
+				timersTree.getRunWidget().reportUIFailure(e);
 			}
 			
 			super.okPressed();

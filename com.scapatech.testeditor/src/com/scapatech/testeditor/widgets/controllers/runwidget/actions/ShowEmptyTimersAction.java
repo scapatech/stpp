@@ -21,6 +21,13 @@ public class ShowEmptyTimersAction extends Action
 	
 	public void run()
 	{
-		timersTree.setShowEmptyTimers(new LogStack(this, getText()), isChecked());
+		try
+		{
+			timersTree.setShowEmptyTimers(new LogStack(this, getText()), isChecked());
+		}
+		catch (Exception e)
+		{
+			timersTree.getRunWidget().reportUIFailure(e);
+		}
 	}
 }

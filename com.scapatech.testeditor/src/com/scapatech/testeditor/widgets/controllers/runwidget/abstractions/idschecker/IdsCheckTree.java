@@ -22,6 +22,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQ
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAction;
+import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.logger.LogStack;
@@ -35,8 +36,6 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 	protected StppdbResultSet resultSet;
 	
 	String [] checkedNodesFromSettings;
-	
-	boolean refreshed = false;
 	
 	public IdsCheckTree(Composite parent, RunWidget runWidget, boolean expandedIsDefault, boolean modelPathsAreUnique)
 	{
@@ -56,28 +55,16 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 	
 	public abstract IdsCheckTreeElement createModel(LogStack logStack) throws SCException;
 	
-	public boolean isRefreshed()
-	{
-		return refreshed;
-	}
-	
-	public void markRefreshed(boolean refreshed)
-	{
-		this.refreshed = refreshed;
-	}
-	
 	protected String getResultSetStructureString() throws SCException
 	{
 		return null;
 	}
 	
-	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
-		logStack.startMethod(this, "scapaJapiRefresh(" + (force?"force":"") + ")");
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + (refreshData?", refresh-data":"") + ")");
 		
 		CtmRun run = parentRunWidget.getRun();
-		
-		//getTreeViewer().getTree().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		
 		if (run == null)
 			setUIElement(null);
@@ -89,28 +76,23 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 			
 			try
 			{
-				if (resultSet != null && !force)
+				if (resultSet != null && automatic)
 					structureString = getResultSetStructureString();
 	
 				resultSet = tmp;
 	
-				boolean structureChanged = force || structureString == null || !structureString.equals(getResultSetStructureString());
+				boolean structureChanged = structureString == null || !structureString.equals(getResultSetStructureString());
 				
 				// Its only really structure changes we're interested in. There shouldn't be any values that change over time.
-				
 				if (structureChanged)
 					setUIElement(createModel(logStack), run.getUniqueSettingsId());
-				//else
-				//	refreshVisibleItems();
 			}
 			catch (SCException e)
 			{
 				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
 			}
 		}
-		
-		refreshed = true;
-		
+
 		logStack.finishMethod();
 	}
 	

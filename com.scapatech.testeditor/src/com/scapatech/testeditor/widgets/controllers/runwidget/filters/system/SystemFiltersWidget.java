@@ -15,6 +15,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 
+import com.scapatech.controller.SCException;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -96,7 +97,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		systemTree.setRun(run);
 	}
 	
-	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "updateUI()", true);
 		
@@ -119,7 +120,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 			if (!automatic)
 				systemTree.getSettings().save();
 
-			systemTree.scapaJapiRefresh(logStack, !automatic);
+			systemTree.updateUI(logStack, true, automatic);
 			
 			setActive(useSystemButton.getSelection());
 		}

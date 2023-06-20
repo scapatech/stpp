@@ -521,7 +521,6 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 			{
 				try
 				{
-					//getStatCon().updateGraphs();
 					getStatCon().updateUI(logStack, false, false);
 					
 				}

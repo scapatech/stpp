@@ -12,7 +12,9 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.json.JSONArray;
 import com.scapatech.utils.logger.LogStack;
 
@@ -41,8 +43,11 @@ public class ShowGraphWorkingsAction extends Action
 		
 		boolean useConch = false;
 		boolean gotConch = false;
+		
 		try
 		{
+			ScapaJapiDatabaseQueryResult reportQuery = null;
+			
 			if (useConch)
 			{
 				statCon.getRunWidget().getRun().getCtmControllers().requestConch(logStack.methodDesc());
@@ -51,20 +56,35 @@ public class ShowGraphWorkingsAction extends Action
 			
 			if (statCon.getFilterShowTimers())
 			{
-				ScapaJapiDatabaseQueryResult reportQuery = statCon.doTimingsReportQuery(logStack);
-				sql = reportQuery.getFormattedResultSet("sql");
-				reportQuery.destroy();
+				try
+				{
+					reportQuery = statCon.doTimingsReportQuery(logStack);
+					sql = reportQuery.getFormattedResultSet("sql");
+				}
+				catch (Exception e)
+				{
+					sql = "Failed to get Timers SQL - " + Utilities.describeThrowable(e);
+				}
+				
+				CtmRun.destroyQueryResult(logStack.methodDesc(), reportQuery);
 				
 				api = statCon.getTimingsApiDesc();
 				json = new JSONArray(statCon.getTimersModel().getResultSet().getJSONResultSet()).toString(4);
-				
 			}
 			
 			if (statCon.getFilterShowSystem())
 			{
-				ScapaJapiDatabaseQueryResult reportQuery = statCon.doSystemReportQuery(logStack);
-				systemSql = reportQuery.getFormattedResultSet("sql");
-				reportQuery.destroy();
+				try
+				{
+					reportQuery = statCon.doSystemReportQuery(logStack);
+					systemSql = reportQuery.getFormattedResultSet("sql");
+				}
+				catch (Exception e)
+				{
+					systemSql = "Failed to get System-Metrics SQL - " + Utilities.describeThrowable(e);
+				}
+
+				CtmRun.destroyQueryResult(logStack.methodDesc(), reportQuery);
 				
 				systemApi = statCon.getSystemApiDesc();
 				systemJson = new JSONArray(statCon.getSystemModel().getResultSet().getJSONResultSet()).toString(4);

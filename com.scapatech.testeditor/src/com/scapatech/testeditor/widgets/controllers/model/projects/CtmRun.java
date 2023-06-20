@@ -372,19 +372,11 @@ public abstract class CtmRun extends CtmElement
 	
 	public abstract ScapaJapiDatabaseConnection connectDatabase(ScapaJapiController cntrlr) throws ScapaJapiException;
 	
-	public void disconnectDatabase()
+	public void disconnectDatabase(String methodDesc)
 	{
 		if (db != null)
 		{
-			try
-			{
-				db.destroy();
-			}
-			catch (ScapaJapiException e)
-			{
-				e.printStackTrace();
-			}
-			
+			destroyDatabaseConnection(methodDesc, db);
 			db = null;
 		}
 	}
@@ -392,13 +384,41 @@ public abstract class CtmRun extends CtmElement
 	public StppdbResultSet stppdbQuery(LogStack logStack, ScapaJapiController cntrlr, String sql, String sqlDesc) throws ScapaJapiException
 	{
 		logStack.startMethod(this, "stppdbQuery(" + sqlDesc + ")", true);
-		ScapaJapiDatabaseQueryResult dqr = connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).query(sql, false);
+		
+		ScapaJapiException exc = null;
+		ScapaJapiDatabaseQueryResult dqr = null;
+		StppdbResultSet rs = null;
+		
+		try
+		{
+			dqr = connectDatabase(cntrlr == null ? getScapaJapiController() : cntrlr).query(sql, false);
+			rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
+		}
+		catch (ScapaJapiException e)
+		{
+			exc = e;
+		}
+		
+		destroyQueryResult(logStack.methodDesc(), dqr);
+		
+		if (exc != null)
+			throw exc;
+
 		logStack.finishMethod(TestEditorPlugin.debugger);
 		
-		StppdbResultSet rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
-		dqr.destroy();
-		
 		return rs;
+	}
+	
+	public static void destroyQueryResult(String methodDesc, ScapaJapiDatabaseQueryResult dqr)
+	{
+		if (dqr != null)
+			try{dqr.destroy();}catch(Exception e) {TestEditorPlugin.debugger.warning(methodDesc, "Failed to destroy " + dqr.getClass().getSimpleName(), e);}
+	}
+	
+	public static void destroyDatabaseConnection(String methodDesc, ScapaJapiDatabaseConnection dbc)
+	{
+		if (dbc != null)
+			try{dbc.destroy();}catch(Exception e) {TestEditorPlugin.debugger.warning(methodDesc, "Failed to destroy " + dbc.getClass().getSimpleName(), e);}
 	}
 
 	public void stppdbUpdate(ScapaJapiController cntrlr, String sql) throws ScapaJapiException
@@ -505,7 +525,58 @@ public abstract class CtmRun extends CtmElement
 		
 		if (myRunId != null)
 		{
-			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId, "getLatestMaxIteration");
+			StringBuffer sql = new StringBuffer();
+			
+			sql.append("SELECT\n");
+			sql.append("\tComponentId,\n");
+			sql.append("\tTimerId,\n");
+			sql.append("\tCOUNT(TimingId),\n");
+			sql.append("\tPopulation\n");
+			sql.append("FROM\n");
+			sql.append("\tTimings\n");
+			sql.append("\tJOIN Timers USING (TimerId)\n");
+			sql.append("\tJOIN Sections USING (SectionId)\n");
+			sql.append("\tJOIN Components USING (ComponentId)\n");
+			sql.append("\tJOIN Runs USING (RunId)\n");
+			sql.append("WHERE\n");
+			sql.append("\tRunGuid=" + myRunId + "\n");
+			sql.append("\tAND SectionTypeId=2\n");
+			sql.append("\tAND IsSubSequence=0\n");
+			sql.append("\tAND IsScriptBased=0\n");
+			sql.append("GROUP BY\n");
+			sql.append("\tTimerId\n");
+			
+			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), sql.toString(), "getLatestMaxIteration");
+			
+			try
+			{
+				int rowCount = rs.getRowCount();
+				int iterations = 0;
+				int population = 0;
+				float tmp = 0;
+				
+				for (int i=0; i<rowCount; i++)
+				{
+					iterations = rs.getCellAsIntWithDefault(i, 2, iterations);
+					population = rs.getCellAsIntWithDefault(i, 3, population);
+					
+					if (iterations > population)
+						iterations = 1 + (iterations/population);
+					else
+						iterations = 1;
+					
+					if (iterations > maxIteration)
+						maxIteration = iterations;
+				}
+			}
+			catch (SCException e)
+			{
+				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error while retrieving Max-Iteration", e);
+			}
+			
+			
+			/*
+			StppdbResultSet rs = stppdbQuery(logStack, getScapaJapiController(), "SELECT MAX(Timings.Iteration) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + myRunId + " AND Agent=1", "getLatestMaxIteration");
 			
 			try
 			{
@@ -515,6 +586,7 @@ public abstract class CtmRun extends CtmElement
 			{
 				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error while retrieving Max-Iteration", e);
 			}
+			*/
 		}
 				
 		return maxIteration;

@@ -77,6 +77,7 @@ public class CtmStppdbRunsModel
 		cachedRunStates.clear();
 		cachedRunChildren.clear();
 		
+		ScapaJapiDatabaseQueryResult dqr = null;
 		StppdbResultSet rs = null;
 		
 		String fieldsList = "Runs.RunGuid, Runs.Name, Parents.RunGuid AS Parent, Runs.StartTime, Runs.LastUpdateTime, Runs.InitialisationStartTime, Runs.InitialisationFinishTime, Runs.StopTime, Runs.AbortTime, Runs.FinalisationStartTime, Runs.FinalisationFinishTime, Runs.TestControllerPort";
@@ -103,20 +104,18 @@ public class CtmStppdbRunsModel
 		    
 		    runsCacheSQL = buf.toString();
 		}
-			
+
 		try
 		{
-			ScapaJapiDatabaseQueryResult dqr = getDatabase(cntrlr).query(runsCacheSQL, false);
+			dqr = getDatabase(cntrlr).query(runsCacheSQL, false);
 			rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
-			dqr.destroy();
 		}
 		catch (ScapaJapiException e)
 		{
-			//if (!(element instanceof CtmTest || element instanceof CtmSnapshot || element instanceof CtmResultsDatabase))	// A Test's or Snapshot's stppdb may not exist, which will cause this exception, but its not really a problem.
-			//{
-				TestEditorPlugin.logError(methodDesc, "Unexpected " + e.getClass().getSimpleName() + " while performing main Runs query.", e);
-			//}
+			TestEditorPlugin.logError(methodDesc, "Unexpected " + e.getClass().getSimpleName() + " while performing main Runs query.", e);
 		}
+		
+		CtmRun.destroyQueryResult(methodDesc, dqr);
 		
 		if (rs != null)
 		{

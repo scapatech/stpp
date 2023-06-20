@@ -98,7 +98,7 @@ public class IdSelector extends Composite
 				
 				parentRunWidget.updateStats(logStack, true);
 				parentRunWidget.updateTable(logStack, true);
-				parentRunWidget.updateLogs(logStack);
+				parentRunWidget.updateLogs(logStack, true);
 			}
 			catch (Throwable t)
 			{

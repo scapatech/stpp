@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
@@ -18,7 +19,6 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.Reports;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
@@ -33,7 +33,6 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitles
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ThroughputPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.TimingsPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
-import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
@@ -44,8 +43,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	static ArrayList<String> unsupportedMetrics = new ArrayList<String>();
 	static
 	{
-		//unsupportedMetrics.add(StppdbMetrics.MET_CONCURRENCY_ID);
-		//unsupportedMetrics.add(StppdbMetrics.MET_THROUGHPUT_ID);
 		unsupportedMetrics.add(StppdbMetrics.MET_STRT_CONC_ID);
 		unsupportedMetrics.add(StppdbMetrics.MET_STRT_THRU_ID);
 	}
@@ -61,10 +58,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	boolean showEmptyTimers = true;
 	
 	TimersModel timersModel;
-	
-	SystemModel systemModel;
-
-	transient boolean refreshed = false;
 	
 	public TimersTree(Composite parent, RunWidget runWidget)
 	{
@@ -96,81 +89,55 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return cols.toArray(new TreebleColumn[cols.size()]);
 	}
 	
-	public void updateUI(LogStack logStack, boolean force)
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
-		logStack.startMethod(this, "updateUI(" + (force?"force":"") + ")");
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + (refreshData?", refresh-data":"") + ")", true);
 		
-		getTreeViewer().getTree().setBackground(parentRunWidget != null && parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
-		
+		Color c = parentRunWidget != null && parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
+		if (!c.equals(getTreeViewer().getTree().getBackground()))
+			getTreeViewer().getTree().setBackground(c);
+
 		if (run == null)
-		{
 			setUIElement(null);
-		}
 		else
 		{
-			try
+			if (getShowSegments() && getFilters().getFilterSegmentIds().length == 0)
 			{
-				if (getShowSegments() && getFilters().getFilterSegmentIds().length == 0)
-				{
-					timersModel = null;
-					systemModel = null;
-					
-					//setUIElement(timersModel = null);
-					setUIElement(new IdsCheckTreeMessageModel("No Segments Selected"));
-				}
+				timersModel = null;
+
+				setUIElement(new IdsCheckTreeMessageModel("No Segments Selected"));
+			}
+			else
+			{
+				boolean fullRefresh = false;
+				
+				if (!refreshData && !automatic && timersModel != null)
+					fullRefresh = true;
 				else
 				{
-					boolean fullRefresh = false;
+					StppdbResultSet newResultSet = timingsReport(logStack);	// Refresh the data-model from the database
 					
-					StppdbResultSet newResultSet = timingsReport(logStack);
-					
-					String oldStructure = timersModel != null && !force ? getTimingsResultSetStructureString(timersModel.getResultSet()) : null;
+					String oldStructure = timersModel != null && automatic ? getTimingsResultSetStructureString(timersModel.getResultSet()) : null;
 					
 					run.helper.refreshScripts(logStack);
 					
-					if (force || oldStructure == null || !oldStructure.equals(getTimingsResultSetStructureString(newResultSet)))
+					if (!automatic || oldStructure == null || !oldStructure.equals(getTimingsResultSetStructureString(newResultSet)))
 					{
 						timersModel = new TimersModel(logStack, run, parentRunWidget, getMetrics(), getFilters(), newResultSet, getShowSegments());
 						fullRefresh = true;
 					}
 					else
 						((TimersModel)element).setStppdbResultSet(newResultSet);
-					
-					/*
-					newResultSet = samplesReport();
-					
-					oldStructure = systemModel != null && !force ? getSamplesResultSetStructureString(systemModel.getResultSet()) : null;
-					
-					if (force || oldStructure == null || !oldStructure.equals(getSamplesResultSetStructureString(newResultSet)))
-					{
-						systemModel = new SystemModel(run, parentRunWidget, getFilters(), newResultSet, getShowSegments());
-						fullRefresh = true;
-					}
-					else
-						((SystemModel)element).setStppdbResultSet(newResultSet);
-					*/
-					
-					if (fullRefresh)
-						scapaJapiRefresh(logStack, false);
-					else
-						refreshVisibleItems();
 				}
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-				Debugger.showErrorDialog(getShell(), getClass().getSimpleName() + " Refresh Failed", "Unexpected " + e.getClass().getSimpleName() + " refreshing Timers Table presentation", e);
+				
+				if (fullRefresh)
+					setUIElement(getTimersModel());
+				else
+					refreshVisibleItems();
 			}
 		}
 		
-		markRefreshed(true);
-		
 		logStack.finishMethod();
-	}
-	
-	public void scapaJapiRefresh(LogStack logStack, boolean automatic) throws ScapaJapiException
-	{
-		setUIElement(getTimersModel());
 	}
 
 	public StppdbResultSet timingsReport(LogStack logStack) throws ScapaJapiException
@@ -180,9 +147,23 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		if (filters.getFilterShowTimers() && (filters.getFilterTimerIds() == null || filters.getFilterTimerIds().length > 0))
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
-			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-			query.destroy();
+			ScapaJapiException exc = null;
+			ScapaJapiDatabaseQueryResult query = null;
+
+			try
+			{
+				query = doTimingsReportQuery(logStack);
+				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+			}
+			catch (ScapaJapiException e)
+			{
+				exc = e;
+			}
+			
+			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+			
+			if (exc != null)
+				throw exc;
 		}
 		
 		return rs;
@@ -194,9 +175,23 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		if (getFilters().getFilterShowSystem() && getFilters().getFilterMetricIds().length > 0)
 		{
-			ScapaJapiDatabaseQueryResult query = doSamplesReportQuery(logStack);
-			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-			query.destroy();
+			ScapaJapiException exc = null;
+			ScapaJapiDatabaseQueryResult query = null;
+
+			try
+			{
+				query = doSamplesReportQuery(logStack);
+				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+			}
+			catch (ScapaJapiException e)
+			{
+				exc = e;
+			}
+			
+			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+			
+			if (exc != null)
+				throw exc;
 		}
 		
 		return rs;
@@ -222,26 +217,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return structure.toString();
 	}
 	
-	private String getSamplesResultSetStructureString(StppdbResultSet resultSet) throws SCException
-	{
-		StringBuffer structure = new StringBuffer();
-		
-		int row = 0;
-		int rowCount = resultSet.getRowCount();
-		
-		boolean showSegments = getShowSegments();
-		
-		while(row < rowCount)
-		{
-			for (int i=0; i<(showSegments?4:3); i++)
-				structure.append(resultSet.getCellAsLongWithDefault(row, i, 0));
-			
-			row++;
-		}
-		
-		return structure.toString();
-	}
-
 	public String getQueryName()
 	{
 		return "Timers";
@@ -303,16 +278,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		getSettings().open();
 	}
 
-	public boolean isRefreshed()
-	{
-		return refreshed;
-	}
-	
-	public void markRefreshed(boolean refreshed)
-	{
-		this.refreshed = refreshed;
-	}
-	
 	public StppdbMetrics getMetrics()
 	{
 		StppdbMetrics metrics = new StppdbMetrics();
@@ -353,10 +318,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return showEmptyTimers;
 	}
 	
-	public void setShowEmptyTimers(LogStack logStack, boolean showEmptyTimers)
+	public void setShowEmptyTimers(LogStack logStack, boolean showEmptyTimers) throws ScapaJapiException, SCException
 	{
 		this.showEmptyTimers = showEmptyTimers;
-		updateUI(logStack, true);
+		updateUI(logStack, true, false);
 		getSettings().save();
 	}
 	
@@ -365,11 +330,11 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return timersModel;
 	}
 	
-	public SystemModel getSystemModel()
+	public void setTimersModel(TimersModel timersModel)
 	{
-		return systemModel;
+		this.timersModel = timersModel;
 	}
-	
+
 	public Image getColumnImage(Object element, int column)
 	{
 		if (column == 0 && element instanceof IdsCheckTreeElement)
@@ -448,13 +413,16 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		logStack.startMethod(this, "getJSON()");
 		
 		String json = "";
+		ScapaJapiDatabaseQueryResult query = null;
+		
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
+			query = doTimingsReportQuery(logStack);
 			json = query.getFormattedResultSet("json");
-			query.destroy();
 		}
 		catch (ScapaJapiException e){}
+		
+		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
 		
 		logStack.finishMethod();
 		
@@ -469,14 +437,18 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	public String getSQL(LogStack logStack) 
 	{
 		logStack.startMethod(this, "getSQL()");
+
 		String sql = "";
+		ScapaJapiDatabaseQueryResult query = null;
+		
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
+			query = doTimingsReportQuery(logStack);
 			sql = query.getFormattedResultSet("sql");
-			query.destroy();
 		}
 		catch (ScapaJapiException e){}
+		
+		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
 		
 		logStack.finishMethod();
 		

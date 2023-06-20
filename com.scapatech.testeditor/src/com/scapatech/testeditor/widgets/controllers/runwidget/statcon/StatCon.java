@@ -15,7 +15,6 @@ import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
-import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
@@ -123,12 +122,14 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	boolean showTitles = false;
 	
 	transient Resizing resizing = null;
-	transient ControlListener controlListener;
+	transient long initialResizeDelay = -1;
 	
 	ScapaDialogSettings settings;
 	String uniqueSettingsId;
 	
 	Hashtable<Long, CustomSegment> customSegments = new Hashtable<Long, CustomSegment>();
+	
+	boolean resizeListening = false;
 	
 	public StatCon(Composite parent, RunWidget runWidget)
 	{
@@ -169,6 +170,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		Menu menu = popupMenuManager.createContextMenu(browser);
 		
 		browser.setMenu(menu);
+		
+		startResizeListener();
 	}
 	
 	public void getDialogSettings(IDialogSettings settings)
@@ -193,70 +196,208 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		timeScale.setRun(run);
 	}
 	
-	public void updateUI(LogStack logStack, boolean refreshReport, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{
-		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"") + ")", true);
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + ")", true);
 		
-		boolean scalesChanged = valueScales.updateUI();
+		boolean valuesScalesChanged = valueScales.updateUI();
 		
-		//if (!browser.getBounds().isEmpty())
+		if (automatic)
 		{
-			if (refreshReport)
+			timeScale.configure(true);
+			refreshData = true;
+		}
+		else
+			if (valueScales.updateUnits())
+				valuesScalesChanged = true;
+		
+		if (!browser.getBounds().isEmpty())
+			updateGraphs(logStack, refreshData, valuesScalesChanged);
+		else
+		{
+			if (resizeListening)
 			{
-				if (automatic)
-					timeScale.configure(true);
-				
-				timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), this, timingsReport(logStack), true);
-				
-				System.out.println("BrowserBounds:[" + browser.getBounds().width + " x " + browser.getBounds().height + "], TimeScale:[" + timeScale.getZoomSlider().getMinVisible() + " -> " + timeScale.getZoomSlider().getMaxVisible() + "], TimersModel:[" + timersModel.getMinTime() + " -> " + timersModel.getMaxTime() + "]");
-				
-				samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
+				initialResizeDelay = 0;
+			
+				TestEditorPlugin.debugger.log(logStack.methodDesc(), "Graphs browser has zero bounds - Graphs-Update deferred to GraphsAreaResized.");
 			}
-			
-			if (!automatic)
-				if (valueScales.updateUnits())
-					scalesChanged = true;
-
-			if (valueScales.setDataRanges())
-				scalesChanged = true;
-			
-			if (scalesChanged)
-				scalesChanged();
-
-			configureSegments(logStack);
-			
-			updateGraphs(logStack);
-			
-			valueScales.configureIndicators(timeScale.getIndicatedValue(), getFilterPeriodSize());
-			
-			valueScales.configureControls(logStack);
+			else
+				TestEditorPlugin.debugger.error(logStack.methodDesc(), "Graphs browser has zero bounds and resize-listener is not active - Graphs-Upate will likely not happen.");
 		}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
-	
-	public void updateGraphs(LogStack logStack) throws SCException
+
+	public void updateGraphs(LogStack logStack, boolean refreshData, boolean valuesScalesChanged) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{
-		browser.setText(cachedHtml = getGraphsHtml(logStack));
+		logStack.startMethod(this, "updateGraphs(" + (refreshData?"RefreshData":"") + ")", true);
 		
-		//try{Utilities.stringToFile("c:\\scapa\\temp\\statcon.html", cachedHtml);}catch (Throwable ignore){}	// Send the newly generated html to a file (for debugging)
-	}
-	
-	public void updateUnits()
-	{
-		if (valueScales.updateUnits())
-			scalesChanged();
-	}
-	
-	private void scalesChanged()
-	{
-		browser.removeControlListener(this);
+		boolean dataRefreshed = false;
 		
-		layout(true);
+		if (refreshData || timersModel == null)
+		{
+			timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), this, timingsReport(logStack), true);
+			dataRefreshed = true;
+			//System.out.println("BrowserBounds:[" + browser.getBounds().width + " x " + browser.getBounds().height + "], TimeScale:[" + timeScale.getZoomSlider().getMinVisible() + " -> " + timeScale.getZoomSlider().getMaxVisible() + "], TimersModel:[" + timersModel.getMinTime() + " -> " + timersModel.getMaxTime() + "]");
+		}
+			
+		if (refreshData || samplesModel == null)
+		{
+			samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
+			dataRefreshed = true;
+		}
 		
+		if (dataRefreshed && valueScales.setDataRanges())
+			valuesScalesChanged = true;
+		
+		if (valuesScalesChanged)
+		{
+			boolean removed = stopResizeListener();
+			layout(true);
+			if (removed)
+				startResizeListener();
+		}
+
 		timeScale.positionIndicatorBar();
 		
-		browser.addControlListener(this);
+		configureSegments(logStack);
+
+		logStack.startMethod(this, "DrawGraphs", true);
+		cachedHtml = getGraphsHtml(logStack);
+		browser.setText(cachedHtml);
+		logStack.finishMethod(TestEditorPlugin.debugger);
+		
+		//try{Utilities.stringToFile("c:\\scapa\\temp\\statcon.html", cachedHtml);}catch (Throwable ignore){}	// Send the newly generated html to a file (for debugging)
+		
+		valueScales.configureIndicators(timeScale.getIndicatedValue(), getFilterPeriodSize());
+		
+		valueScales.configureControls(logStack);
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
+	}
+	
+	public boolean startResizeListener()
+	{
+		boolean added = false;
+		
+		synchronized(browser)
+		{
+			if (!resizeListening)
+			{
+				browser.addControlListener(this);
+				resizeListening = true;
+				added = true;
+			}
+		}
+		
+		return added;
+	}
+	
+	public boolean stopResizeListener()
+	{
+		boolean removed = false;
+		
+		synchronized(browser)
+		{
+			if (resizeListening)
+			{
+				browser.removeControlListener(this);
+				resizeListening = false;
+				removed = true;
+			}
+		}
+		
+		return removed;
+	}
+	
+	// When handling changes to the size of the browser,
+	// to avoid re-doing the query on every single ControlEvent,
+	// we stack up the stream of ControlEvents, and only 
+	// actually redraw the browser when we haven't received
+	// an event for a short delay.
+	// The <code>Resizing</code> class handles this. 
+	public void controlMoved(ControlEvent e){}
+	public void controlResized(ControlEvent e)
+	{
+		if (e.getSource() == browser)
+		{
+			if (resizing == null)
+			{
+				if (run != null)
+					new Thread(resizing = new Resizing()).start();
+			}
+			else
+				resizing.timestamp = System.currentTimeMillis();
+		}
+	}
+	
+	class Resizing implements Runnable
+	{
+		boolean useConch = false;
+		boolean gotConch = false;
+		long delay = 500; // All resize events are ignored until the delay between 2 consecutive events exceeds this value (milliseconds)
+		long timestamp = System.currentTimeMillis();
+		boolean refreshData = false;
+		
+		long startMaxTime = getFilterPeriodMaxTime();
+		long startPeriodCount = getFilterPeriodCount();
+		long startPeriodSize = getFilterPeriodSize();
+		
+		public void run()
+		{
+			try
+			{
+				LogStack logStack = new LogStack(StatCon.this, "GraphsAreaResizeStarted");
+				
+				if (useConch)
+				{
+					run.getCtmControllers().requestConch(logStack.methodDesc());
+					gotConch = true;
+				}
+				
+				if (initialResizeDelay >= 0)
+				{
+					delay = initialResizeDelay;
+					initialResizeDelay = -1;
+					refreshData = true;
+				}
+				
+				while (System.currentTimeMillis() - timestamp < delay)
+					Thread.sleep(delay);
+				
+				getDisplay().syncExec(new Resize());
+			}
+			catch(Exception ignore){}
+			
+			resizing = null;
+		}
+		
+		class Resize implements Runnable
+		{
+			public void run()
+			{
+				LogStack logStack = new LogStack(StatCon.this, "GraphsAreaResized");
+				
+				try
+				{
+					if (refreshData)
+						TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Startup (refresh data)");
+					else
+					{
+						// Refresh the data if the time-scale has changed. 
+						refreshData = startMaxTime != getFilterPeriodMaxTime() || startPeriodCount != getFilterPeriodCount() || startPeriodSize != getFilterPeriodSize();
+						
+						TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Time-Range " + (refreshData?"c":"unc") + "hanged (" + (refreshData?"":"don't ") + "refresh data)");
+					}
+
+					updateGraphs(logStack, refreshData, false);
+				}
+				catch (Throwable ignore){}
+				
+				if (gotConch)
+					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
+			}
+		}
 	}
 	
 	public void configureSegments(LogStack logStack)
@@ -266,8 +407,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		if (getFilterBySegments())
 		{
 			SegmentData [] segs = parentRunWidget.getCheckedSegmentsData(logStack);
-			
-			//int [] segmentIds = statCon.getFilterCustomSegmentIds();
+
 			long id = 0;
 			
 			for (int i=0; i<segs.length; i++)
@@ -734,23 +874,37 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		if (getFilterShowTimers() && getFilterTimerIds().length > 0)
 		{	
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
-			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-			query.destroy();
+			ScapaJapiException exc = null;
+			ScapaJapiDatabaseQueryResult query = null;
 			
-			/*
 			try
 			{
-				System.out.println(getClass().getSimpleName() + ".timingsReport");
-				System.out.println("============================");
-				System.out.println(rs.getFormattedResultSet("csv"));
-				System.out.println("");
+				query = doTimingsReportQuery(logStack);
+				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+				
+				/*
+				try
+				{
+					System.out.println(getClass().getSimpleName() + ".timingsReport");
+					System.out.println("============================");
+					System.out.println(rs.getFormattedResultSet("csv"));
+					System.out.println("");
+				}
+				catch (SCException e)
+				{
+					e.printStackTrace();
+				}
+				*/
 			}
-			catch (SCException e)
+			catch(ScapaJapiException e)
 			{
-				e.printStackTrace();
+				exc = e;
 			}
-			*/
+			
+			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+			
+			if (exc != null)
+				throw exc;
 		}
 		return rs;
 	}
@@ -761,9 +915,38 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		if (getFilterShowSystem() && getFilterMetricIds().length > 0)
 		{	
-			ScapaJapiDatabaseQueryResult query = doSystemReportQuery(logStack);
-			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-			query.destroy();
+			ScapaJapiException exc = null;
+			ScapaJapiDatabaseQueryResult query = null;
+			
+			try
+			{
+				query = doSystemReportQuery(logStack);
+				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+				
+				/*
+				try
+				{
+					System.out.println(getClass().getSimpleName() + ".systemMetricsReport");
+					System.out.println("============================");
+					System.out.println(rs.getFormattedResultSet("csv"));
+					System.out.println("");
+				}
+				catch (SCException e)
+				{
+					e.printStackTrace();
+				}
+				*/
+
+			}
+			catch (ScapaJapiException e)
+			{
+				exc = e;
+			}
+			
+			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+			
+			if (exc != null)
+				throw exc;
 		}
 		return rs;
 	}
@@ -778,15 +961,17 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		logStack.startMethod(this, "getJSON()");
 
 		String json = "";
+		ScapaJapiDatabaseQueryResult query = null;
 		
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
+			query = doTimingsReportQuery(logStack);
 			json = query.getFormattedResultSet("json");
-			query.destroy();
 		}
 		catch (Exception e){}
 		
+		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+
 		logStack.finishMethod();
 		
 		return json;
@@ -799,18 +984,19 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	
 	public String getSQL(LogStack logStack) 
 	{
+		String sql = "";
+		ScapaJapiDatabaseQueryResult query = null;
+
 		try
 		{
-			ScapaJapiDatabaseQueryResult query = doTimingsReportQuery(logStack);
-			String sql = query.getFormattedResultSet("sql");
-			query.destroy();
-			return sql;
-			
+			query = doTimingsReportQuery(logStack);
+			sql = query.getFormattedResultSet("sql");
 		}
-		catch (ScapaJapiException e)
-		{
-			return "";
-		}
+		catch (ScapaJapiException e){}
+		
+		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+		
+		return sql;
 	}
 	
 	public ScapaJapiDatabaseQueryResult doTimingsReportQuery(LogStack logStack) throws ScapaJapiException
@@ -836,6 +1022,228 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public SystemModel getSystemModel()
 	{
 		return samplesModel;
+	}
+	
+	String getDisabledBackgroundColour()
+	{
+		String [] rgb = new String[3];
+		
+		rgb[0] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getRed());
+		rgb[1] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getGreen());
+		rgb[2] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getBlue());
+		
+		for (int i=0; i<rgb.length; i++)
+			if (rgb[i].length() == 1)
+				rgb[i] = "0" + rgb[i];
+		
+		return rgb[0] + rgb[1] + rgb[2];
+		
+	}
+	
+	public ScapaDialogSettings getSettings()
+	{
+		return settings == null ? (settings = uniqueSettingsId == null ? new NullDialogSettings() : new ScapaDialogSettings(this, uniqueSettingsId + "\\" + getClass().getSimpleName())) : settings;
+	}
+	
+	public void setUniqueSettingsId(String settingsId)
+	{
+		this.uniqueSettingsId = settingsId;
+		
+		settings = null;		
+		getSettings().open();
+	}
+
+
+	public void fillContextMenu(IMenuManager manager)
+	{
+		fillContributionManager(manager);
+	}
+	
+	public int[] getFilterComponentIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterComponentIds();
+	}
+
+	public int[] getFilterSectionIds(boolean rootOnly)
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterSectionIds(rootOnly);
+	}
+
+	public int[] getFilterSectionTypeIds(boolean rootOnly)
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterSectionTypeIds(rootOnly);
+	}
+	
+	public int[] getFilterScriptIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterScriptIds();
+	}
+
+	public boolean getFilterBySegments()
+	{
+		return parentRunWidget.getFilters().getFilterBySegments();
+	}
+
+	public boolean getFilterShowTimers()
+	{
+		return parentRunWidget.getFilters().getFilterShowTimers();
+	}
+
+	public boolean getFilterShowSystem()
+	{
+		return parentRunWidget.getFilters().getFilterShowSystem();
+	}
+	
+	public long getSelectedTimerId()
+	{
+		return parentRunWidget.getSelectedTimerId();
+	}
+
+	public long getSelectedSampledMetricId()
+	{
+		return parentRunWidget.getSelectedSampledMetricId();
+	}
+
+	public long getSelectedMetricId()
+	{
+		return parentRunWidget.getSelectedMetricId();
+	}
+
+	public String getFilterSegmentsMode()
+	{
+		// override
+		return IFilters.PERIODIC_MODE;
+	}
+
+	public int[] getFilterSegmentIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterSegmentIds();
+	}
+	
+	public int getFilterPeriodSize()
+	{
+		// override
+		return (int)(timeScale.getZoomSlider().getIncrement() * (highRes ? 1 : timeScale.getZoomSlider().getProgressionCount()));
+	}
+
+	public int getFilterPeriodCount()
+	{
+		// override
+		// We want enough periods that they cover a time-range from the first tick left
+		// of the browser's left-edge to the the first tick right of the browser's right edge. 
+		long maxTime = getFilterPeriodMaxTime();
+		
+		if (maxTime > 0)
+		{
+			int tickSize = getFilterPeriodSize();
+
+			double dataRange = maxTime - timeScale.getZoomSlider().pixel2Value(0);
+			
+			int periodCount = ((int)dataRange/tickSize) + 2;
+		
+			while (dataRange >= (periodCount * tickSize))
+				periodCount++;
+		
+			return periodCount;
+		}
+		else
+			return timeScale.getZoomSlider().getTickVector().size() + 2;
+	}
+
+	public long getFilterPeriodMaxTime()
+	{
+		// override
+		if (run.isAbortable() && timeScale.isAutoScaling())
+			return 0;
+		else
+		{
+			// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser
+			int tickSize = getFilterPeriodSize();
+			double edgeValue = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
+			long max = ((long)edgeValue/tickSize) * tickSize; 	// round down to nearest tick value
+			max += tickSize;									// add one tick to take it beyond the browser's right-edge.
+			
+			return (long)max;
+		}
+	}
+
+	public int[] getFilterTestSegmentIds()
+	{
+		//  override
+		return new int[0];
+	}
+
+	public int[] getFilterComponentSegmentIds(int componentId)
+	{
+		// override
+		return new int[0];
+	}
+
+	public int[] getFilterTimerIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterTimerIds();
+	}
+
+	public int[] getFilterComponentTimerIds(int componentId) 
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterComponentTimerIds(componentId);
+	}
+
+	public int[] getFilterAgentIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterAgentIds();
+	}
+
+	public int[] getFilterIterations()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterIterations();
+	}
+
+	public int[] getFilterLogLevelIds() 
+	{
+		// inherit (irrelevant to StatCon currently)
+		return parentRunWidget.getFilters().getFilterLogLevelIds();
+	}
+
+	public String getFilterLogString()
+	{
+		// inherit  (irrelevant to StatCon currently)
+		return parentRunWidget.getFilters().getFilterLogString();
+	}
+
+	public int getFilterMaxLogs()
+	{
+		// inherit (irrelevant to StatCon currently)
+		return parentRunWidget.getFilters().getFilterMaxLogs();
+	}
+	
+	public int[] getFilterMetricIds()
+	{
+		// inherit
+		return parentRunWidget.getFilters().getFilterMetricIds();
+	}
+	
+	public void dispose()
+	{
+		if (browser != null && !browser.isDisposed())
+			browser.dispose();
+		
+		if (valueScales != null && !valueScales.isDisposed())
+			valueScales.dispose();
+		
+		if (timeScale != null && !timeScale.isDisposed())
+			timeScale.dispose();
+		
+		super.dispose();
 	}
 	
 	private void addTimerLabelHtml(String indent, StringBuffer svgHtml, String metricId, String desc, String color, String yCalc)
@@ -1916,300 +2324,5 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		logStack.finishMethod();
 		
 		return html.toString();
-	}
-	
-	String getDisabledBackgroundColour()
-	{
-		String [] rgb = new String[3];
-		
-		rgb[0] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getRed());
-		rgb[1] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getGreen());
-		rgb[2] = Integer.toHexString(TestEditorPlugin.SCAPA_DISABLED_BACKGROUND.getBlue());
-		
-		for (int i=0; i<rgb.length; i++)
-			if (rgb[i].length() == 1)
-				rgb[i] = "0" + rgb[i];
-		
-		return rgb[0] + rgb[1] + rgb[2];
-		
-	}
-	
-	// When handling changes to the size of the browser,
-	// to avoid re-doing the query on every single ControlEvent,
-	// we stack up the stream of ControlEvents, and only 
-	// actually redraw the browser when we haven't received
-	// an event for a short delay.
-	// The <code>Resizing</code> class handles this. 
-	public void controlMoved(ControlEvent e){}
-	public void controlResized(ControlEvent e)
-	{
-		if (e.getSource() == browser)
-		{
-			if (resizing == null)
-			{
-				if (run != null)
-					new Thread(resizing = new Resizing()).start();
-			}
-			else
-				resizing.timestamp = System.currentTimeMillis();
-		}
-	}
-	
-	class Resizing implements Runnable
-	{
-		boolean useConch = false;
-		boolean gotConch = false;
-		long delay = 500; // milliseconds
-		long timestamp = System.currentTimeMillis();
-		
-		public void run()
-		{
-			try
-			{
-				LogStack logStack = new LogStack(this, "controlResized(RESIZE_STARTED)");
-				
-				if (useConch)
-				{
-					run.getCtmControllers().requestConch(logStack.methodDesc());
-					gotConch = true;
-				}
-				
-				while (System.currentTimeMillis() - timestamp < delay)
-					Thread.sleep(delay);
-				
-				getDisplay().asyncExec(new Resizer());
-			}
-			catch(Exception ignore){}
-			
-			resizing = null;
-		}
-		
-		class Resizer implements Runnable
-		{
-			public void run()
-			{
-				LogStack logStack = new LogStack(this, "controlResized(RESIZE_FINISHED)");
-				
-				try
-				{
-					timeScale.positionIndicatorBar();
-					updateUI(logStack, true, false);
-				}
-				catch (Throwable ignore){}
-				
-				if (gotConch)
-					run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
-			}
-		}
-	}
-	
-	public ScapaDialogSettings getSettings()
-	{
-		return settings == null ? (settings = uniqueSettingsId == null ? new NullDialogSettings() : new ScapaDialogSettings(this, uniqueSettingsId + "\\" + getClass().getSimpleName())) : settings;
-	}
-	
-	public void setUniqueSettingsId(String settingsId)
-	{
-		this.uniqueSettingsId = settingsId;
-		
-		settings = null;		
-		getSettings().open();
-	}
-
-
-	public void fillContextMenu(IMenuManager manager)
-	{
-		fillContributionManager(manager);
-	}
-	
-	public int[] getFilterComponentIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterComponentIds();
-	}
-
-	public int[] getFilterSectionIds(boolean rootOnly)
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterSectionIds(rootOnly);
-	}
-
-	public int[] getFilterSectionTypeIds(boolean rootOnly)
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterSectionTypeIds(rootOnly);
-	}
-	
-	public int[] getFilterScriptIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterScriptIds();
-	}
-
-	public boolean getFilterBySegments()
-	{
-		return parentRunWidget.getFilters().getFilterBySegments();
-	}
-
-	public boolean getFilterShowTimers()
-	{
-		return parentRunWidget.getFilters().getFilterShowTimers();
-	}
-
-	public boolean getFilterShowSystem()
-	{
-		return parentRunWidget.getFilters().getFilterShowSystem();
-	}
-	
-	public long getSelectedTimerId()
-	{
-		return parentRunWidget.getSelectedTimerId();
-	}
-
-	public long getSelectedSampledMetricId()
-	{
-		return parentRunWidget.getSelectedSampledMetricId();
-	}
-
-	public long getSelectedMetricId()
-	{
-		return parentRunWidget.getSelectedMetricId();
-	}
-
-	public String getFilterSegmentsMode()
-	{
-		// override
-		return IFilters.PERIODIC_MODE;
-	}
-
-	public int[] getFilterSegmentIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterSegmentIds();
-	}
-	
-	public int getFilterPeriodSize()
-	{
-		// override
-		return (int)(timeScale.getZoomSlider().getIncrement() * (highRes ? 1 : timeScale.getZoomSlider().getProgressionCount()));
-	}
-
-	public int getFilterPeriodCount()
-	{
-		// override
-		// We want enough periods that they cover a time-range from the first tick left
-		// of the browser's left-edge to the the first tick right of the browser's right edge. 
-		long maxTime = getFilterPeriodMaxTime();
-		
-		if (maxTime > 0)
-		{
-			int tickSize = getFilterPeriodSize();
-
-			double dataRange = getFilterPeriodMaxTime() - timeScale.getZoomSlider().pixel2Value(0);
-			
-			//dataRange = timeScale.getZoomSlider().getMaxVisible() - timeScale.getZoomSlider().getMinVisible();
-		
-			int periodCount = ((int)dataRange/tickSize) + 2;
-		
-			while (dataRange >= (periodCount * tickSize))
-				periodCount++;
-		
-			return periodCount;
-		}
-		else return timeScale.getZoomSlider().getTickVector().size() + 2;
-	}
-
-	public long getFilterPeriodMaxTime()
-	{
-		// override
-		if (run.isAbortable() && timeScale.isAutoScaling())
-			return 0;
-		else
-		{
-			// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser
-			int tickSize = getFilterPeriodSize();
-			double edgeValue = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
-			
-			//edgeValue = timeScale.getZoomSlider().getMaxVisible();
-			
-			long max = ((long)edgeValue/tickSize) * tickSize; 	// round down to nearest tick value
-			max += tickSize;									// add one tick to take it beyond the browser's edge.
-			
-			return (long)max;
-		}
-	}
-
-	public int[] getFilterTestSegmentIds()
-	{
-		//  override
-		return new int[0];
-	}
-
-	public int[] getFilterComponentSegmentIds(int componentId)
-	{
-		// override
-		return new int[0];
-	}
-
-	public int[] getFilterTimerIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterTimerIds();
-	}
-
-	public int[] getFilterComponentTimerIds(int componentId) 
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterComponentTimerIds(componentId);
-	}
-
-	public int[] getFilterAgentIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterAgentIds();
-	}
-
-	public int[] getFilterIterations()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterIterations();
-	}
-
-	public int[] getFilterLogLevelIds() 
-	{
-		// inherit (irrelevant to StatCon currently)
-		return parentRunWidget.getFilters().getFilterLogLevelIds();
-	}
-
-	public String getFilterLogString()
-	{
-		// inherit  (irrelevant to StatCon currently)
-		return parentRunWidget.getFilters().getFilterLogString();
-	}
-
-	public int getFilterMaxLogs()
-	{
-		// inherit (irrelevant to StatCon currently)
-		return parentRunWidget.getFilters().getFilterMaxLogs();
-	}
-	
-	public int[] getFilterMetricIds()
-	{
-		// inherit
-		return parentRunWidget.getFilters().getFilterMetricIds();
-	}
-	
-	public void dispose()
-	{
-		if (browser != null && !browser.isDisposed())
-			browser.dispose();
-		
-		if (valueScales != null && !valueScales.isDisposed())
-			valueScales.dispose();
-		
-		if (timeScale != null && !timeScale.isDisposed())
-			timeScale.dispose();
-		
-		super.dispose();
 	}
 }

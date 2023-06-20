@@ -149,20 +149,9 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
 		segmentsTree.setRun(run);
-		//periodFiltersWidget.setRun(run);
 	}
 	
-	/*
-	public void updateUI(boolean automatic) throws ScapaJapiException
-	{
-		segmentsTree.scapaJapiRefresh(!automatic);
-		//periodFiltersWidget.updateUI();
-		
-		setActive(useSegmentsButton.getSelection());
-	}
-	*/
-	
-	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "updateUI()", true);
 		
@@ -182,7 +171,7 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		}
 		else
 		{
-			segmentsTree.scapaJapiRefresh(logStack, !automatic);
+			segmentsTree.updateUI(logStack, true, automatic);
 			
 			setActive(useSegmentsButton.getSelection());
 		}

@@ -116,10 +116,11 @@ public class ComponentsCheckTree extends IdsCheckTree
 		return sql.toString();
 	}
 	
-	public void updateUI(LogStack logStack, boolean automatic)
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
 		getTreeViewer().getTree().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
-		try{scapaJapiRefresh(logStack, !automatic);}catch (ScapaJapiException e){}
+		
+		super.updateUI(logStack, refreshData, automatic);
 	}
 	
 	protected String getResultSetStructureString() throws SCException

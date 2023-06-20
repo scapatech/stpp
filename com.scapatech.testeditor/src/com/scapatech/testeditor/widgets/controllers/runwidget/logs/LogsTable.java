@@ -12,7 +12,6 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 
 import com.scapatech.controller.SCException;
-import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -56,7 +55,6 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	boolean showTitles = false;
 	
 	protected StppdbResultSet resultSet;
-	protected boolean refreshed = false;
 	protected CtmRun run;
 	
 	Object [] cachedElements;
@@ -111,28 +109,28 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		this.run = run;
 	}
 	
-	public boolean isRefreshed()
+	public StppdbResultSet getModel()
 	{
-		return refreshed;
+		return resultSet;
 	}
 	
-	public void markRefreshed(boolean refreshed)
+	public void setModel(StppdbResultSet resultSet)
 	{
-		this.refreshed = refreshed;
+		this.resultSet = resultSet;
 	}
 	
-	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
-		logStack.startMethod(this, "scapaJapiRefresh(" + (force?"force":"") + ")");
+		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + (refreshData?", refresh-data":"") + ")", true);
 		
 		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTableViewer().getTable().getBackground()))
 			getTableViewer().getTable().setBackground(c);
-
-		try
+		
+		boolean reconfigure = false;	// Reconfigure means recreating the table from scratch, including recreating and re-laying-out the columns.
+		
+		if (refreshData || automatic || resultSet == null)
 		{
-			boolean reconfigure = false;	// Reconfigure means recreating the table from scratch, including recreating and re-laying-out the columns.
-			
 			boolean wasEmpty = resultSet == null || resultSet.getRowCount() == 0;
 			
 			if (run != null)
@@ -153,19 +151,12 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 				reconfigure = resultSet.getRowCount() == 0 != wasEmpty;		// Reconfigure if switching between showing and not-showing any log records
 
 			cachedElements = null;
+		}
 			
-			if (reconfigure)
-				configure();
-			else
-			{
-				getViewer().refresh();
-				refreshed = true;
-			}
-		}
-		catch (SCException e)
-		{
-			throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
-		}
+		if (reconfigure)
+			configure();
+		else
+			getViewer().refresh();
 		
 		logStack.finishMethod();
 	}

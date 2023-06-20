@@ -111,21 +111,18 @@ public class SystemCheckTree extends IdsCheckTree
 		scales.add(new Scale(Scales.UNTITLED_SCALE, 0));
 	}
 	
-	public void scapaJapiRefresh(LogStack logStack, boolean force) throws ScapaJapiException
+	
+	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException 
 	{
-		logStack.startMethod(this, ".scapaJapiRefresh(" + (force?"force":"") + ")");
-		
 		try
 		{
-			if (samplesTableExists || (force && parentRunWidget.getRun().stppdbQuery(logStack, null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'", "CheckSamplesTableExists").getRowCount() > 0))  // Check the table exists
+			if (samplesTableExists || (!automatic && parentRunWidget.getRun().stppdbQuery(logStack, null, "SELECT name FROM sqlite_master WHERE type='table' AND name='SampledMetrics'", "CheckSamplesTableExists").getRowCount() > 0))  // Check the table exists
 				samplesTableExists = true;
 		}
 		catch (SCException e){}
 		
 		if (samplesTableExists)
-			super.scapaJapiRefresh(logStack, force);
-		
-		logStack.finishMethod();
+			super.updateUI(logStack, refreshData, automatic);
 	}
 
 	public String getQueryName()

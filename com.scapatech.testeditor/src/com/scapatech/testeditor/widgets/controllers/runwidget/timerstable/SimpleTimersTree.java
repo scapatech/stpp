@@ -4,6 +4,7 @@ import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.IUpdateable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowJSONAction;
@@ -176,17 +177,17 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 	public void iUIUpdate()
 	{
 		LogStack logStack = new LogStack(this, "AutoRefresh");
-		
-		if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
+
+		try
 		{
-			updateUI(logStack, false);
+			if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
+				updateUI(logStack, true, true);
+			else if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
+				updateUI(logStack, true, true);
 		}
-		else
+		catch (Exception e)
 		{
-			if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
-			{
-				updateUI(logStack, false);
-			}
+			TestEditorPlugin.debugger.error(logStack.methodDesc(), "Unexpected Exception updating tree", e);
 		}
 	}
 }

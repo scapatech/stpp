@@ -149,22 +149,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 	}
 
-	public void putDialogSettings(IDialogSettings settings)
-	{
-		super.putDialogSettings(settings);
-		
-		timingsPresentation = ScapaDialogSettings.get(settings, TIMINGS_PRESENTATION, timingsPresentation);
-		throughputPresentation = ScapaDialogSettings.get(settings, THROUGHPUT_PRESENTATION, throughputPresentation);
-	}
-
-	public void getDialogSettings(IDialogSettings settings)
-	{
-		super.getDialogSettings(settings);
-		
-		settings.put(TIMINGS_PRESENTATION, timingsPresentation);
-		settings.put(THROUGHPUT_PRESENTATION, throughputPresentation);
-	}
-	
 	/*
 	 * Function; setRun() is generally just about loading UI preferences, based on the unique Run ID.
 	 * It is also sometimes used to initialise certain Run-specific constants, including IDs and values from the database.
@@ -173,12 +157,13 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	 * Since it may access the ControllerConection, setRun() is only, and should only ever be called by threads
 	 * with the CtmController's 'conch' (to avoid thread-safety issue in ControllerConnection).
 	 */
-	public void setRun(CtmRun ctmRun) throws ZoomSliderConfigurationException
+	public void setRun(CtmRun ctmRun) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{
 		this.run = ctmRun;
 		
 		LogStack logStack = new LogStack(this, "setRun(" + (run==null?"null":run.getRunId()) + ")", true);
 		
+		logStack.startMethod(this, "ConnectRunningTest", true);
 		try
 		{
 			if (run != null && run.isAbortable())
@@ -190,6 +175,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		{
 			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to connect to running Test", e);
 		}
+		logStack.finishMethod(TestEditorPlugin.debugger);
 
 		everWasAbortable = runningTest != null;
 		postAbortabilityRefreshCount = 0;
@@ -201,44 +187,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			resultsWidget.setRun(run);
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
-	}
-	
-	public void dispose()
-	{
-		disconnectTestController();
-		
-		if (statCon != null && !statCon.isDisposed())
-			statCon.dispose();
-		
-		if (statsTable != null && !statsTable.isDisposed())
-			statsTable.dispose();
-		
-		if (filtersWidget != null && !filtersWidget.isDisposed())
-			filtersWidget.dispose();
-		
-		if (run != null)
-			run.disconnectDatabase();
-		
-		super.dispose();
-	}
-	
-	public SegmentData [] getCheckedSegmentsData(LogStack logStack)
-	{
-		return filtersWidget.getVisibleCheckedSegmentsData(logStack);
-	}
-	
-	private void disconnectTestController()
-	{
-		if (runningTest != null && runningTest.testController != null)
-			try
-			{
-				runningTest.testController.disconnect();
-				runningTest = null;
-			}
-			catch (ScapaJapiException e)
-			{
-				e.printStackTrace();
-			}
 	}
 	
 	void updateSummary(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
@@ -297,9 +245,8 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			updateSummary(logStack, automatic);
 			
 			filtersWidget.updateUI(logStack, automatic);
-			
-			if (resultsWidget != null)
-				resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
+
+			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
 		}
 		catch (Throwable t)
 		{
@@ -332,6 +279,22 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 	}
 	
+	public void putDialogSettings(IDialogSettings settings)
+	{
+		super.putDialogSettings(settings);
+		
+		timingsPresentation = ScapaDialogSettings.get(settings, TIMINGS_PRESENTATION, timingsPresentation);
+		throughputPresentation = ScapaDialogSettings.get(settings, THROUGHPUT_PRESENTATION, throughputPresentation);
+	}
+
+	public void getDialogSettings(IDialogSettings settings)
+	{
+		super.getDialogSettings(settings);
+		
+		settings.put(TIMINGS_PRESENTATION, timingsPresentation);
+		settings.put(THROUGHPUT_PRESENTATION, throughputPresentation);
+	}
+	
 	public void setZooming(boolean zooming)
 	{
 		statConZooming = zooming;
@@ -343,18 +306,28 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public void updateShown(LogStack logStack) throws SCException, ScapaJapiException, ZoomSliderConfigurationException
 	{
 		if (resultsWidget != null)
+		{
+			boolean removed = false;
+
+			if (filtersWidget.getShowStats() && statCon != null && !statCon.isDisposed())
+				removed = statCon.stopResizeListener();
+
 			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), false);
+			
+			if (removed && statCon != null && !statCon.isDisposed())
+				statCon.startResizeListener();
+		}
 	}
 	
 	/*
 	 * Update just the statcon widget
 	 */
-	public void updateStats(LogStack logStack, boolean refreshReport)
+	public void updateStats(LogStack logStack, boolean refreshData)
 	{
 		if (statCon != null && !statCon.isDisposed())
 			try
 			{
-				statCon.updateUI(logStack, refreshReport, false);
+				statCon.updateUI(logStack, refreshData, false);
 			}
 			catch (Throwable e)
 			{
@@ -366,12 +339,12 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	/*
 	 * Update just the table widget
 	 */
-	public void updateTable(LogStack logStack, boolean refreshReport)
+	public void updateTable(LogStack logStack, boolean refreshData)
 	{
 		if (statsTable != null && !statsTable.isDisposed())
 			try
 			{
-				statsTable.updateUI(logStack, refreshReport);
+				statsTable.updateUI(logStack, refreshData, false);
 			}
 			catch (Throwable e)
 			{
@@ -384,14 +357,13 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	/*
 	 * Update just the logs widget
 	 */
-	public void updateLogs(LogStack logStack)
+	public void updateLogs(LogStack logStack, boolean refreshData)
 	{
 		if (logsTable != null && !logsTable.isDisposed())
 		{
 			try
 			{
-				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh(logStack, true);
+				logsTable.updateUI(logStack, refreshData, false);
 			}
 			catch (Throwable e)
 			{
@@ -417,7 +389,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		startTime = run.getLastUpdateTime() - run.getStartTime();
 	*/
 	 
-	
 	public long [] getNewSegmentStartFinish(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
 		if (statCon != null && !statCon.isDisposed())
@@ -537,7 +508,12 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	{
 		return filtersWidget.getSelectedMetricId();
 	}
-
+	
+	public SegmentData [] getCheckedSegmentsData(LogStack logStack)
+	{
+		return filtersWidget.getVisibleCheckedSegmentsData(logStack);
+	}
+	
 	public void reportUIFailure(Throwable t)
 	{
 		t.printStackTrace();
@@ -766,6 +742,41 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		filtersWidget.setDetails(selectionImage, selectionLabel, selectionDetail);
 	}
 	
+	private void disconnectTestController()
+	{
+		if (runningTest != null && runningTest.testController != null)
+			try
+			{
+				runningTest.testController.disconnect();
+				runningTest = null;
+			}
+			catch (ScapaJapiException e)
+			{
+				e.printStackTrace();
+			}
+	}
+	
+	public void dispose()
+	{
+		LogStack logStack = new LogStack(this, "dispose()");
+		
+		disconnectTestController();
+		
+		if (statCon != null && !statCon.isDisposed())
+			statCon.dispose();
+		
+		if (statsTable != null && !statsTable.isDisposed())
+			statsTable.dispose();
+		
+		if (filtersWidget != null && !filtersWidget.isDisposed())
+			filtersWidget.dispose();
+		
+		if (run != null)
+			run.disconnectDatabase(logStack.methodDesc());
+		
+		super.dispose();
+	}
+	
 	class ResultsWidget extends PersistedSashForm
 	{
 		public ResultsWidget(Composite parent)
@@ -787,90 +798,109 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				logsTable.setRun(run);
 		}
 		
-		public void updateUI(LogStack logStack, boolean showStats, boolean showTable, boolean showLogs, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
+		public void updateUI(LogStack logStack, boolean showGraphsArea, boolean showTimersTable, boolean showLogsTable, boolean automatic) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 		{
 			logStack.startMethod(this, "updateUI()", true);
 			
-			boolean showingStats = statCon != null && !statCon.isDisposed();
-			boolean showingTable = statsTable != null && !statsTable.isDisposed();
-			boolean showingLogs = logsTable != null && !logsTable.isDisposed();
-			boolean newStatCon = false;
-			boolean newStatsTable = false;
+			boolean showingGraphsArea = statCon != null && !statCon.isDisposed();
+			boolean showingTimersTable = statsTable != null && !statsTable.isDisposed();
+			boolean showingLogsTable = logsTable != null && !logsTable.isDisposed();
+			
+			boolean newGraphsArea = false;
+			boolean newTimersTable = false;
 			boolean newLogsTable = false;
-					
+			
+			TimersModel timersTableDataCache = null;	// Cache data models for widgets that will by removed and re-added during layout (to avoid repeating queries unnecessarily).
+			StppdbResultSet logsTableDataCache = null;	// This is only necessary for TimersTable and LogsTable. StatCon manages it's own cache internally.
+			
+			boolean refreshData = true;
 			boolean doLayout = false;
 			boolean sashesAdded = false;
 			
-			if (showingStats && !showStats)
+			if (showingGraphsArea && !showGraphsArea)
 			{
 				statCon.dispose();
 				statCon = null;
-				showingStats = false;
+				showingGraphsArea = false;
 				doLayout = true;
 			}
 
-			if (showingTable && !showTable)
+			if (showingTimersTable)
 			{
-				statsTable.dispose();
-				statsTable = null;
-				showingTable = false;
-				doLayout = true;
-			}
-			
-			if (showingLogs && !showLogs)
-			{
-				logsTable.dispose();
-				logsTable = null;
-				showingLogs = false;
-				doLayout = true;
-			}
-			
-			if (!showingStats && showStats)
-			{
-				// We always want to add statCon first, so it always appears above the logs table
-				if (showingTable)
+				if (showTimersTable)
+				{
+					if (!automatic)
+						timersTableDataCache = statsTable.getTimersModel();
+				}
+				else
 				{
 					statsTable.dispose();
 					statsTable = null;
-					showingTable = false;
+					showingTimersTable = false;
+					doLayout = true;
 				}
-				if (showingLogs)
+			}
+			
+			if (showingLogsTable)
+			{
+				if (showLogsTable)
+				{
+					if (!automatic)
+						logsTableDataCache = logsTable.getModel();
+				}
+				else
 				{
 					logsTable.dispose();
 					logsTable = null;
-					showingLogs = false;
+					showingLogsTable = false;
+					doLayout = true;
+				}
+			}
+			
+			if (!showingGraphsArea && showGraphsArea)	// We always want to add the graphs area first, so it always appears at the top
+			{
+				if (showingTimersTable)
+				{
+					statsTable.dispose();
+					statsTable = null;
+					showingTimersTable = false;
+				}
+				if (showingLogsTable)
+				{
+					logsTable.dispose();
+					logsTable = null;
+					showingLogsTable = false;
 				}
 
 				statCon = new StatCon(getSashForm(), RunWidget.this);
-				showingStats = true;
+				showingGraphsArea = true;
 				doLayout = true;
 				sashesAdded = true;
-				newStatCon = true;
+				newGraphsArea = true;
 			}
 			
-			if (!showingTable && showTable)
+			if (!showingTimersTable && showTimersTable)	// We always want to add the timers-table next, so it always appears below graphs-area but above the logs-table
 			{
-				// We always want to add the table next, so it always appears below statcon but above the logs table
-				if (showingLogs)
+				if (showingLogsTable)
 				{
 					logsTable.dispose();
 					logsTable = null;
-					showingLogs = false;
+					showingLogsTable = false;
 				}
 
 				statsTable = new TimersTree(getSashForm(), RunWidget.this);
-				showingTable = true;
+				showingTimersTable = true;
 				doLayout = true;
 				sashesAdded = true;
-				newStatsTable = true;
+				newTimersTable = true;
 			}
 			
-			if (!showingLogs && showLogs)
+			if (!showingLogsTable && showLogsTable)	// Create the logs-table last, so it always appears at the bottom
 			{
 				logsTable = new LogsTable(getSashForm(), RunWidget.this);
 				logsTable.setRun(run);
 				logsTable.getTableViewer().addPostSelectionChangedListener(RunWidget.this);
-				showingLogs = true;
+				showingLogsTable = true;
 				doLayout = true;
 				sashesAdded = true;
 				newLogsTable = true;
@@ -882,29 +912,44 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			if (doLayout)
 				getSashForm().layout(true);
 			
-			if (showingStats)
+			if (showingGraphsArea)
 			{
-				if (newStatCon)
+				if (newGraphsArea)
 					statCon.setRun(run);
-				
-				statCon.updateUI(logStack, true, automatic);
+					
+				statCon.updateUI(logStack, newGraphsArea, automatic);
 			}
 			
-			if (showingTable)
+			if (showingTimersTable)
 			{
-				if (newStatsTable)
-					statsTable.setRun(run);
-				
-				statsTable.updateUI(logStack, !automatic);
+				if (newTimersTable || automatic)
+				{
+					refreshData = true;
+					
+					if (newTimersTable)
+						statsTable.setRun(run);
+
+					if (!automatic && !(refreshData = timersTableDataCache == null))
+						statsTable.setTimersModel(timersTableDataCache);
+						
+					statsTable.updateUI(logStack, refreshData, automatic);
+				}
 			}
 			
-			if (showingLogs)
+			if (showingLogsTable)
 			{
-				if (newLogsTable)
-					logsTable.setRun(run);
-				
-				logsTable.markRefreshed(false);
-				logsTable.scapaJapiRefresh(logStack, !automatic);
+				if (newLogsTable || automatic)
+				{
+					refreshData = true;
+					
+					if (newLogsTable)
+						logsTable.setRun(run);
+
+					if (!automatic && !(refreshData = logsTableDataCache == null))
+						logsTable.setModel(logsTableDataCache);
+						
+					logsTable.updateUI(logStack, refreshData, automatic);
+				}
 			}
 			
 			logStack.finishMethod(TestEditorPlugin.debugger);
