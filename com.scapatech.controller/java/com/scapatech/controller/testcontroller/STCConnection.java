@@ -120,21 +120,27 @@ public class STCConnection implements Runnable
     		}
     		catch (IOException e)	// An IOException indicates a failure in the Scapa API socket connection itself - no point trying to respond - just abandon the connection
     		{
-    			logger().error(methodDesc, "Unexpected connection failure.", e);
-    			stop();
+    			if (running)
+    			{
+	    			logger().error(methodDesc, "Unexpected connection failure.", e);
+	    			stop();
+    			}
     		}
     		catch (Throwable t)	// This should never really happen, but we'll log it anyway and abandon the connection.
     		{
-    			logger().error(methodDesc, "Unexpected fatal exception - Connection terminated.", t);
-    			stop();
+    			if (running)
+    			{
+    				logger().error(methodDesc, "Unexpected fatal exception - Connection terminated.", t);
+    				stop();
+    			}
     		}
 		}
 
     	try{engineConnector().setBufferEngineMessages(false);}catch(Throwable t){}
 
-    	try{in.close();}catch(Throwable t){}
-    	try{out.close();}catch(Throwable t){}
-    	try{socket.close();}catch(Throwable t){}
+    	closeSocket();
+    	
+    	testController.getEventCoordinator().removeClientConnection(this);
     	
     	logger().log(null, "Thread Completed");
     }
@@ -142,6 +148,29 @@ public class STCConnection implements Runnable
     public void stop()
     {
     	running = false;
+    }
+    
+    public synchronized void closeSocket()
+    {
+    	running = false;
+    	
+    	if (in != null)
+    	{
+    		try{in.close();}catch(Throwable t){}
+    		in = null;
+    	}
+    	
+    	if (out != null)
+    	{
+    		try{out.close();}catch(Throwable t){}
+    		out = null;
+    	}
+    
+    	if (socket != null)
+    	{
+    		try{socket.close();}catch(Throwable t){}
+    		socket = null;
+    	}
     }
     
 	public Socket socket(){ return socket;}

@@ -41,6 +41,7 @@ public class STCEventCoordinator extends EventCoordinator
 	SCController scController;
 
 	int clientConnectionCount;
+	ArrayList<STCConnection> clientConnections = new ArrayList<STCConnection>();
 	
 	public STCEventCoordinator(STCTestController testController, Socket clientSocket, SCController controller) throws ScapaJapiException
 	{
@@ -65,11 +66,46 @@ public class STCEventCoordinator extends EventCoordinator
 		}
     }
     
-    public void addClientConnection(Socket socket) throws IOException
+    public synchronized void addClientConnection(Socket socket) throws IOException
     {
-    	Thread t = new Thread(threadGroup, new STCConnection(stcTestController, socket));
+    	STCConnection stcConn = new STCConnection(stcTestController, socket);
+    	clientConnections.add(stcConn);
+    	Thread t = new Thread(threadGroup, stcConn);
     	t.setName(STCConnection.class.getSimpleName() + "#" + clientConnectionCount++);
     	t.start();
+    }
+    
+    public synchronized void removeClientConnection(STCConnection stcConn)
+    {
+    	clientConnections.remove(stcConn);
+    }
+    
+    public synchronized void killAllClientConnections()
+    {
+    	long delay = 10000;	// Wait up to 10 secs before killing all remaining client connections
+    	long elapsed = 0;
+    	long sleep = 333;
+    	
+    	while (clientConnections.size() > 0 && elapsed < delay)
+    	{
+    		try
+    		{
+    			Thread.sleep(sleep);
+    			elapsed += sleep;
+    		}
+    		catch (InterruptedException e)
+    		{
+    			break;
+    		}
+    	}
+    		
+    	synchronized (this)
+    	{
+			for (int i=0; i<clientConnections.size(); i++)
+				clientConnections.get(i).closeSocket();
+	
+			clientConnections.clear();
+    	}
     }
     
     void canCreateTest() throws SCException
@@ -817,6 +853,8 @@ public class STCEventCoordinator extends EventCoordinator
     protected void finished()
     {
     	stcTestController.finished();
+    	
+    	killAllClientConnections();
     }
     
     protected synchronized void waitForFinalisation(String methodDesc)
