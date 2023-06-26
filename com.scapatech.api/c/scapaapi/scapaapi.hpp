@@ -228,6 +228,7 @@ const static unsigned short STC__FINISH_SEGMENT			= 3207;
 const static unsigned short STC__STOP_AND_DESTROY		= 3208;
 const static unsigned short STC__WAIT_STOP_REQUESTED	= 3209;
 const static unsigned short STC__WAIT_STOP_COMPLETED	= 3210;
+const static unsigned short STC__GET_RUNNING			= 3211;
 
 const static unsigned short STC__START_PERFMON_TESTCONTROLLER = 3251;
 
@@ -1079,6 +1080,8 @@ static int DEFAULT_LOGGER_MAX_ARG_LEN = 2056;
 #define PARENT_RUN_ID_DESC						("ParentRunId")
 #define PARENT_RUN_GUID_DESC					("ParentRunGuid")
 #define RUNS_COUNT_DESC							("RunsCount")
+#define RUNNING_DESC							("Running")
+#define INTERACTIVE_DESC						("Interactive")
 
 #define METRICS_DESC							("Metrics")
 #define SECTIONS_FILTER_DESC					("SectionsFilter")

@@ -356,8 +356,14 @@ public class ScapaJapiTestController
 		return jniTestControllerRunControlSequence();
 	}
 	private native int jniTestControllerRunControlSequence() throws ScapaJapiException;
+	
+	public boolean getRunning(boolean interactive) throws ScapaJapiException
+	{
+		return jniTestControllerGetRunning(interactive ? 1 : 0) == 0 ? false : true;
+	}
+	private native int jniTestControllerGetRunning(int interactive) throws ScapaJapiException;
 
-
+	
 	//
 	// Segments
 	//

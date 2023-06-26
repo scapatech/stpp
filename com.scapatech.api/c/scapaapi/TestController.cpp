@@ -651,3 +651,17 @@ extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiTestControlle
 {
 	return JDestroyTestController(env, caller, STC__STOP_AND_DESTROY);
 }
+
+// TestController Get Running?
+extern "C" __declspec(dllexport) int __cdecl TestControllerGetRunning(int id, unsigned int interactive, unsigned int* running, int* errId, int* errMsgLen)
+{
+	return IntTransaction(NULL, errId, errMsgLen, NULL, TEST_CONTROLLER, id, STC__GET_RUNNING, RUNNING_DESC, running, "I", INTERACTIVE_DESC, interactive);
+}
+extern "C" __declspec(dllexport) int __stdcall StdTestControllerGetRunning(int id, unsigned int interactive, unsigned int* running, int* errId, int* errMsgLen)
+{
+	return TestControllerGetRunning(id, interactive, running, errId, errMsgLen);
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_scapatech_japi_ScapaJapiTestController_jniTestControllerGetRunning(JNIEnv* env, jobject caller, jint jInteractive)
+{
+	return JIntTransaction(env, caller, NULL, TEST_CONTROLLER, STC__GET_RUNNING, RUNNING_DESC, "I", INTERACTIVE_DESC, jInteractive);
+}

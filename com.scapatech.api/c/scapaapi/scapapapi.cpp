@@ -2353,6 +2353,14 @@ extern "C" SE_INT __declspec(dllexport) SE_ComponentExecuteProcedure(SE_HANDLE *
 														TIMEOUT_DESC, *(SE_INT *)(arguments[2].pvalue));
 			break;
 
+		case STC__GET_RUNNING:
+			if (ValidArgs(handle, method, n_argument, arguments, 4, SE_OPAQUE_T, SE_OPAQUE_T, SE_INT_T, SE_INT_T))
+				rtn = IntTransaction(*prepareClient(handle, (ScapaAPIClient**)arguments[0].pvalue), &errId, &errMsgLen, NULL, CONTROLLER, *(SE_INT *)(arguments[1].pvalue), method,
+					RUNNING_DESC, (unsigned int *)(arguments[3].pvalue),
+					"I",
+					INTERACTIVE_DESC, *(SE_INT *)(arguments[2].pvalue));
+			break;
+
 		case STC__START_PERFMON_TESTCONTROLLER:
 			if (ValidArgs(handle, method, n_argument, arguments, 13, SE_OPAQUE_T, SE_OPAQUE_T, SE_OPAQUE_T, SE_STRING_T, SE_STRING_T, SE_STRING_T, SE_STRING_T, SE_INT_T, SE_INT_T, SE_BYTE_T, SE_BYTE_T, SE_STRING_T, SE_STRING_T))
 				rtn = startDataCollector(	*prepareClient(handle, (ScapaAPIClient**)arguments[0].pvalue), &errId, &errMsgLen, NULL, *(SE_INT *)(arguments[1].pvalue),

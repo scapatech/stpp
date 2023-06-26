@@ -140,6 +140,7 @@ public class SCProtocol
 	public static final short STC__STOP_AND_DESTROY		= 3208;
 	public static final short STC__WAIT_STOP_REQUESTED	= 3209;
 	public static final short STC__WAIT_STOP_COMPLETED	= 3210;
+	public static final short STC__GET_RUNNING			= 3211;
 	
 	public static final short STC__START_DATACOLLECTION	= 3251;
 	

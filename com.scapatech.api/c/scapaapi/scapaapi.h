@@ -818,6 +818,9 @@ extern "C" {  // only need to export C interface if used by C++ source code
 	__declspec(dllimport) int TestControllerStopAndDestroy(int testControllerId, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdTestControllerStopAndDestroy(int testControllerId, int* errId, int* errMsgLen);
 
+	__declspec(dllimport) int TestControllerGetRunning(int id, unsigned int interactive, unsigned int* running, int* errId, int* errMsgLen);
+	__declspec(dllimport) int StdTestControllerGetRunning(int id, unsigned int interactive, unsigned int* running, int* errId, int* errMsgLen);
+
 	// TestComponent
 	__declspec(dllimport) int TestComponentConfigureDriveByConcurrency(int testComponentId, int* errId, int* errMsgLen);
 	__declspec(dllimport) int StdTestComponentConfigureDriveByConcurrency(int testComponentId, int* errId, int* errMsgLen);

@@ -764,6 +764,26 @@ public class STCConnectionTest extends STCConnectionDomainHandler
 						throw new SCException(SCProtocol.USEAGE_ERR, "Test initialisation has not completed");
 				}
 				break;
+				
+				case SCProtocol.STC__GET_RUNNING:
+				{
+					boolean running = false;
+					boolean interactive = in().readInt() == 0 ? false : true;
+
+					try
+					{
+						if (interactive)
+							eventCoordinator().canUpdateTest();
+						else
+							eventCoordinator().isTestRunning();
+						
+						running = true;
+					}
+					catch (SCException e){}
+					
+					SCController.returnInt(out(), running ? 1 : 0);
+				}
+				break;
 
 				case SCProtocol.STC__START_SEGMENT:
 				{

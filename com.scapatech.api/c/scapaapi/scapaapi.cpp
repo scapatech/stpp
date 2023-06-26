@@ -1258,6 +1258,8 @@ char* GetMethodName(unsigned short method)
 			return "TestControllerWaitForStopRequested";
 		case STC__WAIT_STOP_COMPLETED:
 			return "TestControllerWaitForStopCompleted";
+		case STC__GET_RUNNING:
+			return "TestControllerGetRunning";
 
 		case STC__START_PERFMON_TESTCONTROLLER:
 			return "PerfmonTestControllerStart";
