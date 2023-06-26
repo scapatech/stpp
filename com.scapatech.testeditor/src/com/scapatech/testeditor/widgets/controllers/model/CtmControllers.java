@@ -379,7 +379,7 @@ public class CtmControllers extends CtmElement
 			new Thread(null, poller = new CtmPoller(this, pollee), "AutoRefresh").start();
 	}
 	
-	static boolean ENFORCE_CONCH = true;
+	static boolean ENFORCE_CONCH = false;
  
 	public void requestConch(String methodDesc) throws CtmException, InterruptedException
 	{
