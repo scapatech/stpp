@@ -26,6 +26,7 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ITitleCustomisor;
 import com.scapatech.testeditor.widgets.controllers.IUpdateable;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
@@ -73,7 +74,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	
 	CtmRun run; // This is the main object we are viewing with the RunWidget
 	
-	RunningTest runningTest;	// The associated RunningTest, if there is one.
+	CtmTestController ctmTestController;	// The associated running Test (TestController), if there is one.
 	
 	ResultsWidget resultsWidget;	// A SashForm capable of showing either StatCon, and/or TimersTable and/or LogsTable, or all of them.
 	StatCon statCon;
@@ -163,21 +164,15 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		LogStack logStack = new LogStack(this, "setRun(" + (run==null?"null":run.getRunId()) + ")", true);
 		
-		logStack.startMethod(this, "ConnectRunningTest", true);
-		try
+		ctmTestController = null;
+		if (run != null && run.isAbortable())
 		{
-			if (run != null && run.isAbortable())
-				runningTest = new RunningTest(logStack, run);
-			else
-				disconnectTestController();
+			int testControllerPort = run.getLatestTestControllerPort(logStack);
+			if (testControllerPort > 0)
+				ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
 		}
-		catch (ScapaJapiException e)
-		{
-			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to connect to running Test", e);
-		}
-		logStack.finishMethod(TestEditorPlugin.debugger);
-
-		everWasAbortable = runningTest != null;
+		
+		everWasAbortable = ctmTestController != null;
 		postAbortabilityRefreshCount = 0;
 		
 		setUniqueSettingsId(run.getUniqueSettingsId());
@@ -239,9 +234,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 
 		try
 		{
-			if (run != null && !run.isAbortable())
-				disconnectTestController();
-			
 			updateSummary(logStack, automatic);
 			
 			filtersWidget.updateUI(logStack, automatic);
@@ -424,9 +416,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return statCon;
 	}
 	
-	public RunningTest getRunningTest()
+	public CtmTestController getTestController()
 	{
-		return runningTest;
+		return ctmTestController;
 	}
 	
 	public double [] getTimeWindow()
@@ -742,25 +734,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		filtersWidget.setDetails(selectionImage, selectionLabel, selectionDetail);
 	}
 	
-	private void disconnectTestController()
-	{
-		if (runningTest != null && runningTest.testController != null)
-			try
-			{
-				runningTest.testController.disconnect();
-				runningTest = null;
-			}
-			catch (ScapaJapiException e)
-			{
-				e.printStackTrace();
-			}
-	}
-	
 	public void dispose()
 	{
 		LogStack logStack = new LogStack(this, "dispose()");
-		
-		disconnectTestController();
 		
 		if (statCon != null && !statCon.isDisposed())
 			statCon.dispose();

@@ -34,8 +34,8 @@ import org.eclipse.swt.widgets.Composite;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.RunningTest;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
 import com.scapatech.ui.ScapaUIImageManager;
 import com.scapatech.ui.ScapaUIPlugin;
@@ -539,7 +539,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		}
 	}
 	
-	public void handleControlChange(RunningTest runningTest, ZoomControlBar bar) throws ScapaJapiException
+	public void handleControlChange(CtmTestController testController, ZoomControlBar bar) throws ScapaJapiException
 	{
 		// do nothing by default
 	}
@@ -576,10 +576,10 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				{
 					try
 					{
-						RunningTest runningTest = parentRunWidget.getRunningTest();
+						CtmTestController testController = parentRunWidget.getTestController();
 						
-						if (runningTest != null)
-							handleControlChange(runningTest, controlBar);
+						if (testController != null)
+							handleControlChange(testController, controlBar);
 					}
 					catch (Exception e){e.printStackTrace();}
 			

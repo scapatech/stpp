@@ -8,6 +8,8 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
+import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.utils.logger.LogStack;
 
 public class DebugTestAction extends ControllersTreeAction
@@ -43,15 +45,22 @@ public class DebugTestAction extends ControllersTreeAction
 		
 		if (run != null)
 		{
-			ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack));
+			CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(run.getLatestTestControllerPort(logStack));
 			
-			int logLevel = testController.getLogLevel();
-			DebugDialog dd = new DebugDialog(controllersTree.getShell(), commandName, "TestController", logLevel);
-			
-			dd.open();
-			
-			if (dd.getReturnCode() == Dialog.OK && logLevel != dd.getLogLevel())
-				testController.setLogLevel(dd.getLogLevel());
+			if (ctmTestController != null)
+			{
+				ScapaJapiTestController scapaJapiTestController = ctmTestController.getScapaJapiTestController();
+				
+				int logLevel = scapaJapiTestController.getLogLevel();
+				
+				DebugDialog dd = new DebugDialog(controllersTree.getShell(), commandName, "TestController", logLevel);
+				dd.open();
+				
+				if (dd.getReturnCode() == Dialog.OK && logLevel != dd.getLogLevel())
+					scapaJapiTestController.setLogLevel(dd.getLogLevel());
+			}
+			else
+				Debugger.showWarningDialog(controllersTree.getShell(), commandName + " Failed", run.getTypeLabel() + " '" + run.getTreeLabel() + "' is not running, or not connectable.", null);
 		}
 	}
 }

@@ -118,7 +118,7 @@ public class ComponentsCheckTree extends IdsCheckTree
 	
 	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
-		getTreeViewer().getTree().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+		getTreeViewer().getTree().setBackground(parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		
 		super.updateUI(logStack, refreshData, automatic);
 	}

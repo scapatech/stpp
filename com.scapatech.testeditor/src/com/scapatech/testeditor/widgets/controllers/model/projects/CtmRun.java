@@ -6,27 +6,22 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.eclipse.jface.action.MenuManager;
-import org.eclipse.jface.action.Separator;
 import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.testruntimemodel.macros.Macro;
 import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiDatabaseConnection;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
-import com.scapatech.japi.ScapaJapiTestController;
-import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
-import com.scapatech.testeditor.widgets.controllers.actions.RuntimeControlAction;
 import com.scapatech.testeditor.widgets.controllers.model.CtmIPollee;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.views.control.IActionPlatform;
@@ -110,8 +105,7 @@ public abstract class CtmRun extends CtmElement
 		{
 			presentationName = runState.name;
 
-			if (runState.testControllerPort > 0)
-				testControllerExists = isTestControllerThere(runState.testControllerPort);
+			testControllerExists = isTestControllerThere(runState.testControllerPort);
 		}
 	}
 	
@@ -594,14 +588,7 @@ public abstract class CtmRun extends CtmElement
 
 	public boolean isTestControllerThere(int port)
 	{
-		try
-		{
-			getScapaJapiController().testControllerConnect(port).disconnect();	// Connect and disconnect
-			return true;
-		}
-		catch (ScapaJapiException e){}
-		
-		return false;
+		return port > 0 && getCtmController().getCtmTestControllers().getCtmTestController(port) != null;
 	}
 	
 	public boolean isStoppableRightNow(LogStack logStack)
@@ -767,83 +754,14 @@ public abstract class CtmRun extends CtmElement
 		
 		try
 		{
-			//run.scapaapi().setLogLevel(4);
-			
 			int testControllerPort = getLatestTestControllerPort(logStack);
-			
-			if (testControllerPort > 0 && isStoppableRightNow(logStack))
+
+			if (testControllerPort > 0)
 			{
-				RuntimeComponent [] runtimeComponents = null;
+				CtmTestController testController = getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
 				
-				try
-				{
-					ScapaJapiTestController testController = getScapaJapiController().testControllerConnect(testControllerPort);
-					
-					try
-					{
-						String [] componentNames = testController.getTestComponentNames();
-						
-						runtimeComponents = new RuntimeComponent[componentNames.length];
-		
-						for (int i=0; i<componentNames.length; i++)
-						{
-							String componentName = componentNames[i];
-							ScapaJapiTestControllerComponent component = testController.getTestComponent(componentName);
-							
-							runtimeComponents[i] = new RuntimeComponent(componentName, component.getDriveByConcurrency(), component.getDriveByConcurrency() ? component.getDrivingConcurrency() > 0 : component.getDrivingPeriod() < Integer.MAX_VALUE, component.getConnector().equalsIgnoreCase("com.scapatech.generic.ThinClient"), component.getAutoRamp(), component.getLatestConcurrency(""));
-						}
-					}
-					catch (ScapaJapiException e)
-					{
-						runtimeComponents = null;
-						
-						//e.printStackTrace();
-					}
-					
-					if (testController != null)try{testController.disconnect();}catch(ScapaJapiException e){}
-				}
-				catch (ScapaJapiException e)
-				{
-					testControllerExists = false;
-				}
-				
-				if (runtimeComponents != null)
-				{
-					// Having successfully collected the data we need, we use it create the menu items.
-					
-					for (int i=0; i<runtimeComponents.length; i++)
-					{
-						String componentName = runtimeComponents[i].name;
-						
-						MenuManager componentMenu = new MenuManager("Test Component - '" + componentName + "'", componentName);
-						
-						componentMenu.add(new RuntimeControlAction(controlView, controllersTree, this, componentName, runtimeComponents[i].driveByConcurrency ? Macro.CONTROL_CONCURRENCY : Macro.CONTROL_PERIOD));
-						
-						componentMenu.add(new Separator());
-						
-						componentMenu.add(new RuntimeControlAction(controlView, controllersTree, this, componentName, Macro.THINK));
-						
-						if (runtimeComponents[i].thinClient)
-							componentMenu.add(new RuntimeControlAction(controlView, controllersTree, this, componentName, Macro.WAIT_MULT));
-						
-						componentMenu.add(new Separator());
-						
-						RuntimeControlAction driveModeControl = new RuntimeControlAction(controlView, controllersTree, this, componentName, Macro.MODE);
-						driveModeControl.setEnabled(runtimeComponents[i].latestConcurrency == 0 && !runtimeComponents[i].active);
-						componentMenu.add(driveModeControl);
-						
-						if (runtimeComponents[i].driveByConcurrency)
-						{
-							componentMenu.add(new Separator());
-							
-							componentMenu.add(new RuntimeControlAction(controlView, controllersTree, this, componentName, Macro.RAMP));
-							
-							componentMenu.add(new RuntimeControlAction(controlView, controllersTree, this, componentName, runtimeComponents[i].autoRamp ? Macro.AUTO_RAMP : Macro.USER_RAMP));
-						}
-	
-						platform.createItem(componentMenu, false, true, IActionPlatform.GROUP_TOOLS);
-					}
-				}
+				if (testController != null)
+					testController.createMenus(platform, controlView, controllersTree);
 			}
 		}
 		catch (ScapaJapiException e)
@@ -852,29 +770,6 @@ public abstract class CtmRun extends CtmElement
 		}
 	}
 
-	/*
-	 * Just a little data holder class, with enough info about each Component to create its runtime menus.
-	 */
-	class RuntimeComponent
-	{
-		String name;
-		boolean driveByConcurrency;
-		boolean active;
-		boolean thinClient;
-		boolean autoRamp;
-		int latestConcurrency;
-		
-		public RuntimeComponent(String name, boolean driveByConcurrency, boolean active, boolean thinClient, boolean autoRamp, int latestConcurrency)
-		{
-			this.name = name;
-			this.driveByConcurrency = driveByConcurrency;
-			this.active = active;
-			this.thinClient = thinClient;
-			this.autoRamp = autoRamp;
-			this.latestConcurrency = latestConcurrency;
-		}
-	}
-	
 	//
 	// We override this Class method because, for some unknown reason the CtmRun object itself seems to change
 	// as the test transitions from initialising to initialised, and the StructuredViewer no longer associates

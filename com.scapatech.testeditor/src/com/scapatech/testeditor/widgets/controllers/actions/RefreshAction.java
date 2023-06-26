@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
-import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
 import com.scapatech.utils.logger.LogStack;
 
 public class RefreshAction extends ControllersTreeAction
@@ -21,15 +20,13 @@ public class RefreshAction extends ControllersTreeAction
 		
 		CtmControllers controllersElement = controllersTree.getCtmControllers();
 		
-		CtmRunningTestsTreeNode runningTests = controllersElement.getCtmTestControllers().createTreeModel(null);
-		
 		ArrayList<CtmController> controllers = controllersElement.getControllers();
 		
 		for (int i=0; i<controllers.size(); i++)
 		{
 			CtmController controller = controllers.get(i);
 			
-			controller.scan(controller.getScapaJapiController(), null, true, controllersTree, runningTests, null);
+			controller.scan(controller.getScapaJapiController(), null, true, controllersTree, controller.getCtmTestControllers().createTreeModel(null), null);
 		}
 		
 		// This one would be be bad here, because it would utlimately invoke configure() on ControllersTree

@@ -10,37 +10,31 @@ import org.eclipse.swt.widgets.Shell;
 
 import com.scapatech.controller.testruntimemodel.macros.Macro;
 import com.scapatech.japi.ScapaJapiException;
-import com.scapatech.japi.ScapaJapiTestController;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmException;
-import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestComponent;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.widgets.dialogs.BooleanDialog;
 import com.scapatech.ui.widgets.verifylisteners.FloatVerifyListener;
 import com.scapatech.ui.widgets.verifylisteners.IntegerVerifyListener;
 import com.scapatech.utils.logger.LogStack;
 
-public class RuntimeControlAction extends Action
+public class TestComponentControlAction extends Action
 {
 	ControlView controlView;
 	ControllersTree controllersTree;
-	CtmRun ctmRun;
-	String componentName;
+	CtmTestComponent testComponent;
 	int metric;
 	String metricName;
 	
-	ScapaJapiTestController testController;
-	ScapaJapiTestControllerComponent component;
-	
-	public RuntimeControlAction(ControlView controlView, ControllersTree controllersTree, CtmRun run, String componentName, int metric)
+	public TestComponentControlAction(ControlView controlView, ControllersTree controllersTree, CtmTestComponent testComponent, int metric)
 	{
 		super();
 		
 		this.controlView = controlView;
 		this.controllersTree = controllersTree;
-		this.ctmRun = run;
-		this.componentName = componentName;
+		this.testComponent = testComponent;
 		this.metric = metric;
 		
 		switch (metric)
@@ -93,11 +87,13 @@ public class RuntimeControlAction extends Action
 			
 			try
 			{
-				testController = ctmRun.getScapaJapiController().testControllerConnect(ctmRun.getLatestTestControllerPort(logStack));
-				component = testController.getTestComponent(componentName);
+				//testController = ctmRun.getScapaJapiController().testControllerConnect(ctmRun.getLatestTestControllerPort(logStack));
+				//component = testController.getTestComponent(componentName);
 				// TODO - Check if we might leak TestComponent handles in native Scapa API code here, i.e. when does the TestComponent handle get released...shouldn't it be automatically released when the java ScapaJapiTestControllerComponent object is disposed??
 	
-				String title = "Test Component '" + componentName + "'";
+				String title = "Test Component '" + testComponent.getName() + "'";
+				
+				ScapaJapiTestControllerComponent component = testComponent.scapaJapiTestComponent();
 				
 				if (metric == Macro.MODE || metric == Macro.RAMP)
 				{
@@ -180,8 +176,6 @@ public class RuntimeControlAction extends Action
 				MessageDialog.openError(controllersTree.getShell(), "Cannot update " + metricName, "Unexpected " + e.getClass().getSimpleName() + ".\n\n" + e.getMessage());
 			}
 			
-			if (testController != null)try{testController.disconnect();}catch(ScapaJapiException e){}
-			
 			if (refreshActionsAfterwards && controlView != null)
 				controlView.refreshActions(logStack);
 		}
@@ -212,7 +206,7 @@ public class RuntimeControlAction extends Action
 					
 					if (metric == Macro.CONTROL_CONCURRENCY)
 					{
-						int availableUsers = component.getInitialiseSuccessCount();
+						int availableUsers = testComponent.scapaJapiTestComponent().getInitialiseSuccessCount();
 						
 						if (value > availableUsers)
 							errorMsg = metricName + " value cannot exceed number of available users (" + availableUsers + ")"; 

@@ -157,7 +157,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 							{
 								try
 								{
-									CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmControllers().getCtmTestControllers().createTreeModel(postActionRefreshee);
+									CtmRunningTestsTreeNode runningTests = postActionRefreshee.getCtmController().getCtmTestControllers().createTreeModel(postActionRefreshee);
 									
 									postActionRefreshee.scan(postActionRefreshee.getScapaJapiController(), new ArrayList<CtmElement>(), true, controllersTree, runningTests, null);
 									controllersTree.getViewer().refresh(postActionRefreshee, true);

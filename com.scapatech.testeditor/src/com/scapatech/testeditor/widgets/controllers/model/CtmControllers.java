@@ -75,6 +75,12 @@ public class CtmControllers extends CtmElement
 		return testControllers;
 	}
 	
+	public void refreshTestControllers()
+	{
+		for (int i=0; i<children.size(); i++)
+			((CtmController)children.get(i)).refreshTestControllers();
+	}
+	
 	public int getMode()
 	{
 		return mode;
@@ -99,6 +105,8 @@ public class CtmControllers extends CtmElement
 	public void removeController(CtmController controller)
 	{
 		children.remove(controller);
+		
+		refreshTestControllers();
 	}
 	
 	class ScapaControllerIDValidator implements IInputValidator
@@ -133,6 +141,8 @@ public class CtmControllers extends CtmElement
 			
 			newController = new CtmController(this, hp.host, hp.port);
 			addController(newController);
+			
+			refreshTestControllers();
 		}
 		
 		return newController;
@@ -343,7 +353,8 @@ public class CtmControllers extends CtmElement
 	
 	public void shutdown()
 	{
-		//String methodDesc = getClass().getSimpleName() + ".shutdown";
+		if (testControllers != null)
+			testControllers.cleanup();
 		
 		ArrayList<CtmController> controllers = getControllers();
 		
@@ -362,11 +373,10 @@ public class CtmControllers extends CtmElement
 	{
 		this.pollee = pollee;
 				
-		if (testControllers == null)
-			testControllers = new CtmTestControllers(this);
+		refreshTestControllers();
 		
 		if (poller == null)
-			new Thread(null, poller = new CtmPoller(this, pollee), poller.getClass().getSimpleName()).start();
+			new Thread(null, poller = new CtmPoller(this, pollee), "AutoRefresh").start();
 	}
 	
 	static boolean ENFORCE_CONCH = true;

@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import org.eclipse.jface.dialogs.MessageDialog;
 
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.japi.ScapaJapiTestController;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.utils.logger.LogStack;
 
@@ -40,13 +42,38 @@ public class AbortTestAction extends ControllersTreeAction
 					
 					CtmRun run = element instanceof CtmRun ? (CtmRun)element : ((CtmStppdb)element).getCtmRun();
 					
-					try
+					if (run != null)
 					{
-						run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack)).abortTest();
-					}
-					catch (Exception e)
-					{
-						Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", "Abort " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed", e); //MessageDialog.openError(controllersTree.getShell(), commandName, "Abort " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed + \n\n" + e.getClass().getName() + " - " + e.getMessage());
+						try
+						{
+							int testControllerPort = run.getLatestTestControllerPort(logStack);
+							ScapaJapiTestController scapaJapiTestController = null;
+							
+							if (testControllerPort > 0)
+							{
+								CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+								
+								if (ctmTestController != null)
+									scapaJapiTestController = ctmTestController.getScapaJapiTestController();
+								else
+								{
+									try
+									{
+										scapaJapiTestController = run.getScapaJapiController().testControllerConnect(testControllerPort);
+									}
+									catch (Exception e){}
+								}
+							}
+							
+							if (scapaJapiTestController != null)
+								scapaJapiTestController.abortTest();
+							else
+								Debugger.showWarningDialog(controllersTree.getShell(), commandName + " Failed", run.getTypeLabel() + " '" + run.getTreeLabel() + "' is not running, or not connectable.", null);							
+						}
+						catch (Exception e)
+						{
+							Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", "Abort " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed", e);
+						}
 					}
 				}
 			}

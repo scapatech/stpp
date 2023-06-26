@@ -68,7 +68,7 @@ public abstract class IdsCheckList extends TableAdapter implements SelectionList
 	
 	public void updateUI()
 	{
-		getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+		getTableViewer().getTable().setBackground(parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		configure();
 	}
 	

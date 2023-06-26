@@ -5,17 +5,18 @@ import java.util.ArrayList;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestControllers;
 import com.scapatech.utils.logger.LogStack;
 import com.scapatech.utils.logger.Logger;
 
 /**
- * The Poller does 2 main things...
+ * The <code>CtmPoller</code> does 2 main things...
  * 
  *     1. It runs. It polls. It is essentially a thread that runs continuously for the lifespan of the pollee (the ControllersTree), scanning its UI model; the CtmControllers (by synching it with its corresponding
- *        back-end data) and then refreshing the ControllersTree widget as necessary. It is the mechanism by which the ControllersTree automatically updates itself.
+ *        back-end data) and then refreshing the ControllersTree widget as necessary. It is the mechanism by which the ControllersTree automatically refreshes itself from the databases.
  *     
  *     2. It delegates. Its polling activity can be interrupted on request (essentially whenever the Console user invokes an action of some kind). The interrupting thread (user action) can then safely
- *        access the Scapa API as well as the Console UI, guaranteed safe/exclusive access. The interrupting thread must relinquish its control when finished, to allow the ControllerTree to resume auto-updating. 
+ *        access the Scapa API as well as the Console UI, guaranteed safe/exclusive access. The interrupting thread must relinquish its control when finished, to allow the ControllerTree to resume auto-refreshing. 
  *
  *        
  * @author NeilS_000
@@ -24,7 +25,7 @@ import com.scapatech.utils.logger.Logger;
 
 public class CtmPoller implements Runnable
 {
-	static final long POLLING_PERIOD = 5000;
+	long period = 5000;
 	
 	CtmControllers controllers;	// Controllers model
 	CtmIPollee pollee;			// Controllers widget
@@ -55,26 +56,26 @@ public class CtmPoller implements Runnable
 	
 	public void run()
 	{
-		String methodDesc = getClass().getSimpleName() + ".run";
+		LogStack logStack = new LogStack(this, null);
 		
-		TestEditorPlugin.DBG.debug(methodDesc, "Started");		
+		TestEditorPlugin.debugger.log(logStack.methodDesc(), "Started");
 		
 		try{Thread.sleep(321);}catch(Exception e){}
-		doScan(methodDesc);
+		scan(logStack);
 		long lastScanTime = System.currentTimeMillis();
 		
 		while (running())
 		{
 			try
 			{
-				if (processConchRequest(methodDesc))
+				if (processConchRequest(logStack.methodDesc()))
 				{
 					lastScanTime = immediateEffect ? 0 : System.currentTimeMillis();	// Setting lastScanTime to 0 means next scan will be immediate, setting it to current time means delaying next scan by 1 polling period
 					immediateEffect = false;	//reset
 				}
-				else if (System.currentTimeMillis() - lastScanTime >= POLLING_PERIOD && controllers.getAutoRefresh())
+				else if (System.currentTimeMillis() - lastScanTime >= period && controllers.getAutoRefresh())
 				{
-					doScan(methodDesc);
+					scan(logStack);
 					lastScanTime = System.currentTimeMillis();
 				}
 				else
@@ -86,58 +87,27 @@ public class CtmPoller implements Runnable
 			}
 			catch (Throwable t)
 			{
-				TestEditorPlugin.debugger.error(methodDesc, "Unexpected " + t.getClass().getSimpleName(), t);
+				TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + t.getClass().getSimpleName(), t);
 			}
 		}
 		
-		TestEditorPlugin.debugger.debug(methodDesc, "Completed");
+		TestEditorPlugin.debugger.log(logStack.methodDesc(), "Finished");
 	}
 	
-	private void doScan(String methodDesc)
+	private void scan(LogStack logStack)
 	{
 		scanCount++;
 		
-		TestEditorPlugin.debugger.debug(methodDesc, "Starting Scan #" + scanCount + "...");
-		
-		scan(methodDesc);
-		
-		if (refreshNodes.size() > 0)
-		{
-			TestEditorPlugin.debugger.debug(methodDesc, "Scan #" + scanCount + " - Refreshing " + refreshNodes.size() + " nodes...");
-			
-			if (pollee != null && pollee.isPollable())
-				pollee.getDisplay().asyncExec(scannerRefresher);
-		}
-		
-		TestEditorPlugin.debugger.debug(methodDesc, "Completed Scan #" + scanCount + " - Refreshed " + refreshNodes.size() + " nodes.");
-	}
-	
-	private class ScannerRefresher implements Runnable
-	{
-		public void run()
-		{
-			if (running())
-			{
-				LogStack logStack = new LogStack(this, "run()");
-				long start = System.currentTimeMillis();
-				
-				pollee.refreshElements(logStack, refreshNodes, autoSelect);
-				
-				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Refreshed UI in " + (System.currentTimeMillis() - start) + " ms");
-			}
-		}
-	}
-	
-	private void scan(String methodDesc)
-	{
-		methodDesc += ".scan#" + scanCount;
-		
+		logStack.startMethod(this, "scan#" + scanCount, true);
+		String methodDesc = logStack.methodDesc();
+
 		refreshNodes.clear();
 		autoSelect.clear();
 		
-		long start = System.currentTimeMillis();
-		
 		CtmElement visibleRoot = pollee.getVisibleRoot();
+		
+		CtmController controller;
+		CtmTestControllers testControllers;
 
 		if (visibleRoot == null)
 		{
@@ -145,26 +115,32 @@ public class CtmPoller implements Runnable
 			
 			for (int i=0; i<children.size() && running(); i++)
 			{
-				CtmController child = children.get(i);
+				controller = children.get(i);
+				testControllers = controller.getCtmTestControllers();
 				
 				try
 				{
-					TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + child.getPresentationName() + "...");
-					child.scan(refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(null), autoSelect);
-					TestEditorPlugin.DBG.debug(methodDesc, "Scan " + child.getPresentationName() + " complete");
+					TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + controller.getPresentationName() + "...");
+					testControllers.refresh();
+					controller.scan(refreshNodes, true, pollee, testControllers.createTreeModel(null), autoSelect);
+					TestEditorPlugin.DBG.debug(methodDesc, "Scan " + controller.getPresentationName() + " complete");
 				}
 				catch (ScapaJapiException e)
 				{
-					TestEditorPlugin.DBG.error(methodDesc, "Scan " + child.getPresentationName() + " failed", e);
+					TestEditorPlugin.DBG.error(methodDesc, "Scan " + controller.getPresentationName() + " failed", e);
 				}
 			}
 		}
 		else
 		{
+			controller = visibleRoot.getCtmController();
+			testControllers = controller.getCtmTestControllers();
+			
 			try
 			{
 				TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + visibleRoot.getPresentationName() + "...");
-				visibleRoot.scan(visibleRoot.getScapaJapiController(), refreshNodes, true, pollee, controllers.getCtmTestControllers().createTreeModel(visibleRoot), autoSelect);
+				testControllers.refresh();
+				visibleRoot.scan(visibleRoot.getScapaJapiController(), refreshNodes, true, pollee, testControllers.createTreeModel(visibleRoot), autoSelect);
 				TestEditorPlugin.DBG.debug(methodDesc, "Scan " + visibleRoot.getPresentationName() + " complete");
 			}
 			catch (ScapaJapiException e)
@@ -172,8 +148,6 @@ public class CtmPoller implements Runnable
 				TestEditorPlugin.DBG.error(methodDesc, "Scan " + visibleRoot.getPresentationName() + " failed", e);
 			}
 		}
-		
-		TestEditorPlugin.DBG.debug(methodDesc, "Scanned model in " + (System.currentTimeMillis() - start) + " ms");
 		
 		if (TestEditorPlugin.DBG.getLogLevel() >= Logger.DEBUG)
 		{
@@ -190,6 +164,31 @@ public class CtmPoller implements Runnable
 			}
 			else
 				TestEditorPlugin.DBG.log(methodDesc, "No changes detected");
+		}
+
+		if (refreshNodes.size() > 0)
+			if (pollee != null && pollee.isPollable())
+			{
+				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "GUI refresh required on " + refreshNodes.size() + " element" + (refreshNodes.size() == 1 ?"":"s") + " - Launching " + ScannerRefresher.class.getSimpleName());
+				
+				pollee.getDisplay().asyncExec(scannerRefresher);
+			}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
+	}
+	
+	private class ScannerRefresher implements Runnable
+	{
+		public void run()
+		{
+			if (running())
+			{
+				LogStack logStack = new LogStack(CtmPoller.this, this.getClass().getSimpleName(), true);
+				
+				pollee.refreshElements(logStack, refreshNodes, autoSelect);
+				
+				logStack.finishMethod(TestEditorPlugin.debugger);
+			}
 		}
 	}
 	

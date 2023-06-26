@@ -8,6 +8,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.utils.logger.LogStack;
 
@@ -35,15 +36,38 @@ public class StopTestAction extends ControllersTreeAction
 			
 			CtmRun run = element instanceof CtmRun ? (CtmRun)element : ((CtmStppdb)element).getCtmRun();
 			
-			try
+			if (run != null)
 			{
-				ScapaJapiTestController testController = run.getScapaJapiController().testControllerConnect(run.getLatestTestControllerPort(logStack));
-				testController.stopTest();
-				testController.disconnect();
-			}
-			catch (Exception e)
-			{
-				Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", "Stop " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed", e); //MessageDialog.openError(controllersTree.getShell(), "Stop " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed", e.getClass().getName() + "\n\n" + e.getMessage());
+				try
+				{
+					int testControllerPort = run.getLatestTestControllerPort(logStack);
+					ScapaJapiTestController scapaJapiTestController = null;
+					
+					if (testControllerPort > 0)
+					{
+						CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+						
+						if (ctmTestController != null)
+							scapaJapiTestController = ctmTestController.getScapaJapiTestController();
+						else
+						{
+							try
+							{
+								scapaJapiTestController = run.getScapaJapiController().testControllerConnect(testControllerPort);
+							}
+							catch (Exception e){}
+						}
+					}
+					
+					if (scapaJapiTestController != null)
+						scapaJapiTestController.stopTest();
+					else
+						Debugger.showWarningDialog(controllersTree.getShell(), commandName + " Failed", run.getTypeLabel() + " '" + run.getTreeLabel() + "' is not running, or not connectable.", null);							
+				}
+				catch (Exception e)
+				{
+					Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", "Stop " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed", e);
+				}
 			}
 		}
 	}

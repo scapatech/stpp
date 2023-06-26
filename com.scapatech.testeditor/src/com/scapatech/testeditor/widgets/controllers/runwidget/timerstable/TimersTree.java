@@ -93,7 +93,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	{
 		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + (refreshData?", refresh-data":"") + ")", true);
 		
-		Color c = parentRunWidget != null && parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
+		Color c = parentRunWidget != null && parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTreeViewer().getTree().getBackground()))
 			getTreeViewer().getTree().setBackground(c);
 

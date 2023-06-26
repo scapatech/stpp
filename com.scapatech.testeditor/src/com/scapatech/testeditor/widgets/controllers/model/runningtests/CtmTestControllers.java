@@ -1,123 +1,103 @@
 package com.scapatech.testeditor.widgets.controllers.model.runningtests;
 
-import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
-import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
-import com.scapatech.testeditor.widgets.controllers.model.CtmIPollee;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 
-public class CtmTestControllers implements Runnable
+public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 {
-	static long PERIOD = 3000;
-	CtmControllers controllers;
-	Hashtable<String, CtmTestController> testControllers = new Hashtable<String, CtmTestController>();
-	
-	public CtmTestControllers(CtmControllers controllers)
-	{
-		this.controllers = controllers;
-		
-		new Thread(this, getClass().getSimpleName()).start();
-	}
-	
-	public void run()
-	{
-		ArrayList<CtmController> controllersList;
-		CtmController controller;
-		CtmTestController testController;
-		String key;
-		long ts = System.currentTimeMillis();
-		
-		while (running())
-		{
-			try
-			{
-				// Discover newly started TestControllers
-				
-				controllersList = controllers.getControllers();
-				
-				synchronized(this)
-				{
-					for (int i=0; i<controllersList.size(); i++)
-					{
-						controller = controllersList.get(i);
-						String [] ports = controller.getScapaJapiController().getTestControllerPorts();
-						
-						for (int j=0; j<ports.length; j++)
-						{
-							key = controller.getHost() + ":" + ports[j];
-							
-							testController = testControllers.get(key);
-							
-							if (testController == null)
-								testControllers.put(key, testController = new CtmTestController(this, controller, Integer.parseInt(ports[j])));
-						}
-					}
-				}
-				
-				Enumeration<String> keys = testControllers.keys();
+	private static final long serialVersionUID = 490046119183466543L;
 
-				if (running())
-				{
-					// Remove any finished TestControllers
-				
-					synchronized(this)
-					{
-						while (keys.hasMoreElements())
-						{
-							key = keys.nextElement();
-							
-							testController = testControllers.get(key);
-							
-							if (!testController.running())
-								testControllers.remove(key);
-						}
-					}
-					
-					while (System.currentTimeMillis() - ts < PERIOD)
-						Thread.sleep(300);
-					
-					ts = System.currentTimeMillis();
-				}
-				else
-				{
-					// We're finished - tidy-up
-					synchronized(this)
-					{
-						while (keys.hasMoreElements())
-						{
-							key = keys.nextElement();
-							
-							testController = testControllers.get(key);
-							
-							testController.stop();
-							
-							testControllers.remove(key);
-						}
-					}
-				}
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-			}
-		}
+	CtmController controller;
+	
+	public CtmTestControllers(CtmController controller)
+	{
+		this.controller = controller;
+		
+		addNewTestControllers();
 	}
 	
-	protected boolean running()
+	void addNewTestControllers()
 	{
+		CtmTestController testController;
+		Integer key;
+		
 		try
 		{
-			CtmIPollee pollee = controllers.getPollee();
-			if (pollee != null)	
-				return pollee.isPollable();
+			String [] ports = controller.getScapaJapiController().getTestControllerPorts();
+			
+			for (int j=0; j<ports.length; j++)
+			{
+				key = new Integer(ports[j]);
+				
+				testController = get(key);
+				
+				if (testController == null)
+				{
+					try
+					{
+						put(key, testController = new CtmTestController(this, controller, key.intValue()));
+					}
+					catch (Exception e)
+					{
+						TestEditorPlugin.debugger.warning("run()", "Failed to connect to TestController(" + controller.getHost() + ":" + ports[j] + ")", e);
+					}
+				}
+			}
 		}
-		catch (Throwable t){}
-
-		return false;
+		catch (ScapaJapiException e)
+		{
+			TestEditorPlugin.debugger.warning("run()", "Failed to get TestController ports-list from Controller(" + controller.getHost() + ":" + controller.getPort() + ")", e);
+		}
+	}
+	
+	public void refresh()
+	{
+		synchronized(this)
+		{
+			Enumeration<Integer> keys = keys();
+			CtmTestController testController;
+			Integer key;
+			
+			while (keys.hasMoreElements())
+			{
+				testController = get(key = keys.nextElement());
+				
+				if (testController != null)
+				{
+					testController.refresh();
+					
+					if (!testController.isConnected())
+						remove(key);
+				}
+				else
+					remove(key);
+			}
+			
+			addNewTestControllers();
+		}
+	}
+	
+	public void cleanup()
+	{
+		synchronized(this)
+		{
+			CtmTestController testController;
+			Integer key;
+			Enumeration<Integer> keys = keys();
+			
+			while (keys.hasMoreElements())
+			{
+				testController = get(key = keys.nextElement());
+				testController.cleanup();
+				
+				remove(key);
+			}
+		}
 	}
 	
 	public CtmRunningTestsTreeNode createTreeModel(CtmElement element) throws ScapaJapiException
@@ -126,10 +106,15 @@ public class CtmTestControllers implements Runnable
 
 		synchronized(this)
 		{
-			Enumeration<CtmTestController> testControllersEnum = testControllers.elements();
+			Enumeration<CtmTestController> testControllersEnum = elements();
+			CtmTestController ctmTestController;
 			
 			while (testControllersEnum.hasMoreElements())
-				runningTests.addTestController(testControllersEnum.nextElement());
+			{
+				ctmTestController = testControllersEnum.nextElement();
+				
+				runningTests.addTestController(ctmTestController);
+			}
 		}
 
 		// A this point we have the complete tree
@@ -146,5 +131,15 @@ public class CtmTestControllers implements Runnable
 		}
 		
 		return runningTests;
+	}
+	
+	public CtmTestController getCtmTestController(int port)
+	{
+		CtmTestController testController = get(new Integer(port));
+		
+		if (testController != null && testController.isConnected())
+			return testController;
+		
+		return null;
 	}
 }

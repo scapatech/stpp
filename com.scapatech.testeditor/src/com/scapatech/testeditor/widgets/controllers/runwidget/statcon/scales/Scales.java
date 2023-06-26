@@ -12,8 +12,8 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.RunningTest;
 import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
@@ -191,7 +191,7 @@ public class Scales extends Composite
 		TimersModel timersData = getStatCon().getTimersModel();
 		SystemModel systemData = getStatCon().getSystemModel();
 		
-		RunningTest runningTest = parentRunWidget.getRunningTest();
+		CtmTestController testController = parentRunWidget.getTestController();
 		
 		ValueScale scale = null;
 		double min = 0, max = 100;
@@ -206,7 +206,7 @@ public class Scales extends Composite
 				{
 				case CONCURRENCY_SCALE:
 
-					if (runningTest == null || scale.isConfigured())
+					if (testController == null || scale.isConfigured())
 					{
 						min = timersData.getMinConcurrency();
 						max = timersData.getMaxConcurrency();
@@ -214,7 +214,7 @@ public class Scales extends Composite
 					else if (!scale.isConfigured())
 					{
 						min = 0;
-						max = runningTest.getMaxPopulationSize();
+						max = testController.getMaxPopulation();
 					}
 					else
 						scale = null;
@@ -225,17 +225,24 @@ public class Scales extends Composite
 
 					max = timersData.getMaxThroughput();
 					
-					if (runningTest == null || scale.isConfigured())
+					if (testController == null || scale.isConfigured())
 						min = timersData.getMinThroughput();
 					else if (!scale.isConfigured())
 					{
-						min = 0;
-						
-						if (runningTest.getMaxWaitTime() > 0)
+						try
 						{
-							double maxThrougput = (double)runningTest.getMaxPopulationSize() / (runningTest.getMaxWaitTime() * 2.0);
-							if (maxThrougput > max)
-								max = maxThrougput;
+							min = 0;
+							
+							if (testController.getMaxWaitTime() > 0)
+							{
+								double maxThrougput = testController.getMaxPopulation() / (testController.getMaxWaitTime() * 2.0);
+								if (maxThrougput > max)
+									max = maxThrougput;
+							}
+						}
+						catch (ScapaJapiException e)
+						{
+							scale = null;
 						}
 					}
 					else
@@ -247,16 +254,25 @@ public class Scales extends Composite
 
 					max = timersData.getMaxResponseTime();
 					
-					if (runningTest == null || scale.isConfigured())
+					if (testController == null || scale.isConfigured())
 						min = timersData.getMinResponseTime();
-					else
+					else if (!scale.isConfigured())
 					{
-						min = 0;
-						
-						double maxWait = runningTest.getMaxWaitTime() * 2.0;
-						if (maxWait > max)
-							max = maxWait;
+						try
+						{
+							min = 0;
+							
+							double maxWait = testController.getMaxWaitTime() * 2.0;
+							if (maxWait > max)
+								max = maxWait;
+						}
+						catch (ScapaJapiException e)
+						{
+							scale = null;
+						}
 					}
+					else
+						scale = null;
 
 					break;
 	
@@ -329,17 +345,17 @@ public class Scales extends Composite
 	{
 		logStack.startMethod(this, "configureControls");
 		
-		RunningTest runningTest = parentRunWidget.getRunningTest();
+		CtmTestController ctmTestController = parentRunWidget.getTestController();
 		
 		for (int i=0; i<scales.length; i++)
 			if (scales[i] != null)
-				scales[i].setBackground(runningTest == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+				scales[i].setBackground(ctmTestController == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		
 		if (scales[CONCURRENCY_SCALE] != null || scales[THROUGHPUT_SCALE] != null || scales[RESPONSE_TIME_SCALE] != null)
 		{
 			try
 			{
-				boolean testIsControllable = parentRunWidget.getRun().isStoppableRightNow(logStack);
+				boolean testIsControllable = ctmTestController != null && ctmTestController.getScapaJapiTestController().getRunning(true);	//parentRunWidget.getRun().isStoppableRightNow(logStack);
 				
 				Hashtable<String, Integer> componentNames2Ids = new Hashtable<String, Integer>();
 				
@@ -349,13 +365,13 @@ public class Scales extends Composite
 					componentNames2Ids.put(parentRunWidget.getRun().helper.getComponentName(logStack, filteredComponentIds[i]), new Integer(filteredComponentIds[i]));
 				
 				if (scales[CONCURRENCY_SCALE] != null)
-					testIsControllable = ((ConcurrencyScale)scales[CONCURRENCY_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+					testIsControllable = ((ConcurrencyScale)scales[CONCURRENCY_SCALE]).configureControls(ctmTestController, testIsControllable, componentNames2Ids);
 
 				if (scales[THROUGHPUT_SCALE] != null)
-					testIsControllable = ((ThroughputScale)scales[THROUGHPUT_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+					testIsControllable = ((ThroughputScale)scales[THROUGHPUT_SCALE]).configureControls(ctmTestController, testIsControllable, componentNames2Ids);
 
 				if (scales[RESPONSE_TIME_SCALE] != null)
-					testIsControllable = ((ResponseTimeScale)scales[RESPONSE_TIME_SCALE]).configureControls(runningTest, testIsControllable, componentNames2Ids);
+					testIsControllable = ((ResponseTimeScale)scales[RESPONSE_TIME_SCALE]).configureControls(ctmTestController, testIsControllable, componentNames2Ids);
 			}
 			catch (Throwable t)
 			{

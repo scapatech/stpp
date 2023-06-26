@@ -73,7 +73,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		
 		parentRunWidget = runWidget;
 		
-		getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
+		getTableViewer().getTable().setBackground(parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
 		
 		enablePopupMenu();
 	}
@@ -123,7 +123,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	{
 		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + (refreshData?", refresh-data":"") + ")", true);
 		
-		Color c = parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
+		Color c = parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND;
 		if (!c.equals(getTableViewer().getTable().getBackground()))
 			getTableViewer().getTable().setBackground(c);
 		

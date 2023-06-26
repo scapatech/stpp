@@ -11,8 +11,8 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.RunningTest;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomImageBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
@@ -90,7 +90,7 @@ public class ConcurrencyScale extends ValueScale
 			slider.updateIndicators();
 	}
 	
-	public boolean configureControls(RunningTest runningTest, boolean testIsControllable, Hashtable<String, Integer> componentNames2Ids) throws ScapaJapiException
+	public boolean configureControls(CtmTestController runningTest, boolean testIsControllable, Hashtable<String, Integer> componentNames2Ids) throws ScapaJapiException
 	{
 		ArrayList<String> runningTestComponentNames = runningTest != null ? runningTest.getComponentNames() : null;
 		ScapaJapiTestControllerComponent [] runningTestComponents = runningTest != null ? runningTest.getComponents() : null;
@@ -174,7 +174,7 @@ public class ConcurrencyScale extends ValueScale
 		return testIsControllable;
 	}
 
-	public void handleControlChange(RunningTest runningTest, ZoomControlBar controlBar) throws ScapaJapiException
+	public void handleControlChange(CtmTestController runningTest, ZoomControlBar controlBar) throws ScapaJapiException
 	{
 		ScapaJapiTestControllerComponent runningTestComponent = runningTest.getComponent(getComponentNameForBar(concurrencyBars, controlBar));
 		

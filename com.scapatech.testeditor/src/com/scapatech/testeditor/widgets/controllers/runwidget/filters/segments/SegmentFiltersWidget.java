@@ -188,7 +188,7 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	public void setActive(boolean active)
 	{
 		Color oldColour = segmentsTree.getTreeViewer().getTree().getBackground();
-		Color newColour = active ? (parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND) : Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW);
+		Color newColour = active ? (parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND) : Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW);
 		
 		if (!newColour.equals(oldColour))
 			segmentsTree.getTreeViewer().getTree().setBackground(newColour);

@@ -11,6 +11,7 @@ import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.MediatorsCache;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunningTestsTreeNode;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestControllers;
 import com.scapatech.ui.iui.element.IUITreeElement;
 
 public class CtmController extends CtmElement
@@ -27,6 +28,8 @@ public class CtmController extends CtmElement
 	MediatorsCache mediators = new MediatorsCache();
 	
 	boolean containsRunningTests = false;
+	
+	CtmTestControllers testControllers;
 	
 	public CtmController(CtmControllers parent, String host, int port) 
 	{
@@ -63,6 +66,7 @@ public class CtmController extends CtmElement
 			
 			mediators.populate(scapaJapiController);
 			
+			refreshTestControllers();
 		}
 		catch (ScapaJapiException e)
 		{
@@ -110,6 +114,22 @@ public class CtmController extends CtmElement
 	public MediatorsCache getMediators()
 	{
 		return mediators;
+	}
+	
+	public void refreshTestControllers()
+	{
+		if (testControllers == null)
+			testControllers = new CtmTestControllers(this);
+		else
+			testControllers.refresh();
+	}
+	
+	public CtmTestControllers getCtmTestControllers()
+	{
+		if (testControllers == null)
+			testControllers = new CtmTestControllers(this);
+		
+		return testControllers;
 	}
 	
 	public void cleanup()
