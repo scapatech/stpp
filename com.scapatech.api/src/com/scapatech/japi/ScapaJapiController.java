@@ -1,8 +1,5 @@
 package com.scapatech.japi;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-
 public class ScapaJapiController
 {
 	int id;
