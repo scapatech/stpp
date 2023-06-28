@@ -1,7 +1,6 @@
 package com.scapatech.controller;
 
 import java.io.BufferedReader;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
@@ -10,20 +9,24 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
-import java.net.Socket;
+import java.util.Hashtable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.scapatech.controller.dataservice.stppdb.FileSTPPDB;
-import com.scapatech.controller.testcontroller.STCTestController;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponent;
 import com.scapatech.controller.testeditmodel.testcomponent.TEMTestComponentsContainerTest;
+import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.japi.ScapaJapiTestController;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.logger.Logger;
 
 public class SCWorkspace
 {
+    static Hashtable<Integer, ScapaJapiTestController> testControllersCache = new Hashtable<Integer, ScapaJapiTestController>();
+    
 	public static boolean processRequest(String methodDesc, SCConnection conn, short request) throws IOException, SCException
 	{
 		boolean handled = false;
@@ -304,42 +307,51 @@ public class SCWorkspace
     /*
      * Deletes the 'running-test' files from the running-tests-directory if, for each, there is no TestController listening on the port number stored in the running-test file. 
      */
-    public static void cleanRunningTests(SCController controller)
+    static void cleanRunningTests(SCController controller)
     {
 		File [] runningTests = new File(controller.getWorkspace() + "\\" + SCController.RUNNING_TESTS_DIRECTORY).listFiles(new FileExtensionFilter(SCController.RUNTIME_FILE_EXTENSION));
 		
-		Socket testControllerControllerSocket;
-		
-		for (int i=0; i<runningTests.length; i++)
+		if (runningTests.length > 0)
 		{
-			boolean running = false;
-			
 			try
 			{
-				testControllerControllerSocket = new Socket((String)null, controller.getTestControllerPort(runningTests[i]));
+				ScapaJapiController scapaJapiController = controller.getSelfApi();
+				ScapaJapiTestController scapaJapiTestController = null;
+				Integer port;
+				boolean running = false;
 				
-				try
+				for (int i=0; i<runningTests.length; i++)
 				{
-					DataOutputStream testControllerControllerOut = new DataOutputStream(testControllerControllerSocket.getOutputStream());
-				
-					try
-					{
-						testControllerControllerOut.writeShort(STCTestController.TERMINATE);
-						
-						running = true;
-					}
-					catch (Exception e){}
+					running = false;
 					
-					testControllerControllerOut.close();
+					if ((port = new Integer(controller.getTestControllerPort(runningTests[i]))) > 0)
+					{
+						try
+						{
+							if ((scapaJapiTestController = testControllersCache.get(port)) == null)
+							{
+								scapaJapiTestController = scapaJapiController.testControllerConnect(port.intValue());
+								testControllersCache.put(port, scapaJapiTestController);
+								running = true;
+							}
+							else if (!(running = scapaJapiTestController.getRunning(false)))
+								scapaJapiTestController.disconnect();
+						}
+						catch (ScapaJapiException e){}
+					}
+					
+					if (!running)
+					{
+						testControllersCache.remove(port);
+						
+						try{runningTests[i].delete();}catch(Exception e) {}
+					}
 				}
-				catch (Exception e){};
-				
-				testControllerControllerSocket.close();
 			}
-			catch (Exception e){}
-			
-			if (!running)
-				runningTests[i].delete();
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
 		}
     }
     

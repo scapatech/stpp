@@ -23,9 +23,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
-import org.sqlite.SQLiteConfig;
 import org.sqlite.mc.SQLiteMCChacha20Config;
-import org.sqlite.mc.SQLiteMCConfig;
 
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.projects.SCLegacyProject;
@@ -84,6 +82,7 @@ public class SCController implements Runnable
 	static ThreadGroup threadGroup = new ThreadGroup(SCAPA_CONTROLLER_NAME);
 	
 	public ScapaJapi scapi;
+	public ScapaJapiController selfApi;
 	public Logger logger;
 	
 	public SCResultsDatabases resultsDatabases;
@@ -309,18 +308,24 @@ public class SCController implements Runnable
 	{
 		public void run()
 		{
+			int runningTestsSleepCount = 0;
+			int snapshotsSleepCount = 0;
+			
 			while (ok)
 			{
-				SCWorkspace.cleanRunningTests(SCController.this);
+				if (runningTestsSleepCount++ >= 16)	// Clean running tests every 8 seconds (16 x 500ms)
+				{
+					runningTestsSleepCount = 0;
+					SCWorkspace.cleanRunningTests(SCController.this);
+				}
+					
+				if (snapshotsSleepCount++ >= 60)	// Clean snapshots every 30 seconds (60 x 500ms)
+				{
+					snapshotsSleepCount = 0;
+					SCWorkspace.cleanSnapshots(SCController.this);
+				}
 				
-				SCWorkspace.cleanSnapshots(SCController.this);
-				
-				for (int i=0; i<30 && ok; i++)
-					try
-					{
-						Thread.sleep(500);
-					}
-					catch(Exception e){}
+				try{Thread.sleep(500);}catch(Exception e){ok=false;}
 			}
 		}
 	}
@@ -374,8 +379,6 @@ public class SCController implements Runnable
 
 							activeConnections.put(connection, t);
 							
-							//System.out.println("+ size: " + activeConnections.size());
-							
 							t.start();
 						}
 					}
@@ -389,11 +392,7 @@ public class SCController implements Runnable
 						Thread t = activeConnections.get(connection);
 						
 						if (t == null || !t.isAlive())
-						{
 							activeConnections.remove(connection);
-							
-							//System.out.println("- size: " + activeConnections.size());
-						}
 					}
 
 					if (activeConnections.size() == 0 && tmpController)
@@ -403,6 +402,8 @@ public class SCController implements Runnable
 					}
 				}
     		}
+    		
+    		try{if (serverSocket != null) serverSocket.close();}catch(Throwable ignore){}
 		}
     	catch (Exception e)
 		{
@@ -416,6 +417,9 @@ public class SCController implements Runnable
     	
     	if (enccon != null)
     		try{enccon.close();}catch (Exception ignore){}
+    	
+    	if (selfApi != null)
+    		try {selfApi.disconnect();}catch (Exception ignore){}
     	
     	logger.log(methodDesc, "Completed");
     	
@@ -868,6 +872,14 @@ public class SCController implements Runnable
 	public int getPort()
 	{
 		return port;
+	}
+	
+	public ScapaJapiController getSelfApi() throws ScapaJapiException
+	{
+		if (selfApi == null && port > 0)
+			selfApi = scapi.controllerConnect("localhost", port);
+		
+		return selfApi;
 	}
 	
 	protected String shProtocol(String s, boolean in) throws ScapaJapiException, NoSuchAlgorithmException
