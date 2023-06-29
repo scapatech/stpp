@@ -255,6 +255,13 @@ public abstract class EventCoordinator implements Logger
 		notificationThread.setName(threadName);
     }
     
+    public int getNotificationQueueSize()
+    {
+    	if (processingNotifications && notificationQueue != null)
+    		return notificationQueue.size();
+    	return 0;
+    }
+    
     public abstract void processRequest();
     
     public abstract void processNotification();
