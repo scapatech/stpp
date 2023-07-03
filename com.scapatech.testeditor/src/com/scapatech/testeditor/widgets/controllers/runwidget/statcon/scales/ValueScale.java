@@ -243,14 +243,14 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 			
 			if (dataMax >= dataMin)
 			{
-				TestEditorPlugin.debugger.debug(logStack.methodDesc(), (configured?"":"Not-") + "Configured - SliderConfig: " + slider.describeConfig() + " - Cache: " + preferredMinVis + "->" + preferredMaxVis);
+				TestEditorPlugin.debugger.log(logStack.methodDesc(), (configured?"":"Not-") + "Configured - SliderConfig: " + slider.describeConfig() + " - Cache: " + preferredMinVis + "->" + preferredMaxVis);
 		
 				double myMax = getValueInScaleUnits(maxDataValue = dataMax);
 				double myMin = getValueInScaleUnits(minDataValue = dataMin);
 				double myCntrlMax = getValueInScaleUnits(controlMax);
 				
 				if (myMax != dataMax)
-					TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
+					TestEditorPlugin.debugger.log(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
 				
 				double oldMaxVis = slider.getMaxVisible();
 				double oldMaxLim = slider.getMaxLimit();
@@ -268,12 +268,10 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 					newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is out-of-sight (above max visible).
 				
 				if (!configured && preferredMaxVis > 0 && preferredMaxVis <= newMaxLim)
-					newMaxVis = preferredMaxVis; 	// Apply user's preferred max-visible
-
-				if (newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
-					configured = false;
-
-				if (!configured)
+					if (preferredMaxVis >= myMax * 1.1 || !autoScaleButton.getSelection())
+						newMaxVis = preferredMaxVis;
+				
+				if (!configured || newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
 				{
 					modified = configureSlider(newMaxLim, newMaxVis);
 					configured = true;

@@ -257,17 +257,24 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	{
 		if (!statConZooming)
 		{
+			boolean updated = false;
+			
 			if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
 			{
 				updateUI(true);
+				updated = true;
 			}
 			else
 			{
 				if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
 				{
 					updateUI(true);
+					updated = true;
 				}
 			}
+			
+			if (!updated)
+				statCon.updateClock();
 		}
 	}
 	

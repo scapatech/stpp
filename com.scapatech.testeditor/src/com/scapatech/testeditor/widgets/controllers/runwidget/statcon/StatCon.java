@@ -267,6 +267,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
+	public void updateClock()
+	{
+		timeScale.updateClock();
+	}
+	
 	public boolean startResizeListener()
 	{
 		boolean added = false;
@@ -1149,18 +1154,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public long getFilterPeriodMaxTime()
 	{
 		// override
-		if (run.isAbortable() && timeScale.isAutoScaling())
-			return 0;
-		else
-		{
-			// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser
-			int tickSize = getFilterPeriodSize();
-			double edgeValue = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
-			long max = ((long)edgeValue/tickSize) * tickSize; 	// round down to nearest tick value
-			max += tickSize;									// add one tick to take it beyond the browser's right-edge.
-			
-			return (long)max;
-		}
+		// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser
+		int tickSize = getFilterPeriodSize();
+		double edgeValue = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
+		long max = ((long)edgeValue/tickSize) * tickSize; 	// round down to nearest tick value
+		max += tickSize;									// add one tick to take it beyond the browser's right-edge.
+		
+		return (long)max;
 	}
 
 	public int[] getFilterTestSegmentIds()

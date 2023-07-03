@@ -26,6 +26,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomControlBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBarEvent;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBarListener;
 import com.scapatech.ui.widgets.zoomslider.ZoomImageBar;
+import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
 import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderEvent;
@@ -44,6 +45,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 	
 	TimeZoomSlider slider;
 	ZoomControlBar indicatorsBar;
+	ZoomIndicator nowIndicator;
 	double indicatorsBarPercentage = -1;
 	Button autoScaleButton;
 
@@ -54,7 +56,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 	
 	double minLim, maxLim, minVis, maxVis;
 	
-	double breachPercentage = 0.90;	// This TimeScale will be considered 'in breach' if the latest data value's timestamp is more than 85% of the way along the visible range
+	double breachPercentage = 0.90;	// This TimeScale will be considered 'in breach' if the latest data value's timestamp is more than 90% of the way along the visible range
 	
 	transient boolean breached;
 	transient long maxDataValue;
@@ -80,6 +82,8 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		slider.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_LIST_BACKGROUND));
 		slider.setLayoutData(new GridData(GridData.FILL_BOTH));
 		
+		nowIndicator = new ZoomIndicator(slider, 0, Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW).getRGB());
+		
 		autoScaleButton = new Button(this, SWT.TOGGLE);
 		autoScaleButton.setImage(ScapaUIPlugin.imageManager.getImage(ScapaUIImageManager.IMG_MINI_RIGHT));
 		autoScaleButton.setLayoutData(new GridData(GridData.FILL_VERTICAL));
@@ -88,6 +92,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		
 		slider.addZoomSliderListener(this);
 		autoScaleButton.addSelectionListener(this);
+		
 		
 		initialise();
 	}
@@ -169,6 +174,8 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 			
 			// Actually configure the scale  
 			slider.configure(minLim, maxLim, minVis, maxVis, 1000);
+			
+			nowIndicator.setBaseValue(minLim);
 
 			// Double check initial values (make sure we're not 'in-breach', re-configuring the scale if necessary).
 			configure(transpose);
@@ -183,7 +190,11 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		try
 		{
 			double now = (double)System.currentTimeMillis();
+			
 			slider.configure(minLim = now-60000, maxLim = now+60000, minVis = now-30000, maxVis = now+30000, 1000);
+			
+			nowIndicator.setBaseValue(minLim);
+			nowIndicator.setValue(now);
 		}
 		catch (ZoomSliderConfigurationException e){e.printStackTrace();}
 		
@@ -198,12 +209,17 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 	{
 		double tmp = maxDataValue;
 		maxDataValue = statCon.getRunWidget().getRun().getLastUpdateTime();
+		long now = System.currentTimeMillis(); 
 		double oldMaxVis = slider.getMaxVisible();
 		
 		boolean visRangeChanged = false;
 		boolean dataRangeChanged = false;
+		boolean autoScale = autoScaleButton.getSelection();
 		
-		if (visRangeChanged = autoScaleButton.getSelection() && breached())
+		if (statCon.getRunWidget().getTestController() != null)
+			maxDataValue = now;
+		
+		if (visRangeChanged = autoScale && breached())
 		{
 			//
 			// We're breached! - Meaning the latest data point is more than a certain configurable breachPercentage (say 85%) of the way between min-visible and max-visible.
@@ -256,15 +272,30 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		if (visRangeChanged || dataRangeChanged)
 		{
 			slider.configure(minLim, maxLim, minVis, maxVis, 1000);
-				
+			
+			nowIndicator.setBaseValue(minLim);
+			
 			if (visRangeChanged && indicatorsBar != null && maxVis != oldMaxVis)
 				indicatorsBar.setValue(indicatorsBar.getValue() + (maxVis - oldMaxVis));
 		}
+		
+		
+		nowIndicator.setValue(now);
 		
 		checkBreach();
 		positionIndicatorBar();
 		
 		return visRangeChanged;
+	}
+	
+	public void updateClock()
+	{
+		long now = System.currentTimeMillis();
+		if (now < slider.getMaxVisible())
+		{
+			nowIndicator.setValue(now);
+			slider.updateIndicators();
+		}
 	}
 
 	void checkBreach()
