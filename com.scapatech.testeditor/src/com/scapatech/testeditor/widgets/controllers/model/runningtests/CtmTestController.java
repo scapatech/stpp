@@ -145,6 +145,11 @@ public class CtmTestController
 		return component != null ? component.scapaJapiTestComponent() : null;
 	}
 	
+	public CtmTestComponent getCtmTestComponent(String name)
+	{
+		return testComponents.get(name);
+	}
+	
 	public String getResultsDatabasePath()
 	{
 		return resultsDbPath;

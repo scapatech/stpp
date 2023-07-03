@@ -8,7 +8,6 @@ import org.eclipse.swt.widgets.Composite;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
-import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 
 public class IterationsScale extends ValueScale
 {
@@ -19,15 +18,7 @@ public class IterationsScale extends ValueScale
 	{
 		super(parent, runWidget, "Iterations");
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.1);
-			slider.setData("iterations");
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData("iterations");
 	}
 	
 	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 

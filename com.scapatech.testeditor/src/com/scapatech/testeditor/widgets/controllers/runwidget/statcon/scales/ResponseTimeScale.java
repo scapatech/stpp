@@ -11,6 +11,7 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBar;
@@ -30,49 +31,17 @@ public class ResponseTimeScale extends ValueScale
 	{
 		super(parent, runWidget, "Response-Time (secs)");
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.001);
-			slider.setData("responseTime");
-			cachedUnits = runWidget.getTimingsPresentation();
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData("responseTime");
+		cachedUnits = runWidget.getTimingsPresentation();
 	}
 	
 	protected double getValueInScaleUnits(double value)
 	{
-		/*
-		String units = parentControls.getRunWidget().getTimingsPresentation();
-		
-		if (units.equalsIgnoreCase(RunWidget.SECS))
-			value /= 1000.0;
-		else if (units.equalsIgnoreCase(RunWidget.MINS))
-			value /= 60000.0;
-		else if (units.equalsIgnoreCase(RunWidget.HOURS))
-			value /= 36000000.0;
-		*/
-		
 		return value / parentRunWidget.getTimingsUnitsFactor();
 	}
 	
 	protected double getValueInNeutralUnits(double scaleValue)
 	{
-		/*
-		String units = parentControls.getRunWidget().getTimingsPresentation();
-		
-		if (units.equalsIgnoreCase(RunWidget.SECS))
-			scaleValue *= 1000.0;
-		else if (units.equalsIgnoreCase(RunWidget.MINS))
-			scaleValue *= 60000.0;
-		else if (units.equalsIgnoreCase(RunWidget.HOURS))
-			scaleValue *= 36000000.0;
-		
-		return scaleValue;
-		*/
-		
 		return scaleValue * parentRunWidget.getTimingsUnitsFactor();
 	}
 	
@@ -112,55 +81,33 @@ public class ResponseTimeScale extends ValueScale
 	
 	public boolean configureUnits()
 	{
-		double maxLimit = slider.getMaxLimit();//parentRunWidget.getTimingsPresentationValue(10000 * 1000);
-		double maxVisible = slider.getMaxVisible();
-		double resolution = 0.1;
+		boolean modified = false;
 		
-		String previousUnits = cachedUnits == null ? RunWidget.SECS : cachedUnits;
+		String oldUnits = cachedUnits == null ? RunWidget.SECS : cachedUnits;
+		String newUnits = parentRunWidget.getTimingsPresentation();
 		
-		if (previousUnits.equalsIgnoreCase(RunWidget.MILLIS))
+		if (!oldUnits.equals(newUnits))
 		{
-			maxVisible = parentRunWidget.getTimingsPresentationValue((int)maxVisible);
-			maxLimit = parentRunWidget.getTimingsPresentationValue((int)maxLimit);
-		}
-		else if (previousUnits.equalsIgnoreCase(RunWidget.SECS))
-		{
-			maxVisible = parentRunWidget.getTimingsPresentationValue((int)(maxVisible * 1000));
-			maxLimit = parentRunWidget.getTimingsPresentationValue((int)(maxLimit * 1000));
-		}
-		else if (previousUnits.equalsIgnoreCase(RunWidget.MINS))
-		{
-			maxVisible = parentRunWidget.getTimingsPresentationValue((int)(maxVisible * 1000 * 60));
-			maxLimit = parentRunWidget.getTimingsPresentationValue((int)(maxLimit * 1000 * 60));
-		}
-		else if (previousUnits.equalsIgnoreCase(RunWidget.HOURS))
-		{
-			maxVisible = parentRunWidget.getTimingsPresentationValue((int)(maxVisible * 1000 * 60 * 60));
-			maxLimit = parentRunWidget.getTimingsPresentationValue((int)(maxLimit * 1000 * 60 * 60));
-		}
-		if (parentRunWidget.getTimingsPresentation().equalsIgnoreCase(RunWidget.SECS))
-			resolution = 0.01;
-		else if (parentRunWidget.getTimingsPresentation().equalsIgnoreCase(RunWidget.MINS))
-			resolution = 0.001;
-		else if (parentRunWidget.getTimingsPresentation().equalsIgnoreCase(RunWidget.HOURS))
-			resolution = 0.001;
-		
-		try
-		{
-			slider.setTitle("Response-Time (" + parentRunWidget.getTimingsPresentation() + ")");
+			int convertor = oldUnits.equalsIgnoreCase(RunWidget.HOURS) ? 3600000 : (oldUnits.equalsIgnoreCase(RunWidget.MINS) ? 60000 : (oldUnits.equalsIgnoreCase(RunWidget.SECS) ? 1000 : 1));
+
+			double lim = parentRunWidget.getTimingsPresentationValue((int)(slider.getMaxLimit() * convertor));
+			double vis = parentRunWidget.getTimingsPresentationValue((int)(slider.getMaxVisible() * convertor));
 			
-			slider.configure(0, maxLimit, 0, maxVisible, resolution);
-			
-			cachedUnits = parentRunWidget.getTimingsPresentation();
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
+			try
+			{
+				modified = configureSlider(lim, vis);
+				
+				slider.setTitle("Response-Time (" + (cachedUnits = parentRunWidget.getTimingsPresentation()) + ")");
+			}
+			catch(ZoomSliderConfigurationException e)
+			{
+				TestEditorPlugin.debugger.error(getClass().getSimpleName() + ".configureUnits()", "Failed to re-configure slider", e);
+			}
 		}
 		
-		return !previousUnits.equals(parentRunWidget.getTimingsPresentation());
+		return modified;
 	}
-	
+
 	public boolean configureControls(CtmTestController runningTest, boolean testIsControllable, Hashtable<String, Integer> componentNames2Ids) throws ScapaJapiException
 	{
 		ArrayList<String> runningTestComponentNames = runningTest != null ? runningTest.getComponentNames() : null;

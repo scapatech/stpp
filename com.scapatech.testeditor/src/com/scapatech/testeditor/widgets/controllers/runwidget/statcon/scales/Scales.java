@@ -12,6 +12,7 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestComponent;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
@@ -74,7 +75,7 @@ public class Scales extends Composite
 				scales[i].setUniqueSettingsId(runSettingsId);
 	}
 	
-	public synchronized boolean updateUI() throws ScapaJapiException, ZoomSliderConfigurationException
+	public synchronized boolean updateUI(boolean automatic) throws ScapaJapiException, ZoomSliderConfigurationException
 	{
 		String runSettingsId = parentRunWidget.getRun().getUniqueSettingsId();
 		StppdbMetrics metrics = parentRunWidget.getMetrics();
@@ -184,96 +185,116 @@ public class Scales extends Composite
 		return scales[scale] != null ? scales[scale].getZoomSlider() : null;
 	}
 	
-	public boolean setDataRanges() throws ZoomSliderConfigurationException
+	public boolean setDataRanges(LogStack logStack) throws ZoomSliderConfigurationException
 	{
 		boolean modified = false;
+		
+		ValueScale scale = null;
+		double min = 0, max = 100, cntrlMax = 0;
 		
 		TimersModel timersData = getStatCon().getTimersModel();
 		SystemModel systemData = getStatCon().getSystemModel();
 		
 		CtmTestController testController = parentRunWidget.getTestController();
+		CtmTestComponent [] testComponents = null;
+		boolean [] driveByConcurrencys = null;
+		int [] waitTimes = null;
 		
-		ValueScale scale = null;
-		double min = 0, max = 100;
+		if (testController != null)
+		{
+			boolean showingControls = false;
+			boolean showingDrivingMetricControls = false;
+			boolean showingWaitTimeControls = false;
+			
+			for (int i=0; i<scales.length; i++)
+			{
+				if ((scale = scales[i]) != null)
+					if (i == CONCURRENCY_SCALE || i == THROUGHPUT_SCALE || i == RESPONSE_TIME_SCALE)
+					{
+						showingControls = true;
+						
+						if (i == RESPONSE_TIME_SCALE)
+							showingWaitTimeControls = parentRunWidget.getMetrics().includes(StppdbMetrics.MET_WAIT_TIME_ID);
+						else
+							showingDrivingMetricControls = true;
+					}
+			}
+			
+			if (showingControls)
+			{
+				int [] componentIds = parentRunWidget.getFilters().getFilterComponentIds();
+				
+				testComponents = new CtmTestComponent[componentIds.length];
+				
+				if (showingDrivingMetricControls)
+					driveByConcurrencys = new boolean[componentIds.length];
+				
+				if (showingWaitTimeControls)
+					waitTimes = new int[componentIds.length];
+	
+				for (int i=0; i<testComponents.length; i++)
+				{
+					testComponents[i] = testController.getCtmTestComponent(parentRunWidget.getRun().helper.getComponentName(logStack, componentIds[i]));
+				
+					try
+					{
+						if (showingDrivingMetricControls)
+							driveByConcurrencys[i] = testComponents[i].scapaJapiTestComponent().getDriveByConcurrency();
+						
+						if (showingWaitTimeControls)
+							waitTimes[i] = testComponents[i].scapaJapiTestComponent().getConfiguredSimulatedWaitTime();
+					}
+					catch (ScapaJapiException e)
+					{
+						testComponents[i] = null;
+					}
+				}
+			}
+		}
 		
 		for (int i=0; i<scales.length; i++)
 		{
 			scale = scales[i];
+			
+			cntrlMax = 0;
 			
 			if (scale != null)
 			{
 				switch (i)
 				{
 				case CONCURRENCY_SCALE:
+					
+					min = timersData.getMinConcurrency();
+					max = timersData.getMaxConcurrency();
 
-					if (testController == null || scale.isConfigured())
-					{
-						min = timersData.getMinConcurrency();
-						max = timersData.getMaxConcurrency();
-					}
-					else if (!scale.isConfigured())
-					{
-						min = 0;
-						max = testController.getMaxPopulation();
-					}
-					else
-						scale = null;
-				
+					if (testComponents != null && driveByConcurrencys != null)
+						for (int j=0; j<testComponents.length; j++)
+							if (testComponents[j] != null && driveByConcurrencys[j])
+								if (testComponents[j].getPopulation() > cntrlMax)
+									cntrlMax = testComponents[j].getPopulation();
 					break;
 					
 				case THROUGHPUT_SCALE:
 
+					min = timersData.getMinThroughput();
 					max = timersData.getMaxThroughput();
 					
-					if (testController == null || scale.isConfigured())
-						min = timersData.getMinThroughput();
-					else if (!scale.isConfigured())
-					{
-						try
-						{
-							min = 0;
-							
-							if (testController.getMaxWaitTime() > 0)
-							{
-								double maxThrougput = testController.getMaxPopulation() / (testController.getMaxWaitTime() * 2.0);
-								if (maxThrougput > max)
-									max = maxThrougput;
-							}
-						}
-						catch (ScapaJapiException e)
-						{
-							scale = null;
-						}
-					}
-					else
-						scale = null;
-
+					if (testComponents != null && driveByConcurrencys != null)
+						for (int j=0; j<testComponents.length && cntrlMax < 0.2; j++)
+							if (testComponents[j] != null && !driveByConcurrencys[j])
+								cntrlMax = 0.2;	// Period of 0.2 milliseconds = 5000 users/sec.
 					break;
 
 				case RESPONSE_TIME_SCALE:
 
+					min = timersData.getMinResponseTime();
 					max = timersData.getMaxResponseTime();
 					
-					if (testController == null || scale.isConfigured())
-						min = timersData.getMinResponseTime();
-					else if (!scale.isConfigured())
-					{
-						try
-						{
-							min = 0;
-							
-							double maxWait = testController.getMaxWaitTime() * 2.0;
-							if (maxWait > max)
-								max = maxWait;
-						}
-						catch (ScapaJapiException e)
-						{
-							scale = null;
-						}
-					}
-					else
-						scale = null;
-
+					if (testComponents != null && waitTimes != null)
+						for (int j=0; j<testComponents.length; j++)
+							if (testComponents[j] != null)
+								if (waitTimes[j] > cntrlMax)
+									cntrlMax = waitTimes[j];
 					break;
 	
 				case FAILED_APIS_SCALE:
@@ -301,9 +322,15 @@ public class Scales extends Composite
 					break;
 				}
 				
-				if (scale != null && max > 0 && max >= min)
-					if (scale.setDataRange(min, max))
-						modified = true;
+				if (scale != null)
+				{
+					if (min == Double.MAX_VALUE && max == 0)	// No data in model
+						min = 0;
+						
+					scale.setDataRange(logStack, min, max, cntrlMax);
+					
+					modified = true;
+				}
 			}
 		}
 		

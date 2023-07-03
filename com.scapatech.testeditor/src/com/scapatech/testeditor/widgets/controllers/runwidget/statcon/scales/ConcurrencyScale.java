@@ -16,7 +16,6 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomImageBar;
 import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
-import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 
 public class ConcurrencyScale extends ValueScale
 {
@@ -28,15 +27,7 @@ public class ConcurrencyScale extends ValueScale
 	{
 		super(parent, runWidget, "Concurrency");
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.1);
-			slider.setData("concurrency");
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData("concurrency");
 	}
 	
 	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 

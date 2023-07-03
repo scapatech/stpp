@@ -200,7 +200,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		logStack.startMethod(this, "updateUI(" + (automatic?"auto":"user") + ")", true);
 		
-		boolean valuesScalesChanged = valueScales.updateUI();
+		boolean valuesScalesChanged = valueScales.updateUI(automatic);
 		
 		if (automatic)
 		{
@@ -219,10 +219,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			{
 				initialResizeDelay = 0;
 			
-				TestEditorPlugin.debugger.log(logStack.methodDesc(), "Graphs browser has zero bounds - Graphs-Update deferred to GraphsAreaResized.");
+				TestEditorPlugin.debugger.log(logStack.methodDesc(), "Graphs browser has zero bounds - Graphs rendering deferred to GraphsAreaResized.");
 			}
 			else
-				TestEditorPlugin.debugger.error(logStack.methodDesc(), "Graphs browser has zero bounds and resize-listener is not active - Graphs-Upate will likely not happen.");
+				TestEditorPlugin.debugger.error(logStack.methodDesc(), "Graphs browser has zero bounds and resize-listener is not active - Graphs rendering will likely not happen.");
 		}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
@@ -232,22 +232,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		logStack.startMethod(this, "updateGraphs(" + (refreshData?"RefreshData":"") + ")", true);
 		
-		boolean dataRefreshed = false;
-		
 		if (refreshData || timersModel == null)
-		{
 			timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), this, timingsReport(logStack), true);
-			dataRefreshed = true;
-			//System.out.println("BrowserBounds:[" + browser.getBounds().width + " x " + browser.getBounds().height + "], TimeScale:[" + timeScale.getZoomSlider().getMinVisible() + " -> " + timeScale.getZoomSlider().getMaxVisible() + "], TimersModel:[" + timersModel.getMinTime() + " -> " + timersModel.getMaxTime() + "]");
-		}
 			
 		if (refreshData || samplesModel == null)
-		{
 			samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
-			dataRefreshed = true;
-		}
 		
-		if (dataRefreshed && valueScales.setDataRanges())
+		if (valueScales.setDataRanges(logStack))
 			valuesScalesChanged = true;
 		
 		if (valuesScalesChanged)

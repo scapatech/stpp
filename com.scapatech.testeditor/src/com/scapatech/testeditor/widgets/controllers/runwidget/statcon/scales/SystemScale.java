@@ -8,12 +8,10 @@ import java.util.Set;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.dialogsettings.NullDialogSettings;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
-import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 
 public class SystemScale extends ValueScale
 {
@@ -27,22 +25,13 @@ public class SystemScale extends ValueScale
 	
 		this.systemScaleIndex = systemScaleIndex;
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.01);
-			slider.setData(Scales.scaleIds[systemScaleIndex]);
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData(Scales.scaleIds[systemScaleIndex]);
 	}
 	
 	public ScapaDialogSettings getSettings()
 	{
 		return settings == null ? (settings = uniqueSettingsId == null ? new NullDialogSettings() : new ScapaDialogSettings(this, uniqueSettingsId + "\\" + getClass().getSimpleName() + "_" + Scales.scaleIds[systemScaleIndex])) : settings;
 	}
-
 
 	public void configureSystemIndicators(Hashtable<Long, Double> indicatedValues, Hashtable <Integer, Integer> metrics2Scales) 
 	{

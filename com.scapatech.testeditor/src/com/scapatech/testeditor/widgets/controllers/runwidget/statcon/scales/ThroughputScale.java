@@ -8,10 +8,10 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
-import com.scapatech.controller.testruntimemodel.ScapaTest;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestController;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.zoomslider.ZoomControlBar;
@@ -31,16 +31,8 @@ public class ThroughputScale extends ValueScale
 	{
 		super(parent, runWidget, "Throughput");
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.01);
-			slider.setData("throughput");
-			cachedUnits = runWidget.getThroughputPresentation();
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData("throughput");
+		slider.setTitle("Throughput (" + (cachedUnits = parentRunWidget.getThroughputPresentation()) + ")");
 	}
 
 	protected double getValueInScaleUnits(double value)
@@ -72,7 +64,6 @@ public class ThroughputScale extends ValueScale
 		Enumeration<Long> timerIds = indicatedValues.keys();
 		Long timerId;
 		Hashtable<String, Double> values;
-		Double iterations;
 		double throughput;
 		
 		while (timerIds.hasMoreElements())
@@ -114,49 +105,36 @@ public class ThroughputScale extends ValueScale
 	
 	public boolean configureUnits()
 	{
-		double maxLimit = slider.getMaxLimit();//parentRunWidget.getThroughputPresentationValue(1);
-		double maxVisible = slider.getMaxVisible();
-		double resolution = 1;
+		boolean modified = false;
 		
-		String previousUnits = cachedUnits == null ? RunWidget.PERMIN : cachedUnits;
+		String oldUnits = cachedUnits == null ? RunWidget.PERMIN : cachedUnits;
+		String newUnits = parentRunWidget.getThroughputPresentation();
 		
-		if (previousUnits.equalsIgnoreCase(RunWidget.PERSEC))
+		if (!oldUnits.equals(newUnits))
 		{
-			maxVisible = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerSecond2Millis((float)maxVisible));
-			maxLimit = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerSecond2Millis((float)maxLimit));
-		}
-		else if (previousUnits.equalsIgnoreCase(RunWidget.PERMIN))
-		{
-			maxVisible = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerMinute2Millis((float)maxVisible));
-			maxLimit = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerMinute2Millis((float)maxLimit));
-		}
-		else if (previousUnits.equalsIgnoreCase(RunWidget.PERHOUR))
-		{
-			maxVisible = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerHour2Millis((float)maxVisible));
-			maxLimit = parentRunWidget.getThroughputPresentationValue(ScapaTest.throughputPerHour2Millis((float)maxLimit));
-		}
-		
-		if (parentRunWidget.getThroughputPresentation().equalsIgnoreCase(RunWidget.PERSEC))
-			resolution = 0.001;
-		else if (parentRunWidget.getThroughputPresentation().equalsIgnoreCase(RunWidget.PERMIN))
-			resolution = 0.01;
-		else if (parentRunWidget.getThroughputPresentation().equalsIgnoreCase(RunWidget.PERHOUR))
-			resolution = 0.1;
-		
-		try
-		{
-			slider.setTitle("Throughput (" + parentRunWidget.getThroughputPresentationUnits() + ")");
+			double convertor = oldUnits.equalsIgnoreCase(RunWidget.PERHOUR) ? 3600000 : (oldUnits.equalsIgnoreCase(RunWidget.PERMIN) ? 60000 : 1000);
+
+			double lim = convertor/slider.getMaxLimit();
+			double vis = convertor/slider.getMaxVisible();
 			
-			slider.configure(0, maxLimit, 0, maxVisible, resolution);
+			convertor = parentRunWidget.getThroughputUnitsFactor(); //newUnits.equalsIgnoreCase(RunWidget.PERHOUR) ? 3600000 : (newUnits.equalsIgnoreCase(RunWidget.PERMIN) ? 60000 : 1000);
 			
-			cachedUnits = parentRunWidget.getThroughputPresentation();
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
+			lim = convertor/lim;
+			vis = convertor/vis;
+			
+			try
+			{
+				modified = configureSlider(lim, vis);
+
+				slider.setTitle("Throughput (" + (cachedUnits = parentRunWidget.getThroughputPresentation()) + ")");
+			}
+			catch(ZoomSliderConfigurationException e)
+			{
+				TestEditorPlugin.debugger.error(getClass().getSimpleName() + ".configureUnits()", "Failed to re-configure slider", e);
+			}
 		}
 		
-		return !previousUnits.equals(parentRunWidget.getThroughputPresentation());
+		return modified;
 	}
 	
 	public boolean configureControls(CtmTestController runningTest, boolean testIsControllable, Hashtable<String, Integer> componentNames2Ids) throws ScapaJapiException

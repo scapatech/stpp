@@ -8,7 +8,6 @@ import org.eclipse.swt.widgets.Composite;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
-import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 
 public class FailedApisScale extends ValueScale
 {
@@ -18,15 +17,7 @@ public class FailedApisScale extends ValueScale
 	{
 		super(parent, runWidget, "Failed Api Calls");
 		
-		try
-		{
-			slider.configure(0, 10, 0, 10, 0.1);
-			slider.setData("failedApis");
-		}
-		catch(ZoomSliderConfigurationException e)
-		{
-			e.printStackTrace();
-		}
+		slider.setData("failedApis");
 	}
 	
 	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
