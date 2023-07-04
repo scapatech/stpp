@@ -153,8 +153,8 @@ public class StppdbMetrics
 		metrics[MET_FINI_THRU_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID});
 		metrics[MET_RESP_TIME_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID, AGG_MAX_ID, AGG_MIN_ID});
 		metrics[MET_WAIT_TIME_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID});
-		metrics[MET_ITRNS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
-		metrics[MET_ITRNS_FAIL_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
+		//metrics[MET_ITRNS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
+		//metrics[MET_ITRNS_FAIL_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
 		//metrics[MET_AGNTS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
 
 		/*
