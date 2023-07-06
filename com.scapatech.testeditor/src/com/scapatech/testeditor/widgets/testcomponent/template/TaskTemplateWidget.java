@@ -625,6 +625,12 @@ public class TaskTemplateWidget extends Composite implements SelectionListener, 
 			if (parentEditor != null)
 				parentEditor.updateFrame(selectedTypeLabel, selectionDescription);
 		}
+
+		public void updateCommand(String commandId)
+		{
+			if (parentEditor != null)
+				parentEditor.updateCommand(commandId);
+		}
 	}
 	
 	String templateInstructions()

@@ -667,6 +667,15 @@ public class TestComponentMultiWidget extends Composite implements IDialogSettin
 		catch (Throwable ignore){}
 	}
 	
+	public void updateCommand(String commandId)
+	{
+		try
+		{
+			parentEditor.updateCommand(commandId);
+		}
+		catch (Throwable ignore){}
+	}
+	
 	public void iUIUpdate()
 	{
 		if (ctmTestComponentWrapper.isModified())

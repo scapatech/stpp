@@ -559,8 +559,6 @@ public class TestEditorPlugin extends AbstractUIPlugin
 				{
 					cntrlr.unlock(forTestControllers, pwdDialog.getPwd());
 					
-					try{editorFrame.updateFrame(null, null);}catch(Exception ignore){}
-					
 					if (forTestControllers)
 						MessageDialog.openInformation(shell, title, "Runtime-Cryptography is now " + (cntrlr.getSecurityStatus(forTestControllers) == 2 ? "ENABLED" : "DISABLED") + " for runtime-decryption by Test-Controllers.");
 					else
@@ -574,6 +572,8 @@ public class TestEditorPlugin extends AbstractUIPlugin
 			else
 				break;
 		}
+		
+		editorFrame.updateCommand(forTestControllers ? "com.scapatech.console.commands.enabExeCrypt" : "com.scapatech.console.commands.enabEditCrypt");
 	
 		return secSts == 2;
 	}

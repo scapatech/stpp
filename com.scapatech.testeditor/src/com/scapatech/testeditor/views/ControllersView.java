@@ -19,6 +19,7 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
+import org.eclipse.ui.commands.ICommandService;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -36,6 +37,8 @@ import com.scapatech.utils.logger.LogStack;
 
 public class ControllersView extends ControlView implements IEditorFrame, SelectionListener, ISelectionProvider
 {
+	protected static final ICommandService workbenchCommandService = (ICommandService)PlatformUI.getWorkbench().getActiveWorkbenchWindow().getService(ICommandService.class);
+	
 	public static final String VIEW_ID = "com.scapatech.testeditor.views.controllers";
 	
 	private static final String VIEW_KEY = "scapa_controllers";
@@ -322,6 +325,12 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 			setFrameTitle(selectionType, controllersTree.getSelectionDescription() + ((selectionDescription == null || selectionDescription.trim().equals("")) ? "" : ("\\\\" + selectionDescription)));
 		
 		getViewSite().getActionBars().updateActionBars();
+	}
+	
+	public void updateCommand(String id)
+	{
+		if (workbenchCommandService != null)
+			workbenchCommandService.refreshElements(id, null);
 	}
 	
 	public void refreshActions(LogStack logStack)

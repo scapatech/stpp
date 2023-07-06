@@ -1262,6 +1262,12 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 		if (parentEditor != null)
 			parentEditor.updateFrame(selectedType, selectedDescription);
 	}
+	
+	public void updateCommand(String commandId)
+	{
+		if (parentEditor != null)
+			parentEditor.updateCommand(commandId);
+	}
 }
 
 

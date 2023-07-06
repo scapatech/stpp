@@ -407,6 +407,11 @@ public class SptTestWidget extends Composite implements IEdit, IEditorFrame
 		try{parentEditor.updateFrame(selectedTypeLabel, subComponentName + (selectedDescription == null || selectedDescription.equals("") ? "" : ("\\\\" + selectedDescription)));}catch (Throwable ignore){}
 	}
 	
+	public void updateCommand(String commandId)
+	{
+		try{parentEditor.updateCommand(commandId);}catch (Throwable ignore){}
+	}
+	
 	public void save()
 	{
 		if (sptTest != null)

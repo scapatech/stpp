@@ -46,8 +46,6 @@ import com.scapatech.utils.logger.LogStack;
 
 public abstract class ControllersTreeAction extends AbstractHandler implements IElementUpdater
 {
-	protected static final ICommandService workbenchCommandService = (ICommandService)PlatformUI.getWorkbench().getActiveWorkbenchWindow().getService(ICommandService.class);
-
 	protected boolean refreshCommand = false;
 	
 	protected boolean postActionFullRefresh = false;
@@ -137,8 +135,8 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								exc = new ExecutionException(commandName + " Failed", e);
 						}
 						
-						if (refreshCommand && workbenchCommandService != null)
-							workbenchCommandService.refreshElements(commandId, null);
+						if (refreshCommand)
+							controllersView.updateCommand(commandId);
 						
 						if (postActionFullRefresh || postActionRefreshee != null || postActionSelection != null || (postActionSelectionParent != null && postActionSelectionId != null))
 						{
