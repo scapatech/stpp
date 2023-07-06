@@ -22,6 +22,7 @@ import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmRunnin
 import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.views.control.IActionPlatform;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
 import com.scapatech.utils.logger.LogStack;
@@ -204,10 +205,14 @@ public abstract class CtmComponent extends CtmElement implements ITestComponentW
 		if (!isDirty())
 		{
 			boolean changed = false;
-			String latestDigest = getLatestBehaviourDigest(cntrlr);
 			
-			if (changed = !latestDigest.equals(digestCache))
-				refreshPresentation(cntrlr);
+			if (!Utilities.isBlank(digestCache))
+			{
+				String latestDigest = getLatestBehaviourDigest(cntrlr);
+				
+				if (changed = !latestDigest.equals(digestCache))
+					refreshPresentation(cntrlr);
+			}
 			
 			handleScanChange(cntrlr, changed, false, changedNodes, fullScan, pollee, null, autoSelect);
 		}
