@@ -279,9 +279,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 				indicatorsBar.setValue(indicatorsBar.getValue() + (maxVis - oldMaxVis));
 		}
 		
-		
-		nowIndicator.setValue(now);
-		
+		now(now);
 		checkBreach();
 		positionIndicatorBar();
 		
@@ -291,11 +289,19 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 	public void updateClock()
 	{
 		long now = System.currentTimeMillis();
-		if (now < slider.getMaxVisible())
+		double max = statCon.getFilterPeriodMaxTime();
+		if (now < max || nowIndicator.getValue() < max)
 		{
-			nowIndicator.setValue(now);
+			now(now);
 			slider.updateIndicators();
 		}
+	}
+	
+	private void now(long now)
+	{
+		// 'now' could be a long time in the future (wrt our data-set/time-scale), so we'll only actually draw it to just beyond the physical limit of the time-scale.
+		double max = slider.getMaxLimit() + statCon.getFilterPeriodSize();
+		nowIndicator.setValue(now > max ? max : now);
 	}
 
 	void checkBreach()
