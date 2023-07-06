@@ -356,7 +356,6 @@ public class DeleteAction extends EditorAction
 						if (visibleRoot != null)
 							postActionSelection = new StructuredSelection(visibleRoot);
 					}
-					//controllersTree.fireSelectionChange();
 				}
 			}
 		}

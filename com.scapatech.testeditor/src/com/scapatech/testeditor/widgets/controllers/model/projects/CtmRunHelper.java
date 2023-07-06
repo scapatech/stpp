@@ -219,27 +219,30 @@ public class CtmRunHelper
 	
 	public void refreshScripts(LogStack logStack)
 	{
-		try
+		if (namedScriptsSupported(logStack))
 		{
-			StppdbResultSet rs = run.stppdbQuery(logStack, null, getScriptsSql(), "RefreshScripts");
-			
-			int count = rs.getRowCount();
-			Integer scriptId, parentId, currentParentId;
-			
-			for (int i=0; i<count; i++)
+			try
 			{
-				scriptId = new Integer(rs.getCellAsInt(i, 0));
-				parentId = new Integer(rs.getCellAsIntWithDefault(i, 1, -1));
-
-				if ((currentParentId = scripts.get(scriptId)) == null)
-					scripts.put(scriptId, parentId);
-				else if (!currentParentId.equals(parentId))
-					scripts.replace(scriptId, parentId);
+				StppdbResultSet rs = run.stppdbQuery(logStack, null, getScriptsSql(), "RefreshScripts");
+				
+				int count = rs.getRowCount();
+				Integer scriptId, parentId, currentParentId;
+				
+				for (int i=0; i<count; i++)
+				{
+					scriptId = new Integer(rs.getCellAsInt(i, 0));
+					parentId = new Integer(rs.getCellAsIntWithDefault(i, 1, -1));
+	
+					if ((currentParentId = scripts.get(scriptId)) == null)
+						scripts.put(scriptId, parentId);
+					else if (!currentParentId.equals(parentId))
+						scripts.replace(scriptId, parentId);
+				}
 			}
-		}
-		catch (Exception e)
-		{
-			e.printStackTrace();
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
 		}
 	}
 	

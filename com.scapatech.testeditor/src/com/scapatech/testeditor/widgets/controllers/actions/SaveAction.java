@@ -15,7 +15,5 @@ public class SaveAction extends ControllersTreeAction
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		controllersTree.saveElements(getApplicableSelection(controllersTree));
-		
-		postActionSelection = controllersTree.getViewer().getSelection();	
 	}
 }

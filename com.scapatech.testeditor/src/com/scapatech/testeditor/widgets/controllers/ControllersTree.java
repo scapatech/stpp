@@ -404,11 +404,8 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			}
 		}
 		
-		if (refreshActions)
-		{
-			if (actionPlatform != null)
-				actionPlatform.refreshActions(logStack);
-		}
+		if (refreshActions && actionPlatform != null)
+			actionPlatform.refreshActions(logStack);
 		
 		if (selectionDisplayer != null)
 		{

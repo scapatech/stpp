@@ -29,7 +29,7 @@
 	<extension point="org.eclipse.ui.perspectives">
 		<perspective	id="com.scapatech.console.perspective"	name="%PRODUCT_NAME"	class="com.scapatech.console.ConsolePerspective" />
 	</extension>
-
+	
 	<extension point="org.eclipse.ui.menus">
    
 		<menuContribution locationURI="menu:file?before=new_sep">
@@ -46,11 +46,11 @@
 		</menuContribution>
 		
 		<menuContribution locationURI="menu:file?before=save_sep">
-			<command commandId="org.eclipse.ui.file.save"/>
-			<command commandId="org.eclipse.ui.file.saveAs"/>
-			<command commandId="org.eclipse.ui.file.saveAll"/>
+			<command id="com.scapatech.console.menuitem.save"		commandId="org.eclipse.ui.file.save"/>
+			<!--<command id="com.scapatech.console.menuitem.saveAs"		commandId="org.eclipse.ui.file.saveAs"/>-->
+			<command id="com.scapatech.console.menuitem.saveAll"	commandId="org.eclipse.ui.file.saveAll"/>
 		</menuContribution>
-	
+		
 		<menuContribution locationURI="menu:file?after=save_sep">
 			<command id="com.scapatech.console.menuitem.debugAPI"		commandId="com.scapatech.console.commands.debugAPI" />
 			<command id="com.scapatech.console.menuitem.upgrade"		commandId="com.scapatech.console.commands.upgrade" />
@@ -152,8 +152,8 @@
 				<command	id="com.scapatech.console.toolbaritem.newScenario"	commandId="com.scapatech.console.commands.newScenario"	mnemonic="S"/>-->
 				<command	id="com.scapatech.console.toolbaritem.newTask"		commandId="com.scapatech.console.commands.newTask"		mnemonic="C"/>
 				<command	id="com.scapatech.console.toolbaritem.newResultsDb"	commandId="com.scapatech.console.commands.newResultsDb"	mnemonic="R"/>
-				<command	commandId="org.eclipse.ui.file.save"/>
-				<command	commandId="org.eclipse.ui.file.saveAll"/>
+				<command	id="com.scapatech.console.toolbaritem.save"			commandId="org.eclipse.ui.file.save"/>
+				<command	id="com.scapatech.console.toolbaritem.saveAll"		commandId="org.eclipse.ui.file.saveAll"/>
 			</toolbar>
 			
 			<toolbar id="com.scapatech.console.toolbar.edit">

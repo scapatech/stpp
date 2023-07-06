@@ -98,8 +98,6 @@ public class EnableExecutionCryptoAction extends ControllersTreeAction
 						if (persistentChanged)
 							cntrlr.setPwdFileStatus(persistent?pwd:"");
 						
-						//getControllersView().refreshActions();
-
 						MessageDialog.openInformation(controllersTree.getShell(), title, "Cryptography is now " + ExecutionCryptoDialog.descState(cntrlr.getPwdFileStatus() != 0, cntrlr.getSecurityStatus(true) == 2) + " for runtime-decryption by Test-Controllers.");
 					}
 				}
@@ -113,5 +111,7 @@ public class EnableExecutionCryptoAction extends ControllersTreeAction
 				MessageDialog.openError(controllersTree.getShell(), title, "Unexpected " + e.getClass().getSimpleName() + "\n\n" + e.getMessage());
 			}
 		}
+		
+		refreshCommand = true; 
 	}
 }

@@ -14,7 +14,6 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
-import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.commands.IElementUpdater;
@@ -47,6 +46,8 @@ import com.scapatech.utils.logger.LogStack;
 
 public abstract class ControllersTreeAction extends AbstractHandler implements IElementUpdater
 {
+	protected static final ICommandService workbenchCommandService = (ICommandService)PlatformUI.getWorkbench().getActiveWorkbenchWindow().getService(ICommandService.class);
+
 	protected boolean refreshCommand = false;
 	
 	protected boolean postActionFullRefresh = false;
@@ -136,15 +137,8 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								exc = new ExecutionException(commandName + " Failed", e);
 						}
 						
-						if (refreshCommand)
-						{
-							IWorkbenchWindow win = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
-							
-							ICommandService cs = (ICommandService)win.getService(ICommandService.class);
-							
-							if (cs != null)
-								cs.refreshElements(commandId, null);
-						}
+						if (refreshCommand && workbenchCommandService != null)
+							workbenchCommandService.refreshElements(commandId, null);
 						
 						if (postActionFullRefresh || postActionRefreshee != null || postActionSelection != null || (postActionSelectionParent != null && postActionSelectionId != null))
 						{
@@ -172,7 +166,6 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 							if (postActionSelection != null)
 							{
 								controllersTree.getTreeViewer().setSelection(postActionSelection, true);
-								//controllersTree.fireSelectionChange(logStack, postActionSelection);
 								controllersView.doSelectionChange();
 							}
 							else if (postActionSelectionParent != null && postActionSelectionId != null)
@@ -218,7 +211,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	@SuppressWarnings("rawtypes")
 	public void updateElement(UIElement element, Map map)
 	{
-		//setBaseEnabled(isSelectedRunnable());
+		setBaseEnabled(isEnabled());
 	}
 	
 	public boolean isEnabled()

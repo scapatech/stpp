@@ -27,8 +27,6 @@ import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
-import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
@@ -42,7 +40,6 @@ import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.FileLogger;
-import com.scapatech.utils.logger.Logger;
 
 /**
  * The main plugin class.
@@ -460,83 +457,6 @@ public class TestEditorPlugin extends AbstractUIPlugin
     	return buf.toString();
     }
     */
-    
-	/*
-	 * Updates the Frame (main window) title, and enables/disables its standard
-	 * menu-items and toolbar buttons, wrt the current selection.
-	 */
-    public static void updateFrame(String selectionType, String selectionDesc)
-	{
-    	// Update title
-		String titleText = Platform.getProduct().getName();
-		
-		if (selectionDesc != null && !selectionDesc.trim().equals(""))
-			titleText = selectionDesc + " - " + titleText;
-		
-		if (selectionType != null && !selectionType.trim().equals(""))
-			titleText = selectionType + " - " + titleText;
-		
-		IWorkbenchWindow win = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
-		
-		win.getShell().setText(titleText);
-		
-		/*
-		// Refresh actions
-		ICommandService cs = (ICommandService)win.getService(ICommandService.class);
-		
-		if (cs != null)
-		{
-			cs.refreshElements("com.scapatech.testeditor.commands.controllers", null);
-			cs.refreshElements("org.eclipse.ui.file.save", null);
-			cs.refreshElements("org.eclipse.ui.file.saveAs", null);
-			cs.refreshElements("org.eclipse.ui.file.saveAll", null);
-			//cs.refreshElements("org.eclipse.ui.edit.cut", null);
-			//cs.refreshElements("org.eclipse.ui.edit.copy", null);
-			//cs.refreshElements("org.eclipse.ui.edit.paste", null);
-			//cs.refreshElements("org.eclipse.ui.edit.delete", null);
-			cs.refreshElements("com.scapatech.console.commands.delete", null);
-			cs.refreshElements("com.scapatech.console.commands.rename", null);
-			cs.refreshElements("com.scapatech.console.commands.describe", null);
-			cs.refreshElements("com.scapatech.console.commands.move", null);
-			cs.refreshElements("com.scapatech.console.commands.setType", null);
-			cs.refreshElements("com.scapatech.console.commands.setHint", null);
-			cs.refreshElements("com.scapatech.console.commands.info", null);
-			cs.refreshElements("com.scapatech.console.commands.viewMinTree", null);
-			cs.refreshElements("com.scapatech.console.commands.viewTree", null);
-			cs.refreshElements("com.scapatech.console.commands.zoom", null);
-			
-			cs.refreshElements("com.scapatech.console.commands.viewProjects", null);
-			cs.refreshElements("com.scapatech.console.commands.viewCusTemplates", null);
-			cs.refreshElements("com.scapatech.console.commands.viewResults", null);
-			
-			//cs.refreshElements("com.scapatech.console.commands.find", null);
-			//cs.refreshElements("com.scapatech.console.commands.import", null);
-			//cs.refreshElements("com.scapatech.console.commands.export", null);
-			cs.refreshElements("com.scapatech.console.commands.newController", null);
-			cs.refreshElements("com.scapatech.console.commands.newFolder", null);
-			cs.refreshElements("com.scapatech.console.commands.newProject", null);
-			cs.refreshElements("com.scapatech.console.commands.newTest", null);
-			//cs.refreshElements("com.scapatech.console.commands.newWorkflow", null);
-			//cs.refreshElements("com.scapatech.console.commands.newScenario", null);
-			cs.refreshElements("com.scapatech.console.commands.newTask", null);
-			cs.refreshElements("com.scapatech.console.commands.newTemplate", null);
-			cs.refreshElements("com.scapatech.console.commands.newResultsDb", null);
-			cs.refreshElements("com.scapatech.console.commands.importProject", null);
-			cs.refreshElements("com.scapatech.console.commands.runTest", null);
-			cs.refreshElements("com.scapatech.console.commands.stopTest", null);
-			cs.refreshElements("com.scapatech.console.commands.abortTest", null);
-			
-			cs.refreshElements("com.scapatech.console.commands.vacuum", null);
-			cs.refreshElements("com.scapatech.console.commands.upgrade", null);
-			
-			cs.refreshElements("com.scapatech.console.commands.enabEditCrypt", null);
-			cs.refreshElements("com.scapatech.console.commands.enabExeCrypt", null);
-			cs.refreshElements("com.scapatech.console.commands.mngKeys", null);
-			cs.refreshElements("com.scapatech.console.commands.changePwd", null);
-			cs.refreshElements("com.scapatech.console.commands.debug", null);
-		}
-		*/
-	}
     
     public static String cryptBlock(ScapaJapiController cntrlr, TEMTestComponent usecase)
     {

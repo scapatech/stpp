@@ -72,5 +72,7 @@ public class EnableEditingCryptoAction extends ControllersTreeAction
 				MessageDialog.openError(controllersTree.getShell(), title, "Unexpected " + e.getClass().getSimpleName() + "\n\n" + e.getMessage());
 			}
 		}
+		
+		refreshCommand = true;
 	}
 }

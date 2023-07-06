@@ -12,7 +12,7 @@ public class SaveAsAction extends ControllersTreeAction
 {
 	public boolean applies(CtmElement element)
 	{
-		return (element instanceof CtmComponent && ((CtmComponent)element).isDirty()) || (element instanceof CtmTest && ((CtmTest)element).isDirty());
+		return element instanceof CtmComponent || element instanceof CtmTest;
 	}
 	
 	public boolean supportsMultiple()

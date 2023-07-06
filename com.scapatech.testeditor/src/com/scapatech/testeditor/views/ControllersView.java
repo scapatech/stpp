@@ -3,6 +3,7 @@ package com.scapatech.testeditor.views;
 import java.util.ArrayList;
 
 import org.eclipse.core.runtime.ListenerList;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.util.SafeRunnable;
 import org.eclipse.jface.viewers.ISelection;
@@ -15,11 +16,12 @@ import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.ui.IActionBars;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
-import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.models.dirtiable.IEditorFrame;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.ControllersWidget;
@@ -232,7 +234,7 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 				controllersTree.refresh(controllersTree.getSelectedObject(), false);
 			}
 			catch (Throwable ignore){}
-
+		
 		updateFrame();
 	}
 
@@ -289,18 +291,37 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 		return false;
 	}
 	
+	private void setFrameTitle(String selectionType, String selectionDesc)
+	{
+		String titleText = Platform.getProduct().getName();
+		
+		if (selectionDesc != null && !selectionDesc.trim().equals(""))
+			titleText = selectionDesc + " - " + titleText;
+		
+		if (selectionType != null && !selectionType.trim().equals(""))
+			titleText = selectionType + " - " + titleText;
+		
+		IWorkbenchWindow win = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+		
+		win.getShell().setText(titleText);
+	}
+	
 	public void updateFrame()
 	{
 		ControllersTree controllersTree = getControllersTree();
 		if (controllersTree != null)
-			TestEditorPlugin.updateFrame(controllersTree.getSelectionTypeLabel(), controllersTree.getSelectionDescription());
+			setFrameTitle(controllersTree.getSelectionTypeLabel(), controllersTree.getSelectionDescription());
+		
+		getViewSite().getActionBars().updateActionBars();
 	}
 	
 	public void updateFrame(String selectionType, String selectionDescription)
 	{
 		ControllersTree controllersTree = getControllersTree();
 		if (controllersTree != null)
-			TestEditorPlugin.updateFrame(selectionType, controllersTree.getSelectionDescription() + ((selectionDescription == null || selectionDescription.trim().equals("")) ? "" : ("\\\\" + selectionDescription)));
+			setFrameTitle(selectionType, controllersTree.getSelectionDescription() + ((selectionDescription == null || selectionDescription.trim().equals("")) ? "" : ("\\\\" + selectionDescription)));
+		
+		getViewSite().getActionBars().updateActionBars();
 	}
 	
 	public void refreshActions(LogStack logStack)
