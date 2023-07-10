@@ -363,7 +363,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			sectionButtons[i].setSelection(ScapaDialogSettings.getBoolean(settings, sectionButtonNames[i], true));
 		
 		showLogsButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_LOGS, false));
-		showTableButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_TABLE, true));
+		showTableButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_TABLE, false));
 		showStatsButton.setSelection(showLogsButton.getSelection() || showTableButton.getSelection() ? ScapaDialogSettings.getBoolean(settings, SHOW_STATS, true) : true);
 		
 		showAgentsFilterButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_AGENT_SELECTOR, false));
