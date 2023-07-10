@@ -1,10 +1,13 @@
 package com.scapatech.testeditor.widgets.controllers.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
+import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
+import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestControllers;
 import com.scapatech.utils.logger.LogStack;
 import com.scapatech.utils.logger.Logger;
@@ -146,6 +149,23 @@ public class CtmPoller implements Runnable
 			catch (ScapaJapiException e)
 			{
 				TestEditorPlugin.DBG.error(methodDesc, "Scan " + visibleRoot.getPresentationName() + " failed", e);
+			}
+		}
+		
+		if (pollee instanceof ControllersTree)
+		{
+			List sel = ((ControllersTree)pollee).getSelectedObjects();
+			
+			if (sel.size() == 1)
+			{
+				Object obj = sel.get(0);
+				
+				if (obj instanceof CtmRun && !refreshNodes.contains(obj))
+				{
+					// If there is only one object selected and it is a CtmRun (i.e. if the RunWiget is currently visible), then we always refresh it,
+					// even if no changes have been detected, and even if it's not running. The wall-time indicator on the RunWiget's time-scale may still 'need' to be updated.
+					refreshNodes.add((CtmRun)obj);
+				}
 			}
 		}
 		
