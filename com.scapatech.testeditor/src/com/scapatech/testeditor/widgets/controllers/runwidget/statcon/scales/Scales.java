@@ -185,7 +185,7 @@ public class Scales extends Composite
 		return scales[scale] != null ? scales[scale].getZoomSlider() : null;
 	}
 	
-	public boolean setDataRanges(LogStack logStack) throws ZoomSliderConfigurationException
+	public boolean setDataRanges(LogStack logStack, boolean refreshData) throws ZoomSliderConfigurationException
 	{
 		boolean modified = false;
 		
@@ -214,7 +214,7 @@ public class Scales extends Composite
 						showingControls = true;
 						
 						if (i == RESPONSE_TIME_SCALE)
-							showingWaitTimeControls = parentRunWidget.getMetrics().includes(StppdbMetrics.MET_WAIT_TIME_ID);
+							showingWaitTimeControls = true;
 						else
 							showingDrivingMetricControls = true;
 					}
@@ -324,12 +324,12 @@ public class Scales extends Composite
 				
 				if (scale != null)
 				{
-					if (min == Double.MAX_VALUE && max == 0)	// No data in model
+					boolean noData = min == Double.MAX_VALUE && max == 0;
+					if (noData)
 						min = 0;
 						
-					scale.setDataRange(logStack, min, max, cntrlMax);
-					
-					modified = true;
+					if (scale.setDataRange(logStack, min, max, cntrlMax, refreshData && !noData))
+						modified = true;
 				}
 			}
 		}

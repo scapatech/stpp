@@ -233,7 +233,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		return modified;
 	}
 	
-	public boolean setDataRange(LogStack logStack, double dataMin, double dataMax, double controlMax) throws ZoomSliderConfigurationException
+	public boolean setDataRange(LogStack logStack, double dataMin, double dataMax, double controlMax, boolean refreshData) throws ZoomSliderConfigurationException
 	{
 		boolean modified = false;
 		
@@ -252,26 +252,43 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				if (myMax != dataMax)
 					TestEditorPlugin.debugger.log(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
 				
-				double oldMaxVis = slider.getMaxVisible();
-				double oldMaxLim = slider.getMaxLimit();
-				double newMaxVis = oldMaxVis;
-				double newMaxLim = oldMaxLim;
 				double niceMaxLim = niceMaxLim(myMax > myCntrlMax ? myMax : myCntrlMax);
+				double newMaxLim = niceMaxLim;
+				double newMaxVis = myMax > 0 ? myMax * 1.1 : (newMaxLim / 10);
 				
-				if (!configured || autoScaleButton.getSelection())
-					if (myMax * 1.1 > oldMaxVis)
-						newMaxVis = myMax * 1.1;	// Increase the max visible
+				if (!configured)
+				{
+					if (preferredMaxVis > 0 && preferredMaxVis <= newMaxLim)
+						if (preferredMaxVis >= myMax * 1.1 || !autoScaleButton.getSelection())
+							newMaxVis = preferredMaxVis;
+				}
+				else
+				{
+					double oldMaxVis = slider.getMaxVisible();
+					double oldMaxLim = slider.getMaxLimit();
+					
+					newMaxLim = oldMaxLim;
+					newMaxVis = oldMaxVis;
+					
+					if (autoScaleButton.getSelection())
+					{
+						if (myMax * 1.1 > oldMaxVis)
+							newMaxVis = myMax * 1.1;	// Increase the max visible
+						else if (refreshData && myMax > 0 && myMax < (oldMaxVis / 11))
+							newMaxVis = myMax * 11; //oldMaxVis / 11;	// Decrease the max visible
+					}
+							
+					
+					if (niceMaxLim > oldMaxLim)
+						newMaxLim = niceMaxLim;		// Increase the max limit
+					else if (niceMaxLim < oldMaxLim && niceMaxLim > newMaxVis)
+						newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is out-of-sight (above max visible).
 				
-				if (niceMaxLim > oldMaxLim)
-					newMaxLim = niceMaxLim;		// Increase the max limit
-				else if (niceMaxLim < oldMaxLim && niceMaxLim > newMaxVis)
-					newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is out-of-sight (above max visible).
+					if (newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
+						configured = false;
+				}
 				
-				if (!configured && preferredMaxVis > 0 && preferredMaxVis <= newMaxLim)
-					if (preferredMaxVis >= myMax * 1.1 || !autoScaleButton.getSelection())
-						newMaxVis = preferredMaxVis;
-				
-				if (!configured || newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
+				if (!configured)
 				{
 					modified = configureSlider(newMaxLim, newMaxVis);
 					configured = true;

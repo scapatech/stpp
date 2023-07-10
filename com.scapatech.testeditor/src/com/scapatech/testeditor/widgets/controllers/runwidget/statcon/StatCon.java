@@ -212,7 +212,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				valuesScalesChanged = true;
 		
 		if (!browser.getBounds().isEmpty())
-			updateGraphs(logStack, refreshData, valuesScalesChanged);
+			updateGraphs(logStack, refreshData, automatic, valuesScalesChanged);
 		else
 		{
 			if (resizeListening)
@@ -228,7 +228,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 
-	public void updateGraphs(LogStack logStack, boolean refreshData, boolean valuesScalesChanged) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
+	public void updateGraphs(LogStack logStack, boolean refreshData, boolean automatic, boolean valuesScalesChanged) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{
 		logStack.startMethod(this, "updateGraphs(" + (refreshData?"RefreshData":"") + ")", true);
 		
@@ -238,7 +238,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		if (refreshData || samplesModel == null)
 			samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
 		
-		if (valueScales.setDataRanges(logStack))
+		if (valueScales.setDataRanges(logStack, refreshData && !automatic))
 			valuesScalesChanged = true;
 		
 		if (valuesScalesChanged)
@@ -386,7 +386,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Time-Range " + (refreshData?"c":"unc") + "hanged (" + (refreshData?"":"don't ") + "refresh data)");
 					}
 
-					updateGraphs(logStack, refreshData, false);
+					updateGraphs(logStack, refreshData, false, false);
 				}
 				catch (Throwable ignore){}
 				
