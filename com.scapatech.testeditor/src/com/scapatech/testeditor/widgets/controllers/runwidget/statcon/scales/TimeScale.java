@@ -93,8 +93,24 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		slider.addZoomSliderListener(this);
 		autoScaleButton.addSelectionListener(this);
 		
-		
 		initialise();
+	}
+	
+	/**
+	 *  Just sets the scale to reflect the current system time (no valid test data is available yet)
+	 */
+	private void initialise()
+	{
+		try
+		{
+			double now = (double)System.currentTimeMillis();
+			
+			slider.configure(minLim = now-120000, maxLim = now+120000, minVis = now-60000, maxVis = now+60000, 1000);
+			
+			nowIndicator.setBaseValue(minLim);
+			nowIndicator.setValue(now);
+		}
+		catch (ZoomSliderConfigurationException e){e.printStackTrace();}
 	}
 	
 	public void getDialogSettings(IDialogSettings settings)
@@ -121,88 +137,97 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		minDataValue = 0;
 		maxDataValue = 0;
 		
-		if (run != null && (minDataValue = run.getStartTime()) > 0 && (maxDataValue = run.getLastUpdateTime()) > 0)
+		if (run != null)
 		{
-			// Initially configure the time scale with the data extent of the test run.
-			// This sets the time-window for the initial report query.
-
-			double dataRange = maxDataValue - minDataValue;
-			if (dataRange < 120000)
-				dataRange = 120000;
-			
-			minLim = minDataValue - (dataRange/2.0);
-			maxLim = maxDataValue + (dataRange/2.0);
-			
-			// Default report query time-span (maxVis and minVis variables) may be set by saved user preferences associated with the run
-			setUniqueSettingsId(run.getUniqueSettingsId());
-
-			// If there are no user-preferences, then by default, we want the entirety of the test data to appear neatly within the visible time window.
-			// Ideally without being 'in-breach', although this will be enforced when we call configureScale anyway.
-			
-			boolean transpose = true; // if the maxVis and minVis have been set from user-preferences, then we'll transpose the scale.
-			
-			if (minVis == 0 || minVis < minLim || minVis > maxVis)
+			if ((minDataValue = run.getStartTime()) > 0)
 			{
-				minVis = minDataValue - (dataRange/18.0);	// No valid minVis user-preference set - so use the default
-				transpose = false;
-			}
+				if (statCon.getRunWidget().getTestController() == null)
+					maxDataValue = run.getLastUpdateTime();
+				else
+					maxDataValue = System.currentTimeMillis();	// The current time is treated as the data's head for a running test.
 				
-			if (maxVis == 0 || maxVis > maxLim || maxVis < minVis)
-			{
-				maxVis = maxDataValue + (dataRange/8.0);	// No valid maxVis user-preference set - so use the default
-				transpose = false;
-			}
-			
-		    int pxr = slider.getPixelRange();
-		    
-		    if (pxr > 0)
-		    {
-			    double minTicks = ((double)pxr)/(ZoomSlider.MAX_TICKWIDTH * 0.9);
-			    
-			    double diff = maxVis - minVis;
-			    double ticks = ((double)diff)/1000;
-			    
-			    while (ticks < minTicks)
-			    {
-					minVis -= (dataRange/18.0);
-					maxVis += (dataRange/18.0);
+				if (maxDataValue > 0)
+				{
+					boolean transpose = false; // if the maxVis and minVis have been set from user-preferences, then we'll transpose the scale.
 					
-				    diff = maxVis - minVis;
-				    ticks = ((double)diff)/1000;
-			    }
-		    }
-			
-			// Actually configure the scale  
-			slider.configure(minLim, maxLim, minVis, maxVis, 1000);
-			
-			nowIndicator.setBaseValue(minLim);
+					double dataRange = maxDataValue - minDataValue;
+					if (dataRange < 120000)
+						dataRange = 120000;
+					
+					minLim = minDataValue - (dataRange/2.0);
+					maxLim = maxDataValue + (dataRange/2.0);
+					
+					setUniqueSettingsId(run.getUniqueSettingsId()); // open settings (sets minVis and maxVis)
+					
+					if (minVis >= 0 && minVis < maxVis)
+					{
+						double visRange = maxVis - minVis;
+						
+						if (visRange > (maxLim - minLim))
+							visRange = maxLim - minLim;
+						
+						if (maxVis > maxLim)
+						{
+							maxVis = maxLim;
+						
+							minVis = maxVis - visRange;
+							
+							if (minVis < minLim)
+								minVis = minLim;
+						}
+						else if (minVis < minLim)
+						{
+							minVis = minLim;
+							
+							maxVis = minVis + visRange;
+							
+							if (maxVis > maxLim)
+								maxVis = maxLim;
+						}
+						
+						transpose = true;
+					}
+					else
+					{
+						maxVis = maxDataValue + (dataRange/8.0);
+						minVis = run.getLastUpdateTime() - 300000;
+						
+						if (minVis < minLim)
+							minVis = minLim;
+					}
+					
+				    int pxr = slider.getPixelRange();
+				    
+				    if (pxr > 0)
+				    {
+					    double minTicks = ((double)pxr)/(ZoomSlider.MAX_TICKWIDTH * 0.9);
+					    
+					    double diff = maxVis - minVis;
+					    double ticks = ((double)diff)/1000;
+					    
+					    while (ticks < minTicks)
+					    {
+							minVis -= (dataRange/18.0);
+							maxVis += (dataRange/18.0);
+							
+						    diff = maxVis - minVis;
+						    ticks = ((double)diff)/1000;
+					    }
+				    }
+				    
+					// Actually configure the scale  
+					slider.configure(minLim, maxLim, minVis, maxVis, 1000);
+					
+					nowIndicator.setBaseValue(minLim);
 
-			// Double check initial values (make sure we're not 'in-breach', re-configuring the scale if necessary).
-			configure(transpose);
+					// Double check initial values (make sure we're not 'in-breach', re-configuring the scale if necessary).
+					configure(transpose);
+				}
+			}
 		}
-		else
-			initialise();
-	}
-	
-	// Just sets the scale to reflect the current system time (no valid test data is available yet)
-	private void initialise()
-	{
-		try
-		{
-			double now = (double)System.currentTimeMillis();
-			
-			slider.configure(minLim = now-60000, maxLim = now+60000, minVis = now-30000, maxVis = now+30000, 1000);
-			
-			nowIndicator.setBaseValue(minLim);
-			nowIndicator.setValue(now);
-		}
-		catch (ZoomSliderConfigurationException e){e.printStackTrace();}
 		
-		checkBreach();
-		//positionIndicatorBar();
-
-		//if (indicatorsBar != null)
-		//	slider.removeZoomControlBar(indicatorsBar);
+		if (minDataValue <= 0 || maxDataValue <= 0)
+			initialise();
 	}
 
 	public boolean configure(boolean transpose) throws ZoomSliderConfigurationException
