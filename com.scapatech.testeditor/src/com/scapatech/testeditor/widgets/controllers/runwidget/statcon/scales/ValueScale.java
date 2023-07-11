@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Set;
-import java.util.Vector;
 
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.IMenuManager;
@@ -149,30 +148,6 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		return autoScaleButton.getSelection();
 	}
 	
-	public void autoScale() throws ZoomSliderConfigurationException
-	{
-		if (autoScaleButton.getSelection())
-		{
-			double maxValue = 0;
-			double tmp = 0;
-			
-			Vector<?> bars = slider.getZoomControlBarsCollection().getZoomControlBars();
-			for (int i=0; i<bars.size(); i++)
-				if ((tmp = ((ZoomControlBar)bars.get(i)).getValue()) > maxValue)
-					maxValue = tmp;
-
-			Vector<?> indicators = slider.getZoomIndicatorsCollection().getZoomIndicators();
-			for (int i=0; i<indicators.size(); i++)
-				if ((tmp = ((ZoomIndicator)indicators.get(i)).getValue()) > maxValue)
-					maxValue = tmp;
-			
-			maxValue += maxValue/10;
-			
-			if (maxValue > slider.getMaxVisible())
-				configureSlider(niceMaxLim(maxValue), maxValue);
-		}
-	}
-	
 	/*
 	 * Converts a value in neutral units to its equivalent value in scale units.
 	 */
@@ -197,9 +172,12 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 	/*
 	 * Return a nice-round-number to act as neat upper limit for the scale.
 	 */
-	private double niceMaxLim(double val)
+	private double niceMaxLim(double val, boolean isData)
 	{
-		val *= 7; // Multiply specified value by 7 so that, when the slider is fully zoomed-out, the specified value is shown near the bottom of the graph-area (at 1/7th the height of the graph-area).
+		if (isData)
+			val *= 7; // Multiply specified value by 7 so that, when the slider is fully zoomed-out, the specified value is shown near the bottom of the graph-area (at 1/7th the height of the graph-area).
+		else
+			val *= 1.1; // Unless the specified value is a maximum control value (not a data value), in which case we don't need/want to be able to zoom out so far  
 		
 		double nice = Math.pow(10.0, ZoomSliderUtilities.calculateOOM(val)); // Create a nice-round-number (2,5,10,20,50,100...) of the same order-of-magnitude as the specified value, as an initial estimate. 
 		
@@ -252,7 +230,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				if (myMax != dataMax)
 					TestEditorPlugin.debugger.log(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
 				
-				double niceMaxLim = niceMaxLim(myMax > myCntrlMax ? myMax : myCntrlMax);
+				double niceMaxLim = niceMaxLim(myMax > myCntrlMax ? myMax : myCntrlMax, myMax > myCntrlMax);
 				double newMaxLim = niceMaxLim;
 				double newMaxVis = myMax > 0 ? myMax * 1.1 : (newMaxLim / 10);
 				
@@ -309,9 +287,9 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 	{
 		double max = getValueInScaleUnits(maxDataValue);
 		
-		double minRange = slider.getMinRange();
-		if (max < minRange)
-			max = minRange;
+		//double minRange = slider.getMinRange();
+		//if (max < minRange)
+		//	max = minRange;
 
 		// Note: we're effectively using (max * 1.1) here, but we use (max * 1.099999) to avoid a tiny rounding error
 		// that comes into play when we do the comparison
