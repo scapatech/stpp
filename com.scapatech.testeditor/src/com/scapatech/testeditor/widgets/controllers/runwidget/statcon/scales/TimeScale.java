@@ -358,7 +358,10 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 	{
 		if (indicatorsBar == null)
 		{
-			double newValue = slider.getMinVisible() + ((slider.getMaxVisible() - slider.getMinVisible()) * (indicatorsBarPercentage >= 0 ? indicatorsBarPercentage : breachPercentage));
+			if (indicatorsBarPercentage < 0)
+				indicatorsBarPercentage = 0.5;
+			
+			double newValue = slider.getMinVisible() + ((slider.getMaxVisible() - slider.getMinVisible()) * indicatorsBarPercentage);
 				
 			indicatorsBar = new ZoomImageBar(slider, findNearestTick(newValue, null), TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_INDICATORS), null, 18);
 			indicatorsBar.addZoomControlBarListener(this);
@@ -382,6 +385,9 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 				indicatorsBar.setValue(findNearestTick(slider.getMaxVisible(), Boolean.FALSE));
 				slider.updateScale();
 			}
+			
+			if (indicatorsBarPercentage < 0)
+				indicatorsBarPercentage = (indicatorsBar.getValue() - slider.getMinVisible()) / (slider.getMaxVisible() - slider.getMinVisible());
 		}
  	}
 	
