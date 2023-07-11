@@ -273,7 +273,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				}
 			}
 			
-			if (!updated)
+			if (!updated && statCon != null && !statCon.isDisposed())
 				statCon.updateClock();
 		}
 	}

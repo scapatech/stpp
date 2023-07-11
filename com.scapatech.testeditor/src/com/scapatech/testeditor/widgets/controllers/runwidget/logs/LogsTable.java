@@ -117,6 +117,7 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	public void setModel(StppdbResultSet resultSet)
 	{
 		this.resultSet = resultSet;
+		cachedElements = null;
 	}
 	
 	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
