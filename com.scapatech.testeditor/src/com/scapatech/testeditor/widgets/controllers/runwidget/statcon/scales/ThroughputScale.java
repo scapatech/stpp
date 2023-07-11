@@ -34,6 +34,11 @@ public class ThroughputScale extends ValueScale
 		slider.setData("throughput");
 		slider.setTitle("Throughput (" + (cachedUnits = parentRunWidget.getThroughputPresentation()) + ")");
 	}
+	
+	protected double getControlLimitMultiplier()
+	{
+		return 5;
+	}
 
 	protected double getValueInScaleUnits(double value)
 	{

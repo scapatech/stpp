@@ -172,13 +172,8 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 	/*
 	 * Return a nice-round-number to act as neat upper limit for the scale.
 	 */
-	private double niceMaxLim(double val, boolean isData)
+	private double niceMaxLim(double val)
 	{
-		if (isData)
-			val *= 7; // Multiply specified value by 7 so that, when the slider is fully zoomed-out, the specified value is shown near the bottom of the graph-area (at 1/7th the height of the graph-area).
-		else
-			val *= 1.1; // Unless the specified value is a maximum control value (not a data value), in which case we don't need/want to be able to zoom out so far  
-		
 		double nice = Math.pow(10.0, ZoomSliderUtilities.calculateOOM(val)); // Create a nice-round-number (2,5,10,20,50,100...) of the same order-of-magnitude as the specified value, as an initial estimate. 
 		
 		// Keep increasing the nice-round-number until it exceeds the specified value.
@@ -193,6 +188,11 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		}
 		
 		return nice;
+	}
+	
+	protected double getControlLimitMultiplier()
+	{
+		return 2;
 	}
 	
 	public boolean configureSlider(double lim, double vis) throws ZoomSliderConfigurationException
@@ -226,11 +226,20 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				double myMax = getValueInScaleUnits(maxDataValue = dataMax);
 				double myMin = getValueInScaleUnits(minDataValue = dataMin);
 				double myCntrlMax = getValueInScaleUnits(controlMax);
+				double niceMaxLim = niceMaxLim(0);
+				double dataBasedLimit = myMax * 7;	// Multiply specified value by 7 so that, when the slider is fully zoomed-out, the specified value is shown near the bottom of the graph-area (at 1/7th the height of the graph-area).
 				
 				if (myMax != dataMax)
 					TestEditorPlugin.debugger.log(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
 				
-				double niceMaxLim = niceMaxLim(myMax > myCntrlMax ? myMax : myCntrlMax, myMax > myCntrlMax);
+				if (myCntrlMax > 0)
+				{
+					double controlBasedLimit = myCntrlMax * getControlLimitMultiplier();
+					niceMaxLim = niceMaxLim(dataBasedLimit > controlBasedLimit ? dataBasedLimit : controlBasedLimit);
+				}
+				else
+					niceMaxLim = niceMaxLim(dataBasedLimit); 
+				
 				double newMaxLim = niceMaxLim;
 				double newMaxVis = myMax > 0 ? myMax * 1.1 : (newMaxLim / 10);
 				
@@ -252,15 +261,17 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 					{
 						if (myMax * 1.1 > oldMaxVis)
 							newMaxVis = myMax * 1.1;	// Increase the max visible
-						else if (refreshData && myMax > 0 && myMax < (oldMaxVis / 11))
-							newMaxVis = myMax * 11; //oldMaxVis / 11;	// Decrease the max visible
+						else if (refreshData && myMax > 0 && myMax < (oldMaxVis / 10))
+							newMaxVis = myMax * 7;		// Decrease the max visible
 					}
 							
-					
 					if (niceMaxLim > oldMaxLim)
 						newMaxLim = niceMaxLim;		// Increase the max limit
-					else if (niceMaxLim < oldMaxLim && niceMaxLim > newMaxVis)
-						newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is out-of-sight (above max visible).
+					else if (niceMaxLim < oldMaxLim && (niceMaxLim > newMaxVis || refreshData))
+						newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is currently out-of-sight, i.e. above slider's max-visible.
+					
+					if (newMaxVis > newMaxLim)
+						newMaxLim = niceMaxLim(newMaxVis);
 				
 					if (newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
 						configured = false;
