@@ -770,17 +770,18 @@ public class STCConnectionTest extends STCConnectionDomainHandler
 					boolean running = false;
 					boolean interactive = in().readInt() == 0 ? false : true;
 
-					try
+					if (interactive)
 					{
-						if (interactive)
+						try
+						{
 							eventCoordinator().canUpdateTest();
-						else
-							eventCoordinator().isTestRunning();
-						
-						running = true;
+							running = true;
+						}
+						catch (SCException e){}
 					}
-					catch (SCException e){}
-					
+					else
+						running = !eventCoordinator().getTest().isFinalised();
+						
 					SCController.returnInt(out(), running ? 1 : 0);
 				}
 				break;
