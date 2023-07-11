@@ -231,6 +231,7 @@ public class STPPDB
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Logs(LogId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, AgentId INTEGER NOT NULL, Iteration INTEGER NOT NULL, Timestamp INTEGER NOT NULL, LogLevelId INTEGER REFERENCES LogLevelsLookup(LogLevelId), Message " + (maxLogMessageSize > 0 ? "VARCHAR(" + maxLogMessageSize + ")" : "TEXT") + ")");
 				statement.executeUpdate("CREATE INDEX IF NOT EXISTS LogsSectionIdIndex ON Logs(SectionId)");
 				statement.executeUpdate("CREATE INDEX IF NOT EXISTS LogsTimestampIndex ON Logs(Timestamp DESC)");
+				statement.executeUpdate("CREATE INDEX IF NOT EXISTS LogsLogLevelIdIndex ON Logs(LogLevelId)");
 
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS SegmentTypesLookup(SegmentTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Priority INTEGER NOT NULL, Description VARCHAR(255) NOT NULL)");
 				
