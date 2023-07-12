@@ -82,7 +82,6 @@ public class SCController implements Runnable
 	static ThreadGroup threadGroup = new ThreadGroup(SCAPA_CONTROLLER_NAME);
 	
 	public ScapaJapi scapi;
-	public ScapaJapiController selfApi;
 	public Logger logger;
 	
 	public SCResultsDatabases resultsDatabases;
@@ -417,9 +416,6 @@ public class SCController implements Runnable
     	
     	if (enccon != null)
     		try{enccon.close();}catch (Exception ignore){}
-    	
-    	if (selfApi != null)
-    		try {selfApi.disconnect();}catch (Exception ignore){}
     	
     	logger.log(methodDesc, "Completed");
     	
@@ -872,14 +868,6 @@ public class SCController implements Runnable
 	public int getPort()
 	{
 		return port;
-	}
-	
-	public ScapaJapiController getSelfApi() throws ScapaJapiException
-	{
-		if (selfApi == null && port > 0)
-			selfApi = scapi.controllerConnect("localhost", port);
-		
-		return selfApi;
 	}
 	
 	protected String shProtocol(String s, boolean in) throws ScapaJapiException, NoSuchAlgorithmException

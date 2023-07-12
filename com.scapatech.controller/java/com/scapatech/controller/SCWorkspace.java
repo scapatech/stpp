@@ -313,9 +313,11 @@ public class SCWorkspace
 		
 		if (runningTests.length > 0)
 		{
+			ScapaJapiController scapaJapiController = null;
+			
 			try
 			{
-				ScapaJapiController scapaJapiController = controller.getSelfApi();
+				scapaJapiController = controller.scapi.controllerConnect("localhost", controller.getPort());
 				ScapaJapiTestController scapaJapiTestController = null;
 				Integer port;
 				boolean running = false;
@@ -352,6 +354,9 @@ public class SCWorkspace
 			{
 				e.printStackTrace();
 			}
+			
+			if (scapaJapiController != null)
+				try {scapaJapiController.disconnect();}catch(Throwable ignore) {}
 		}
     }
     
