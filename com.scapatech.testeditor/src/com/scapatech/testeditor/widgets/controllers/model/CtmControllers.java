@@ -38,7 +38,7 @@ public class CtmControllers extends CtmElement
 	
 	int mode = CLASSIC_MODE;
 	
-	CtmTestControllers testControllers;
+	//CtmTestControllers testControllers;
 	
 	public CtmControllers(int mode)
 	{
@@ -68,11 +68,6 @@ public class CtmControllers extends CtmElement
 	public CtmControllers getCtmControllers()
 	{
 		return this;
-	}
-	
-	public CtmTestControllers getCtmTestControllers()
-	{
-		return testControllers;
 	}
 	
 	public void refreshTestControllers()
@@ -353,9 +348,6 @@ public class CtmControllers extends CtmElement
 	
 	public void shutdown()
 	{
-		if (testControllers != null)
-			testControllers.cleanup();
-		
 		ArrayList<CtmController> controllers = getControllers();
 		
 		for (int i=0; i<controllers.size(); i++)

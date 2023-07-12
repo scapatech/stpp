@@ -134,6 +134,9 @@ public class CtmController extends CtmElement
 	
 	public void cleanup()
 	{
+		if (testControllers != null)
+			testControllers.cleanup();
+		
 		if (scapaJapiController != null)
 		{
 			try
