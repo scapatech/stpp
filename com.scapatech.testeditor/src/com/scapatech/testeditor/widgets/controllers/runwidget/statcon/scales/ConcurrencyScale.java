@@ -30,6 +30,16 @@ public class ConcurrencyScale extends ValueScale
 		slider.setData("concurrency");
 	}
 	
+	protected double getDefaultMaxVis(double maxData, double maxLim)
+	{
+		double dmv =  maxData > 0 ? maxData * 1.1 : (maxLim >= 10 ? 10 : maxLim);
+		
+		if (dmv < 10 && maxLim >= 10)
+			dmv = 10;
+		
+		return dmv;
+	}
+	
 	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
 	{
 		boolean updateRequired = false;

@@ -195,20 +195,9 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		return 2;
 	}
 	
-	public boolean configureSlider(double lim, double vis) throws ZoomSliderConfigurationException
+	protected double getDefaultMaxVis(double maxData, double maxLim)
 	{
-		boolean modified = false;
-		
-		// Calculate a suitable resolution based on dividing the range into 10,000 ticks (but don't let the resolution go above 1)
-		int resOom = ZoomSliderUtilities.calculateOOM(lim) - 4;				
-		double res = resOom >= 0 ? 1 : Double.parseDouble("1.0E" + resOom);
-
-		// We only set modified to true if the slider's limit or resolution has changed because only those changes 
-		// affect the size/layout of the slider. Changes to just the visible range don't affect the slider's size. 
-		if ((modified = (lim != slider.getMaxLimit() || res != slider.getResolution())) || vis != slider.getMaxVisible())
-			slider.configure(0, lim, 0, vis, res);
-		
-		return modified;
+		return maxData > 0 ? maxData * 1.1 : (maxLim / 5);
 	}
 	
 	public boolean setDataRange(LogStack logStack, double dataMin, double dataMax, double controlMax, boolean refreshData) throws ZoomSliderConfigurationException
@@ -241,7 +230,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 					niceMaxLim = niceMaxLim(dataBasedLimit); 
 				
 				double newMaxLim = niceMaxLim;
-				double newMaxVis = myMax > 0 ? myMax * 1.1 : (newMaxLim / 10);
+				double newMaxVis = getDefaultMaxVis(myMax, newMaxLim);
 				
 				if (!configured)
 				{
@@ -260,25 +249,39 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 					if (autoScaleButton.getSelection())
 					{
 						if (myMax * 1.1 > oldMaxVis)
-							newMaxVis = myMax * 1.1;	// Increase the max visible
-						else if (refreshData && myMax > 0 && myMax < (oldMaxVis / 10))
-							newMaxVis = myMax * 7;		// Decrease the max visible
+						{
+							newMaxVis = myMax * 1.1;	// Zoom-out (increase the max-visible).
+						}
+						else if (refreshData)
+						{		
+							// If refreshData is true that means we have special permission to zoom-in even if it means moving the graph-lines up the screen
+							
+							if (myMax > 0)
+							{
+								// If the visible data is being presented too low on screen (all in the bottom tenth), then zoom-in a bit
+								// but only so far, so that the visible data still remains quite low on screen (all in the bottom seventh). 
+								if (myMax < (oldMaxVis / 10))
+									newMaxVis = myMax * 7;		
+							}
+							else
+								newMaxVis = getDefaultMaxVis(myMax, niceMaxLim);	// There is no visible data (or its all zeros), so we can spring back to our default max-visible.
+						}
 					}
 							
 					if (niceMaxLim > oldMaxLim)
-						newMaxLim = niceMaxLim;		// Increase the max limit
+						newMaxLim = niceMaxLim;		// Increase the max-limit
 					else if (niceMaxLim < oldMaxLim && (niceMaxLim > newMaxVis || refreshData))
-						newMaxLim = niceMaxLim; 	// Decrease the max limit, but only if the new limit is currently out-of-sight, i.e. above slider's max-visible.
+						newMaxLim = niceMaxLim; 	// Decrease the max-limit, but only if the new limit is currently out-of-sight, i.e. above slider's max-visible, or if we've been given permission, i.e. if refreshData is true.
 					
-					if (newMaxVis > newMaxLim)
-						newMaxLim = niceMaxLim(newMaxVis);
-				
 					if (newMaxVis != oldMaxVis || newMaxLim != oldMaxLim)
 						configured = false;
 				}
 				
 				if (!configured)
 				{
+					if (newMaxVis > newMaxLim)
+						newMaxLim = niceMaxLim(newMaxVis);	// Belt-and-braces - If we've done our job right newMaxVis should not be greater than newMaxLim, but probably best to make sure.
+				
 					modified = configureSlider(newMaxLim, newMaxVis);
 					configured = true;
 				}
@@ -290,6 +293,22 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 			
 			logStack.finishMethod();
 		}
+		
+		return modified;
+	}
+	
+	public boolean configureSlider(double lim, double vis) throws ZoomSliderConfigurationException
+	{
+		boolean modified = false;
+		
+		// Calculate a suitable resolution based on dividing the range into 10,000 ticks (but don't let the resolution go above 1)
+		int resOom = ZoomSliderUtilities.calculateOOM(lim) - 4;				
+		double res = resOom >= 0 ? 1 : Double.parseDouble("1.0E" + resOom);
+
+		// We only set modified to true if the slider's limit or resolution has changed because only those changes 
+		// affect the size/layout of the slider. Changes to just the visible range don't affect the slider's size. 
+		if ((modified = (lim != slider.getMaxLimit() || res != slider.getResolution())) || vis != slider.getMaxVisible())
+			slider.configure(0, lim, 0, vis, res);
 		
 		return modified;
 	}
