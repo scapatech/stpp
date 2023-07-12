@@ -1151,22 +1151,26 @@ public class SCResultsDatabases
 				{
 					values = lines[i].split(",");
 					
+					// NB: If there is nothing after the last comma in a line (which is quite valid - it just means the last entry is the empty string), then the split function
+					// will return an array of Strings which will not include that last empty string, i.e. the values array-size may be one less than you might expect.
+					// We need to be aware of this for LOGS, STD_TIMER_PROPS and TIMER_PROPS, which all have a potentially empty string as the last entry on each line. 
+					
 					switch (type)
 					{
 						case STPPDB.TIMINGS:
 							timing(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), Integer.parseInt(values[5]), Integer.parseInt(values[6]), Integer.parseInt(values[7]), Integer.parseInt(values[8]));
 							break;
 						case STPPDB.LOGS:
-							log(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), new String(ScapaBoost.base64Decode(values[5])));
+							log(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), values.length > 5 ? new String(ScapaBoost.base64Decode(values[5])) : "");
 							break;
 						case STPPDB.SAMPLED_VALUES:
 							samples(snapshotConnectionId, values[0], new String(ScapaBoost.base64Decode(values[1])), Integer.parseInt(values[2]), Integer.parseInt(values[3]), Integer.parseInt(values[4]), Integer.parseInt(values[5]), Integer.parseInt(values[6]), Integer.parseInt(values[7]), Integer.parseInt(values[8]));
 							break;
 						case STPPDB.STD_TIMER_PROPS:
-							stdTimerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), new String(ScapaBoost.base64Decode(values[4])));
+							stdTimerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]), values.length > 4 ? new String(ScapaBoost.base64Decode(values[4])) : "");
 							break;
 						case STPPDB.TIMER_PROPS:
-							timerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), new String(ScapaBoost.base64Decode(values[3])), new String(ScapaBoost.base64Decode(values[4])));
+							timerProperty(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), new String(ScapaBoost.base64Decode(values[3])), values.length > 4 ? new String(ScapaBoost.base64Decode(values[4])) : "");
 							break;
 						case STPPDB.CONTROLS:
 							controlChange(snapshotConnectionId, Integer.parseInt(values[0]), Integer.parseInt(values[1]), Integer.parseInt(values[2]), Integer.parseInt(values[3]));
@@ -1182,7 +1186,7 @@ public class SCResultsDatabases
 			}
 			catch (Exception e)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Unexpected " + e.getClass().getSimpleName(), e);
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Unexpected " + e.getClass().getSimpleName() + " processing " + STPPDB.batchDescs[type] + " batched data.", e);
 			}
 		}
 	}
