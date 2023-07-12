@@ -200,7 +200,7 @@ public class Scales extends Composite
 		boolean [] driveByConcurrencys = null;
 		int [] waitTimes = null;
 		
-		if (testController != null)
+		if (testController != null && testController.isConnectedRightNow(true))
 		{
 			boolean showingControls = false;
 			boolean showingDrivingMetricControls = false;
@@ -382,7 +382,7 @@ public class Scales extends Composite
 		{
 			try
 			{
-				boolean testIsControllable = ctmTestController != null && ctmTestController.getScapaJapiTestController().getRunning(true);	//parentRunWidget.getRun().isStoppableRightNow(logStack);
+				boolean testIsControllable = ctmTestController != null && ctmTestController.isConnectedRightNow(true);
 				
 				Hashtable<String, Integer> componentNames2Ids = new Hashtable<String, Integer>();
 				

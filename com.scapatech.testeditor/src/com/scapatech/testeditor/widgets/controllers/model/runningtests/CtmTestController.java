@@ -56,31 +56,20 @@ public class CtmTestController
 	
 	public void refresh()
 	{
-		boolean clean = false;
-		try
-		{
-			if (!(connected = scapaJapiTestController.getRunning(false)))
-			{
-				try
-				{
-					scapaJapiTestController.disconnect();
-					clean = true;
-				}
-				catch(Throwable ignore) {}
-			}
-		}
-		catch (Exception e)
-		{
-			connected = false;
-		}
-		
-		if (!connected)
+		if (!(connected = isConnectedRightNow(false)))
 		{
 			String methodDesc = getClass().getSimpleName() + ".refresh()";
-			if (clean)
+			
+			try
+			{
+				scapaJapiTestController.disconnect();
+				
 				TestEditorPlugin.debugger.log(methodDesc, "Connection to TestController closed on detection of Test termination.");
-			else
+			}
+			catch(Throwable ignore)
+			{
 				TestEditorPlugin.debugger.warning(methodDesc, "Connection to TestController terminated by TestController.");
+			}
 		}
 	}
 	
@@ -92,6 +81,17 @@ public class CtmTestController
 	public boolean isConnected()
 	{
 		return connected;
+	}
+	
+	public boolean isConnectedRightNow(boolean interactive)
+	{
+		try
+		{
+			return scapaJapiTestController != null && scapaJapiTestController.getRunning(interactive);
+		}
+		catch (ScapaJapiException e) {}
+		
+		return false;
 	}
 	
 	public ArrayList<String> getComponentNames()
@@ -162,7 +162,7 @@ public class CtmTestController
 	
 	public void createMenus(IActionPlatform platform, ControlView controlView, ControllersTree controllersTree) throws ScapaJapiException
 	{
-		if (scapaJapiTestController.getRunning(true))
+		if (isConnectedRightNow(true))
 		{
 			Enumeration<String> keys = testComponents.keys();
 			while(keys.hasMoreElements())
