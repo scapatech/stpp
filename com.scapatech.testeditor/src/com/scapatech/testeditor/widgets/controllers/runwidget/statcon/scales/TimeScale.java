@@ -595,7 +595,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 							gotConch = true;
 						}
 						
-						configure(false);
+						configure(true);
 						statCon.updateUI(logStack, true, false);
 					}
 					catch (Exception e)
