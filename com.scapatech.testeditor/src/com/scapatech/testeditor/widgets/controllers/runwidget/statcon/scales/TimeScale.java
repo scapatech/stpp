@@ -190,7 +190,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 					else
 					{
 						maxVis = maxDataValue + (dataRange/8.0);
-						minVis = run.getLastUpdateTime() - 300000;
+						minVis = run.getLastUpdateTime() - 180000;	// Default is to show no more than last 3 mins of data
 						
 						if (minVis < minLim)
 							minVis = minLim;
