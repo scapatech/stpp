@@ -211,7 +211,7 @@ public class CtmRunHelper
 		int count = 0;
 		Enumeration<Integer> sectionIds = scripts.keys();
 		while (sectionIds.hasMoreElements())
-			if (sectionIds.nextElement().intValue() > 0)
+			if (scripts.get(sectionIds.nextElement()).intValue() > 0)	// The 'section' is a Script if it has a parent section.
 				count++;
 		
 		return count;
