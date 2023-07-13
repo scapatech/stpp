@@ -438,6 +438,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget;
 	}
 	
+	public FiltersWidget getFiltersWidget()
+	{
+		return filtersWidget;
+	}
+	
 	public StppdbMetrics getMetrics()
 	{
 		return filtersWidget.getMetrics();

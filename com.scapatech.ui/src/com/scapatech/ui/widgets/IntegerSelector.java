@@ -188,7 +188,12 @@ public class IntegerSelector extends Composite
 		// Sub-classes should override
 	}
 	
-    void createTextualWidget(Composite parent, Image img)
+	protected void saveContainerSettings()
+	{
+		// Sub-classes should override
+	}
+
+	void createTextualWidget(Composite parent, Image img)
     {
 		Composite c = new Composite(parent, SWT.NONE);
 		c.setLayout(img == null ? new GridLayout(): new GridLayout(2,false));
@@ -281,6 +286,36 @@ public class IntegerSelector extends Composite
     		{
 				e.printStackTrace();
 			}
+    }
+    
+    public int getMaxVis()
+    {
+    	return (int)slider.getMaxVisible();
+    }
+
+    public void setMaxVis(int maxVis)
+    {
+    	if ((double)maxVis <= slider.getMaxLimit())
+    		try
+    		{
+    			slider.setMaxVisible((double)maxVis);
+    		}
+    		catch (Exception e) {}
+    }
+
+    public int getMinVis()
+    {
+    	return (int)slider.getMinVisible();
+    }
+
+    public void setMinVis(int minVis)
+    {
+    	if ((double)minVis >= slider.getMinLimit())
+    		try
+    		{
+    			slider.setMinVisible((double)minVis);
+    		}
+    		catch (Exception e) {}
     }
 
     public void setMaxValue(int max)
@@ -408,17 +443,20 @@ public class IntegerSelector extends Composite
 	{
 		public void zoomControlBarChanged(ZoomControlBarEvent event)
 		{
-			int newValue = (int)event.value;
-			
-			if (maxValue >= 0 && newValue > maxValue)
-			{
-				newValue = maxValue;
-				updateZoomSlider(newValue);
-			}
-
-			
 			if (event.finished)
 			{
+				int newValue = (int)event.value;
+				
+				if (maxValue >= 0 && newValue > maxValue)
+					newValue = maxValue;
+				else if (newValue > slider.getMaxVisible())
+					newValue = (int)slider.getMaxVisible();
+				else if (newValue < slider.getMinVisible())
+					newValue = (int)slider.getMinVisible();
+				
+				if (newValue != (int)event.value)
+					updateZoomSlider(newValue);
+					
 				updateText(newValue);
 				updateButtons(newValue);
 			
@@ -433,6 +471,19 @@ public class IntegerSelector extends Composite
 		{
 			if (event.finished)
 			{
+				try
+				{
+					int val = getValue();
+					
+					if (val < slider.getMinVisible())
+						slider.setMinVisible(val);
+					else if (val > slider.getMaxVisible())
+						slider.setMaxVisible(val);
+				}
+				catch (Exception ignore) {}
+				
+				saveContainerSettings();
+				
 				//TEMTestComponentsContainerTest.declareNavigatorMinVisible = slider.getMinVisible();
 				//TEMTestComponentsContainerTest.declareNavigatorMaxVisible = slider.getMaxVisible();
 			}

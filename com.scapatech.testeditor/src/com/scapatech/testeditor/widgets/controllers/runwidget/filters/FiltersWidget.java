@@ -45,20 +45,24 @@ import com.scapatech.utils.logger.LogStack;
 
 public 	class FiltersWidget extends Composite implements IFilters, IDialogSettingsProvider, SelectionListener
 {
-	static final int SEGMENTS_TAB_INDEX = 0;
-	static final int TIMERS_TAB_INDEX = 1;
-	static final int SYSTEM_TAB_INDEX = 2;
-	static final int LOGS_TAB_INDEX = 3;
+	static final int SEGMENTS_TAB_INDEX	= 0;
+	static final int TIMERS_TAB_INDEX	= 1;
+	static final int SYSTEM_TAB_INDEX	= 2;
+	static final int LOGS_TAB_INDEX		= 3;
 	
-	static final String SHOW_STATS = "show_stats";
-	static final String SHOW_LOGS = "show_logs";
-	static final String SHOW_TABLE = "show_table";
+	static final String SHOW_STATS	= "show_stats";
+	static final String SHOW_LOGS	= "show_logs";
+	static final String SHOW_TABLE	= "show_table";
 	
-	static final String SHOW_AGENT_SELECTOR = "show_agent_selector";
-	static final String SHOW_ITERATION_SELECTOR = "show_iteration_selector";
+	static final String SHOW_AGENT_SELECTOR		= "show_agent_selector";
+	static final String SHOW_ITERATION_SELECTOR	= "show_iteration_selector";
 	
-	static final String SELECTED_AGENT = "selected_agent";
-	static final String SELECTED_ITERATION = "selected_iteration";
+	static final String AGENT_SELECTED		= "agent_selected";
+	static final String AGENT_MAXVIS		= "agent_maxvis";
+	static final String AGENT_MINVIS		= "agent_minvis";
+	static final String ITERATION_SELECTED	= "iteration_selected";
+	static final String ITERATION_MAXVIS	= "iteration_maxvis";
+	static final String ITERATION_MINVIS	= "iteration_minvis";
 	
 	RunWidget parentRunWidget;
 	
@@ -87,10 +91,20 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	Composite rightComp;
 	Composite agentFilterComposite;
-	Composite iterFilterComposite;
+	Composite iterationFilterComposite;
 	
 	IdSelector agentFilterWidget;
-	IdSelector iterFilterWidget;
+	IdSelector iterationFilterWidget;
+	
+	int agentMaxLim = 1;
+	int agentMaxVis = 0;
+	int agentMinVis = 0;
+	int agentSelected = 1;
+
+	int iterationMaxLim = 1;
+	int iterationMaxVis = 0;
+	int iterationMinVis = 0;
+	int iterationSelected = 1;
 	
 	boolean sectionsTableUpgraded = false;
 	
@@ -214,9 +228,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		agentFilterComposite.setLayoutData(new GridData(GridData.FILL_VERTICAL));
 		agentFilterComposite.setLayout(new FillLayout());
 		
-		iterFilterComposite = new Composite(rightComp, SWT.NONE);
-		iterFilterComposite.setLayoutData(new GridData(GridData.FILL_VERTICAL));
-		iterFilterComposite.setLayout(new FillLayout());
+		iterationFilterComposite = new Composite(rightComp, SWT.NONE);
+		iterationFilterComposite.setLayoutData(new GridData(GridData.FILL_VERTICAL));
+		iterationFilterComposite.setLayout(new FillLayout());
 
 		
 		detailTabber = new PersistedTabFolder(rightComp, SWT.TOP, null);
@@ -280,7 +294,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		timersWidget.setRun(run);
 		systemWidget.setRun(run);
 		logFiltersWidget.setRun(logStack, run);
-		//agentItersFiltersWidget.setUniqueSettingsId(uniqueSettingsId);
 		
 		logStack.finishMethod();
 	}
@@ -289,28 +302,30 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		logStack.startMethod(this,  "updateUI()", true);
 		
-		int maxAgentId = parentRunWidget.getRun().getMaxAgentId(logStack);
-		int maxIteration = parentRunWidget.getRun().getMaxIteration(logStack);
+		agentMaxLim = parentRunWidget.getRun().getMaxAgentId(logStack);
+		iterationMaxLim = parentRunWidget.getRun().getMaxIteration(logStack);
 
-		showAgentsFilterButton.setEnabled(maxAgentId > 1);
+		showAgentsFilterButton.setEnabled(agentMaxLim > 1);
 		if (!showAgentsFilterButton.isEnabled())
 			showAgentsFilterButton.setSelection(false);
 
-		showIterationsFilterButton.setEnabled(maxIteration > 1);
+		showIterationsFilterButton.setEnabled(iterationMaxLim > 1);
 		if (!showIterationsFilterButton.isEnabled())
 			showIterationsFilterButton.setSelection(false);
-			
-		if (!automatic)
+		
+		if (automatic)
+		{
+			if (!(agentFilterWidget == null || agentFilterWidget.isDisposed()))
+				agentFilterWidget.updateUI(agentMaxLim);
+
+			if (!(iterationFilterWidget == null || iterationFilterWidget.isDisposed()))
+				iterationFilterWidget.updateUI(iterationMaxLim);
+		}
+		else
 		{
 			showHideAgentSelector();
 			showHideIterationSelector();
 		}
-		
-		if (agentFilterWidget != null)
-			agentFilterWidget.updateUI(maxAgentId);
-
-		if (iterFilterWidget != null)
-			iterFilterWidget.updateUI(maxIteration);
 		
 		rightComp.layout(true);
 		
@@ -331,9 +346,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				case SYSTEM_TAB_INDEX:
 					systemWidget.updateUI(logStack, automatic);
 					break;
-				//case AGENTS_TAB_INDEX:
-				//	agentItersFiltersWidget.updateUI();
-				//	break;
 			}
 		}
 		else
@@ -341,7 +353,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			segmentsWidget.updateUI(logStack, automatic);
 			timersWidget.updateUI(logStack, automatic);
 			systemWidget.updateUI(logStack, automatic);
-			//agentItersFiltersWidget.updateUI();
 		}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
@@ -368,6 +379,14 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		showAgentsFilterButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_AGENT_SELECTOR, false));
 		showIterationsFilterButton.setSelection(ScapaDialogSettings.getBoolean(settings, SHOW_ITERATION_SELECTOR, false));
+		
+		agentSelected = ScapaDialogSettings.getInt(settings, AGENT_SELECTED, agentSelected);
+		agentMaxVis = ScapaDialogSettings.getInt(settings, AGENT_MAXVIS, agentMaxVis);
+		agentMinVis = ScapaDialogSettings.getInt(settings, AGENT_MINVIS, agentMinVis);
+		
+		iterationSelected = ScapaDialogSettings.getInt(settings, ITERATION_SELECTED, iterationSelected);
+		iterationMaxVis = ScapaDialogSettings.getInt(settings, ITERATION_MAXVIS, iterationMaxVis);
+		iterationMinVis = ScapaDialogSettings.getInt(settings, ITERATION_MINVIS, iterationMinVis);
 	}
 
 	public void getDialogSettings(IDialogSettings settings)
@@ -381,6 +400,32 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		settings.put(SHOW_AGENT_SELECTOR, showAgentsFilterButton.getSelection());
 		settings.put(SHOW_ITERATION_SELECTOR, showIterationsFilterButton.getSelection());
+
+		
+		if (!(agentFilterWidget == null || agentFilterWidget.isDisposed()))
+		{
+			agentSelected = agentFilterWidget.getSelectedId();
+			agentMaxVis = agentFilterWidget.getMaxVis();
+			agentMinVis = agentFilterWidget.getMinVis();
+		}
+		settings.put(AGENT_SELECTED, agentSelected);
+		if (agentMaxVis > agentSelected && agentMaxVis > 0)
+			settings.put(AGENT_MAXVIS, agentMaxVis);
+		if (agentMinVis < agentSelected && agentMinVis >= 0)
+			settings.put(AGENT_MINVIS, agentMinVis);
+
+		
+		if (!(iterationFilterWidget == null || iterationFilterWidget.isDisposed()))
+		{
+			iterationSelected = iterationFilterWidget.getSelectedId();
+			iterationMaxVis = iterationFilterWidget.getMaxVis();
+			iterationMinVis = iterationFilterWidget.getMinVis();
+		}
+		settings.put(ITERATION_SELECTED, iterationSelected);
+		if (iterationMaxVis > iterationSelected && iterationMaxVis > 0)
+			settings.put(ITERATION_MAXVIS, iterationMaxVis);
+		if (iterationMinVis < iterationSelected && iterationMinVis >= 0)
+			settings.put(ITERATION_MINVIS, iterationMinVis);
 	}
 	
 	public ScapaDialogSettings getSettings()
@@ -433,7 +478,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		logStack.finishMethod();
 	}
 	
-
 	public void widgetDefaultSelected(SelectionEvent e)
 	{
 		widgetSelected(e);
@@ -493,9 +537,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				
 				showHideAgentSelector();
 				
-				if (agentFilterWidget != null)
-					agentFilterWidget.updateUI(parentRunWidget.getRun().getMaxAgentId(logStack));
-				
 				rightComp.layout();
 				
 				saveSettings = true;
@@ -505,9 +546,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				logStack = new LogStack(this, showHideDesc(showIterationsFilterButton.getSelection(), "IterationSelector"));
 				
 				showHideIterationSelector();
-				
-				if (iterFilterWidget != null)
-					iterFilterWidget.updateUI(parentRunWidget.getRun().getMaxIteration(logStack));
 				
 				rightComp.layout();
 
@@ -604,7 +642,23 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		if (showAgentsFilterButton.getSelection())
 		{
 			if (agentFilterWidget == null || agentFilterWidget.isDisposed())
+			{
 				agentFilterWidget = new IdSelector(agentFilterComposite, parentRunWidget, TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_AGENT), "Agent");
+				
+				agentFilterWidget.updateUI(agentMaxLim);
+				
+				if (agentSelected <= agentMaxLim)
+				{
+					agentFilterWidget.setSelectedId(agentSelected);
+					agentSelected = agentFilterWidget.getSelectedId();
+				}
+				
+				if (agentMaxVis > 0 && agentMaxVis >= agentSelected && agentMaxVis <= agentMaxLim)
+					agentFilterWidget.setMaxVis(agentMaxVis);
+
+				if (agentMinVis <= agentSelected && agentMinVis >= 0)
+					agentFilterWidget.setMinVis(agentMinVis);
+			}
 		}
 		else if (agentFilterWidget != null && !agentFilterWidget.isDisposed())
 		{
@@ -617,13 +671,29 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		if (showIterationsFilterButton.getSelection())
 		{
-			if (iterFilterWidget == null || iterFilterWidget.isDisposed())
-				iterFilterWidget = new IdSelector(iterFilterComposite, parentRunWidget, TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_ITERATION), "Iteration");
+			if (iterationFilterWidget == null || iterationFilterWidget.isDisposed())
+			{
+				iterationFilterWidget = new IdSelector(iterationFilterComposite, parentRunWidget, TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_ITERATION), "Iteration");
+
+				iterationFilterWidget.updateUI(iterationMaxLim);
+				
+				if (iterationSelected <= iterationMaxLim)
+				{
+					iterationFilterWidget.setSelectedId(iterationSelected);
+					iterationSelected = iterationFilterWidget.getSelectedId();
+				}
+				
+				if (iterationMaxVis > 0 && iterationMaxVis >= iterationSelected && iterationMaxVis <= iterationMaxLim)
+					iterationFilterWidget.setMaxVis(iterationMaxVis);
+
+				if (iterationMinVis <= iterationSelected && iterationMinVis >= 0)
+					iterationFilterWidget.setMinVis(iterationMinVis);
+			}
 		}
-		else if (iterFilterWidget != null && !iterFilterWidget.isDisposed())
+		else if (iterationFilterWidget != null && !iterationFilterWidget.isDisposed())
 		{
-			iterFilterWidget.dispose();
-			iterFilterWidget = null;
+			iterationFilterWidget.dispose();
+			iterationFilterWidget = null;
 		}
 	}
 	
@@ -887,7 +957,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	public int [] getFilterIterations()
 	{
-		return iterFilterWidget == null || iterFilterWidget.isDisposed() ? new int[0] : new int[]{iterFilterWidget.getSelectedId()};
+		return iterationFilterWidget == null || iterationFilterWidget.isDisposed() ? new int[0] : new int[]{iterationFilterWidget.getSelectedId()};
 	}
 	
 	public int[] getFilterMetricIds()
@@ -901,14 +971,13 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		segmentsWidget.dispose();
 		timersWidget.dispose();
 		logFiltersWidget.dispose();
-		//agentItersFiltersWidget.dispose();
 		systemWidget.dispose();
 
 		if (agentFilterWidget != null && !agentFilterWidget.isDisposed())
 			agentFilterWidget.dispose();
 			
-		if (iterFilterWidget != null && !iterFilterWidget.isDisposed())
-			iterFilterWidget.dispose();
+		if (iterationFilterWidget != null && !iterationFilterWidget.isDisposed())
+			iterationFilterWidget.dispose();
 
 		super.dispose();
 	}

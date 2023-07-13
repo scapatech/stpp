@@ -27,7 +27,6 @@ public class IdSelector extends Composite
         this.parentRunWidget = runWidget;
         
         setBackground(parent.getBackground());
-		//setBackground(Display.getDefault().getSystemColor(SWT.COLOR_YELLOW));
         
         setLayout(new GridLayout());
 		((GridLayout)getLayout()).marginHeight = 0;
@@ -64,6 +63,13 @@ public class IdSelector extends Composite
 		public void updateContainer(int newValue)
 		{
 			apply();
+			
+			saveContainerSettings();
+		}
+		
+		public void saveContainerSettings()
+		{
+			parentRunWidget.getFiltersWidget().getSettings().save();			
 		}
     }
     
@@ -72,6 +78,31 @@ public class IdSelector extends Composite
     	return selector.getValue();
     }
     
+	public void setSelectedId(int id)
+	{
+		selector.setValue(id);
+	}
+	
+	public int getMaxVis()
+	{
+		return selector.getMaxVis();
+	}
+	
+	public void setMaxVis(int maxVis)
+	{
+		selector.setMaxVis(maxVis);
+	}
+
+	public int getMinVis()
+	{
+		return selector.getMinVis();
+	}
+	
+	public void setMinVis(int minVis)
+	{
+		selector.setMinVis(minVis);
+	}
+
 	public void updateUI(int maxValue) throws ScapaJapiException, SCException
 	{
 		selector.setRange(1, maxValue);

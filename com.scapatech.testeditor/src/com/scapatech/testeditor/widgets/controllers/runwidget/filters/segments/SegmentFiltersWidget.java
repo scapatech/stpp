@@ -30,20 +30,12 @@ import com.scapatech.utils.logger.LogStack;
 public class SegmentFiltersWidget extends Composite implements IDialogSettingsProvider, SelectionListener
 {
 	static final String ACTIVE = "active";
-	static final String MODE = "mode";
 	
 	RunWidget parentRunWidget;
 
 	SegmentsCheckTree segmentsTree;
-	PeriodFiltersWidget periodFiltersWidget;
-	
+
 	Button useSegmentsButton;
-	
-	//Button [] modeButtons = new Button[3];
-	String [] buttonNames = new String[]{"Selected", "Typed", "Periodic"};
-	String [] buttonIds = new String[]{IFilters.SELECTED_MODE, IFilters.TYPED_MODE, IFilters.PERIODIC_MODE};
-	
-	//Control [] modeWidgets = new Control[3];
 	
 	ScapaDialogSettings settings;
 	String uniqueSettingsId;
@@ -75,19 +67,6 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		useSegmentsButton.setToolTipText("Show/Hide effects of all selected Segments");
 		useSegmentsButton.addSelectionListener(this);
 		
-		/*
-		for (int i=0; i<modeButtons.length; i++)
-		{
-			modeButtons[i] = new Button(buttonsComposite, SWT.RADIO);
-			modeButtons[i].setText(buttonNames[i]);
-			modeButtons[i].setData(buttonIds[i]);
-			modeButtons[i].addSelectionListener(this);
-			
-			if (i>0)
-				modeButtons[i].setEnabled(false);
-		}
-		*/
-		
 		mainComposite = new Composite(this, SWT.NONE);
 		mainComposite.setLayoutData(new GridData(GridData.FILL_BOTH));
 		mainComposite.setLayout(new StackLayout());
@@ -97,18 +76,6 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		
 		noTreeMsgText = new Text(mainComposite, SWT.CENTER | SWT.MULTI);
 		noTreeMsgText.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW));
-
-		/*
-		
-		Label typeLabel = new Label(mainComposite, SWT.NONE);
-		typeLabel.setText("Segments selected by Type/Priority");		
-
-		periodFiltersWidget = new PeriodFiltersWidget(mainComposite, runWidget);
-		
-		modeWidgets[0] = segmentsTree;//selectedSegmentsWidget;
-		modeWidgets[1] = typeLabel;
-		modeWidgets[2] = periodFiltersWidget;
-		*/
 		
 		setActive(false);
 	}
@@ -116,32 +83,11 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	public void putDialogSettings(IDialogSettings settings)
 	{
 		useSegmentsButton.setSelection(settings.getBoolean(ACTIVE));
-		
-		String mode = settings.get(MODE);
-		
-		if (mode == null || (!mode.equalsIgnoreCase(IFilters.TYPED_MODE) && !mode.equalsIgnoreCase(IFilters.PERIODIC_MODE)))
-			mode = IFilters.SELECTED_MODE;
-		
-		/*
-		boolean modeSelected = false;
-		for (int i=0; i<modeButtons.length; i++)
-		{
-			modeButtons[i].setSelection(mode.equalsIgnoreCase((String)modeButtons[i].getData()));
-			if (modeButtons[i].getSelection())
-				modeSelected = true;
-		}
-		
-		if (!modeSelected)
-			modeButtons[0].setSelection(true);
-		*/
-		
-		setMode();
 	}
 	
 	public void getDialogSettings(IDialogSettings settings)
 	{
 		settings.put(ACTIVE, useSegmentsButton.getSelection());
-		settings.put(MODE, IFilters.SELECTED_MODE);
 	}
 
 	public void setRun(CtmRun run)
@@ -226,21 +172,6 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		return segmentsTree.getSegmentData(logStack, segmentId);
 	}
 
-	int getSelectedModeIndex()
-	{
-		/*
-		for (int i=0; i<modeButtons.length; i++)
-			if (modeButtons[i].getSelection())
-				return i;
-		*/
-		return 0;
-	}
-
-	Button getSelectedButton()
-	{
-		return null;//modeButtons[getSelectedModeIndex()];
-	}
-	
 	public String getMode()
 	{
 		//return useSegmentsButton.getSelection() ? (String)getSelectedButton().getData() : IFilters.SELECTED_MODE;
@@ -257,82 +188,37 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		return ((StackLayout)mainComposite.getLayout()).topControl != segmentsTree;
 	}
 	
-	public int getFilterPeriodSize()
-	{
-		return periodFiltersWidget.getPeriodSize();
-	}
-
-	public int getFilterPeriodCount() 
-	{
-		return periodFiltersWidget.getPeriodCount();
-	}
-	
-	public long getFilterPeriodMaxTime()
-	{
-		return periodFiltersWidget.getMaxTime();
-	}
-
-	void setMode()
-	{
-		/*
-		((StackLayout)mainComposite.getLayout()).topControl = modeWidgets[getSelectedModeIndex()];
-		mainComposite.layout();
-		*/
-	}
-	
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
 		LogStack logStack = new LogStack(this, "widgetSelected()");
 		
-		boolean handled = false;
 		boolean updateResultsWidget = false;
 		boolean saveSettings = false;
 
-		/*
-		for (int i=0; i<modeButtons.length && !handled; i++)
+		boolean showSegments = useSegmentsButton.getSelection();
+		
+		if (e.getSource() == useSegmentsButton)
 		{
-			if (handled = e.getSource() == modeButtons[i])
-			{
-				if (modeButtons[i].getSelection())	// Only do anything on button selects (not on de-selects).
-				{
-					logStack = new LogStack(this, modeButtons[i].getText() + "SegmentsModeSelected");
-					
-					updateResultsWidget = true;
-					saveSettings = true;
-					
-					setMode();
-				}
-			}
-		}
-		*/
-
-		if (!handled)
-		{
-			boolean showSegments = useSegmentsButton.getSelection();
+			logStack = new LogStack(this, FiltersWidget.showHideDesc(showSegments, "Segments"));
 			
-			if (e.getSource() == useSegmentsButton)
+			if (!isBlocked())
 			{
-				logStack = new LogStack(this, FiltersWidget.showHideDesc(showSegments, "Segments"));
-				
-				if (!isBlocked())
-				{
-					updateResultsWidget = true;
-					setActive(useSegmentsButton.getSelection());
-				}
-				
-				saveSettings = true;
-				
+				updateResultsWidget = true;
+				setActive(useSegmentsButton.getSelection());
 			}
-			else if (showSegments && e.getSource() == segmentsTree.getTreeViewer().getTree())
+			
+			saveSettings = true;
+			
+		}
+		else if (showSegments && e.getSource() == segmentsTree.getTreeViewer().getTree())
+		{
+			if (e.detail == SWT.CHECK)
 			{
-				if (e.detail == SWT.CHECK)
-				{
-					logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Segment"));
-					
-					updateResultsWidget = true;
-					saveSettings = true;
-				}
+				logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Segment"));
+				
+				updateResultsWidget = true;
+				saveSettings = true;
 			}
 		}
 		
