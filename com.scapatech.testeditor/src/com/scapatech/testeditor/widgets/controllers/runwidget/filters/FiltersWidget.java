@@ -647,6 +647,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				
 				agentFilterWidget.updateUI(agentMaxLim);
 				
+				if (agentSelected <= 0)
+					agentSelected = 1;
+				
 				if (agentSelected <= agentMaxLim)
 				{
 					agentFilterWidget.setSelectedId(agentSelected);
@@ -676,6 +679,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 				iterationFilterWidget = new IdSelector(iterationFilterComposite, parentRunWidget, TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_ITERATION), "Iteration");
 
 				iterationFilterWidget.updateUI(iterationMaxLim);
+				
+				if (iterationSelected <= 0)
+					iterationSelected = 1;
 				
 				if (iterationSelected <= iterationMaxLim)
 				{

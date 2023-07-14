@@ -435,7 +435,9 @@ public class IntegerSelector extends Composite
 			{
 				int newValue = (int)event.value;
 				
-				if (maxValue >= 0 && newValue > maxValue)
+				if (newValue < minValue)
+					newValue = minValue;
+				else if (maxValue >= 0 && newValue > maxValue)
 					newValue = maxValue;
 				else if (newValue > slider.getMaxVisible())
 					newValue = (int)slider.getMaxVisible();
