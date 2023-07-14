@@ -102,6 +102,11 @@ public class IdSelector extends Composite
 	{
 		selector.setMinVis(minVis);
 	}
+	
+	public int getMaxLim()
+	{
+		return selector.getMaxLim();
+	}
 
 	public void updateUI(int maxValue) throws ScapaJapiException, SCException
 	{
@@ -140,7 +145,6 @@ public class IdSelector extends Composite
 				run.getCtmControllers().relinquishConch(logStack.methodDesc(), false);
 		}
 	}
-
 
 	public void dispose()
 	{

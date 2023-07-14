@@ -71,7 +71,6 @@ public class IntegerSelector extends Composite
         lefty = textFirst;
         
         setBackground(parent.getBackground());
-		//setBackground(Display.getDefault().getSystemColor(SWT.COLOR_YELLOW));
         
         if (horizontal)
         	setLayout(new GridLayout(4, false));
@@ -185,11 +184,15 @@ public class IntegerSelector extends Composite
     
 	protected void updateContainer(int newValue)
 	{
+		// Gets triggered whenever the selected value changes.
+		
 		// Sub-classes should override
 	}
 	
 	protected void saveContainerSettings()
 	{
+		// Gets triggered when the slider's visible range changes.
+		
 		// Sub-classes should override
 	}
 
@@ -230,12 +233,8 @@ public class IntegerSelector extends Composite
 			Composite ofComp = new Composite(parent, SWT.NONE);
 			ofComp.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 			ofComp.setLayout(new GridLayout());
-			//((GridLayout)ofComp.getLayout()).marginWidth = 0;
 			((GridLayout)ofComp.getLayout()).marginHeight = 0;
 
-			//Label l = new Label(ofComp, SWT.NONE);
-			//l.setText("of");
-			
 			maxLabel = new Label(ofComp, SWT.RIGHT);
 			maxLabel.setText("of ?");
 			maxLabel.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
@@ -273,21 +272,6 @@ public class IntegerSelector extends Composite
     	setMaxValue(max);
     }
     
-    public void configureSlider(int min, int max, int minVis, int maxVis, int resolution)
-    {
-    	setRange(min, max);
-    	
-    	if ((double)minVis != slider.getMinVisible() || (double)maxVis != slider.getMaxVisible() || (double)resolution != slider.getResolution())
-			try
-    		{
-				slider.configure(min, max, minVis, maxVis, resolution);
-			}
-    		catch (ZoomSliderConfigurationException e)
-    		{
-				e.printStackTrace();
-			}
-    }
-    
     public int getMaxVis()
     {
     	return (int)slider.getMaxVisible();
@@ -317,6 +301,11 @@ public class IntegerSelector extends Composite
     		}
     		catch (Exception e) {}
     }
+    
+    public int getMaxLim()
+    {
+    	return (int)slider.getMaxLimit();
+    }
 
     public void setMaxValue(int max)
     {
@@ -329,11 +318,9 @@ public class IntegerSelector extends Composite
 
     	if (maxValue > 0)
     	{
-    		
     		if (bar.getValue() > maxValue)
     		{
     			updateText(maxValue);
-    			
     			updateZoomSlider(maxValue);
     			updateButtons(maxValue);
     		}
@@ -344,13 +331,14 @@ public class IntegerSelector extends Composite
     		}
     		
         	int maxLimit = maxValue;
-        	if (maxLimit < 10)
-        		maxLimit = 10;
+        	if (maxLimit < 100)
+        		maxLimit = 100;
         	
         	try 
         	{
-        		slider.configure(minValue, maxLimit, minValue, maxLimit, 1);
-        	} catch (ZoomSliderConfigurationException e){e.printStackTrace();}
+        		slider.setMaxLimit(maxLimit);
+        	}
+        	catch (ZoomSliderConfigurationException e){e.printStackTrace();}
         	
         	maxPossibleTextLen = ("" + maxLimit).length() * 2 + 1;
     	}

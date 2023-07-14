@@ -996,11 +996,14 @@ public class ZoomSlider extends Canvas
 
 	public void setMaxVisible(double d) throws ZoomSliderConfigurationException
 	{
-		checkConfiguration(limit[MIN], limit[MAX], visible[MIN], d, resolution);
-
-	    visible[MAX] = d;
-        
-        recreateScale();
+		if (d != visible[MAX])
+		{
+			checkConfiguration(limit[MIN], limit[MAX], visible[MIN], d, resolution);
+	
+		    visible[MAX] = d;
+	        
+	        recreateScale();
+		}
     }
     
     public double getMaxVisible()
@@ -1010,11 +1013,14 @@ public class ZoomSlider extends Canvas
 	
 	public void setMinVisible(double d) throws ZoomSliderConfigurationException
 	{
-		checkConfiguration(limit[MIN], limit[MAX], d, visible[MAX], resolution);
-
-        visible[MIN] = d;
-        
-        recreateScale();
+		if (d != visible[MIN])
+		{
+			checkConfiguration(limit[MIN], limit[MAX], d, visible[MAX], resolution);
+	
+	        visible[MIN] = d;
+	        
+	        recreateScale();
+		}
     }    
 
     public double getMinVisible()
@@ -1022,14 +1028,16 @@ public class ZoomSlider extends Canvas
         return visible[MIN];
     }    
 
-
 	public void setMaxLimit(double d) throws ZoomSliderConfigurationException
 	{
-		checkConfiguration(limit[MIN], d, visible[MIN], visible[MAX], resolution);
-
-	    limit[MAX] = d;
-        
-        recreateScale();
+		if (d != limit[MAX])
+		{
+			checkConfiguration(limit[MIN], d, visible[MIN], visible[MAX], resolution);
+	
+		    limit[MAX] = d;
+	        
+	        recreateScale();
+		}
     }    
 
     public double getMaxLimit()
@@ -1039,11 +1047,14 @@ public class ZoomSlider extends Canvas
 	
 	public void setMinLimit(double d) throws ZoomSliderConfigurationException
 	{
-		checkConfiguration(d, limit[MAX], visible[MIN], visible[MAX], resolution);
-
-	    limit[MIN] = d;
-
-        recreateScale();    
+		if (d != limit[MIN])
+		{
+			checkConfiguration(d, limit[MAX], visible[MIN], visible[MAX], resolution);
+	
+		    limit[MIN] = d;
+	
+	        recreateScale();
+		}
     }    
 
     public double getMinLimit()
@@ -1053,12 +1064,15 @@ public class ZoomSlider extends Canvas
 
 	public void setResolution(double d) throws ZoomSliderConfigurationException
 	{
-		checkConfiguration(limit[MIN], limit[MAX], visible[MIN], visible[MAX], d);		
-
-	    resolution = d;
-        scaleChanged = true;
-        findDecimalPointPosition();
-	    redraw();       
+		if (d != resolution)
+		{
+			checkConfiguration(limit[MIN], limit[MAX], visible[MIN], visible[MAX], d);		
+	
+		    resolution = d;
+	        scaleChanged = true;
+	        findDecimalPointPosition();
+		    redraw();
+		}
     }
     
     public double getResolution()
@@ -1068,11 +1082,14 @@ public class ZoomSlider extends Canvas
 	
 	public void setDirection(int direction) throws ZoomSliderConfigurationException
 	{
-		if (direction == INCREASING || direction == DECREASING)
+		if (direction == INCREASING || direction == DECREASING )
 		{
-	    	this.direction = direction;
-
-	        recreateScale();
+			if (direction != this.direction)
+			{
+		    	this.direction = direction;
+	
+		        recreateScale();
+			}
 		}
 		else
 		{
@@ -1089,9 +1106,12 @@ public class ZoomSlider extends Canvas
 	{
 		if (orientation == HORIZONTAL || orientation == VERTICAL)
 		{
-	        this.orientation = orientation;
-        
-        	recreateScale();
+			if (orientation != this.orientation)
+			{
+		        this.orientation = orientation;
+	        
+	        	recreateScale();
+			}
 		}
 		else
 		{

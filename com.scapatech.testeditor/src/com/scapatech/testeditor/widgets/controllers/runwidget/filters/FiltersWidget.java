@@ -653,7 +653,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					agentSelected = agentFilterWidget.getSelectedId();
 				}
 				
-				if (agentMaxVis > 0 && agentMaxVis >= agentSelected && agentMaxVis <= agentMaxLim)
+				if (agentMaxVis > 0 && agentMaxVis >= agentSelected && agentMaxVis <= agentFilterWidget.getMaxLim())
 					agentFilterWidget.setMaxVis(agentMaxVis);
 
 				if (agentMinVis <= agentSelected && agentMinVis >= 0)
@@ -683,7 +683,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					iterationSelected = iterationFilterWidget.getSelectedId();
 				}
 				
-				if (iterationMaxVis > 0 && iterationMaxVis >= iterationSelected && iterationMaxVis <= iterationMaxLim)
+				if (iterationMaxVis > 0 && iterationMaxVis >= iterationSelected && iterationMaxVis <= iterationFilterWidget.getMaxLim())
 					iterationFilterWidget.setMaxVis(iterationMaxVis);
 
 				if (iterationMinVis <= iterationSelected && iterationMinVis >= 0)
