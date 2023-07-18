@@ -21,6 +21,10 @@ import com.scapatech.utils.logger.LogStack;
 public class ShowGraphWorkingsAction extends Action
 {
 	StatCon statCon;
+	
+	boolean showTimers = false;
+	boolean showSystem = false;
+	
 	String api = "";
 	String sql = "";
 	String json = "";
@@ -54,7 +58,7 @@ public class ShowGraphWorkingsAction extends Action
 				gotConch = true;
 			}
 			
-			if (statCon.getFilterShowTimers())
+			if (showTimers = (statCon.getFilterShowTimers() && statCon.getFilterTimerIds().length > 0))
 			{
 				try
 				{
@@ -72,7 +76,7 @@ public class ShowGraphWorkingsAction extends Action
 				json = new JSONArray(statCon.getTimersModel().getResultSet().getJSONResultSet()).toString(4);
 			}
 			
-			if (statCon.getFilterShowSystem())
+			if (showSystem = (statCon.getFilterShowSystem() && statCon.getFilterMetricIds().length > 0))
 			{
 				try
 				{
@@ -118,9 +122,6 @@ public class ShowGraphWorkingsAction extends Action
 			
 			setWindowTitle("Graphs - Workings");
 			
-			boolean showTimers = statCon.getFilterShowTimers();
-			boolean showSystem = statCon.getFilterShowSystem();
-			
 			if (showTimers || showSystem)
 			{
 				int pageNum = 1;
@@ -147,9 +148,7 @@ public class ShowGraphWorkingsAction extends Action
 				addPage(htmlPage);
 			}
 			else
-			{
-				addPage(new BigTextPage("empty", "No Data", "No data selected for display", "Both 'Timers' and 'System' data are currently set as deactivated/hidden, in the user interface."));
-			}
+				addPage(new BigTextPage("empty", "No Data", "No data selected for display", "Both 'Timers' and 'System' data are either deactivated/hidden entirely, or\nno specific Timers or System-Metrics are selected for inclusion."));
 		}
 
 		public boolean performFinish() 
