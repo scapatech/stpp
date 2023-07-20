@@ -1039,6 +1039,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 						
 						parentRunWidget.updateStats(logStack, false);
 						parentRunWidget.updateTable(logStack, true);
+						
+						getSettings().save();
 					}
 				}
 			}
@@ -1072,6 +1074,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					{
 						parentRunWidget.updateStats(logStack, false);
 						parentRunWidget.updateTable(logStack, true);
+						
+						getSettings().save();
 					}
 				}
 			}

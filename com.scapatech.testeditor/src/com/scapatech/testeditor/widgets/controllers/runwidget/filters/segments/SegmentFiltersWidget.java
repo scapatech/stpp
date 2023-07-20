@@ -211,15 +211,15 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 			saveSettings = true;
 			
 		}
-		else if (showSegments && e.getSource() == segmentsTree.getTreeViewer().getTree())
+		else if (e.getSource() == segmentsTree.getTreeViewer().getTree())
 		{
-			if (e.detail == SWT.CHECK)
+			if (showSegments && e.detail == SWT.CHECK)
 			{
 				logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Segment"));
-				
 				updateResultsWidget = true;
-				saveSettings = true;
 			}
+			
+			saveSettings = true;
 		}
 		
 		if (updateResultsWidget)
