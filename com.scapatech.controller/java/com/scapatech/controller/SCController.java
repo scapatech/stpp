@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
-import org.sqlite.mc.SQLiteMCChacha20Config;
+import org.sqlite.SQLiteConfig;
 
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.projects.SCLegacyProject;
@@ -78,6 +78,7 @@ public class SCController implements Runnable
 	public static final int		SECURITY_STATUS_NONE = 0;
 	public static final int		SECURITY_STATUS_LOCKED = 1;
 	public static final int		SECURITY_STATUS_UNLOCKED = 2;
+	public static final String	SEC_ETERNAL = "7396232A-BAA6-4BA5-8F64-6937E6F6DD88";
 	
 	static ThreadGroup threadGroup = new ThreadGroup(SCAPA_CONTROLLER_NAME);
 	
@@ -104,6 +105,9 @@ public class SCController implements Runnable
 	Hashtable<String, Application> applications = new Hashtable<String, Application>();
 	
 	Connection enccon = null;
+	int secId = 0;
+	int secMskId = 0;
+	
 	ArrayList<SCConnection> unlckdConns = new ArrayList<SCConnection>();
 	
 	boolean autoUnlocked = false;
@@ -124,7 +128,7 @@ public class SCController implements Runnable
     public SCController(String []args)
     {
     	scapi = new ScapaJapi();
-    
+    	
     	if (ok)
     	{
 	    	resultsDatabases = new SCResultsDatabases(this);
@@ -150,6 +154,9 @@ public class SCController implements Runnable
 			{
 				try
 				{
+					String rnd = scapi.shNewKey("" + (System.currentTimeMillis() + hashCode()));
+					secMskId = scapi.shCacheKey(Utilities.getDigest(rnd), rnd);
+					
 					for (int i=0; i<argsCount; i++)
 					{
 						String value = null;
@@ -406,7 +413,7 @@ public class SCController implements Runnable
 		}
     	catch (Exception e)
 		{
-    		logger.error(SCAPA_CONTROLLER_NAME, "Unexpected fatal exception managing connections: [" + e.getClass().getName() + " (" + e.getMessage() + ")]");
+    		logger.error(SCAPA_CONTROLLER_NAME, "Unexpected fatal exception managing connections: [" + e.getClass().getSimpleName() + " (" + e.getMessage() + ")]");
 		}
     	
     	ok = false;
@@ -1060,14 +1067,16 @@ public class SCController implements Runnable
 				if (enccon == null)
 				{
 					Statement statement = null;
+					secId = 0;
 					
 					try
 					{
-						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
-					}
-					catch (SQLException e)
-					{
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Probable incorrect password - Controller remains locked.", e);
+						SQLiteConfig config = new SQLiteConfig();
+						config.setPageSize(1024); 
+						config.setCacheSize(2000);
+						config.setReadOnly(false);
+						
+						enccon = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), config.toProperties());
 					}
 					catch (Exception e)
 					{
@@ -1079,37 +1088,74 @@ public class SCController implements Runnable
 						statement = enccon.createStatement();
 						statement.executeUpdate("CREATE TABLE IF NOT EXISTS Keys(Id VARCHAR(41) PRIMARY KEY, Key VARCHAR(1024), Description VARCHAR(256), Created INTEGER, UTCOffset INTEGER)");
 						statement.close();
+						statement = null;
+						
+						secId = getSecId(k);
+						
+						StppdbResultSet rs = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id=''");
+						
+						if (rs.getRowCount() == 0)
+							storeKeyInDb("", SEC_ETERNAL, "", failTitle);	// Creating a new security database, i.e. initialising the Controller's encryption framework.
+						else
+							validateSec(k, failTitle);	// Connecting to existing security database, so just validate the password.
 					}
-					catch (SQLException e)
+					catch (Exception e)
 					{
 						try{if (statement != null) statement.close();}catch(Exception ignore){}
-						try{if (enccon != null) enccon.close();enccon=null;}catch(Exception ignore){}
+						try{if (enccon != null) enccon.close();}catch(Exception ignore){}
+						enccon=null;
+						secId = 0;
 						
-						throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked.", e);
+						throw e instanceof SCException ? (SCException)e : new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of security database failed - Controller remains locked.", e);
 					}
 				}
 				else
-				{
-					// enccon already exists, so this must be a request from a client other than the one that created it. 
-					// In which case we just need to verify the pwd with a quick connect/disconnect.
-					Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
-					try{tmp.close();}catch(Exception ignore){}
-				}
+					validateSec(k, failTitle);
 			}
 			catch (ClassNotFoundException e)
 			{
 				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Initialisation of JDBC failed - Controller remains locked.", e);
 			}
-			catch (SQLException e)
-			{
-				if (f.exists())
-					throw new SCException(SCProtocol.DATA_ERR, failTitle + " - Connection to security database failed (Probable incorrect password) - Controller remains locked.", e);
-				else
-					throw new SCException(SCProtocol.INTERNAL_ERR, "Creation of security database failed - Controller remains locked.", e);
-			}
 		}
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - " + (k == null ? "Null" : (k.length() == 0 ? "Empty" : "Whitespace")) + " password is not valid.");
+	}
+	
+	private int getSecId(String k) throws NoSuchAlgorithmException, ScapaJapiException
+	{
+		String kid = Utilities.getDigest(scapi.shIn(secMskId, k));
+
+		int id = scapi.shCacheKey(kid, "");
+		
+		if (id <= 0)
+			id = scapi.shCacheKey(kid, scapi.shNewKey(k));
+				
+		return id;
+	}
+	
+	private synchronized void validateSec(String k, String failTitle) throws SCException
+	{
+		int secIdBak = secId;
+		boolean validPwd = false;
+		
+		try
+		{	
+			secId = getSecId(k);
+
+			validPwd = fetchKeyFromDb("", "").equals(SEC_ETERNAL);
+			
+			secId = secIdBak;
+		}
+		catch (Exception e)
+		{
+			secId = secIdBak;
+			
+			if (!(e instanceof SCException))
+				throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Unexpected " + e.getClass() + " validating password");
+		}
+		
+		if (!validPwd)
+			throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Incorrect password - Controller remains locked.");
 	}
 	
 	private void encconcls(String failTitle) throws SCException
@@ -1120,6 +1166,7 @@ public class SCController implements Runnable
 			{
 				enccon.close();
 				enccon = null;
+				secId = 0;
 			}
 			catch (SQLException e)
 			{
@@ -1139,41 +1186,55 @@ public class SCController implements Runnable
 		
 		if (!(newk == null || newk.trim().equals("")))
 		{
-			try
-			{
-				// Verify the current pwd with a quick connect/disconnect.
-				File f = new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME);
-				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + f.getPath(), SQLiteMCChacha20Config.getDefault().withKey(k).toSQLiteMCConfig().toProperties());
-				try{tmp.close();}catch(Exception ignore){}
-			}
-			catch (SQLException e)
-			{
-				throw new SCException(SCProtocol.DATA_ERR, failTitle + "- Connection to security database failed (Probable incorrect password)", e);
-			}
+			Statement statement = null;
+			
+			validateSec(k, failTitle);
 	
 			if (k.equals(newk))
-				throw new SCException(SCProtocol.DATA_ERR, failTitle + " - New password is same as existing password");
+				throw new SCException(SCProtocol.DATA_ERR, failTitle + " - New password is the same as existing password");
 			
 			if (lock = (enccon == null))
 				unlock(conn, k);
 			
-			Statement statement = null;
-			
 			try
 			{
-				statement = enccon.createStatement();
-				statement.execute("PRAGMA key='" + k + "'");
-				statement.execute("PRAGMA rekey='" + newk + "'");
-				statement.close();
+				Hashtable<String, String> data = new Hashtable<String, String>();
+				
+				StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Key FROM Keys ORDER BY Created");
+				
+				for (int i=0; i<keys.getRowCount(); i++)
+					data.put(keys.getCell(i, 0), scapi.shOut(secId, keys.getCell(i, 1)));
+
+				keys.close();
+				
+				secId = getSecId(newk);
+				
+		    	if (!data.isEmpty())
+		    	{
+		    		statement = enccon.createStatement();
+		    		
+		    		String keyId;
+		    		
+			    	Enumeration<String> keys2 = data.keys();
+			    	
+			    	while(keys2.hasMoreElements())
+			    	{
+			    		keyId = keys2.nextElement();
+			    		statement.executeUpdate("UPDATE Keys SET Key='" + scapi.shIn(secId, data.get(keyId)) + "' WHERE Id='" + keyId + "'");
+			    	}
+			    	
+			    	statement.close();
+			    	statement = null;
+		    	}		    	
 				
 				if (getPwdFileStatus() != 0)
-					setPwdFileStatus(newk);
+					setPwdFileStatus(conn, newk);
 			}
-			catch (SQLException e)
+			catch (Exception e)
 			{
 				try{if (statement != null) statement.close();}catch(Exception ignore){}
 				
-				exc = new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
+				exc = e instanceof SCException ? (SCException)e : new SCException(SCProtocol.INTERNAL_ERR, failTitle, e);
 			}
 			
 			if (lock)
@@ -1191,7 +1252,7 @@ public class SCController implements Runnable
 		return (new File(getWorkspace() + "\\" + PWD_FILENAME).exists() ? 1 : 0);
 	}
 	
-	public void setPwdFileStatus(String pwd) throws SCException
+	public void setPwdFileStatus(SCConnection conn, String pwd) throws SCException
 	{
 		File f = new File(getWorkspace() + "\\" + PWD_FILENAME);
 		
@@ -1202,16 +1263,16 @@ public class SCController implements Runnable
 		}
 		else
 		{
-			try
-			{
-				Connection tmp = DriverManager.getConnection("jdbc:sqlite:" + new File(getWorkspace() + "\\" + SECURITY_DB_FILENAME).getPath(), SQLiteMCChacha20Config.getDefault().withKey(pwd).toSQLiteMCConfig().toProperties());
-				try{tmp.close();}catch(Exception ignore){}
-			}
-			catch (SQLException e)
-			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Probable incorrect password.", e);
-			}
-
+			SCException exc = null;
+			String failTitle = "Failed to create Controller password file";
+			
+			boolean lock = enccon == null;
+			
+			if (lock)
+				unlock(conn, pwd);
+			
+			validateSec(pwd, failTitle);
+			
 			try
 			{	
 				pwd = getScapi().shInIntrnl(SCProtocol.SHINT_CPWF, pwd);
@@ -1223,32 +1284,40 @@ public class SCController implements Runnable
 			}
 			catch (Throwable t)
 			{
-				throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to create password file.", t);
+				exc = new SCException(SCProtocol.INTERNAL_ERR, failTitle, t);
 			}
+			
+			if (lock)
+				lock(conn);
+			
+			if (exc != null)
+				throw exc;
 		}
 	}
 	
-	private String storeKeyInDb(String key, String description, String failTitle) throws SCException
+	private String storeKeyInDb(String id, String key, String description, String failTitle) throws SCException
 	{
 		try
 		{
-			String digest = Utilities.getDigest(key);
+			if (id == null)
+				id = Utilities.getDigest(key);
 		
 			try
 			{
 				Statement stmnt = null;
 				
-				String encKey = getScapi().shInIntrnl(SCProtocol.SHINT_STOR, key);
+				String encKey = getScapi().shIn(secId, key);
 				
 				try
 				{
 					long timestamp = System.currentTimeMillis();
 					
 					stmnt = enccon.createStatement();
-					stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + digest + "','" + encKey + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
+					stmnt.executeUpdate("INSERT INTO Keys (Id,Key,Description,Created,UTCOffset) VALUES ('" + id + "','" + encKey + "','" + SCController.escapeSingleQuotes(description) + "'," + timestamp + "," + Utilities.getUTCOffset(timestamp) + ")");
 					stmnt.close();
+					stmnt = null;
 					
-					return digest;
+					return id;
 				}
 				catch (SQLException e)
 				{
@@ -1274,17 +1343,15 @@ public class SCController implements Runnable
 		String keyVal = null;
 		
 		StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Key FROM Keys WHERE Id='" + key + "'");
-		
 		if (keys.getRowCount() > 0)
 			keyVal = keys.getCell(0, 0);
-		
 		keys.close();
 
 		if (keyVal != null)
 		{
 			try
 			{
-				return getScapi().shOutIntrnl(SCProtocol.SHINT_STOR, keyVal);
+				return getScapi().shOut(secId, keyVal);
 			}
 			catch (Exception e)
 			{
@@ -1318,7 +1385,7 @@ public class SCController implements Runnable
 		}
 		
 		if (!Utilities.isBlank(key))
-			return storeKeyInDb(key, description, failTitle);
+			return storeKeyInDb(null, key, description, failTitle);
 		else
 			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle);
 	}
@@ -1333,7 +1400,7 @@ public class SCController implements Runnable
 		{
 			StringBuffer buffer = new StringBuffer();
 			
-			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Description, Created, UTCOffset FROM Keys ORDER BY Created");
+			StppdbResultSet keys = new StppdbResultSet(enccon, "SELECT Id, Description, Created, UTCOffset FROM Keys WHERE Id!='' ORDER BY Created");
 			
 			for (int i=0; i<keys.getRowCount(); i++)
 				buffer.append((i>0?",":"") + keys.getCell(i, 0) + ":" + ScapaBoost.base64Encode(keys.getCell(i, 1).getBytes()) + ":" + keys.getCell(i, 2) + ":" + keys.getCell(i, 3));
@@ -1370,6 +1437,7 @@ public class SCController implements Runnable
 			stmnt = enccon.createStatement();
 			affectedRows = stmnt.executeUpdate("UPDATE Keys SET Description='" + SCController.escapeSingleQuotes(description) + "' WHERE Id='" + key + "'");
 			stmnt.close();
+			stmnt = null;
 			
 			if (affectedRows == 0)
 				throw new SCException(SCProtocol.USEAGE_ERR, failTitle + " - Key not found");		
@@ -1416,6 +1484,7 @@ public class SCController implements Runnable
 			stmnt = enccon.createStatement();
 			stmnt.executeUpdate("DELETE FROM Keys WHERE Id='" + key + "'");
 			stmnt.close();
+			stmnt = null;
 		}
 		catch (SQLException e)
 		{
@@ -1436,13 +1505,7 @@ public class SCController implements Runnable
 			
 		try
 		{
-			ScapaJapi scapi = getScapi();
-			
-			String keyKeyData = scapi.shNewKey(pwd);
-			String keyKeyDigest = Utilities.getDigest(keyKeyData);
-			int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
-			
-			return scapi.shIn(id, keyValue);
+			return getScapi().shIn(getSecId(pwd), keyValue);
 		}
 		catch (Exception e)
 		{
@@ -1458,20 +1521,14 @@ public class SCController implements Runnable
 
 		try
 		{
-			ScapaJapi scapi = getScapi();
-			
-			String keyKeyData = scapi.shNewKey(pwd);
-			String keyKeyDigest = Utilities.getDigest(keyKeyData);
-			int id = scapi.shCacheKey(keyKeyDigest, keyKeyData);
-			
-			keyValue = scapi.shOut(id, keyValue);
+			keyValue = getScapi().shOut(getSecId(pwd), keyValue);
 		}
 		catch (Exception e)
 		{
 			throw new SCException(SCProtocol.INTERNAL_ERR, failTitle + " - Key decryption failed", e);
 		}
 		
-		return storeKeyInDb(keyValue, description, failTitle);
+		return storeKeyInDb(null, keyValue, description, failTitle);
 	}
 
 	// Does both encryption and decryption
@@ -1484,7 +1541,7 @@ public class SCController implements Runnable
 		try
 		{
 			// First, make sure the key exists in the database (its possible the key could still be in the Scapa API's cache, 
-			// even though its been dleted from the Controller's database. We should fail if its not in the database.
+			// even though its been deleted from the Controller's database. We should fail if its not in the database.
 			
 			String kv = fetchKeyFromDb(key, failTitle);	
 			
@@ -1568,7 +1625,7 @@ public class SCController implements Runnable
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\utils.jar");
     	classpath.append(";");
-    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.39.4.0.jar");
+    	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\sqlite-jdbc-3.42.0.0.jar");
     	classpath.append(";");
     	classpath.append(pluginsDir + "\\com.scapatech.utils" + version + "\\runtime\\scapajapi.jar");
     	classpath.append(";");
@@ -1806,13 +1863,6 @@ public class SCController implements Runnable
 			throw new SCException(SCProtocol.INTERNAL_ERR, "Failed to parse string '" + received + "' as a long");
 		}
 	}
-	
-	/*
-	public static SCException getSCException(int type, String msg, Exception e)
-	{
-		return new SCException(type, msg, e);
-	}
-	*/
 	
 	public void logString(String methodDesc, int logLevel, String name, String thing)
 	{

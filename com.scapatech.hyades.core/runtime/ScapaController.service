@@ -2,6 +2,6 @@ NAME:ScapaControllerService
 DISPLAYNAME:Scapa Controller Service
 DESCRIPTION:Test-Management on Scapa Test and Performance Platform 
 WORKINGDIR:%%%SCAPA_ROOT%%%\runtime
-CMDLINE:"%%%SCAPA_INST%%%\jre\bin\java.exe" -Xms64m -Xmx256m -cp ..\..\com.scapatech.controller_3.5.0\runtime\controller.jar;..\..\com.scapatech.utils_3.5.0\runtime\utils.jar;..\..\com.scapatech.utils_3.5.0\runtime\scapajapi.jar;..\..\com.scapatech.utils_3.5.0\runtime\sqlite-jdbc-3.39.4.0.jar;..\..\com.scapatech.sdom_3.5.0\runtime\sdom.jar;..\..\com.scapatech.sdom_3.5.0\runtime\comsunxml.jar;..\..\com.scapatech.engine_3.5.0\runtime\engine.jar;..\..\com.scapatech.testeditor_3.5.0\applications\com.scapatech.generic.web\web.jar com.scapatech.controller.SCController Null Null Null Null
+CMDLINE:"%%%SCAPA_INST%%%\jre\bin\java.exe" -Xms64m -Xmx256m -cp ..\..\com.scapatech.controller_3.5.0\runtime\controller.jar;..\..\com.scapatech.utils_3.5.0\runtime\utils.jar;..\..\com.scapatech.utils_3.5.0\runtime\scapajapi.jar;..\..\com.scapatech.utils_3.5.0\runtime\sqlite-jdbc-3.42.0.0.jar;..\..\com.scapatech.sdom_3.5.0\runtime\sdom.jar;..\..\com.scapatech.sdom_3.5.0\runtime\comsunxml.jar;..\..\com.scapatech.engine_3.5.0\runtime\engine.jar;..\..\com.scapatech.testeditor_3.5.0\applications\com.scapatech.generic.web\web.jar com.scapatech.controller.SCController Null Null Null Null
 AUTORESTART:yes
 INTERACTIVE:no

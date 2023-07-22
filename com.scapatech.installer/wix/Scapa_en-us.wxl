@@ -6,7 +6,7 @@
 	<String Id="ProductLong">Scapa Test and Performance Platform</String>
 	<String Id="Copyright">Copyright (c) Scapa Technologies Limited 1998-2023. All rights reserved.</String>
 	<String Id="Version">3.5.0</String>
-	<String Id="Build">3.5.0.10</String>
+	<String Id="Build">3.5.0.11</String>
 	<String Id="Installer">Scapa Installer</String>
 	<String Id="Trademark">Scapa Test and Performance Platform is a registered trademark of Scapa Technologies Limited</String>
 	<String Id="Programs">Programs</String>

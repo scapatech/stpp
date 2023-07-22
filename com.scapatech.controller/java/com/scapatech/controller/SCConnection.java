@@ -198,7 +198,7 @@ public class SCConnection implements Runnable
 	        				break;
 
 	        			case SCProtocol.SC__SET_PWD_FILE_STATUS:
-	        				controller.setPwdFileStatus(controller.shProtocol(SCController.receiveString(in), false));
+	        				controller.setPwdFileStatus(this, controller.shProtocol(SCController.receiveString(in), false));
 	        				SCController.writeSuccess(out);
 	        				break;
 
