@@ -70,7 +70,7 @@
     	<MsiPackage
     		Id="MainPackage"
     		DisplayInternalUI="yes"
-    		SourceFile="C:\scapa\builds\3.5.0.11\Scapa_TPP_3-5-0-11_20230722_1330.msi"
+    		SourceFile="C:\scapa\builds\3.5.0.11\Scapa_TPP_3-5-0-11_20230725_1307.msi"
     		Vital="yes" />
 
     </Chain>
