@@ -35,6 +35,24 @@ public class ResponseTimeScale extends ValueScale
 		cachedUnits = runWidget.getTimingsPresentation();
 	}
 	
+	protected double getDefaultMaxVis(double maxData, double maxLim)
+	{
+		double max = getValueInScaleUnits(1000);
+		
+		double dmv =  maxData > 0 ? maxData * 1.1 : (maxLim >= max ? max : maxLim);
+		
+		if (dmv < max && maxLim >= max)
+			dmv = max;
+		
+		return dmv;
+	}
+	
+	protected double getMinMaxLimit()
+	{
+		return getValueInScaleUnits(2000);
+	}
+
+	
 	protected double getValueInScaleUnits(double value)
 	{
 		return value / parentRunWidget.getTimingsUnitsFactor();

@@ -187,7 +187,14 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				nice *= 10;
 		}
 		
-		return nice;
+		double minMax = getMinMaxLimit();
+		
+		return minMax > 0 && nice < minMax ? minMax : nice;
+	}
+	
+	protected double getMinMaxLimit()
+	{
+		return 0;
 	}
 	
 	protected double getControlLimitMultiplier()
