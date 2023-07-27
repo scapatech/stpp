@@ -93,8 +93,6 @@ public class STPPDB
 	
 	boolean finished;
 	
-	int myRunId;
-
 	String tmpDb;
 	
 	protected OutputStream sqliteProcessInputStream;
@@ -114,6 +112,8 @@ public class STPPDB
     boolean simpleSamplesMode = false;
     
     boolean sectionsTableUpgraded = false;
+    
+    ArrayList <DanglingSegment> danglingSegments = new ArrayList<DanglingSegment>();
     
 	public STPPDB(Logger logger)
 	{
@@ -1431,9 +1431,7 @@ public class STPPDB
 			testControllerPort = ((STCTest)test).getTestControllerPort();
 		}
 
-		createRunId(methodDesc, test.getTitle(), test.testSequentialPickerStartIndex, "", runGuid, parentRunGuid, testControllerPort);
-		
-		return myRunId;
+		return createRunId(methodDesc, test.getTitle(), test.testSequentialPickerStartIndex, "", runGuid, parentRunGuid, testControllerPort);
 	}
 	
 	public int createRunId(String methodDesc, String title, int testSeqPicker, String description, long runGuid, long parentRunGuid, int testControllerPort) throws SCException
@@ -1444,6 +1442,7 @@ public class STPPDB
 		
 		synchronized (this)
 		{
+			int runId = 0;
 			int parentRunId = 0;
 			
 			if (parentRunGuid > 0 && (parentRunId = getId(methodDesc + "--CheckParentExists", null, "SELECT RunId FROM Runs WHERE RunGuid=" + parentRunGuid, "RunId")) < 0)
@@ -1461,14 +1460,14 @@ public class STPPDB
 					runGuid = Long.parseLong(SCProjectsHelper.uniqueLongId());
 			}
 			
-			myRunId = getId(methodDesc + "--CreateNewRun", 
+			runId = getId(methodDesc + "--CreateNewRun", 
 							"INSERT INTO Runs (RunId, ParentRunId, RunGuid, Name, RunLabel, TestSeqPickerStartIndex, TestControllerPort) VALUES (NULL, " + (parentRunId > 0 ? parentRunId : "NULL") + ", " + runGuid + ", '" + title + "', '" + SCController.escapeSingleQuotes(description) + "', " + testSeqPicker + "," + testControllerPort + ")",
 							"SELECT RunId FROM Runs WHERE RunGuid=" + runGuid,
 							"RunId");
 			
-			logger.log(methodDesc, "New Run Created - RunId:[" + myRunId + "], RunGuid:[" + runGuid + "], ParentRunGuid:[" + parentRunGuid + "]");
+			logger.log(methodDesc, "New Run Created - RunId:[" + runId + "], RunGuid:[" + runGuid + "], ParentRunGuid:[" + parentRunGuid + "]");
 			
-			return myRunId;
+			return runId;
 		}
 	}
 
@@ -1710,7 +1709,6 @@ public class STPPDB
 
 	public void finalisationStarted(int runId, int timeStamp) throws SCException
 	{
-		finishOpenSegments(runId, timeStamp-1);
 		commitSqlUpdate("UPDATE Runs SET FinalisationStartTime=" + timeStamp + ", LastUpdateTime=StartTime+" + timeStamp + " WHERE RunId=" + runId);
 	}
 	
@@ -1785,29 +1783,12 @@ public class STPPDB
 		{
 			commitSqlUpdate("UPDATE Segments SET FinishTime=" + timeStamp + (runCount>=0?(", RunCount=" + runCount):"") + (failCount>=0?(", FailCount=" + failCount):"") + " WHERE SegmentId=" + segmentId);
 			
-			boolean updateCounts = false;
-			int calcRunCount = -1; 
-			int calcFailCount = -1;
-			
-			contemporise(methodDesc);	// Before calculating the Segment's final, stored Run-Count we must make sure all cached (batched) Timings data is written to the database.  
-			
-			StppdbQuery q = stppdbQuery(methodDesc, getCalculatedSegmentSummarySQL(segmentId));
-			if (q.getRowCount() > 0)
+			try
 			{
-				try
-				{
-					calcRunCount = Integer.parseInt(q.getCell(0, 2)); 
-					calcFailCount = Integer.parseInt(q.getCell(0, 3));
-					
-					if (calcRunCount != runCount || calcFailCount != failCount)
-						updateCounts = true;
-				}
-				catch (NumberFormatException ignore){}
+				// Create a new DanglingSegment, which should be destroyed again by the BatchUpdater once it has stored enough data (or enough time has passed) for it to validate the DanglingSegment's run-count.
+				danglingSegments.add(new DanglingSegment(segmentId, timeStamp));
 			}
-			q.close();
-			
-			if (updateCounts)
-				commitSqlUpdate("UPDATE Segments SET RunCount=" + calcRunCount + ", FailCount=" + calcFailCount + " WHERE SegmentId=" + segmentId);
+			catch (Throwable t){logger.warning(methodDesc, "Unexpected, non-critical " + t.getClass().getSimpleName() + " when creating delayed Segment run-count validation object, for Segment: " + segmentId, t);}
 		}
 	}
 	
@@ -3053,7 +3034,8 @@ public class STPPDB
 			int updatePeriod = 5000;
 			long time;
 			int fails = 0;
-			
+			boolean receivedData;
+			boolean receivedTimingsData;
 			Hashtable<Integer, Integer> runTimestamps = new Hashtable<Integer, Integer>();
 			
 			running = true;
@@ -3067,12 +3049,21 @@ public class STPPDB
 					time = System.currentTimeMillis();
 
 					runTimestamps.clear();
+					receivedData = false;
+					receivedTimingsData = false;
 					
 					for (int j=0; j<pending.length; j++)
 					{
 						try
 						{
-							pending[j].update();
+							if (pending[j].update())
+							{
+								receivedData = true;
+								
+								if (j == TIMINGS)
+									receivedTimingsData = true;
+							}
+							
 							fails = 0; //reset fail counter
 							
 							pending[j].getRunTimestamps(runTimestamps);
@@ -3084,18 +3075,26 @@ public class STPPDB
 						}
 					}
 					
-					synchronized(STPPDB.this)
+					if (receivedData)
 					{
-						connection.commit();
+						synchronized(STPPDB.this)
+						{
+							connection.commit();
+						}
+						
+						Enumeration<Integer> runIds = runTimestamps.keys();
+						while (runIds.hasMoreElements())
+						{
+							Integer runId = runIds.nextElement();
+							Integer timestamp = runTimestamps.get(runId);
+							commitSqlUpdate("UPDATE Runs SET LastUpdateTime=StartTime+" + timestamp.intValue() + " WHERE RunId=" + runId.intValue() + " AND LastUpdateTime-StartTime<" + timestamp.intValue());
+							
+							if (receivedTimingsData)
+								checkDanglingSegments(runId, timestamp);	// Trigger any DanglingSegments satisfied by latest data time-stamp
+						}
 					}
-					
-					Enumeration<Integer> runIds = runTimestamps.keys();
-					while (runIds.hasMoreElements())
-					{
-						Integer runId = runIds.nextElement();
-						Integer timestamp = runTimestamps.get(runId);
-						commitSqlUpdate("UPDATE Runs SET LastUpdateTime=StartTime+" + timestamp.intValue() + " WHERE RunId=" + runId.intValue() + " AND LastUpdateTime-StartTime<" + timestamp.intValue());
-					}
+					else
+						checkDanglingSegments(0, 1);	// If there is no fresh-data, trigger any DanglingSegments that are ready to timeout
 					
 					pendingCommitted();
 					
@@ -3117,6 +3116,8 @@ public class STPPDB
 			}
 			
 			pendingCommitted();	// belt'n'braces
+			
+			checkDanglingSegments(0, 0);	// Trigger/force all DanglingSegments
 			
 			running = false;
 		}
@@ -3173,7 +3174,7 @@ public class STPPDB
 				latestTimestamps.put(new Integer(elementId), new Integer(timstamp));
 		}
 		
-		public synchronized void update() throws SQLException
+		public synchronized boolean update() throws SQLException
 		{
 			if (count > 0)
 			{
@@ -3184,7 +3185,11 @@ public class STPPDB
 				statement.clearBatch();
 				
 				count = 0;
+				
+				return true;
 			}
+			
+			return false;
 		}
 		
 		public void getRunTimestamps(Hashtable<Integer, Integer> runTimestamps)
@@ -3273,7 +3278,138 @@ public class STPPDB
 		if (insertor != null)
 			insertor.awaitPending(methodDesc);
 	}
+	
+	
+	/**
+	 * A DanglingSegment is one which has been finished (it's FinishTime field has been set in the Segments table), but, because
+	 * of our use of batch-updating, all the actual data that technically belongs in that Segment may not yet have been stored in the db.
+	 * 
+	 * The RunCount and FailCount will also have been set in the Segment (based on the TestController's monitored values).
+	 * 
+	 * Basically we need double check the monitored RunCount and FailCount against values calculated from the data in the database. This means
+	 * we have to wait a little bit to allow all the pertinent data to have been stored. Generally we wait until we receive (and store) any data
+	 * from the same run whose time-stamp is later than the Segment's FinishTime. Later data may not necessarily be immediately forthcoming of
+	 * course (e.g. at the end of Initialisation or Finalisation) so there is also a timeout mechanism (prodCount) which makes sure the Segment's
+	 * run-count validation gets performed after a couple of auto-refresh periods where no new data has been received.
+	 * 
+	 * A new DanglingSegment object is created (and stored in an ArrayList) whenever we receive any Segment-Finished timestamp.
+	 * The BatchUpdater thread, after committing all batched data, checks/triggers all existing DanglingSegments and removes/destroys any
+	 * that have performed their run-count validation. 
+	 *  
+	 * @author NeilS
+	 *
+	 */
+	class DanglingSegment
+	{
+		int runId = 0;
+		int segmentId = 0;
+		int timestamp = 0;
+		int runCount = 0;
+		int failCount = 0;
+		String desc = getClass().getSimpleName() + "#" + hashCode();
 
+		long birth = System.currentTimeMillis();
+		int prodCount = 0;
+		
+		public DanglingSegment(int segmentId, int timestamp) throws SCException
+		{
+			String methodDesc = getClass().getSimpleName() + "(Segment:" + segmentId + ", Timestamp:" + timestamp + ")";
+			
+			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunCount, FailCount, Description FROM Segments WHERE SegmentId=" + segmentId);
+			if (q.getRowCount() > 0)
+			{
+				try
+				{
+					runId = Integer.parseInt(q.getCell(0, 0));
+					runCount = Integer.parseInt(q.getCell(0, 1));
+					failCount = Integer.parseInt(q.getCell(0, 2));
+					desc = q.getCell(0, 3);
+				}
+				catch (NumberFormatException ignore){}
+			}
+			q.close();
+			
+			if (runId == 0)
+				throw new SCException(SCProtocol.INTERNAL_ERR, "Invalid SegmentId: " + segmentId);
+			
+			this.segmentId = segmentId;
+			this.timestamp = timestamp;
+		}
+
+		public boolean validateRunCount(int run, int ts)
+		{
+			if (prodCount++ > 2 || (run == runId && (ts == 0 || ts > timestamp)))
+			{
+				String methodDesc = getClass().getSimpleName() + ".validateRunCount(RunId:" + runId + ", Segment:" + segmentId + " - '" + desc + "', FinishTime:" + timestamp + ")";
+				
+				int calcRunCount = runCount;
+				int calcFailCount = failCount;
+				
+				StppdbQuery q = null;
+				
+				boolean doUpdate = false;
+				boolean logWarning = false;
+				
+				try
+				{
+					q = stppdbQuery(methodDesc, getCalculatedSegmentSummarySQL(segmentId));
+					
+					if (q.getRowCount() > 0)
+					{
+						calcRunCount = Integer.parseInt(q.getCell(0, 2)); 
+						calcFailCount = Integer.parseInt(q.getCell(0, 3));
+						
+						doUpdate = calcRunCount != runCount || calcFailCount != failCount;
+						logWarning = Math.abs(calcRunCount - runCount) > 1 || Math.abs(calcFailCount - failCount) > 1; // Only bother logging a warning if the difference is greater than 1
+					}
+				}
+				catch (Exception e)
+				{
+					logger.error(methodDesc, "Unexpected " + e.getClass().getSimpleName() + " calculating Segment's RunCount and FailCount", e);
+				}
+				
+				if (q != null)
+					q.close();
+				
+				if (doUpdate)
+				{
+					try
+					{
+						commitSqlUpdate("UPDATE Segments SET RunCount=" + calcRunCount + ", FailCount=" + calcFailCount + " WHERE SegmentId=" + segmentId);
+						
+						if (logWarning)
+							logger.warning(methodDesc, "Calculated RunCount/FailCount values (" + calcRunCount + "/" + calcFailCount + ") differ from monitored values (" + runCount + "/" + failCount + ") - Updated Segment with calculated values. Check triggered by " + (ts==0 ? "force" : ((run==runId && ts > timestamp) ? "data" : "timeout")) + " after " + (System.currentTimeMillis() - birth) + " ms.");
+					}
+					catch (Exception e)
+					{
+						logger.error(methodDesc, "Unexpected " + e.getClass().getSimpleName() + " storing Segment's Calculated RunCount and FailCount", e);
+					}
+				}
+				
+				return true;
+			}
+			else
+				return false;
+		}
+	}
+	
+	void checkDanglingSegments(int runId, int timestamp)
+	{
+		int i=0;
+		DanglingSegment seg;
+		
+		while (i < danglingSegments.size())
+		{
+			seg = danglingSegments.get(i);
+			
+			if (seg.validateRunCount(runId==0 ? seg.runId : runId, timestamp))
+				danglingSegments.remove(i);
+			else
+				i++;
+		}
+	}
+
+	
 	////	General Utility		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
 	protected String methodDesc(String callerDesc, String methodDesc)
