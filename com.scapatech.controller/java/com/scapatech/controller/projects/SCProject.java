@@ -1199,16 +1199,33 @@ public class SCProject
 
 	public void vacuumResultsDb(String methodDesc, SCConnection conn, String resultsDbId) throws SCException
 	{
-		File file = resultsDbId2File(resultsDbId);
-
-		if (file.exists())
+		//File dbFile = resultsDbId2File(resultsDbId);
+		Exception exc = null;
+		File dbFile = null;
+		int resultsDbConn = connectResultsDb(methodDesc, conn, resultsDbId, true);
+		
+		try
 		{
-			Exception exc = null;
+			FileSTPPDB db = conn.controller.resultsDatabases.getResultsDatabase(resultsDbConn);
 			
+			long liveRunGuid = db.getFirstLiveRun(methodDesc);
+			
+			if (liveRunGuid <= 0)
+				dbFile = new File(db.getDBPath());
+			else
+				exc = new SCException(SCProtocol.USEAGE_ERR, "Cannot vacuum Results Database: " + resultsDbId + " - Associated Run: " + liveRunGuid + " is running (TestController detected)");
+		}
+		catch (Exception e){exc = e;}
+		
+		disconnectResultsDb(methodDesc, conn, resultsDbConn);
+
+		if (dbFile != null && dbFile.exists())
+		{
 			Connection connection = null;
 			Statement statement = null;
 
-			conn.controller.resultsDatabases.disconnectAllIdleConnections(methodDesc, file, conn);
+			// Double check there are no existing active other connections to the Results Database before we allow the vacuum
+			conn.controller.resultsDatabases.disconnectAllIdleConnections(methodDesc, dbFile, conn);
 			
 			try
 			{
@@ -1219,10 +1236,12 @@ public class SCProject
 				config.setCacheSize(2000);
 				config.setReadOnly(false);
 				
-				connection = DriverManager.getConnection("jdbc:sqlite:" + file.getPath(), config.toProperties());
+				connection = DriverManager.getConnection("jdbc:sqlite:" + dbFile.getPath(), config.toProperties());
 	
 				statement = connection.createStatement();
 				statement.executeUpdate("VACUUM");
+				
+				controller.getLogger().verbose(methodDesc, "Database VACUUM succeeded");
 			}
 			catch (Exception e){exc = e;}
 			
@@ -1231,12 +1250,11 @@ public class SCProject
 
 			if (connection != null)
 				try{connection.close();}catch(Throwable ignore){}
-			
-			if (exc == null)
-				controller.getLogger().verbose(methodDesc, "Database VACUUM succeeded");
-			else
-				throw exc instanceof SCException ? (SCException)exc : new SCException(SCProtocol.INTERNAL_ERR, "Failed to vacuum ResultsDb: " + resultsDbId, exc);
 		}
+		
+		if (exc != null)
+			throw exc instanceof SCException ? (SCException)exc : new SCException(SCProtocol.INTERNAL_ERR, "Failed to vacuum Results Database: " + resultsDbId, exc);
+
 	}
 	
 	/////	Results Database - Snapshots		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
