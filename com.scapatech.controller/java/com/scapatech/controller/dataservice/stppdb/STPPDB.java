@@ -115,6 +115,10 @@ public class STPPDB
     
     ArrayList <DanglingSegment> danglingSegments = new ArrayList<DanglingSegment>();
     
+	Hashtable<Integer, Integer> timers2Runs = new Hashtable<Integer, Integer>();
+	Hashtable<Integer, Integer> sections2Runs = new Hashtable<Integer, Integer>();
+	Hashtable<Integer, Integer> components2Runs = new Hashtable<Integer, Integer>();
+	
 	public STPPDB(Logger logger)
 	{
 		if (logger != null)
@@ -3090,7 +3094,7 @@ public class STPPDB
 							commitSqlUpdate("UPDATE Runs SET LastUpdateTime=StartTime+" + timestamp.intValue() + " WHERE RunId=" + runId.intValue() + " AND LastUpdateTime-StartTime<" + timestamp.intValue());
 							
 							if (receivedTimingsData)
-								checkDanglingSegments(runId, timestamp);	// Trigger any DanglingSegments satisfied by latest data time-stamp
+								checkDanglingSegments(runId, timestamp);	// Trigger any DanglingSegments satisfied by latest Timings data time-stamp for their Run
 						}
 					}
 					else
@@ -3117,7 +3121,7 @@ public class STPPDB
 			
 			pendingCommitted();	// belt'n'braces
 			
-			checkDanglingSegments(0, 0);	// Trigger/force all DanglingSegments
+			checkDanglingSegments(0, 0);	// Force trigger all DanglingSegments
 			
 			running = false;
 		}
@@ -3201,55 +3205,96 @@ public class STPPDB
 			
 			if (latestTimestamps.size() > 0)
 			{
-				String sql = null;
-
-				StringBuffer elementIdsString = new StringBuffer();
-				Enumeration<Integer> elementIds = latestTimestamps.keys();
-				int i=0;
-				while (elementIds.hasMoreElements())
-					elementIdsString.append((i++>0?",":"") + elementIds.nextElement().intValue());
-					
-				// We need to do a little query to match the elements to their respective Runs (depending on the type of the elements)
-				if (table.equals("Timings"))
-					sql = "SELECT TimerId, RunId FROM Timers JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE TimerId IN (" + elementIdsString.toString() + ")";
-				else if (table.equals("Logs"))
-					sql = "SELECT SectionId, RunId FROM Sections JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE SectionId IN (" + elementIdsString.toString() + ")";
-				else if (table.equals("ControlChanges"))
-					sql = "SELECT ComponentId, RunId FROM Components JOIN Runs USING (RunId) WHERE ComponentId IN (" + elementIdsString.toString() + ")";
+				Hashtable<Integer, Integer> runIdsCache = null;
 				
-				if (sql != null)
-				{	
-					SCException exc = null;
-					Statement myStatement = null;
-					ResultSet resultSet = null;
-					int elementId, runId;
-					Integer latestElementTimestamp, latestRunTimestamp;
+				if (table.equals("Timings"))
+					runIdsCache = timers2Runs;
+				else if (table.equals("Logs"))
+					runIdsCache = sections2Runs;
+				else if (table.equals("ControlChanges"))
+					runIdsCache = components2Runs;
+				
+				if (runIdsCache != null)
+				{
+					StringBuffer elementIdsString = new StringBuffer();
+					Enumeration<Integer> elementIds = latestTimestamps.keys();
+					int i=0;
+					Integer elementId, runId, latestElementTimestamp, latestRunTimestamp;
 					
-					try
+					// First, create a string listing all the elementIds whose RunId is not yet in our cache
+					while (elementIds.hasMoreElements())
 					{
-						myStatement = connection.createStatement();
-						resultSet = myStatement.executeQuery(sql);
+						elementId = elementIds.nextElement();
+						runId = runIdsCache.get(elementId);
+						
+						if (runId == null)
+							elementIdsString.append((i++>0?",":"") + elementId.intValue());
+					}
 					
-						while (resultSet.next())
-						{
-							elementId = resultSet.getInt(1);
-							runId = resultSet.getInt(2);
-							latestElementTimestamp = latestTimestamps.get(new Integer(elementId));
+					// Second, for all the un-cached elementIds we found, get their RunIds from the database and add them to our cache
+					if (elementIdsString.length() > 0)
+					{
+						String sql = null;
+						
+						// We need to do a little query to match the elements to their respective Runs (depending on the type of the elements)
+						if (table.equals("Timings"))
+							sql = "SELECT TimerId, RunId FROM Timers JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE TimerId IN (" + elementIdsString.toString() + ")";
+						else if (table.equals("Logs"))
+							sql = "SELECT SectionId, RunId FROM Sections JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE SectionId IN (" + elementIdsString.toString() + ")";
+						else if (table.equals("ControlChanges"))
+							sql = "SELECT ComponentId, RunId FROM Components JOIN Runs USING (RunId) WHERE ComponentId IN (" + elementIdsString.toString() + ")";
+						
+						if (sql != null)
+						{	
+							Statement myStatement = null;
+							ResultSet resultSet = null;
 							
-							if (latestElementTimestamp != null)
-								if ((latestRunTimestamp = runTimestamps.get(new Integer(runId))) == null || latestRunTimestamp.intValue() < latestElementTimestamp.intValue())
-									runTimestamps.put(new Integer(runId), latestRunTimestamp = new Integer(latestElementTimestamp.intValue()));
+							try
+							{
+								myStatement = connection.createStatement();
+								resultSet = myStatement.executeQuery(sql);
+							
+								while (resultSet.next())
+								{
+									elementId = new Integer(resultSet.getInt(1));
+									runId = new Integer(resultSet.getInt(2));
+									
+									runIdsCache.put(elementId, runId);
+								}
+							}
+							catch (SQLException e){}
+							
+							if (resultSet != null)
+								try{resultSet.close();}catch(SQLException ignore){}
+							if (myStatement != null)
+								try{myStatement.close();}catch(SQLException ignore){}
 						}
 					}
-					catch (SQLException e)
-					{
-						exc = new SCException(SCProtocol.INTERNAL_ERR, getClass().getSimpleName() + ".getRunTimestamps() failed.", e);
-					}
 					
-					if (resultSet != null)
-						try{resultSet.close();}catch(SQLException ignore){}
-					if (myStatement != null)
-						try{myStatement.close();}catch(SQLException ignore){}
+					// Third, cycle through our elementIds again (all now with their RunIds cached), finding the latest time-stamp for each Run 
+					elementIds = latestTimestamps.keys();
+					while (elementIds.hasMoreElements())
+					{
+						elementId = elementIds.nextElement();
+						runId = runIdsCache.get(elementId);
+
+						if (runId != null)
+						{
+							latestElementTimestamp = latestTimestamps.get(elementId);
+							
+							if (latestElementTimestamp != null)
+							{
+								latestRunTimestamp = runTimestamps.get(runId);
+								
+								if (latestRunTimestamp == null || latestRunTimestamp.intValue() < latestElementTimestamp.intValue())
+								{
+									latestRunTimestamp = new Integer(latestElementTimestamp.intValue());
+									
+									runTimestamps.put(runId, latestRunTimestamp);
+								}
+							}
+						}
+					}
 				}
 				
 				latestTimestamps.clear();
@@ -3263,7 +3308,7 @@ public class STPPDB
 		}
 	}
 	
-	private boolean pending()
+	private boolean pending() 
 	{
 		for (int i=0; i<pending.length; i++)
 			if (pending[i].count > 0)
@@ -3307,15 +3352,19 @@ public class STPPDB
 		int runCount = 0;
 		int failCount = 0;
 		String desc = getClass().getSimpleName() + "#" + hashCode();
-
+		boolean isTestRunSegment = false;
+		
 		long birth = System.currentTimeMillis();
 		int prodCount = 0;
 		
 		public DanglingSegment(int segmentId, int timestamp) throws SCException
 		{
+			this.segmentId = segmentId;
+			this.timestamp = timestamp;
+			
 			String methodDesc = getClass().getSimpleName() + "(Segment:" + segmentId + ", Timestamp:" + timestamp + ")";
 			
-			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunCount, FailCount, Description FROM Segments WHERE SegmentId=" + segmentId);
+			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunCount, FailCount, Description, SectionTypeId FROM Segments WHERE SegmentId=" + segmentId);
 			if (q.getRowCount() > 0)
 			{
 				try
@@ -3324,6 +3373,7 @@ public class STPPDB
 					runCount = Integer.parseInt(q.getCell(0, 1));
 					failCount = Integer.parseInt(q.getCell(0, 2));
 					desc = q.getCell(0, 3);
+					isTestRunSegment = q.getCell(0, 4) == null;
 				}
 				catch (NumberFormatException ignore){}
 			}
@@ -3331,9 +3381,6 @@ public class STPPDB
 			
 			if (runId == 0)
 				throw new SCException(SCProtocol.INTERNAL_ERR, "Invalid SegmentId: " + segmentId);
-			
-			this.segmentId = segmentId;
-			this.timestamp = timestamp;
 		}
 
 		public boolean validateRunCount(int run, int ts)
@@ -3386,6 +3433,9 @@ public class STPPDB
 					}
 				}
 				
+				if (isTestRunSegment) // This DanglingSegment corresponds to the main TestRun segment, so we should no longer need any references to this RunId in our caches.
+					clearRunCache(runId);
+					
 				return true;
 			}
 			else
@@ -3406,6 +3456,32 @@ public class STPPDB
 				danglingSegments.remove(i);
 			else
 				i++;
+		}
+	}
+	
+	/**
+	 * Clears our cache that maps TimerIds, SectionIds and ComponentIds to RunIds
+	 * @param runId
+	 */
+	void clearRunCache(int runId)
+	{
+		Hashtable<Integer, Integer> cache = null;
+
+		for (int i=0; i<3; i++)	// The cache consists of 3 similar Hashtables. Each maps elementIds to RunIds as Integer keys to Integer values.
+		{
+			cache = i==0 ? timers2Runs : (i==1 ? sections2Runs : components2Runs);
+			
+			Enumeration<Integer> elementIds = cache.keys();
+			Integer elementId, elementRunId;
+			
+			while (elementIds.hasMoreElements())
+			{
+				elementId = elementIds.nextElement();
+				elementRunId = cache.get(elementId);
+				
+				if (elementRunId == null || elementRunId.intValue() == runId)
+					cache.remove(elementId);
+			}
 		}
 	}
 
