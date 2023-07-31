@@ -3171,7 +3171,7 @@ ScapaPlugin.DBG.info("CHECK PERFORMED - Project.checkUserLimits()");
     	
     	for (int i=0; i<modalities.size(); i++)
     		getModality(i).getRamper().stop(methodDesc);
-    	
+
         eventCoordinator.synchronisedControl(methodDesc, eventCoordinator.getSampleVariableID(), 0, null);
         
         log(methodDesc, "Test-Stop initiated");
@@ -3191,11 +3191,10 @@ ScapaPlugin.DBG.info("CHECK PERFORMED - Project.checkUserLimits()");
         
         if (!legacyMode)	// In legacy mode we rely on the Scapa3 UI to requestStop the Modalities, otherwise we have to do it here ourselves
         {
+        	Modality m;
+        	
 	        for (int i=0; i<getModalities().size(); i++)
-	        {
-	        	Modality m = getModality(i);
-	            m.requestStop(methodDesc + "::" + m.getClass().getSimpleName() + "(" + m.getNiceName() + ")", (int)timeStamp);
-	        }
+	        	(m = getModality(i)).requestStop(methodDesc + "::" + m.getClass().getSimpleName() + "(" + m.getNiceName() + ")", (int)timeStamp);
         }
     }
     

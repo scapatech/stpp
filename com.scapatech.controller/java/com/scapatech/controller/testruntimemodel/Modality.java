@@ -2511,8 +2511,10 @@ public abstract class Modality implements Logger
     {
     	activeTasks = 0;
     	
-        if (finitialiseSuccessCount == 0)
+        if (initialisationFailed = finitialiseSuccessCount == 0)
+        {
     		getHarness().initialisationFailure();
+        }
         else
         {
     		getHarness().initialisationCompleted();
@@ -3114,9 +3116,9 @@ public abstract class Modality implements Logger
     			
     			modalityFinalisationInititated = true;
     			
-    			eCoor.synchronisedControl(methodDesc, modeVariableID, 0, this);
-    			
-    	        if (initialisationFailed)
+    			if (!initialisationFailed)
+    				eCoor.synchronisedControl(methodDesc, modeVariableID, 0, this);
+    			else
     	            eCoor.modalityQuiet(methodDesc, this, timestamp);
     	        
     	        log(methodDesc, "Modality-Stop initiated");
