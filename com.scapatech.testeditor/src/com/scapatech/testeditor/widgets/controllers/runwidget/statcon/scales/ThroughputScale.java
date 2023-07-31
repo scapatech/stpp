@@ -157,7 +157,7 @@ public class ThroughputScale extends ValueScale
 				ZoomControlBar bar = throughputBars.get(name);
 				boolean removeBar = true;
 				
-				if (testIsControllable)
+				if (testIsControllable && runningTestComponents[i].getInitialiseSuccessCount() > 0)
 				{
 					Integer id = componentNames2Ids.get(name);
 					

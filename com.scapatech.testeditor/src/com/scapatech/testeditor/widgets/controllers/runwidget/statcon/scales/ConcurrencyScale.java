@@ -106,7 +106,7 @@ public class ConcurrencyScale extends ValueScale
 				ZoomControlBar bar = concurrencyBars.get(name);
 				boolean removeBar = true;
 				
-				if (testIsControllable)
+				if (testIsControllable && runningTestComponents[i].getInitialiseSuccessCount() > 0)
 				{
 					Integer id = componentNames2Ids.get(name);
 					

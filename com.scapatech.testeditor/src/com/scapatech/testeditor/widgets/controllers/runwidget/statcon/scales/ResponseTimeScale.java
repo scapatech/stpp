@@ -141,7 +141,7 @@ public class ResponseTimeScale extends ValueScale
 				ZoomControlBar bar = waitTimeBars.get(name);
 				boolean removeBar = true;
 				
-				if (testIsControllable)
+				if (testIsControllable && runningTestComponents[i].getInitialiseSuccessCount() > 0)
 				{
 					Integer id = componentNames2Ids.get(name);
 					

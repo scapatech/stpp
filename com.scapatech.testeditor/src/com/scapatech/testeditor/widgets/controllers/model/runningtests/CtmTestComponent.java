@@ -17,6 +17,7 @@ public class CtmTestComponent
 	String name;
 	boolean thinClient;
 	int population;
+	int initialiseSuccessCount = -1;
 	
 	public CtmTestComponent(String name, ScapaJapiTestControllerComponent scapaJapiTestController) throws ScapaJapiException
 	{
@@ -51,36 +52,48 @@ public class CtmTestComponent
 		return scapaJapiTestComponent.getDriveByConcurrency() ? scapaJapiTestComponent.getDrivingConcurrency() > 0 : scapaJapiTestComponent.getDrivingPeriod() < Integer.MAX_VALUE;
 	}
 	
+	// Note: we rely on this method only being called when the running test has completed initialisation
+	public int getInitialiseSuccessCount() throws ScapaJapiException
+	{
+		if (initialiseSuccessCount < 0)
+			initialiseSuccessCount = scapaJapiTestComponent.getInitialiseSuccessCount();
+		
+		return initialiseSuccessCount;
+	}
+	
 	public void createMenu(IActionPlatform platform, ControlView controlView, ControllersTree controllersTree) throws ScapaJapiException
 	{
-		MenuManager menu = new MenuManager("Test Component - '" + name + "'", name);
-		
-		boolean driveByConcurrency = scapaJapiTestComponent.getDriveByConcurrency();
-		
-		menu.add(new TestComponentControlAction(controlView, controllersTree, this, driveByConcurrency ? Macro.CONTROL_CONCURRENCY : Macro.CONTROL_PERIOD));
-		
-		menu.add(new Separator());
-		
-		menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.THINK));
-		
-		if (thinClient)
-			menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.WAIT_MULT));
-		
-		menu.add(new Separator());
-		
-		TestComponentControlAction driveModeControl = new TestComponentControlAction(controlView, controllersTree, this, Macro.MODE);
-		driveModeControl.setEnabled(scapaJapiTestComponent.getLatestConcurrency("") == 0 && !isActive());
-		menu.add(driveModeControl);
-		
-		if (driveByConcurrency)
+		if (getInitialiseSuccessCount() > 0)
 		{
+			MenuManager menu = new MenuManager("Test Component - '" + name + "'", name);
+			
+			boolean driveByConcurrency = scapaJapiTestComponent.getDriveByConcurrency();
+			
+			menu.add(new TestComponentControlAction(controlView, controllersTree, this, driveByConcurrency ? Macro.CONTROL_CONCURRENCY : Macro.CONTROL_PERIOD));
+			
 			menu.add(new Separator());
 			
-			menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.RAMP));
+			menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.THINK));
 			
-			menu.add(new TestComponentControlAction(controlView, controllersTree, this, scapaJapiTestComponent.getAutoRamp() ? Macro.AUTO_RAMP : Macro.USER_RAMP));
+			if (thinClient)
+				menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.WAIT_MULT));
+			
+			menu.add(new Separator());
+			
+			TestComponentControlAction driveModeControl = new TestComponentControlAction(controlView, controllersTree, this, Macro.MODE);
+			driveModeControl.setEnabled(scapaJapiTestComponent.getLatestConcurrency("") == 0 && !isActive());
+			menu.add(driveModeControl);
+			
+			if (driveByConcurrency)
+			{
+				menu.add(new Separator());
+				
+				menu.add(new TestComponentControlAction(controlView, controllersTree, this, Macro.RAMP));
+				
+				menu.add(new TestComponentControlAction(controlView, controllersTree, this, scapaJapiTestComponent.getAutoRamp() ? Macro.AUTO_RAMP : Macro.USER_RAMP));
+			}
+			
+			platform.createItem(menu, false, true, IActionPlatform.GROUP_TOOLS);
 		}
-		
-		platform.createItem(menu, false, true, IActionPlatform.GROUP_TOOLS);
 	}
 }
