@@ -12,7 +12,6 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
-import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeComponent;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeElement;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSection;
@@ -27,10 +26,10 @@ public class TimersModel extends IdsCheckTreeElement
 	RunWidget runWidget;
 	
 	protected StppdbMetrics reportMetrics;
-	IFilters filters;
 	StppdbResultSet resultSet;
 	int rowCount;
 	boolean showSegments;
+	int period;
 
 	public int COLUMN_COUNT = 0;
 	
@@ -38,9 +37,14 @@ public class TimersModel extends IdsCheckTreeElement
 	public Hashtable<Integer, String> column2Aggregation = new Hashtable<Integer, String>();
 	public Hashtable<String, Integer> metric2Column = new Hashtable<String, Integer>();
 	
+	int iterationsCntColumn = 0;
+	
 	long minTime = Long.MAX_VALUE;
 	long maxTime = 0;
 	
+	long minDataTime = Long.MAX_VALUE;
+	long maxDataTime = 0;
+
 	double minResponseTime = Double.MAX_VALUE;
 	double maxResponseTime = 0;
 	
@@ -63,16 +67,16 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	Hashtable<Long, Integer> indicatedTimerRows = new Hashtable<Long, Integer>();	// Maps timerIds to the result-set row numbers of those Timers within the 'indicated' period
 	
-	public TimersModel(LogStack logStack, CtmRun run, RunWidget runWidget, StppdbMetrics reportMetrics, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException
+	public TimersModel(LogStack logStack, CtmRun run, RunWidget runWidget, StppdbMetrics reportMetrics, int period, StppdbResultSet resultSet, boolean showSegments) throws SCException
 	{
 		super(null, 0);
 		
 		this.run = run;
 		this.runWidget = runWidget;
 		this.reportMetrics = reportMetrics;
-		this.filters = filters;
 		setStppdbResultSet(resultSet);
 		this.showSegments = showSegments;
+		this.period = period;
 
 		initialiseColumnsFromMetrics();
 		
@@ -102,6 +106,9 @@ public class TimersModel extends IdsCheckTreeElement
 				column2Aggregation.put(col, aggregation);
 				
 				metric2Column.put(StppdbMetrics.serialiseAggregationMetric(metric.id, aggregation), col);
+				
+				if (metric.id.equals(StppdbMetrics.MET_ITRNS_ID) && aggregation.equals(StppdbMetrics.AGG_CNT_ID))
+					iterationsCntColumn = col + (showSegments?3:2);
 
 				COLUMN_COUNT++;
 			}
@@ -110,13 +117,8 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	public int open(LogStack logStack, int row) throws SCException
 	{
-		/*if (resultSet != null)
-		{
-			System.out.println(getClass().getSimpleName());
-			System.out.println("====================");
-			System.out.println(resultSet.getFormattedResultSet("csv"));
-			System.out.println("");
-		}*/	
+		//if (resultSet != null)
+		//	resultSet.debug(getClass().getSimpleName());
 		
 		while (row < rowCount)
 		{
@@ -148,6 +150,21 @@ public class TimersModel extends IdsCheckTreeElement
 	public double getMaxTime()
 	{
 		return maxTime;
+	}
+	
+	public double getMinDataTime()
+	{
+		return minDataTime;
+	}
+	
+	public double getMaxDataTime()
+	{
+		return maxDataTime;
+	}
+
+	public int getPeriod()
+	{
+		return period;
 	}
 	
 	public double getMinConcurrency()
@@ -208,6 +225,11 @@ public class TimersModel extends IdsCheckTreeElement
 	public double getMaxResponseTime()
 	{
 		return maxResponseTime;
+	}
+	
+	public double getMaxMetric(String metricId, double viewMin, double viewMax)
+	{
+		return minConcurrency;
 	}
 
 	public StppdbResultSet getResultSet()
@@ -447,7 +469,7 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			while (row < rowCount && resultSet.getCellAsInt(row, idColumn) == id)
 			{
-				if (filters.getFilterSegmentsMode().equalsIgnoreCase(IFilters.PERIODIC_MODE))
+				if (period > 0)
 				{
 					children.add(child = new Period(this));
 					row = ((Period)child).open(logStack, row);
@@ -541,6 +563,8 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	class Period extends Segment
 	{
+		boolean containsTimings;
+		
 		public Period(IdsCheckTreeElement parent)
 		{
 			super(parent);
@@ -561,6 +585,18 @@ public class TimersModel extends IdsCheckTreeElement
 			{
 				children.add(section = new Section(this));
 				row = section.open(logStack, row);
+				
+				if (section.containsTimings)
+					containsTimings = true;
+			}
+			
+			if (containsTimings)
+			{
+				if (id > maxDataTime)
+					maxDataTime = id;
+				
+				if (id < minDataTime)
+					minDataTime = id;
 			}
 			
 			return row;
@@ -573,7 +609,7 @@ public class TimersModel extends IdsCheckTreeElement
 
 		public String present(LogStack logStack, int column)
 		{
-			return column == 0 ? ("" + id/1000 + " - " + (id + filters.getFilterPeriodSize())/1000 + " seconds") : "";
+			return column == 0 ? ("" + id/1000 + " - " + (id + period)/1000 + " seconds") : "";
 		}
 		
 		public Image getImage()
@@ -592,6 +628,7 @@ public class TimersModel extends IdsCheckTreeElement
 	{
 		int totalRow = -1;
 		long totalTimerId = -1;
+		boolean containsTimings;
 		
 		public Section(IdsCheckTreeElement parent)
 		{
@@ -635,6 +672,9 @@ public class TimersModel extends IdsCheckTreeElement
 				
 				if (!parentIsScript && row < rowCount)
 					parentId = resultSet.getCellAsLongWithDefault(row, idColumn - 1, 0);
+				
+				if (timer.containsTimings)
+					containsTimings = true;
 			}
 			
 			return row;
@@ -684,6 +724,7 @@ public class TimersModel extends IdsCheckTreeElement
 	class Timer extends IdsCheckTreeTimer
 	{
 		int row;
+		boolean containsTimings;
 		
 		public Timer(IdsCheckTreeElement parent)
 		{
@@ -698,6 +739,8 @@ public class TimersModel extends IdsCheckTreeElement
 			configure(getRun().helper.isTimerScriptBased(logStack, (int)id), getRun().helper.isTimerEventBased(logStack, (int)id));
 			
 			checkRange(row, idColumn);
+			
+			containsTimings = containsTimings();
 			
 			return row + 1;
 		}
@@ -720,6 +763,23 @@ public class TimersModel extends IdsCheckTreeElement
 		public void indicate()
 		{
 			indicatedTimerRows.put(new Long(id), new Integer(row));
+		}
+		
+		private boolean containsTimings()
+		{
+			if (iterationsCntColumn > 0)
+			{
+				try
+				{
+					return resultSet.getCellAsIntWithDefault(row, iterationsCntColumn, 0) > 0;
+				}
+				catch (Exception e)
+				{
+					e.printStackTrace();
+				}
+			}
+			
+			return true;
 		}
 	}
 	
@@ -926,10 +986,9 @@ public class TimersModel extends IdsCheckTreeElement
 			}
 		}
 		
-		int aggregationPeriod = filters.getFilterPeriodSize();
-		if (aggregationPeriod > 0)
+		if (period > 0)
 		{
-			value = iterationsCount/aggregationPeriod; // throughput (iterations per unit-time)
+			value = iterationsCount/period; // throughput (iterations per unit-time)
 		
 			if (value > maxThroughput)
 				maxThroughput = value;

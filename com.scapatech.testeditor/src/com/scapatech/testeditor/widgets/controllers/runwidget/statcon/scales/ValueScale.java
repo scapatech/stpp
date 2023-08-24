@@ -217,7 +217,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 			
 			if (dataMax >= dataMin)
 			{
-				TestEditorPlugin.debugger.log(logStack.methodDesc(), (configured?"":"Not-") + "Configured - SliderConfig: " + slider.describeConfig() + " - Cache: " + preferredMinVis + "->" + preferredMaxVis);
+				TestEditorPlugin.debugger.debug(logStack.methodDesc(), (configured?"":"Not-") + "Configured - SliderConfig: " + slider.describeConfig() + " - Cache: " + preferredMinVis + "->" + preferredMaxVis);
 		
 				double myMax = getValueInScaleUnits(maxDataValue = dataMax);
 				double myMin = getValueInScaleUnits(minDataValue = dataMin);
@@ -226,7 +226,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 				double dataBasedLimit = myMax * 7;	// Multiply specified value by 7 so that, when the slider is fully zoomed-out, the specified value is shown near the bottom of the graph-area (at 1/7th the height of the graph-area).
 				
 				if (myMax != dataMax)
-					TestEditorPlugin.debugger.log(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
+					TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Data-Range in Scale-Units:[" + myMin + "->" + myMax + ", cntrl:" + myCntrlMax + "]");
 				
 				if (myCntrlMax > 0)
 				{

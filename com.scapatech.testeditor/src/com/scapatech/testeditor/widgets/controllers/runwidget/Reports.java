@@ -8,6 +8,7 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.model.projects.resultsdbs.CtmResultsDbRun;
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdbRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
 
 public class Reports
@@ -21,6 +22,42 @@ public class Reports
 				result.append((i==0?"":",") + ids[i]);
 		
 		return result.toString();
+	}
+	
+	public static int [] deserialiseFilters(String ids)
+	{
+		int [] result = new int [0];
+		
+		if (!Utilities.isBlank(ids))
+		{
+			if (ids.indexOf(",") >= 0)
+			{
+				String [] ids2 = ids.split(",");
+				
+				result = new int[ids2.length];
+						
+				for (int i=0; i<result.length; i++)
+				{
+					try
+					{
+						result[i] = Integer.parseInt(ids2[i]);
+					}
+					catch (Exception ignore) {}
+				}
+			}
+			else
+			{
+				result = new int[1];
+				
+				try
+				{
+					result[0] = Integer.parseInt(ids);
+				}
+				catch (Exception ignore) {}
+			}
+		}
+		
+		return result;
 	}
 	
 	public static ScapaJapiDatabaseQueryResult doReportQuery(LogStack logStack, CtmRun run, StppdbMetrics metrics, IFilters filters, boolean showEmpties, boolean showNames, boolean timers) throws ScapaJapiException

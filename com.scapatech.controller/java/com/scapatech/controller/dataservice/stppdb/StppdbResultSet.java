@@ -11,6 +11,7 @@ import java.util.Iterator;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.utils.HexData;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.json.JSONArray;
 import com.scapatech.utils.json.JSONException;
 import com.scapatech.utils.json.JSONObject;
@@ -36,9 +37,9 @@ import com.scapatech.utils.json.JSONObject;
 
 public class StppdbResultSet
 {
-	static final String PORTABLE_COL_SEPARATOR 	= ",";
-	static final String PORTABLE_ROW_SEPARATOR 	= ";";
-	static final String PORTABLE_NULL_MARKER	= "N";
+	public static final String PORTABLE_COL_SEPARATOR 	= ",";
+	public static final String PORTABLE_ROW_SEPARATOR 	= ";";
+	public static final String PORTABLE_NULL_MARKER	= "N";
 	
 	String sql = null;
 	Connection connection;
@@ -157,6 +158,22 @@ public class StppdbResultSet
 		}
 	}
 	
+	public int getColumnType(int col) throws SCException, IndexOutOfBoundsException
+	{
+		if (navigableResultSet != null)
+		{
+			if (col < 0)
+				col = getColumnCount() + col;	// -1 means last column, -2 means 2nd-last column, and so on.
+			
+			return navigableResultSet.get(col).getType();
+		}
+		else
+		{
+			createNavigableResultSet();
+			return getColumnType(col);
+		}
+	}
+
 	public int getRowCount() throws SCException
 	{
 		if (navigableResultSet == null)
@@ -865,12 +882,12 @@ public class StppdbResultSet
 		portableResultSet = buf.toString();		
 	}
 	
-	private static String decode(String str)
+	public static String decode(String str)
 	{
 		return str.equalsIgnoreCase(PORTABLE_NULL_MARKER) ? null : HexData.hexStringToString(str);
 	}
 	
-	private static String encode(String str)
+	public static String encode(String str)
 	{
 		return str == null ? PORTABLE_NULL_MARKER : HexData.stringToHexString(str);
 	}
@@ -990,5 +1007,39 @@ public class StppdbResultSet
 			else
 				return false;
 		}
+	}
+	
+	public void debug(String title)
+	{
+		System.out.println("");
+		
+		if (!Utilities.isBlank(title))
+		{
+			char[] line;
+			int len = title.length();
+			
+			if (len < 16)
+				len = 24;
+			else
+				len += 8;
+			line = new char[len];
+			for (int i=0; i<len; i++)
+				line[i] = '=';
+			
+			System.out.println(title);
+			System.out.println(new String(line));
+		}
+		
+		try
+		{
+			System.out.println(getFormattedResultSet("csv"));
+			//System.out.println("" + getRowCount() + " Rows");
+		}
+		catch(SCException e)
+		{
+			System.out.println("Error: " + e.getMessage());
+		}
+		
+		System.out.println("");
 	}
 }

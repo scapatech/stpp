@@ -123,7 +123,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 					
 					if (!automatic || oldStructure == null || !oldStructure.equals(getTimingsResultSetStructureString(newResultSet)))
 					{
-						timersModel = new TimersModel(logStack, run, parentRunWidget, getMetrics(), getFilters(), newResultSet, getShowSegments());
+						int period = getFilters().getFilterSegmentsMode().equalsIgnoreCase(IFilters.PERIODIC_MODE) ? getFilters().getFilterPeriodSize() : 0;
+						
+						timersModel = new TimersModel(logStack, run, parentRunWidget, getMetrics(), period, newResultSet, getShowSegments());
+						
 						fullRefresh = true;
 					}
 					else
