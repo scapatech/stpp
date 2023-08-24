@@ -754,14 +754,17 @@ public abstract class CtmRun extends CtmElement
 		
 		try
 		{
-			int testControllerPort = getLatestTestControllerPort(logStack);
-
-			if (testControllerPort > 0)
+			if (isStoppable())
 			{
-				CtmTestController testController = getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
-				
-				if (testController != null)
-					testController.createMenus(platform, controlView, controllersTree);
+				int testControllerPort = getLatestTestControllerPort(logStack);
+	
+				if (testControllerPort > 0)
+				{
+					CtmTestController testController = getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+					
+					if (testController != null)
+						testController.createMenus(platform, controlView, controllersTree);
+				}
 			}
 		}
 		catch (ScapaJapiException e)
