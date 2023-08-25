@@ -25,6 +25,13 @@ public class LogStack extends ArrayList<LogStackClass>
 	
 	public void startMethod(Object obj, String method, boolean time)
 	{
+		if (obj == null)
+		{
+			int size = size();
+			
+			obj = size == 0 ? this : get(size() - 1).obj;
+		}
+		
 		add(new LogStackClass(obj, method, time));
 	}
 

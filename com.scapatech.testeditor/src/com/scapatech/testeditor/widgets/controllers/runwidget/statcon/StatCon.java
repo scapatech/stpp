@@ -29,11 +29,11 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.runwidget.Merger;
 import com.scapatech.testeditor.widgets.controllers.runwidget.Reports;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
-import com.scapatech.testeditor.widgets.controllers.runwidget.TimersResultSetMerger;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.FiltersAdapter;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
@@ -75,7 +75,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public static final String TIMERS_TIMER_IDS	= "timers_timer_ids";
 	public static final String TIMERS_DATA 		= "timers_data";
 	
-	public static final String SAMPLES_DATA = "samples_data";
+	public static final String SAMPLES_DATA 		= "samples_data";
+	public static final String SAMPLES_METRIC_IDS	= "samples_metric_ids";
 	
 	public static final Image startImage = TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_START);
 	public static final Image finishImage = TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_FINISH);
@@ -153,6 +154,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	String filterCacheTimerIds = "";
 	String filterCacheAgentIds = "";
 	String filterCacheIterations = "";
+	String filterCacheSystemMetricIds = "";
 	
 	SimpleDateFormat wallTimeFmt = new SimpleDateFormat("HH:mm:ss");
 	
@@ -232,7 +234,13 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 	
 				if (samplesModel != null)
+				{
 					settings.put(SAMPLES_DATA, samplesModel.getResultSet().getSerialisedResultSet());
+					
+					if (filterCacheSystemMetricIds != null)
+						settings.put(SAMPLES_METRIC_IDS, filterCacheSystemMetricIds);
+
+				}
 			}
 			catch (SCException e){e.printStackTrace();}
 		}
@@ -244,42 +252,50 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		highRes = ScapaDialogSettings.getBoolean(settings, HIGH_RES, highRes);
 		showTitles = ScapaDialogSettings.getBoolean(settings, SHOW_TITLES, showTitles);
-		
-		String data = settings.get(TIMERS_DATA);
-		if (!Utilities.isBlank(data))
+
+		filterCachePeriodSize = ScapaDialogSettings.getInt(settings, PERIOD_SIZE, filterCachePeriodSize);
+		filterCachePeriodMax = ScapaDialogSettings.getLong(settings, TIME_MAX, filterCachePeriodMax);
+		filterCachePeriodMin = ScapaDialogSettings.getLong(settings, TIME_MIN, filterCachePeriodMin);
+
+		if (filterCachePeriodSize > 0)
 		{
-			try
+			String data = settings.get(TIMERS_DATA);
+			if (!Utilities.isBlank(data))
 			{
-				StppdbResultSet rs = new StppdbResultSet(data);
-				
-				filterCachePeriodSize = ScapaDialogSettings.getInt(settings, PERIOD_SIZE, filterCachePeriodSize);
-				filterCachePeriodMax = ScapaDialogSettings.getLong(settings, TIME_MAX, filterCachePeriodMax);
-				filterCachePeriodMin = ScapaDialogSettings.getLong(settings, TIME_MIN, filterCachePeriodMin);
-				filterCacheMetrics = settings.get(TIMERS_METRICS);
-				filterCacheTimerIds = settings.get(TIMERS_TIMER_IDS);
-				
-				if (filterCachePeriodSize > 0 && !Utilities.isBlank(filterCacheMetrics))
+				try
 				{
-					StppdbMetrics reportMetrics = new StppdbMetrics();
-					reportMetrics.deserialise(filterCacheMetrics);
+					StppdbResultSet rs = new StppdbResultSet(data);
 					
-					timersModel = new TimersModel(logStack, run, parentRunWidget, reportMetrics, filterCachePeriodSize, rs, true);
+					filterCacheMetrics = settings.get(TIMERS_METRICS);
+					filterCacheTimerIds = settings.get(TIMERS_TIMER_IDS);
+					
+					if (!Utilities.isBlank(filterCacheMetrics))
+					{
+						StppdbMetrics reportMetrics = new StppdbMetrics();
+						reportMetrics.deserialise(filterCacheMetrics);
+						
+						timersModel = new TimersModel(logStack, run, parentRunWidget, reportMetrics, filterCachePeriodSize, rs, true);
+					}
+				}
+				catch (Exception e)
+				{
+					e.printStackTrace();
 				}
 			}
-			catch (Exception e)
+			
+			data = settings.get(SAMPLES_DATA);
+			if (!Utilities.isBlank(data))
 			{
-				e.printStackTrace();
+				try
+				{
+					StppdbResultSet rs = new StppdbResultSet(data);
+					
+					filterCacheSystemMetricIds = settings.get(SAMPLES_METRIC_IDS);
+					
+					samplesModel = new SystemModel(logStack, run, parentRunWidget, this, rs, true);
+				}
+				catch (Exception e){e.printStackTrace();}
 			}
-		}
-		
-		data = settings.get(SAMPLES_DATA);
-		if (!Utilities.isBlank(data))
-		{
-			try
-			{
-				samplesModel = new SystemModel(logStack, run, parentRunWidget, this, new StppdbResultSet(data), true);
-			}
-			catch (Exception e){e.printStackTrace();}
 		}
 	}
 	
@@ -338,15 +354,18 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		String agents = Reports.serialiseFilters(getFilterAgentIds());
 		String metrics = getReportMetrics().serialise();
 		String timers = Reports.serialiseFilters(getFilterTimerIds());
+		String systemMetrics = Reports.serialiseFilters(getFilterMetricIds());
 		
 		if (refreshData || timersModel == null)
 		{
 			StppdbResultSet data = null;
+			
+			boolean useExistingModel = false;
 
 			if (timersModel != null)
 			{
 				// Always do a full TimersModel refresh if the period-size, iterations, agents, or metrics filters have changed.
-				
+								
 				if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
 				{
 					if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
@@ -367,78 +386,15 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 									
 									if (!timersChanged && !timeScaleChanged)
 									{
-										data = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
+										useExistingModel = true;
 									}
 									else if (timeScaleChanged && !timersChanged)
 									{
-										//System.out.println("\n==== TimeScale Change =================");
-										//System.out.println("Window: " + wallTimeFmt.format((long)viewMin) + "->" + wallTimeFmt.format((long)viewMax) + " = " + (long)viewMin + "->" + (long)viewMax);
-										//System.out.println("Data: " + wallTimeFmt.format((long)dataMin) + "->" + wallTimeFmt.format((long)dataMax) + " = " + (long)dataMin + "->" + (long)dataMax);
-										
-										if (forceFetchLatestData || !(dataMin >= viewMax || dataMax <= viewMin))
-										{
-											// Our existing data intersects with our new view window in some way...
-											
-											boolean fetchedLatestData = false;
-											double dataMinOrig = dataMin;
-											
-											data = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
-		
-											if (forceFetchLatestData || viewMax > dataMax)
-											{
-												// Fetch and append fresh, later data
-												StppdbResultSet laterData = timingsReport(logStack, new TimeWindowFilters((long)viewMax, (int)((viewMax - dataMax)/viewPeriod) + 1));
-												data = TimersResultSetMerger.mergePeriods(logStack, data, laterData, false, viewMin);
-												dataMin = viewMin;	// Data from before viewMin will have been trimmed from the result-set
-												fetchedLatestData = true;
-											}
-											
-											if (viewMin < (dataMinOrig - (fetchedLatestData?viewPeriod:0)))	// If we've got fresh, later data we'll reduce the possibility of also fetching fresh earlier data (i.e. avoid doing 2 queries, if we can help it).
-											{
-												// Fetch and prepend fresh, earlier data
-												StppdbResultSet earlierData = timingsReport(logStack, new TimeWindowFilters((long)dataMinOrig, (int)((dataMinOrig - viewMin)/viewPeriod) + 1));
-												data = TimersResultSetMerger.mergePeriods(logStack, data, earlierData, true, viewMax);
-												dataMax = viewMax;	// Data from after viewMax will have been trimmed from the result-set
-											}
-											
-											// If mergePeriods has been called by this stage, then all necessary trimming should also already have been done.
-											// However it is perfectly possible that mergePeriods has not yet been called, so... 
-			
-											if (viewMin > dataMin)
-											{
-												// May still need to trim earlier data, i.e. merge with empty result-set to remove no-longer-visible Periods from the start of the data
-												data = TimersResultSetMerger.mergePeriods(logStack, data, null, false, viewMin);
-											}
-											
-											if (viewMax < dataMax)
-											{
-												// May still need to trim later data, i.e. merge with empty result-set to remove no-longer-visible Periods from the end of the data
-												data = TimersResultSetMerger.mergePeriods(logStack, data, null, true, viewMax);
-											}
-										}
+										data = mergePeriods(logStack, true,  forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
 									}
 									else if (timersChanged && !timeScaleChanged)
 									{
-										int [] timerIds = getFilterTimerIds();
-										int [] cachedTimerIds = Reports.deserialiseFilters(filterCacheTimerIds);
-										
-										ArrayList<Integer> removedTimerIds = getExclusiveIntegers(cachedTimerIds, timerIds); // Those that are in cachedTimerIds but not in timerIds.
-										ArrayList<Integer> addedTimerIds = getExclusiveIntegers(timerIds, cachedTimerIds);  // Those that are in timerIds but not in cachedTimerIds.
-										
-										if (removedTimerIds.size() > 0 || addedTimerIds.size() > 0)
-										{
-											data = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
-											
-											if (removedTimerIds.size() > 0)
-												data = TimersResultSetMerger.removeElements(logStack, data, removedTimerIds, 3, "Timer");
-			
-											if (addedTimerIds.size() > 0)
-											{
-												StppdbResultSet addedTimersData = timingsReport(logStack, new TimerFilters(addedTimerIds));
-												
-												data = TimersResultSetMerger.mergeTimers(logStack, data, addedTimersData);
-											}
-										}
+										data = mergeElements(logStack, true, Reports.deserialiseFilters(filterCacheTimerIds), getFilterTimerIds());
 									}
 								}
 							}
@@ -447,25 +403,66 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 			}
 			
-			if (data == null)
+			if (!useExistingModel)
 			{
-				data = timingsReport(logStack, this);
+				if (data == null)
+					data = timingsReport(logStack, this);
 				
-				//System.out.println("\n==== Full Model Refresh =================");
+				timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), viewPeriod, data, true);
+				
+				if (!automatic)
+					saveSettings = true;
 			}
-			
-			timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), viewPeriod, data, true);
-			
-			if (!automatic)
-				saveSettings = true;
 		}
 			
 		if (refreshData || samplesModel == null)
 		{
-			samplesModel = new SystemModel(logStack, run, parentRunWidget, this, systemReport(logStack), true);
+			StppdbResultSet data = null;
 			
-			if (!automatic)
-				saveSettings = true;
+			boolean useExistingModel = false;
+			
+			if (samplesModel != null)
+			{
+				// Always do a full SystemModel refresh if the period-size filter has changed.
+				
+				if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
+				{
+					double dataMax = samplesModel.getMaxDataTime();
+					double dataMin = samplesModel.getMinDataTime();
+					
+					if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
+					{
+						boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+						
+						boolean samplesChanged = filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics);
+						boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
+						
+						if (!samplesChanged && !timeScaleChanged)
+						{
+							useExistingModel = true;
+						}
+						else if (timeScaleChanged && !samplesChanged)
+						{
+							data = mergePeriods(logStack, false, forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
+						}
+						else if (samplesChanged && !timeScaleChanged)
+						{
+							data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterMetricIds());
+						}
+					}
+				}
+			}
+			
+			if (!useExistingModel)
+			{
+				if (data == null)
+					data = systemReport(logStack, this);
+	
+				samplesModel = new SystemModel(logStack, run, parentRunWidget, this, data, true);
+				
+				if (!automatic)
+					saveSettings = true;
+			}
 		}
 		
 		if (valueScales.setDataRanges(logStack, refreshData && !automatic))
@@ -501,11 +498,95 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		filterCacheTimerIds = timers;
 		filterCacheAgentIds = agents;
 		filterCacheIterations = iterations;
+		filterCacheSystemMetricIds = systemMetrics;
 
 		if (saveSettings)
 			getSettings().save();
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
+	}
+	
+	private StppdbResultSet mergePeriods(LogStack logStack, boolean isTimers, boolean forceFetchLatestData, double dataMin, double dataMax, double viewMin, double viewMax, int viewPeriod) throws ScapaJapiException, SCException
+	{
+		StppdbResultSet data = null;
+		
+		//System.out.println("\n==== TimeScale Change =================");
+		//System.out.println("Window: " + wallTimeFmt.format((long)viewMin) + "->" + wallTimeFmt.format((long)viewMax) + " = " + (long)viewMin + "->" + (long)viewMax);
+		//System.out.println("Data: " + wallTimeFmt.format((long)dataMin) + "->" + wallTimeFmt.format((long)dataMax) + " = " + (long)dataMin + "->" + (long)dataMax);
+		
+		if (forceFetchLatestData || !(dataMin >= viewMax || dataMax <= viewMin))
+		{
+			// Our existing data intersects with our new view window in some way...
+			
+			boolean fetchedLatestData = false;
+			double dataMinOrig = dataMin;
+			String typeDesc = isTimers ? "Timer" : "SystemMetric";
+			
+			data = new StppdbResultSet(isTimers ? timersModel.getResultSet().getSerialisedResultSet() : samplesModel.getResultSet().getSerialisedResultSet());
+			
+			if (forceFetchLatestData || viewMax > dataMax)
+			{
+				// Fetch and append fresh, later data
+				IFilters flt = new TimeWindowFilters((long)viewMax, (int)((viewMax - dataMax)/viewPeriod) + 1);
+				StppdbResultSet laterData = isTimers ?timingsReport(logStack, flt) : systemReport(logStack, flt);
+				data = Merger.mergePeriods(logStack, data, laterData, false, viewMin, typeDesc);
+				dataMin = viewMin;	// Data from before viewMin will have been trimmed from the result-set
+				fetchedLatestData = true;
+			}
+			
+			if (viewMin < (dataMinOrig - (fetchedLatestData?viewPeriod:0)))	// If we've got fresh, later data we'll reduce the possibility of also fetching fresh earlier data (i.e. avoid doing 2 queries, if we can help it).
+			{
+				// Fetch and prepend fresh, earlier data
+				IFilters flt = new TimeWindowFilters((long)dataMinOrig, (int)((dataMinOrig - viewMin)/viewPeriod) + 1);
+				StppdbResultSet earlierData = isTimers ? timingsReport(logStack, flt) : systemReport(logStack, flt);
+				data = Merger.mergePeriods(logStack, data, earlierData, true, viewMax, typeDesc);
+				dataMax = viewMax;	// Data from after viewMax will have been trimmed from the result-set
+			}
+			
+			// If mergePeriods has been called by this stage, then all necessary trimming should also already have been done.
+			// However it is perfectly possible that mergePeriods has not yet been called, so... 
+
+			if (viewMin > dataMin)
+			{
+				// May still need to trim earlier data, i.e. merge with empty result-set to remove no-longer-visible Periods from the start of the data
+				data = Merger.mergePeriods(logStack, data, null, false, viewMin, typeDesc);
+			}
+			
+			if (viewMax < dataMax)
+			{
+				// May still need to trim later data, i.e. merge with empty result-set to remove no-longer-visible Periods from the end of the data
+				data = Merger.mergePeriods(logStack, data, null, true, viewMax, typeDesc);
+			}
+		}
+		
+		return data;
+	}
+	
+	private StppdbResultSet mergeElements(LogStack logStack, boolean isTimers, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
+	{
+		StppdbResultSet data = null;
+		
+		ArrayList<Integer> removedElementIds = getExclusiveIntegers(cachedElementIds, elementIds); // Those that are in cachedElementIds but not in elementIds.
+		ArrayList<Integer> addedElementIds = getExclusiveIntegers(elementIds, cachedElementIds);  // Those that are in elementIds but not in cachedElementIds.
+		
+		if (removedElementIds.size() > 0 || addedElementIds.size() > 0)
+		{
+			String elementDesc = isTimers ? "Timers":"SystemMetrics";
+			
+			data = new StppdbResultSet(isTimers ? timersModel.getResultSet().getSerialisedResultSet() : samplesModel.getResultSet().getSerialisedResultSet());
+			
+			if (removedElementIds.size() > 0)
+				data = Merger.removeElements(logStack, data, removedElementIds, 3, elementDesc);
+
+			if (addedElementIds.size() > 0)
+			{
+				StppdbResultSet addedMetricsData = isTimers ? timingsReport(logStack, new TimerFilters(addedElementIds)) : systemReport(logStack, new SystemMetricFilters(addedElementIds));
+				
+				data = Merger.addElements(logStack, data, addedMetricsData, elementDesc);
+			}
+		}
+
+		return data;
 	}
 	
 	public void updateClock()
@@ -1109,7 +1190,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
-		if (getFilterShowTimers() && getFilterTimerIds().length > 0)
+		if (filters.getFilterShowTimers() && filters.getFilterTimerIds().length > 0)
 		{	
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
@@ -1118,20 +1199,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			{
 				query = doTimingsReportQuery(logStack, filters);
 				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-				
-				/*
-				try
-				{
-					System.out.println(getClass().getSimpleName() + ".timingsReport");
-					System.out.println("============================");
-					System.out.println(rs.getFormattedResultSet("csv"));
-					System.out.println("");
-				}
-				catch (SCException e)
-				{
-					e.printStackTrace();
-				}
-				*/
+				//rs.debug("Timers Data");
 			}
 			catch(ScapaJapiException e)
 			{
@@ -1146,34 +1214,20 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return rs;
 	}
 	
-	public StppdbResultSet systemReport(LogStack logStack) throws ScapaJapiException
+	public StppdbResultSet systemReport(LogStack logStack, IFilters filters) throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
-		if (getFilterShowSystem() && getFilterMetricIds().length > 0)
+		if (filters.getFilterShowSystem() && filters.getFilterMetricIds().length > 0)
 		{	
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
 			
 			try
 			{
-				query = doSystemReportQuery(logStack);
+				query = doSystemReportQuery(logStack, filters);
 				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-				
-				/*
-				try
-				{
-					System.out.println(getClass().getSimpleName() + ".systemMetricsReport");
-					System.out.println("============================");
-					System.out.println(rs.getFormattedResultSet("csv"));
-					System.out.println("");
-				}
-				catch (SCException e)
-				{
-					e.printStackTrace();
-				}
-				*/
-
+				//rs.debug("System Data");
 			}
 			catch (ScapaJapiException e)
 			{
@@ -1246,9 +1300,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return Reports.describeReportQuery(run, getReportMetrics(), this, true, false, true);
 	}
 	
-	public ScapaJapiDatabaseQueryResult doSystemReportQuery(LogStack logStack) throws ScapaJapiException
+	public ScapaJapiDatabaseQueryResult doSystemReportQuery(LogStack logStack, IFilters filters) throws ScapaJapiException
 	{
-		return Reports.doReportQuery(logStack, run, null, this, true, false, false);
+		return Reports.doReportQuery(logStack, run, null, filters == null ? this : filters, true, false, false);
 	}
 
 	public String getSystemApiDesc() throws ScapaJapiException
@@ -2645,6 +2699,26 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		}
 	}
 	
+	class SystemMetricFilters extends FiltersAdapter
+	{
+		int [] metricIds;
+		
+		public SystemMetricFilters(ArrayList<Integer> metrics)
+		{
+			super(StatCon.this);
+
+			this.metricIds = new int[metrics.size()];
+			
+			for (int i=0; i<metricIds.length; i++)
+				metricIds[i] = metrics.get(i).intValue();
+		}
+		
+		public int [] getFilterMetricIds()
+		{
+			return metricIds;
+		}
+	}
+
 	/**
 	 * Return a list of ints that are only in the first supplied list (int array) argument, but not in the second.
 	 */

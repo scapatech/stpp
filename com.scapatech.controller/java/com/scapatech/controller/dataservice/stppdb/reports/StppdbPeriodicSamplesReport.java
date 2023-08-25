@@ -205,12 +205,12 @@ public class StppdbPeriodicSamplesReport extends StppdbSamplesReport
 		
 		boolean started = false;
 		
-		long maxSampledFinishTime = (periodMaxTime > 0 ? periodMaxTime : runLastUpdateTime) - runStartTime;
+		long maxSampledFinishTime = ((periodMaxTime > 0 ? periodMaxTime : runLastUpdateTime) - runStartTime) + periodSize;
 		long minSampledFinishTime = maxSampledFinishTime - (periodSize * periodCount);
 
 		if (periodMaxTime > 0 && periodMaxTime < runLastUpdateTime)
 		{
-			sql.append((started ? "\t\tAND\n":"") + "\t\tSamples.FinishTime <= " + maxSampledFinishTime + "\t-- Max Sample time, calculated from " + (periodMaxTime > 0 ? "specified max-time and Run's Start Time":"Run's LastUpdateTime and StartTime") + "\n");
+			sql.append((started ? "\t\tAND\n":"") + "\t\tSamples.FinishTime <= " + maxSampledFinishTime + "\t-- Max Sample time, calculated from " + (periodMaxTime > 0 ? "specified max-time, Run's Start Time,":"Run's LastUpdateTime and StartTime") + " and period-size\n");
 			started = true;
 		}
 			

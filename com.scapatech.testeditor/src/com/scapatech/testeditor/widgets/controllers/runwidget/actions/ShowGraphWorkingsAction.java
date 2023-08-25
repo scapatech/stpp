@@ -80,7 +80,7 @@ public class ShowGraphWorkingsAction extends Action
 			{
 				try
 				{
-					reportQuery = statCon.doSystemReportQuery(logStack);
+					reportQuery = statCon.doSystemReportQuery(logStack, statCon);
 					systemSql = reportQuery.getFormattedResultSet("sql");
 				}
 				catch (Exception e)

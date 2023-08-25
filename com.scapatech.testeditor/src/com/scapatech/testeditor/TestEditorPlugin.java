@@ -40,6 +40,7 @@ import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.dialogs.PwdDialog;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.FileLogger;
+import com.scapatech.utils.logger.Logger;
 
 /**
  * The main plugin class.
@@ -86,7 +87,7 @@ public class TestEditorPlugin extends AbstractUIPlugin
 		logFileName = Utilities.removeSpaces(logFileName);
 
 		debugger = new FileLogger(logFileName);
-		//debugger.setLogLevel(Logger.INFO);
+		debugger.setLogLevel(Logger.WARNING);
 		
 		if (DBG.check("stdout2file"))
 		{

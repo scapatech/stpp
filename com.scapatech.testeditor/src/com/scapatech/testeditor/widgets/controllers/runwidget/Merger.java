@@ -6,84 +6,23 @@ import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.utils.logger.LogStack;
+import com.scapatech.utils.logger.Logger;
 
-public class TimersResultSetMerger
+public class Merger
 {
 	private static boolean DEBUG = false;
 	
-	public static StppdbResultSet removeElements(LogStack logStack, StppdbResultSet data, ArrayList<Integer> elementsToRemove, int idColumn, String typeDesc)
+	public static StppdbResultSet addElements(LogStack logStack, StppdbResultSet data, StppdbResultSet newData, String elementsDesc)
 	{
 		StppdbResultSet result = null;
 		
-		try
-		{
-			StringBuffer buf = initBuffer(data);
-			
-			int dataIndex = 0;
-			int dataRowCount = data.getRowCount();
-			
-			if (DEBUG)
-				data.debug("Remove" + typeDesc + "s - Data");
-			
-			while (dataIndex < dataRowCount)
-			{
-				if (!elementsToRemove.contains(new Integer(data.getCellAsInt(dataIndex, idColumn))))
-					appendRow(buf, data, dataIndex);
-				
-				dataIndex++;
-			}
-			
-			result = new StppdbResultSet(buf.toString());
-			
-			if (DEBUG)
-				result.debug("Remove" + typeDesc + "s - Result");
-		}
-		catch (Exception e)
-		{
-			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to remove " + typeDesc + " " + (elementsToRemove.size() == 1 ? "":"s") + " from existing data.",  e);
-		}
+		logStack.startMethod(null, "add" + elementsDesc + "()");
 		
-		return result;
-	}
-
-	public static StppdbResultSet removeTimers(LogStack logStack, StppdbResultSet data, ArrayList<Integer> timersToRemove)
-	{
-		StppdbResultSet result = null;
-		
-		try
+		if (DEBUG)
 		{
-			StringBuffer buf = initBuffer(data);
-			
-			int dataIndex = 0;
-			int dataRowCount = data.getRowCount();
-			
-			if (DEBUG)
-				data.debug("RemoveTimers - Data");
-			
-			while (dataIndex < dataRowCount)
-			{
-				if (!timersToRemove.contains(new Integer(data.getCellAsInt(dataIndex, 3))))
-					appendRow(buf, data, dataIndex);
-				
-				dataIndex++;
-			}
-			
-			result = new StppdbResultSet(buf.toString());
-			
-			if (DEBUG)
-				result.debug("RemoveTimers - Result");
+			data.debug("Add " + elementsDesc + " - Cached Data");
+			newData.debug("Add " + elementsDesc + " - New Data");
 		}
-		catch (Exception e)
-		{
-			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to remove Timer " + (timersToRemove.size() == 1 ? "":"s") + " from existing data.",  e);
-		}
-		
-		return result;
-	}
-	
-	public static StppdbResultSet mergeTimers(LogStack logStack, StppdbResultSet data, StppdbResultSet newData)
-	{
-		StppdbResultSet result = null;
 		
 		try
 		{
@@ -98,13 +37,7 @@ public class TimersResultSetMerger
 			int dataComponentId, newDataComponentId;
 			long dataPeriod, newDataPeriod;
 			int dataSectionId, newDataSectionId;
-			int dataTimerId, newDataTimerId;
-			
-			if (DEBUG)
-			{
-				data.debug("MergeTimers - Data");
-				newData.debug("MergeTimers - New Data");
-			}
+			int dataElementId, newDataElementId;
 			
 			while (dataIndex < dataRowCount || newDataIndex < newDataRowCount)
 			{
@@ -123,23 +56,19 @@ public class TimersResultSetMerger
 						
 						if (dataSectionId == newDataSectionId)
 						{
-							dataTimerId = data.getCellAsInt(dataIndex, 3);
-							newDataTimerId = newData.getCellAsInt(newDataIndex, 3);
+							dataElementId = data.getCellAsInt(dataIndex, 3);
+							newDataElementId = newData.getCellAsInt(newDataIndex, 3);
 							
-							if (dataTimerId == newDataTimerId)
+							if (dataElementId == newDataElementId)
 							{
-								// Should never happen (the data and newData are not supposed to contain the same TimerIds), but if it does - use the new data and skip the old.
+								// Should never happen - the data and newData are not supposed to contain the same elements, but if it does - use the new data and skip the old.
 								appendRow(buf, newData, newDataIndex++);
 								dataIndex++;
 							}
-							else if (dataTimerId > newDataTimerId)
-							{
+							else if (dataElementId > newDataElementId)
 								appendRow(buf, newData, newDataIndex++);
-							}
 							else
-							{
 								appendRow(buf, data, dataIndex++);
-							}
 						}
 						else if (dataSectionId > newDataSectionId)
 							newDataIndex = consumeSection(buf, newData, newDataIndex, newDataRowCount, newDataComponentId, newDataPeriod, newDataSectionId);
@@ -163,21 +92,73 @@ public class TimersResultSetMerger
 			result = new StppdbResultSet(buf.toString());
 			
 			if (DEBUG)
-				result.debug("MergeTimers - Result");
-
-			TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Merged " + newDataRowCount + " rows of new Timers data into " + dataRowCount + " rows of existing Timers data. Result is " + result.getRowCount() + " rows.");
+				result.debug("Add " + elementsDesc + " - Result");
+			
+			if (newDataRowCount > 0 && TestEditorPlugin.debugger.getLogLevel() >= Logger.INFO)
+				TestEditorPlugin.debugger.log(logStack.methodDesc(), "Added " + newDataRowCount + " rows of new data onto " + dataRowCount + " rows of cached data. " + elementsDesc + " data-cache is now " + result.getRowCount() + " rows.");
 		}
 		catch (SCException e)
 		{
-			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to merge new Timers data into existing Timers data.", e);
+			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to add new data into " + elementsDesc + " data-cache.", e);
 		}
+		
+		logStack.finishMethod();
+		
+		return result;
+	}
+
+	public static StppdbResultSet removeElements(LogStack logStack, StppdbResultSet data, ArrayList<Integer> elementsToRemove, int idColumn, String elementsDesc)
+	{
+		StppdbResultSet result = null;
+		
+		logStack.startMethod(null, "remove" + elementsDesc + "()");
+		
+		try
+		{
+			StringBuffer buf = initBuffer(data);
+			
+			int dataIndex = 0;
+			int dataRowCount = data.getRowCount();
+			
+			if (DEBUG)
+				data.debug("Remove " + elementsDesc + " - Cached Data");
+			
+			while (dataIndex < dataRowCount)
+			{
+				if (!elementsToRemove.contains(new Integer(data.getCellAsInt(dataIndex, idColumn))))
+					appendRow(buf, data, dataIndex);
+				
+				dataIndex++;
+			}
+			
+			result = new StppdbResultSet(buf.toString());
+			
+			if (DEBUG)
+				result.debug("Remove " + elementsDesc + " - Result");
+			
+			int resultSize = result.getRowCount();
+			int removed = dataRowCount - resultSize;
+			
+			if (removed > 0 && TestEditorPlugin.debugger.getLogLevel() >= Logger.INFO)
+				TestEditorPlugin.debugger.log(logStack.methodDesc(), "Removed " + removed + " rows from " + dataRowCount + " rows of cached data. " + elementsDesc + " data-cache is now " + resultSize + " rows.");
+		}
+		catch (Exception e)
+		{
+			int count = elementsToRemove.size();
+			
+			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to remove " + count + " elements from " + elementsDesc + " data-cache.",  e);
+		}
+		
+		logStack.finishMethod();
 		
 		return result;
 	}
 	
-	public static StppdbResultSet mergePeriods(LogStack logStack, StppdbResultSet data, StppdbResultSet newData, boolean earlier, double cutoff)
+	public static StppdbResultSet mergePeriods(LogStack logStack, StppdbResultSet data, StppdbResultSet newData, boolean earlier, double cutoff, String elementDesc)
 	{
 		StppdbResultSet result = null;
+		
+		boolean trimOnly = false;
 			
 		try
 		{
@@ -192,13 +173,20 @@ public class TimersResultSetMerger
 			int dataComponentId, newDataComponentId;
 			long dataPeriod, newDataPeriod;
 			
+			trimOnly = newDataRowCount == 0;
+			
+			logStack.startMethod(null, "mergePeriods(" + elementDesc + "s, " + (trimOnly?"trim":"add") + "-" + (trimOnly?(earlier?"later":"earlier"):(earlier?"earlier":"later")) + "-data)");			
+			
 			if (DEBUG)
 			{
-				data.debug("MergePeriods - Data");
-				if (newDataRowCount > 0)
-					newData.debug("MergePeriods - New " + (earlier?"Earlier":"Later") + " Data");
+				String title = "Merge " + elementDesc + " Periods";
+				
+				data.debug(title + " - Cached Data");
+
+				if (trimOnly)
+					System.out.println(title + " - Trim data from " + (earlier?"after":"before") + " " + (long)cutoff);
 				else
-					System.out.println("MergePeriods = Trim data from " + (earlier?"after":"before") + " " + (long)cutoff);
+					newData.debug(title + " - Fresh " + (earlier?"Earlier":"Later") + " Data");
 			}
 			
 			while (dataIndex < dataRowCount || newDataIndex < newDataRowCount)
@@ -233,18 +221,35 @@ public class TimersResultSetMerger
 			result = new StppdbResultSet(buf.toString());
 			
 			if (DEBUG)
-				result.debug("MergePeriods - Result");
+				result.debug("Merge " + elementDesc + " Periods - Result");
 
-			TestEditorPlugin.debugger.debug(logStack.methodDesc(), (earlier?"Prepended":"Appended") + " " + newDataRowCount + " rows of new data onto " + dataRowCount + " rows of existing data. Result is " + result.getRowCount() + " rows.");
+			if (TestEditorPlugin.debugger.getLogLevel() >= Logger.INFO)
+			{
+				int resultRowCount = result.getRowCount();
+				int trimmedCount = (dataRowCount + newDataRowCount) - resultRowCount;
+				
+				if (trimOnly)
+				{
+					if (trimmedCount != 0)
+						TestEditorPlugin.debugger.log(logStack.methodDesc(), "Removed " + trimmedCount + " rows of " +  (earlier?"later":"earlier") + " data from " + dataRowCount + " rows of cached data. " + elementDesc + "s data-cache is now " + resultRowCount + " rows.");
+				}
+				else
+					TestEditorPlugin.debugger.log(logStack.methodDesc(), (earlier?"Prepended":"Appended") + " " + newDataRowCount + " rows of fresh data onto " + dataRowCount + " rows of cached data. Trimmed " + trimmedCount + " rows. " + elementDesc + "s data-cache is now " + resultRowCount + " rows.");
+			}
 		}
 		catch (SCException e)
 		{
-			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to " + (earlier?"prepend":"append") + " new data onto existing data.", e);
+			if (trimOnly)
+				TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to trim " + (earlier?"later":"earlier") + " data from " + elementDesc + "s data-cache.", e);
+			else
+				TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Failed to " + (earlier?"prepend":"append") + " new data onto " + elementDesc + "s data-cache.", e);
 		}
+		
+		logStack.finishMethod();
 		
 		return result;
 	}
-	
+
 	private static StringBuffer initBuffer(StppdbResultSet data) throws SCException
 	{
 		StringBuffer buf = new StringBuffer();

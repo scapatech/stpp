@@ -38,6 +38,9 @@ public class SystemModel extends IdsCheckTreeElement
 	long minTime = Long.MAX_VALUE;
 	long maxTime = 0;
 	
+	long minDataTime = Long.MAX_VALUE;
+	long maxDataTime = 0;
+	
 	double scaleMax[] = new double[Scales.SYSTEM_SCALES_COUNT];
 	double scaleMin[] = new double[Scales.SYSTEM_SCALES_COUNT];
 	
@@ -111,6 +114,16 @@ public class SystemModel extends IdsCheckTreeElement
 		return maxTime;
 	}
 	
+	public double getMinDataTime()
+	{
+		return minDataTime;
+	}
+	
+	public double getMaxDataTime()
+	{
+		return maxDataTime;
+	}
+
 	public double getMinValue(int scale)
 	{
 		return scaleMin[scale];
@@ -217,6 +230,8 @@ public class SystemModel extends IdsCheckTreeElement
 	
 	class Period extends Segment
 	{
+		boolean containsData;
+		
 		public Period(IdsCheckTreeElement parent)
 		{
 			super(parent);
@@ -237,6 +252,18 @@ public class SystemModel extends IdsCheckTreeElement
 			{
 				children.add(section = new Section(this));
 				row = section.open(logStack, row);
+				
+				if (section.containsData)
+					containsData = true;
+			}
+			
+			if (containsData)
+			{
+				if (id > maxDataTime)
+					maxDataTime = id;
+				
+				if (id < minDataTime)
+					minDataTime = id;
 			}
 			
 			return row;
@@ -266,6 +293,8 @@ public class SystemModel extends IdsCheckTreeElement
 
 	class Section extends IdsCheckTreeSection
 	{
+		boolean containsData;
+		
 		public Section(IdsCheckTreeElement parent)
 		{
 			super(parent, showSegments ? 2 : 1);
@@ -280,6 +309,9 @@ public class SystemModel extends IdsCheckTreeElement
 			{
 				children.add(sample = new Sample(this));
 				row = sample.open(logStack, row);
+				
+				if (sample.containsData)
+					containsData = true;
 			}
 			
 			return row;
@@ -296,6 +328,7 @@ public class SystemModel extends IdsCheckTreeElement
 	{
 		int row;
 		double value;
+		boolean containsData;
 		
 		public Sample(IdsCheckTreeElement parent)
 		{
@@ -313,6 +346,8 @@ public class SystemModel extends IdsCheckTreeElement
 			try
 			{
 				value = Double.parseDouble(valStr);
+				
+				containsData = true;
 				
 				Integer scale = metricScales.get(new Integer((int)id));
 				
