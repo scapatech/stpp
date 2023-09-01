@@ -51,7 +51,7 @@ public class ShowTableWorkingsAction extends Action
 			
 			try
 			{
-				reportQuery = timersTree.doTimingsReportQuery(logStack);
+				reportQuery = timersTree.doTimingsReportQuery(logStack, null);
 				sql = reportQuery.getFormattedResultSet("sql");
 			}
 			catch (Exception e)

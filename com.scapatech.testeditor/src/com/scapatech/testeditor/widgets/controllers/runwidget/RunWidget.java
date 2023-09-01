@@ -42,12 +42,25 @@ import com.scapatech.utils.logger.LogStack;
 
 public class RunWidget extends PersistedSashForm implements ISelectionChangedListener, IUpdateable, ITitleCustomisor
 {
+	public static final String PERIOD_SIZE 			= "period_size";
+	public static final String TIME_MAX 			= "time_max";
+	public static final String TIME_MIN 			= "time_min";
+	public static final String AGENTS 				= "agents";
+	public static final String ITERATIONS 			= "iterations";
+	public static final String TIMERS_METRICS 		= "timers_metrics";
+	public static final String TIMERS_TIMER_IDS		= "timers_timer_ids";
+	public static final String TIMERS_SEGMENT_IDS	= "timers_segment_ids";
+	public static final String TIMERS_SHOW_SEGMENTS	= "timers_by_segment";
+	public static final String TIMERS_DATA 			= "timers_data";
+	public static final String SAMPLES_DATA 		= "samples_data";
+	public static final String SAMPLES_METRIC_IDS	= "samples_metric_ids";
+	
 	public static final RGB testColor = new RGB(75,130,230); // A nice blue for the overall test (components have their own custom colours).
 	
-	public static final String MILLIS = "millis";
-	public static final String SECS = "secs";
-	public static final String MINS = "mins";
-	public static final String HOURS = "hours";
+	public static final String MILLIS	= "millis";
+	public static final String SECS		= "secs";
+	public static final String MINS		= "mins";
+	public static final String HOURS	= "hours";
 	
 	public static final String PERSEC 	= "/sec";
 	public static final String PERMIN 	= "/min";

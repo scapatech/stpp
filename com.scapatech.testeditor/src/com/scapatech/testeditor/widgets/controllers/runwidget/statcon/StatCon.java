@@ -66,19 +66,6 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public static final String HIGH_RES 	= "high_resolution";
 	public static final String SHOW_TITLES 	= "show_titles";
 	
-	public static final String PERIOD_SIZE 	= "period_size";
-	public static final String TIME_MAX 	= "time_max";
-	public static final String TIME_MIN 	= "time_min";
-	public static final String AGENTS 		= "agents";
-	public static final String ITERATIONS 	= "iterations";
-	
-	public static final String TIMERS_METRICS 	= "timers_metrics";
-	public static final String TIMERS_TIMER_IDS	= "timers_timer_ids";
-	public static final String TIMERS_DATA 		= "timers_data";
-	
-	public static final String SAMPLES_DATA 		= "samples_data";
-	public static final String SAMPLES_METRIC_IDS	= "samples_metric_ids";
-	
 	public static final Image startImage = TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_START);
 	public static final Image finishImage = TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_FINISH);
 	
@@ -153,7 +140,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	long filterCachePeriodMin;
 	String filterCacheMetrics = "";
 	String filterCacheTimerIds = "";
-	String filterCacheAgentIds = "";
+	String filterCacheAgents = "";
 	String filterCacheIterations = "";
 	String filterCacheSystemMetricIds = "";
 	
@@ -211,35 +198,35 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		{
 			if (filterCachePeriodSize > 0 && filterCachePeriodMax > 0 && filterCachePeriodMin > 0)
 			{
-				settings.put(PERIOD_SIZE, filterCachePeriodSize);
-				settings.put(TIME_MAX, filterCachePeriodMax);
-				settings.put(TIME_MIN, filterCachePeriodMin);
+				settings.put(RunWidget.PERIOD_SIZE, filterCachePeriodSize);
+				settings.put(RunWidget.TIME_MAX, filterCachePeriodMax);
+				settings.put(RunWidget.TIME_MIN, filterCachePeriodMin);
 			}
 			
-			if (filterCacheAgentIds != null)
-				settings.put(AGENTS, filterCacheAgentIds);
+			if (filterCacheAgents != null)
+				settings.put(RunWidget.AGENTS, filterCacheAgents);
 			
 			if (filterCacheIterations != null)
-				settings.put(ITERATIONS, filterCacheIterations);
+				settings.put(RunWidget.ITERATIONS, filterCacheIterations);
 			
 			try
 			{
 				if (timersModel != null)
 				{
-					settings.put(TIMERS_DATA, timersModel.getResultSet().getSerialisedResultSet());
+					settings.put(RunWidget.TIMERS_DATA, timersModel.getResultSet().getSerialisedResultSet());
 				
 					if (filterCacheMetrics != null)
-						settings.put(TIMERS_METRICS, filterCacheMetrics);
+						settings.put(RunWidget.TIMERS_METRICS, filterCacheMetrics);
 					if (filterCacheTimerIds != null)
-						settings.put(TIMERS_TIMER_IDS, filterCacheTimerIds);
+						settings.put(RunWidget.TIMERS_TIMER_IDS, filterCacheTimerIds);
 				}
 	
 				if (samplesModel != null)
 				{
-					settings.put(SAMPLES_DATA, samplesModel.getResultSet().getSerialisedResultSet());
+					settings.put(RunWidget.SAMPLES_DATA, samplesModel.getResultSet().getSerialisedResultSet());
 					
 					if (filterCacheSystemMetricIds != null)
-						settings.put(SAMPLES_METRIC_IDS, filterCacheSystemMetricIds);
+						settings.put(RunWidget.SAMPLES_METRIC_IDS, filterCacheSystemMetricIds);
 
 				}
 			}
@@ -254,21 +241,25 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		highRes = ScapaDialogSettings.getBoolean(settings, HIGH_RES, highRes);
 		showTitles = ScapaDialogSettings.getBoolean(settings, SHOW_TITLES, showTitles);
 
-		filterCachePeriodSize = ScapaDialogSettings.getInt(settings, PERIOD_SIZE, filterCachePeriodSize);
-		filterCachePeriodMax = ScapaDialogSettings.getLong(settings, TIME_MAX, filterCachePeriodMax);
-		filterCachePeriodMin = ScapaDialogSettings.getLong(settings, TIME_MIN, filterCachePeriodMin);
+		filterCachePeriodSize = ScapaDialogSettings.getInt(settings, RunWidget.PERIOD_SIZE, filterCachePeriodSize);
 
 		if (filterCachePeriodSize > 0)
 		{
-			String data = settings.get(TIMERS_DATA);
+			filterCachePeriodMax = ScapaDialogSettings.getLong(settings, RunWidget.TIME_MAX, filterCachePeriodMax);
+			filterCachePeriodMin = ScapaDialogSettings.getLong(settings, RunWidget.TIME_MIN, filterCachePeriodMin);
+
+			filterCacheIterations = settings.get(RunWidget.ITERATIONS);
+			filterCacheAgents = settings.get(RunWidget.AGENTS);
+			
+			String data = settings.get(RunWidget.TIMERS_DATA);
 			if (!Utilities.isBlank(data))
 			{
 				try
 				{
 					StppdbResultSet rs = new StppdbResultSet(data);
 					
-					filterCacheMetrics = settings.get(TIMERS_METRICS);
-					filterCacheTimerIds = settings.get(TIMERS_TIMER_IDS);
+					filterCacheMetrics = settings.get(RunWidget.TIMERS_METRICS);
+					filterCacheTimerIds = settings.get(RunWidget.TIMERS_TIMER_IDS);
 					
 					if (!Utilities.isBlank(filterCacheMetrics))
 					{
@@ -284,14 +275,14 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 			}
 			
-			data = settings.get(SAMPLES_DATA);
+			data = settings.get(RunWidget.SAMPLES_DATA);
 			if (!Utilities.isBlank(data))
 			{
 				try
 				{
 					StppdbResultSet rs = new StppdbResultSet(data);
 					
-					filterCacheSystemMetricIds = settings.get(SAMPLES_METRIC_IDS);
+					filterCacheSystemMetricIds = settings.get(RunWidget.SAMPLES_METRIC_IDS);
 					
 					samplesModel = new SystemModel(logStack, run, parentRunWidget, this, rs, true);
 				}
@@ -372,7 +363,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					{
 						if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
 						{
-							if (filterCacheAgentIds != null && filterCacheAgentIds.equals(agents))
+							if (filterCacheAgents != null && filterCacheAgents.equals(agents))
 							{
 								if (filterCacheMetrics != null && filterCacheMetrics.equals(metrics))
 								{
@@ -535,7 +526,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		filterCachePeriodMin = (long)viewMin;
 		filterCacheMetrics = metrics;
 		filterCacheTimerIds = timers;
-		filterCacheAgentIds = agents;
+		filterCacheAgents = agents;
 		filterCacheIterations = iterations;
 		filterCacheSystemMetricIds = systemMetrics;
 
