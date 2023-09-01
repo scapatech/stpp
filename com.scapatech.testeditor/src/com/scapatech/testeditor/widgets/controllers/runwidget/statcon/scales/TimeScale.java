@@ -35,18 +35,20 @@ import com.scapatech.utils.logger.LogStack;
 
 public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomControlBarListener, SelectionListener, IDialogSettingsProvider
 {
+	final double DEFAULT_INDICATED_PERCENT = 0.77;
+	
 	public static final String TIME_MAX_VIS = "time_max_visible";
 	public static final String TIME_MIN_VIS = "time_min_visible";
 	public static final String TIME_RANGE_VIS = "time_range_visible";
 	public static final String TIME_AUTO_SCALE = "time_auto_scale";
-	public static final String INDICATED_TIME = "indicated_time";
+	public static final String INDICATED_PERCENT = "indicated_percent";
 
 	StatCon statCon;
 	
 	TimeZoomSlider slider;
 	ZoomControlBar indicatorsBar;
 	ZoomIndicator nowIndicator;
-	double indicatorsBarPercentage = -1;
+	double indicatorsBarPercentage = DEFAULT_INDICATED_PERCENT;
 	Button autoScaleButton;
 
 	public MenuManager menuManager;
@@ -118,7 +120,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		settings.put(TIME_AUTO_SCALE, autoScaleButton.getSelection());
 		settings.put(TIME_MAX_VIS, slider.getMaxVisible());
 		settings.put(TIME_MIN_VIS, slider.getMinVisible());
-		settings.put(INDICATED_TIME, getIndicatedValue());
+		settings.put(INDICATED_PERCENT, indicatorsBarPercentage);
 	}
 
 	public void putDialogSettings(IDialogSettings settings)
@@ -126,10 +128,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 		autoScaleButton.setSelection(ScapaDialogSettings.getBoolean(settings, TIME_AUTO_SCALE, autoScaleButton.getSelection()));	// rely on the initial button state to provide our default
 		maxVis = ScapaDialogSettings.getDouble(settings, TIME_MAX_VIS, 0);
 		minVis = ScapaDialogSettings.getDouble(settings, TIME_MIN_VIS, 0);
-		double indicatedTime = ScapaDialogSettings.getDouble(settings, INDICATED_TIME, 0);
-		
-		if (minVis > 0 && maxVis > minVis && indicatedTime >= minVis && indicatedTime <= maxVis)
-			indicatorsBarPercentage = (indicatedTime - minVis) / (maxVis - minVis);
+		indicatorsBarPercentage = ScapaDialogSettings.getDouble(settings, INDICATED_PERCENT, DEFAULT_INDICATED_PERCENT);
 	}
 	
 	public void setRun(CtmRun run) throws ZoomSliderConfigurationException
@@ -356,38 +355,30 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 
 	public void positionIndicatorBar()
 	{
+		if (indicatorsBarPercentage < 0)
+			indicatorsBarPercentage = 0;
+		else if (indicatorsBarPercentage > 1)
+			indicatorsBarPercentage = 1;
+
+		double newValue = findNearestTick(slider.getMinVisible() + ((slider.getMaxVisible() - slider.getMinVisible()) * indicatorsBarPercentage), null);
+
+		double minTick = findNearestTick(slider.getMinVisible(), Boolean.TRUE);
+		double maxTick = findNearestTick(slider.getMaxVisible(), Boolean.FALSE);
+		
+		if (newValue < minTick)
+			newValue = minTick;
+		else if (newValue > maxTick)
+			newValue = maxTick;
+		
 		if (indicatorsBar == null)
 		{
-			if (indicatorsBarPercentage < 0)
-				indicatorsBarPercentage = 0.5;
-			
-			double newValue = slider.getMinVisible() + ((slider.getMaxVisible() - slider.getMinVisible()) * indicatorsBarPercentage);
-				
-			indicatorsBar = new ZoomImageBar(slider, findNearestTick(newValue, null), TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_INDICATORS), null, 18);
+			indicatorsBar = new ZoomImageBar(slider, newValue, TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_INDICATORS), null, 18);
 			indicatorsBar.addZoomControlBarListener(this);
 		}
-		else
+		else if (newValue != indicatorsBar.getValue())
 		{
-			double newValue = indicatorsBar.getValue();
-			
-			if (indicatorsBarPercentage >= 0)
-				newValue = slider.getMinVisible() + ((slider.getMaxVisible() - slider.getMinVisible()) * indicatorsBarPercentage);
-			
-			indicatorsBar.setValue(findNearestTick(newValue, Boolean.FALSE));
-			
-			if (indicatorsBar.getValue() < slider.getMinVisible())
-			{
-				indicatorsBar.setValue(findNearestTick(slider.getMinVisible(), Boolean.TRUE));
-				slider.updateScale();
-			}
-			else if (indicatorsBar.getValue() > slider.getMaxVisible())
-			{
-				indicatorsBar.setValue(findNearestTick(slider.getMaxVisible(), Boolean.FALSE));
-				slider.updateScale();
-			}
-			
-			if (indicatorsBarPercentage < 0)
-				indicatorsBarPercentage = (indicatorsBar.getValue() - slider.getMinVisible()) / (slider.getMaxVisible() - slider.getMinVisible());
+			indicatorsBar.setValue(newValue);
+			slider.updateScale();
 		}
  	}
 	
@@ -505,8 +496,15 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 			try
 			{
 				zooming = true;
-				statCon.getRunWidget().setZooming(zooming);
 				
+				statCon.getRunWidget().setZooming(zooming);
+
+				if (indicatorsBar != null)
+				{
+					slider.removeZoomControlBar(indicatorsBar);
+					indicatorsBar = null;
+				}
+
 				//(conchRequestor = new ConchRequestor()).start();
 			}
 			catch (Exception e){e.printStackTrace();}
@@ -534,7 +532,6 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 				
 				try
 				{
-					indicatorsBarPercentage = -1;
 					configure(event.action == ZoomSliderEvent.TRANSPOSED);
 					statCon.updateUI(logStack, true, false);
 					statCon.getRunWidget().updateLogs(logStack, true);
@@ -550,8 +547,7 @@ public 	class TimeScale extends Composite implements ZoomSliderListener, ZoomCon
 			
 			getSettings().save();
 			
-			zooming = false;
-			statCon.getRunWidget().setZooming(zooming);
+			statCon.getRunWidget().setZooming(zooming = false);
 		}
 	}
 	

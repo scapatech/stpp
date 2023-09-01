@@ -340,8 +340,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		boolean saveSettings = false;
 		
 		int viewPeriod = getFilterPeriodSize();
-		double viewMax = getFilterPeriodMaxTime();
-		double viewMin = getFilterPeriodMinTime();
+		long viewMax = getFilterPeriodMaxTime();
+		long viewMin = getFilterPeriodMinTime();
 		String iterations = Reports.serialiseFilters(getFilterIterations());
 		String agents = Reports.serialiseFilters(getFilterAgentIds());
 		String metrics = getReportMetrics().serialise();
