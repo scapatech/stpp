@@ -1519,6 +1519,29 @@ import sun.management.VMManagement;
 		return String.valueOf(chars);
 	}
 	
+	/**
+	 * Return a list of ints that are only in the first supplied list (int array) argument, but not in the second.
+	 */
+	public static ArrayList<Integer> getExclusiveIntegers(int [] firstList, int [] secondList)
+	{
+		ArrayList<Integer> removedIds = new ArrayList<Integer>();
+		
+		int j = 0;
+		
+		for (int i=0; i<firstList.length; i++)
+		{
+			for (j=0; j<secondList.length; j++)
+				if (firstList[i] == secondList[j])
+					break;
+			
+			if (j >= secondList.length)
+				removedIds.add(new Integer(firstList[i]));
+		}
+		
+		return removedIds;
+	}
+
+	
 
 	// DataInput/OutputStream utility functions................................................
 	

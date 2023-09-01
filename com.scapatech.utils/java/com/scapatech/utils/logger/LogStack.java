@@ -17,6 +17,11 @@ public class LogStack extends ArrayList<LogStackClass>
 		
 		startMethod(obj, method, time);
 	}
+	
+	public void startMethod(String method)
+	{
+		startMethod(null, method);
+	}
 
 	public void startMethod(Object obj, String method)
 	{

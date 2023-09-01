@@ -59,6 +59,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
+import com.scapatech.utils.logger.Logger;
 
 public class StatCon extends Composite implements ControlListener, IFilters, IShowSQL, IShowJSON, IShowTitles, IDialogSettingsProvider
 {
@@ -364,46 +365,65 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 
 			if (timersModel != null)
 			{
-				// Always do a full TimersModel refresh if the period-size, iterations, agents, or metrics filters have changed.
-								
-				if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
+				if (viewMax > viewMin) 
 				{
-					if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
+					// Always do a full TimersModel refresh if the period-size, iterations, agents, or metrics filters have changed.
+					if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
 					{
-						if (filterCacheAgentIds != null && filterCacheAgentIds.equals(agents))
+						if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
 						{
-							if (filterCacheMetrics != null && filterCacheMetrics.equals(metrics))
+							if (filterCacheAgentIds != null && filterCacheAgentIds.equals(agents))
 							{
-								double dataMax = timersModel.getMaxDataTime();
-								double dataMin = timersModel.getMinDataTime();
-								
-								if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
+								if (filterCacheMetrics != null && filterCacheMetrics.equals(metrics))
 								{
-									boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+									double dataMax = timersModel.getMaxDataTime();
+									double dataMin = timersModel.getMinDataTime();
 									
-									boolean timersChanged = filterCacheTimerIds == null || !filterCacheTimerIds.equals(timers);
-									boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
-									
-									if (!timersChanged && !timeScaleChanged)
+									if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
 									{
-										useExistingModel = true;
-									}
-									else if (timeScaleChanged && !timersChanged)
-									{
-										data = mergePeriods(logStack, true,  forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
-									}
-									else if (timersChanged && !timeScaleChanged)
-									{
-										data = mergeElements(logStack, true, Reports.deserialiseFilters(filterCacheTimerIds), getFilterTimerIds());
+										boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+										
+										boolean timersChanged = filterCacheTimerIds == null || !filterCacheTimerIds.equals(timers);
+										boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
+										
+										if (!timersChanged && !timeScaleChanged)
+										{
+											useExistingModel = true;
+										}
+										else if (timeScaleChanged && !timersChanged)
+										{
+											data = mergePeriods(logStack, true,  forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
+										}
+										else if (timersChanged && !timeScaleChanged)
+										{
+											data = mergeElements(logStack, true, Reports.deserialiseFilters(filterCacheTimerIds), getFilterTimerIds());
+										}
 									}
 								}
 							}
 						}
 					}
 				}
+				else
+				{
+					// viewMax should equal viewMin if the Run's data is outside the visible time-scale window, in which case we can just use or create an empty result-set.
+					
+					if (timersModel.getResultSet().getRowCount() == 0)
+						useExistingModel = true;
+					else
+					{
+						data = new StppdbResultSet(Merger.initBuffer(timersModel.getResultSet()).toString());	// Create empty result-set
+						TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Created new, empty Timers data-cache");
+					}
+				}
 			}
 			
-			if (!useExistingModel)
+			if (useExistingModel)
+			{
+				if (TestEditorPlugin.debugger.getLogLevel() >= Logger.VERBOSE)
+					TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Using existing" + (timers==null?", null":(timersModel.getResultSet().getRowCount()==0?", empty":"")) + " Timers data-cache");
+			}
+			else
 			{
 				if (data == null)
 					data = timingsReport(logStack, this);
@@ -423,37 +443,56 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			
 			if (samplesModel != null)
 			{
-				// Always do a full SystemModel refresh if the period-size filter has changed.
-				
-				if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
+				if (viewMax > viewMin) 
 				{
-					double dataMax = samplesModel.getMaxDataTime();
-					double dataMin = samplesModel.getMinDataTime();
-					
-					if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
+					// Always do a full SystemModel refresh if the period-size filter has changed.
+					if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
 					{
-						boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+						double dataMax = samplesModel.getMaxDataTime();
+						double dataMin = samplesModel.getMinDataTime();
 						
-						boolean samplesChanged = filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics);
-						boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
-						
-						if (!samplesChanged && !timeScaleChanged)
+						if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
 						{
-							useExistingModel = true;
+							boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+							
+							boolean samplesChanged = filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics);
+							boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
+							
+							if (!samplesChanged && !timeScaleChanged)
+							{
+								useExistingModel = true;
+							}
+							else if (timeScaleChanged && !samplesChanged)
+							{
+								data = mergePeriods(logStack, false, forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
+							}
+							else if (samplesChanged && !timeScaleChanged)
+							{
+								data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterMetricIds());
+							}
 						}
-						else if (timeScaleChanged && !samplesChanged)
-						{
-							data = mergePeriods(logStack, false, forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
-						}
-						else if (samplesChanged && !timeScaleChanged)
-						{
-							data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterMetricIds());
-						}
+					}
+				}
+				else
+				{
+					// viewMax should equal viewMin if the Run's data is outside the visible time-scale window, in which case we can just use or create an empty result-set.
+					
+					if (samplesModel.getResultSet().getRowCount() == 0)
+						useExistingModel = true;
+					else
+					{
+						data = new StppdbResultSet(Merger.initBuffer(samplesModel.getResultSet()).toString());	// Create empty result-set
+						TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Created new, empty System data-cache");
 					}
 				}
 			}
 			
-			if (!useExistingModel)
+			if (useExistingModel)
+			{
+				if (TestEditorPlugin.debugger.getLogLevel() >= Logger.VERBOSE)
+					TestEditorPlugin.debugger.verbose(logStack.methodDesc(), "Using existing" + (samplesModel==null?", null":(samplesModel.getResultSet().getRowCount()==0?", empty":"")) + " System data-cache");
+			}
+			else
 			{
 				if (data == null)
 					data = systemReport(logStack, this);
@@ -480,7 +519,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		configureSegments(logStack);
 
-		logStack.startMethod(this, "DrawGraphs", true);
+		logStack.startMethod(this, "DrawGraphs");
 		cachedHtml = getGraphsHtml(logStack);
 		browser.setText(cachedHtml);
 		logStack.finishMethod(TestEditorPlugin.debugger);
@@ -503,61 +542,68 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		if (saveSettings)
 			getSettings().save();
 		
-		logStack.finishMethod(TestEditorPlugin.debugger);
+		logStack.finishMethod();
 	}
 	
 	private StppdbResultSet mergePeriods(LogStack logStack, boolean isTimers, boolean forceFetchLatestData, double dataMin, double dataMax, double viewMin, double viewMax, int viewPeriod) throws ScapaJapiException, SCException
 	{
 		StppdbResultSet data = null;
 		
-		//System.out.println("\n==== TimeScale Change =================");
-		//System.out.println("Window: " + wallTimeFmt.format((long)viewMin) + "->" + wallTimeFmt.format((long)viewMax) + " = " + (long)viewMin + "->" + (long)viewMax);
-		//System.out.println("Data: " + wallTimeFmt.format((long)dataMin) + "->" + wallTimeFmt.format((long)dataMax) + " = " + (long)dataMin + "->" + (long)dataMax);
+		String typeDesc = isTimers ? "Timer" : "System";
 		
-		if (forceFetchLatestData || !(dataMin >= viewMax || dataMax <= viewMin))
+		logStack.startMethod("merge" + typeDesc + "Periods()");
+		
+		if (TestEditorPlugin.debugger.getLogLevel() >= Logger.DEBUG)
 		{
-			// Our existing data intersects with our new view window in some way...
-			
-			boolean fetchedLatestData = false;
-			double dataMinOrig = dataMin;
-			String typeDesc = isTimers ? "Timer" : "SystemMetric";
-			
-			data = new StppdbResultSet(isTimers ? timersModel.getResultSet().getSerialisedResultSet() : samplesModel.getResultSet().getSerialisedResultSet());
-			
-			if (forceFetchLatestData || viewMax > dataMax)
+			TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Window:[" + wallTimeFmt.format((long)viewMin) + "->" + wallTimeFmt.format((long)viewMax) + "] = [" + (long)viewMin + "->" + (long)viewMax + "]");
+			TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Run:[" + wallTimeFmt.format((long)dataMin) + "->" + wallTimeFmt.format((long)dataMax) + "] = [" + (long)dataMin + "->" + (long)dataMax + "]");
+		}
+		
+		if (viewMax > viewMin)
+		{
+			if (forceFetchLatestData || !(dataMin >= viewMax || dataMax <= viewMin))
 			{
-				// Fetch and append fresh, later data
-				IFilters flt = new TimeWindowFilters((long)viewMax, (int)((viewMax - dataMax)/viewPeriod) + 1);
-				StppdbResultSet laterData = isTimers ?timingsReport(logStack, flt) : systemReport(logStack, flt);
-				data = Merger.mergePeriods(logStack, data, laterData, false, viewMin, typeDesc);
-				dataMin = viewMin;	// Data from before viewMin will have been trimmed from the result-set
-				fetchedLatestData = true;
-			}
-			
-			if (viewMin < (dataMinOrig - (fetchedLatestData?viewPeriod:0)))	// If we've got fresh, later data we'll reduce the possibility of also fetching fresh earlier data (i.e. avoid doing 2 queries, if we can help it).
-			{
-				// Fetch and prepend fresh, earlier data
-				IFilters flt = new TimeWindowFilters((long)dataMinOrig, (int)((dataMinOrig - viewMin)/viewPeriod) + 1);
-				StppdbResultSet earlierData = isTimers ? timingsReport(logStack, flt) : systemReport(logStack, flt);
-				data = Merger.mergePeriods(logStack, data, earlierData, true, viewMax, typeDesc);
-				dataMax = viewMax;	// Data from after viewMax will have been trimmed from the result-set
-			}
-			
-			// If mergePeriods has been called by this stage, then all necessary trimming should also already have been done.
-			// However it is perfectly possible that mergePeriods has not yet been called, so... 
-
-			if (viewMin > dataMin)
-			{
-				// May still need to trim earlier data, i.e. merge with empty result-set to remove no-longer-visible Periods from the start of the data
-				data = Merger.mergePeriods(logStack, data, null, false, viewMin, typeDesc);
-			}
-			
-			if (viewMax < dataMax)
-			{
-				// May still need to trim later data, i.e. merge with empty result-set to remove no-longer-visible Periods from the end of the data
-				data = Merger.mergePeriods(logStack, data, null, true, viewMax, typeDesc);
+				// Our existing data intersects with our new view window in some way...
+				
+				boolean fetchedLatestData = false;
+				double dataMinOrig = dataMin;
+				
+				data = new StppdbResultSet(isTimers ? timersModel.getResultSet().getSerialisedResultSet() : samplesModel.getResultSet().getSerialisedResultSet());
+				
+				if (forceFetchLatestData || viewMax > dataMax)
+				{
+					// Fetch and append fresh, later data
+					IFilters flt = new TimeWindowFilters((long)viewMax, (int)((viewMax - dataMax)/viewPeriod) + 1);
+					StppdbResultSet laterData = isTimers ? timingsReport(logStack, flt) : systemReport(logStack, flt);
+					data = Merger.mergePeriods(logStack, data, laterData, false, viewMin, typeDesc);
+					dataMin = viewMin;	// Data from before viewMin will have been trimmed from the result-set
+					fetchedLatestData = true;
+				}
+				
+				if (viewMin < (dataMinOrig - (fetchedLatestData?viewPeriod:0)))	// If we've just fetched fresh, later data we'll slightly relax the criteria by which we also fetch fresh earlier data (i.e. avoid doing 2 queries, if we can help it).
+				{
+					// Fetch and prepend fresh, earlier data
+					IFilters flt = new TimeWindowFilters((long)dataMinOrig, (int)((dataMinOrig - viewMin)/viewPeriod) + 1);
+					StppdbResultSet earlierData = isTimers ? timingsReport(logStack, flt) : systemReport(logStack, flt);
+					data = Merger.mergePeriods(logStack, data, earlierData, true, viewMax, typeDesc);
+					dataMax = viewMax;	// Data from after viewMax will have been trimmed from the result-set
+				}
+				
+				// If mergePeriods has been called by this stage, then all necessary trimming should also already have been done.
+				// However it can be that mergePeriods has not yet been called (e.g. with time-scale zooms that don't need any new data),
+				// so we may yet need to trim... 
+	
+				if (viewMin > dataMin)	// May still need to trim earlier data, i.e. merge with empty result-set to remove no-longer-visible Periods from the start of the data
+					data = Merger.mergePeriods(logStack, data, null, false, viewMin, typeDesc);
+				
+				if (viewMax < dataMax)	// May still need to trim later data, i.e. merge with empty result-set to remove no-longer-visible Periods from the end of the data
+					data = Merger.mergePeriods(logStack, data, null, true, viewMax, typeDesc);
 			}
 		}
+		else
+			data = new StppdbResultSet(Merger.initBuffer(isTimers ? timersModel.getResultSet() : samplesModel.getResultSet()).toString());	// Create empty result-set
+		
+		logStack.finishMethod();
 		
 		return data;
 	}
@@ -566,25 +612,29 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		StppdbResultSet data = null;
 		
-		ArrayList<Integer> removedElementIds = getExclusiveIntegers(cachedElementIds, elementIds); // Those that are in cachedElementIds but not in elementIds.
-		ArrayList<Integer> addedElementIds = getExclusiveIntegers(elementIds, cachedElementIds);  // Those that are in elementIds but not in cachedElementIds.
+		String typeDesc = isTimers ? "Timers" : "SystemMetrics";
+		
+		logStack.startMethod("merge" + typeDesc);
+		
+		ArrayList<Integer> removedElementIds = Utilities.getExclusiveIntegers(cachedElementIds, elementIds); // Those that are in cachedElementIds but not in elementIds.
+		ArrayList<Integer> addedElementIds = Utilities.getExclusiveIntegers(elementIds, cachedElementIds);  // Those that are in elementIds but not in cachedElementIds.
 		
 		if (removedElementIds.size() > 0 || addedElementIds.size() > 0)
 		{
-			String elementDesc = isTimers ? "Timers":"SystemMetrics";
-			
 			data = new StppdbResultSet(isTimers ? timersModel.getResultSet().getSerialisedResultSet() : samplesModel.getResultSet().getSerialisedResultSet());
 			
 			if (removedElementIds.size() > 0)
-				data = Merger.removeElements(logStack, data, removedElementIds, 3, elementDesc);
+				data = Merger.removeElements(logStack, data, removedElementIds, 3, typeDesc);
 
 			if (addedElementIds.size() > 0)
 			{
 				StppdbResultSet addedMetricsData = isTimers ? timingsReport(logStack, new TimerFilters(addedElementIds)) : systemReport(logStack, new SystemMetricFilters(addedElementIds));
 				
-				data = Merger.addElements(logStack, data, addedMetricsData, elementDesc);
+				data = Merger.addElements(logStack, data, addedMetricsData, typeDesc, true);
 			}
 		}
+		
+		logStack.finishMethod();
 
 		return data;
 	}
@@ -1425,17 +1475,18 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public int getFilterPeriodCount()
 	{
 		// override
-		// We want enough periods that they cover a time-range from the first tick left
-		// of the browser's left-edge to the the first tick right of the browser's right edge. 
-		long maxTime = getFilterPeriodMaxTime();
-		
-		if (maxTime > 0)
-		{
-			int tickSize = getFilterPeriodSize();
+		// We want enough periods/ticks to cover the time-range. 
 
-			double dataRange = maxTime - timeScale.getZoomSlider().pixel2Value(0);
+		long maxTime = getFilterPeriodMaxTime();
+		long minTime = getFilterPeriodMinTime();
+		
+		if (maxTime > 0 && minTime > 0)
+		{
+			double dataRange = maxTime - minTime;
 			
-			int periodCount = ((int)dataRange/tickSize) + 2;
+			int tickSize = getFilterPeriodSize();
+			
+			int periodCount = ((int)dataRange/tickSize);
 		
 			while (dataRange >= (periodCount * tickSize))
 				periodCount++;
@@ -1452,24 +1503,41 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		// We want the value associated with the first tick (data-point) just beyond the right-edge of the browser,
 		// or, the one matching the end of the Run's data, whichever is least/earlier.
 		
-		double edgeTime = timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
-		boolean edgeIsFromData = false;
+		long windowMax = (long)timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
+		long windowMin = (long)timeScale.getZoomSlider().pixel2Value(0);
+		int tickSize = getFilterPeriodSize();
+		long max = windowMax;
+		
+		//System.out.println("Window: " + wallTimeFmt.format(windowMin) + " -> " + wallTimeFmt.format(windowMax) + "\t(" + windowMin + " -> " + windowMax + ", Tick: " + tickSize + ")");
+		
+		boolean addATick = true;
 		
 		if (run != null)
 		{
-			long dataEndTime = run.getLastUpdateTime() + (run.isAbortable() ? 10000 : 0);
-
-			if (edgeIsFromData = dataEndTime < edgeTime)
-				edgeTime = dataEndTime;
+			long runMax = parentRunWidget.getFiltersWidget().getRunMaxTimestamp();
+			long runMin = parentRunWidget.getFiltersWidget().getRunMinTimestamp();
+			
+			//System.out.println("Run: " + wallTimeFmt.format(runMin) + " -> " + wallTimeFmt.format(runMax) + "\t(" + runMin + " -> " + runMax + ")");
+			
+			if (runMax > 0 && runMin > 0)
+			{
+				addATick = false;
+				
+				if (runMax < windowMin)
+					max = windowMin;
+				else if (runMax <= windowMax)
+					max = runMax;
+				else if (runMin < windowMax)
+					addATick = true;
+			}
 		}
 		
-		int tickSize = getFilterPeriodSize();
-		long max = ((long)edgeTime/tickSize) * tickSize; 	// round down to nearest tick value
+		max = (max/tickSize) * tickSize; 	// round down to nearest tick value
 		
-		if (max < edgeTime)
-			max += tickSize;	// add one tick to take it beyond the browser's right-edge.
+		if (addATick && max < windowMax)
+			max += tickSize;	// add one tick to take it beyond the browser's edge.
 		
-		//System.out.println("FilterPeriodMax: " + wallTimeFmt.format((long)max) + " (" + (long)max + ", " + (edgeIsFromData?"FromData":"FromWindow") + ") - RightEdge: " + wallTimeFmt.format((long)edgeTime));
+		//System.out.println("PeriodMax: " + wallTimeFmt.format(max) + "\t(" + max + ")");
 		
 		return max;
 	}
@@ -1479,30 +1547,47 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		// We want the value associated with the first tick (data-point) just beyond the left edge of the browser
 		// or, the one matching the beginning of the Run's data, whichever is greater/later.
 		
-		double edgeTime = timeScale.getZoomSlider().pixel2Value(0);
-		boolean edgeIsFromData = false;
+		long windowMax = (long)timeScale.getZoomSlider().pixel2Value(browser.getBounds().width);
+		long windowMin = (long)timeScale.getZoomSlider().pixel2Value(0);
+		int tickSize = getFilterPeriodSize();
+		long min = windowMin;
+		
+		//System.out.println("Window: " + wallTimeFmt.format(windowMin) + " -> " + wallTimeFmt.format(windowMax) + "\t(" + windowMin + " -> " + windowMax + ", Tick: " + tickSize + ")");
+
+		boolean removeATick = true;
 		
 		if (run != null)
 		{
-			long dataStartTime = run.getStartTime();
+			long runMax = parentRunWidget.getFiltersWidget().getRunMaxTimestamp();
+			long runMin = parentRunWidget.getFiltersWidget().getRunMinTimestamp();
 			
-			if (edgeIsFromData = dataStartTime > edgeTime)
-				edgeTime = dataStartTime;
+			//System.out.println("Run: " + wallTimeFmt.format(runMin) + " -> " + wallTimeFmt.format(runMax) + "\t(" + runMin + " -> " + runMax + ")");
+			
+			if (runMin > 0)
+			{
+				removeATick = false;
+				
+				if (runMin > windowMax)
+					min = windowMax;
+				else if (runMin >= windowMin)
+					min = runMin;
+				else if (runMax > windowMin)
+					removeATick = true;
+			}
 		}
 		
-		int tickSize = getFilterPeriodSize();
-		long min = ((long)edgeTime/tickSize) * tickSize; 	// round down to nearest tick value
+		min = (min/tickSize) * tickSize; 	// round down to nearest tick value
 		
-		if (!edgeIsFromData && min > edgeTime)
+		if (removeATick && min > windowMin)
 			min -= tickSize;
 		
-		//System.out.println("FilterPeriodMin: " + wallTimeFmt.format((long)min) + " (" + (long)min + ", " + (edgeIsFromData?"FromData":"FromWindow") + ") - LeftEdge: " + wallTimeFmt.format((long)edgeTime));
+		//System.out.println("PeriodMin: " + wallTimeFmt.format(min) + "\t(" + min + ")");
 		
 		return min;
 	}
 
 	public int[] getFilterTestSegmentIds()
-	{
+	{ 
 		//  override
 		return new int[0];
 	}
@@ -2717,27 +2802,5 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		{
 			return metricIds;
 		}
-	}
-
-	/**
-	 * Return a list of ints that are only in the first supplied list (int array) argument, but not in the second.
-	 */
-	private ArrayList<Integer> getExclusiveIntegers(int [] firstList, int [] secondList)
-	{
-		ArrayList<Integer> removedIds = new ArrayList<Integer>();
-		
-		int j = 0;
-		
-		for (int i=0; i<firstList.length; i++)
-		{
-			for (j=0; j<secondList.length; j++)
-				if (firstList[i] == secondList[j])
-					break;
-			
-			if (j >= secondList.length)
-				removedIds.add(new Integer(firstList[i]));
-		}
-		
-		return removedIds;
 	}
 }

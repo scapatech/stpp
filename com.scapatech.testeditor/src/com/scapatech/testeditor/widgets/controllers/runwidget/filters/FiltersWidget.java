@@ -885,6 +885,47 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return systemWidget.getUseSystem();
 	}
 	
+	private boolean [] includeSections()
+	{
+		LogStack logStack = new LogStack(this, "includeSections()");
+		
+		boolean [] includeSections = new boolean[] {false, false, false};
+		
+		int [] sectionIds = getFilterSectionIds(true);
+		int [] sectionTypeIds = getFilterSectionTypeIds(true);
+		
+		String sectionTypeName;
+		
+		for (int i=0; i<sectionIds.length; i++)
+		{
+			if (timersWidget.getCheckedSectionTimerIds(sectionIds[i]).length > 0)
+			{
+				sectionTypeName = parentRunWidget.getRun().helper.getSectionTypeName(logStack, sectionTypeIds[i]);
+				
+				if (sectionTypeName.equalsIgnoreCase("Initialisation"))
+					includeSections[0] = true;
+				else if (sectionTypeName.equalsIgnoreCase("Finalisation"))
+					includeSections[2] = true;
+				else
+					includeSections[1] = true;
+			}
+		}
+		
+		return includeSections;
+	}
+	
+	public long getRunMaxTimestamp()
+	{
+		boolean [] includeSections = includeSections();
+		return parentRunWidget.getRun().getMaxDataTime(includeSections[0], includeSections[1], includeSections[2]);
+	}
+	
+	public long getRunMinTimestamp()
+	{
+		boolean [] includeSections = includeSections();
+		return parentRunWidget.getRun().getMinDataTime(includeSections[0], includeSections[1], includeSections[2]);
+	}
+
 	public void customiseSegment(long segmentId, int startTime, int finishTime) throws ScapaJapiException, SCException
 	{
 		segmentsWidget.customiseSegment(segmentId, startTime, finishTime);

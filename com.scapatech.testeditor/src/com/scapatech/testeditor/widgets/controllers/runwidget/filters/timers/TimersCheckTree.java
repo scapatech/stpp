@@ -8,8 +8,6 @@ import java.util.Hashtable;
 import java.util.Random;
 
 import org.eclipse.jface.dialogs.IDialogSettings;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 
@@ -149,6 +147,14 @@ public class TimersCheckTree extends IdsCheckTree
 	{
 		if (element != null && element instanceof TimersModel)
 			return ((TimersModel)element).getCheckedComponentTimerIds(componentId);
+		else
+			return new int[0];
+	}
+	
+	public int [] getCheckedSectionTimerIds(int sectionId)
+	{
+		if (element != null && element instanceof TimersModel)
+			return ((TimersModel)element).getCheckedSectionTimerIds(sectionId);
 		else
 			return new int[0];
 	}
@@ -315,6 +321,22 @@ public class TimersCheckTree extends IdsCheckTree
 			return result;
 		}
 		
+		public int [] getCheckedSectionTimerIds(int sectionId)
+		{
+			ArrayList<Integer> checkedSectionTimerIds = new ArrayList<Integer>();
+			
+			boolean foundBranch = false;
+			for (int i=0; i<children.size() && !foundBranch; i++)
+				((Component)children.get(i)).getCheckedSectionTimerIds(sectionId, checkedSectionTimerIds);
+			
+			int [] result = new int[checkedSectionTimerIds.size()];
+			
+			for (int i=0; i<result.length; i++)
+				result[i] = checkedSectionTimerIds.get(i).intValue();
+			
+			return result;
+		}
+		
 		public CtmRun getRun()
 		{
 			return parentRunWidget.getRun();
@@ -463,6 +485,17 @@ public class TimersCheckTree extends IdsCheckTree
 			if (isChecked() && isFiltered())
 				for (int i=0; i<children.size(); i++)
 					((Section)children.get(i)).getCheckedTimerIds(checkedTimerIds);
+		}
+		
+		public void getCheckedSectionTimerIds(int sectionId, ArrayList<Integer> checkedSectionTimerIds)
+		{
+			if (isChecked() && isFiltered())
+			{
+				boolean foundBranch = false;
+				for (int i=0; i<children.size() && !foundBranch; i++)
+					if ((foundBranch = ((Section)children.get(i)).getId() == sectionId))
+						((Section)children.get(i)).getCheckedTimerIds(checkedSectionTimerIds);
+			}
 		}
 		
 		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)

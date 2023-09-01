@@ -10,6 +10,7 @@ import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdbRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
+import com.scapatech.utils.logger.Logger;
 
 public class Reports
 {
@@ -83,10 +84,11 @@ public class Reports
 			
 			if (segmentsMode.equalsIgnoreCase(IFilters.PERIODIC_MODE))
 			{
+				if (TestEditorPlugin.debugger.getLogLevel() >= Logger.DEBUG)
+					TestEditorPlugin.debugger.debug(logStack.methodDesc(), "PeriodSize:[" + filters.getFilterPeriodSize() + "], PeriodCount:[" + filters.getFilterPeriodCount() + "], PeriodMax:[" + filters.getFilterPeriodMaxTime() + "]");
+				
 				if (timers)
 				{
-					//System.out.println("TimingsReport:[" + filters.getFilterPeriodSize() + ", " + filters.getFilterPeriodCount() + ", " + filters.getFilterPeriodMaxTime() + "]");
-					
 					query = run.connectDatabase(run.getScapaJapiController()).stppdbPeriodicTimingsQuery(	myRunId,
 																											filters.getFilterPeriodSize(),
 																											filters.getFilterPeriodCount(),

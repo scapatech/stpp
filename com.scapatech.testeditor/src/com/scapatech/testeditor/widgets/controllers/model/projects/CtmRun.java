@@ -683,6 +683,50 @@ public abstract class CtmRun extends CtmElement
 			return -1;
 	}
 	
+	public long getMaxDataTime(boolean includeIni, boolean includeMainLoop, boolean includeFin)
+	{
+		long max = 0;
+		
+		if (includeFin)
+		{
+			if (runState.times[CtmRunState.FIN_FINISH_TIME] > 0)
+				max = runState.times[CtmRunState.FIN_FINISH_TIME];
+			else if (runState.times[CtmRunState.FIN_START_TIME] > 0)
+				max = getLastUpdateTime() + 10000;
+		}
+		else if (includeMainLoop)
+		{
+			if (runState.times[CtmRunState.FIN_START_TIME] > 0)
+				max = runState.times[CtmRunState.FIN_START_TIME];
+			else if (runState.times[CtmRunState.INI_FINISH_TIME] > 0)
+				max = getLastUpdateTime() + 10000;
+		}
+		else if (includeIni)
+		{
+			if (runState.times[CtmRunState.INI_FINISH_TIME] > 0)
+				max = runState.times[CtmRunState.INI_FINISH_TIME];
+			else if (runState.times[CtmRunState.INI_START_TIME] > 0)
+				max = getLastUpdateTime() + 10000;
+		}
+		
+		return max==0 ? getLastUpdateTime() : max;
+	}
+	
+	public long getMinDataTime(boolean includeIni, boolean includeMainLoop, boolean includeFin)
+	{
+		long min = runState.times[CtmRunState.START_TIME];
+		
+		if (!includeIni && runState.times[CtmRunState.INI_FINISH_TIME] > 0)
+		{
+			min = runState.times[CtmRunState.INI_FINISH_TIME];
+
+			if (!includeMainLoop && runState.times[CtmRunState.FIN_START_TIME] > 0 && includeFin)
+				min = runState.times[CtmRunState.FIN_START_TIME];
+		}
+		
+		return min;
+	}
+
 	public int getMaxAgentId(LogStack logStack) throws ScapaJapiException
 	{
 		if (runState.maxAgentId < 1)
