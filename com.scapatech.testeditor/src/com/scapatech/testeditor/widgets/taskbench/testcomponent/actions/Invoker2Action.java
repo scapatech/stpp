@@ -26,27 +26,6 @@ public class Invoker2Action extends TestSuiteElementAction
 
 		try
 		{
-			String nlsKey = element.getConnector().getShortName() + "." + Utilities.removeSpaces(invoker2.getName());
-			String nlsDescription = TestEditorPlugin.getString(nlsKey);
-			
-			if (!nlsDescription.equals(nlsKey))
-			{
-				setText(nlsDescription);
-			}
-
-			nlsKey = element.getConnector().getShortName() + "." + Utilities.removeSpaces(invoker2.getName()) + ".describe";
-			nlsDescription = TestEditorPlugin.getString(nlsKey);
-			
-			if (!nlsDescription.equals(nlsKey))
-			{
-				setToolTipText(nlsDescription);
-			}
-		}
-		catch (TEMInvalidTestException e){}
-
-
-		try
-		{
 			setImageDescriptor(ImageDescriptor.createFromURL(new URL(TestEditorPlugin.getDefault().getBundle().getEntry("/"), "applications/" + element.getUsecase().getApplicationName() + "/" + invoker2.getImage())));
 		}
 		catch (MalformedURLException e)
