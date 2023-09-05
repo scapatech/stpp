@@ -46,7 +46,7 @@ public class TestTree extends UIElementTreeble
 		return new TreebleColumn []{
 				new TreebleColumn(TestEditorPlugin.getString("PLACEHOLDER"), TreebleColumn.EXPAND_USER, true),
 		    	new TreebleColumn(TestEditorPlugin.getString("TASK"), TreebleColumn.EXPAND_USER, true),
-		    	new TreebleColumn(TestEditorPlugin.getString("DESCRIPTON"), TreebleColumn.EXPAND_AUTO, true)};
+		    	new TreebleColumn(TestEditorPlugin.getString("DESCRIPTION"), TreebleColumn.EXPAND_AUTO, true)};
 	}
 	
 	public int getColumnType(Object object, int column)

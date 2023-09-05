@@ -110,7 +110,7 @@
   <describe>The Test itself requires a single, root Component-Mapping. This specifies the 'Main' behaviour of the Test. If this root Component is a Workflow-Component, i.e. its behaviour contains named Placeholders, then those Placeholders must also be mapped to Components in the Project, and so on recursively.</describe>
   <describe>The Test is essentially a tree of Component-Mappings. These API calls support construction and navigation of these trees of Component-Mappings</describe>
 </category>
-s
+
 <category id="controller_project_test_runs" name="Test Runs" parent="controller_project_tests">
   <describe>API calls supporting the management and development of Runs within Tests within a Scapa Project.</describe>
   <deprecated noop="true">Tests no longer contain Runs.</deprecated>
