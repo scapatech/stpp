@@ -54,5 +54,19 @@ public class CtmRunState
 		
 		return false;
 	}
+	
+	public void debug(String title)
+	{
+		System.out.println("\n" + title);
+		System.out.println("Start:\t\t" + times[0]);
+		System.out.println("LastUpdate:\t" + times[1]);
+		System.out.println("IniStart:\t" + times[2]);
+		System.out.println("IniFinish:\t" + times[3]);
+		System.out.println("Stop:\t\t" + times[4]);
+		System.out.println("Abort:\t\t" + times[5]);
+		System.out.println("FinStart:\t" + times[6]);
+		System.out.println("FinFinish:\t" + times[7]);
+		System.out.println("Port:\t\t" + testControllerPort);
+	}
 }
 

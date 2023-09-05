@@ -428,46 +428,6 @@ public abstract class CtmRun extends CtmElement
 	
 	protected abstract int getLatestRunsCount(ScapaJapiController cntrlr) throws ScapaJapiException;
 	
-	protected long [] getLatestTimes(LogStack logStack, ScapaJapiController cntrlr) throws ScapaJapiException
-	{
-		long [] latestTimes = new long[runState.times.length];
-		String myRunId = getRunId();
-		
-		if (myRunId != null)
-		{
-			StppdbResultSet rs = stppdbQuery(logStack, cntrlr, "SELECT StartTime, LastUpdateTime, InitialisationStartTime, InitialisationFinishTime, StopTime, AbortTime, FinalisationStartTime, FinalisationFinishTime FROM Runs WHERE RunGuid=" + myRunId, "getLatestTimes");
-			
-			try
-			{
-				if (rs.getRowCount() > 0)
-					if ((latestTimes[CtmRunState.START_TIME] = Long.parseLong(rs.getCellAsStringWithDefault(0, 0, "0"))) > 0)
-					{
-						int time = 0;
-						
-						for (int i=1; i<latestTimes.length; i++)
-							if (i==CtmRunState.LAST_UPDATE_TIME)
-								latestTimes[CtmRunState.LAST_UPDATE_TIME] = Long.parseLong(rs.getCellAsStringWithDefault(0, i, "0"));
-							else if ((time = rs.getCellAsIntWithDefault(0, i, 0)) > 0)
-								latestTimes[i] = time + latestTimes[CtmRunState.START_TIME];
-						
-						/*System.out.println(presentationName);
-						System.out.println("IniStart:" + times[1]);
-						System.out.println("IniFinsh:" + times[2]);
-						System.out.println("StopTime:" + times[3]);
-						System.out.println("AbrtTime:" + times[4]);
-						System.out.println("FinStart:" + times[5]);
-						System.out.println("FinFinsh:" + times[6]);*/
-					}
-			}
-			catch (SCException e)
-			{
-				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + rs.getClass().getSimpleName(), e);
-			}
-		}
-		
-		return latestTimes;
-	}
-	
 	public int getLatestTestControllerPort(LogStack logStack) throws ScapaJapiException
 	{
 		int port = 0;
@@ -591,23 +551,6 @@ public abstract class CtmRun extends CtmElement
 		return port > 0 && getCtmController().getCtmTestControllers().getCtmTestController(port) != null;
 	}
 	
-	public boolean isStoppableRightNow(LogStack logStack)
-	{
-		logStack.startMethod(this, "isStoppableRightNow()");
-		boolean stoppable = false;
-		try
-		{
-			getLatestTimes(logStack, getScapaJapiController());
-			stoppable = isStoppable();
-		}
-		catch (ScapaJapiException e)
-		{
-			
-		}
-		logStack.finishMethod();
-		return stoppable;
-	}
-	
 	public boolean isStoppable()
 	{
 		return runState.times[CtmRunState.START_TIME] > 0 && runState.times[CtmRunState.INI_FINISH_TIME] > 0 && runState.times[CtmRunState.STOP_TIME] == 0 && runState.testControllerPort > 0 && testControllerExists;
@@ -657,8 +600,6 @@ public abstract class CtmRun extends CtmElement
 		
 		long finTim = 0;
 		
-		getLatestTimes(logStack, getScapaJapiController());
-		
 		if (runState.times[CtmRunState.INI_FINISH_TIME] > 0)
 		{
 			if (runState.times[CtmRunState.FIN_START_TIME] > 0)
@@ -670,6 +611,7 @@ public abstract class CtmRun extends CtmElement
 			throw new SCException(SCProtocol.USEAGE_ERR, "Test is not yet initialised");
 		
 		logStack.finishMethod();
+		
 		return finTim;
 	}
 	

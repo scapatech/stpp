@@ -21,7 +21,7 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 		addNewTestControllers();
 	}
 	
-	void addNewTestControllers()
+	private void addNewTestControllers()
 	{
 		CtmTestController testController;
 		Integer key;
@@ -55,66 +55,81 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 		}
 	}
 	
-	public void refresh()
+	public synchronized void refresh()
 	{
-		synchronized(this)
+		Enumeration<Integer> keys = keys();
+		CtmTestController testController;
+		Integer key;
+		
+		while (keys.hasMoreElements())
 		{
-			Enumeration<Integer> keys = keys();
-			CtmTestController testController;
-			Integer key;
+			testController = get(key = keys.nextElement());
 			
-			while (keys.hasMoreElements())
+			if (testController != null)
 			{
-				testController = get(key = keys.nextElement());
+				testController.refresh();
 				
-				if (testController != null)
-				{
-					testController.refresh();
-					
-					if (!testController.isConnected())
-						remove(key);
-				}
-				else
+				if (!testController.isConnected())
 					remove(key);
 			}
-			
-			addNewTestControllers();
+			else
+				remove(key);
 		}
+		
+		addNewTestControllers();
 	}
 	
-	public void cleanup()
+	public synchronized CtmTestController getCtmTestController(int port)
 	{
-		synchronized(this)
+		CtmTestController testController = get(new Integer(port));
+	
+		if (testController != null)
 		{
-			CtmTestController testController;
-			Integer key;
-			Enumeration<Integer> keys = keys();
-			
-			while (keys.hasMoreElements())
+			if (!testController.isConnected())
+				testController = null;
+		}
+		else
+		{
+			try
 			{
-				testController = get(key = keys.nextElement());
-				testController.cleanup();
-				
-				remove(key);
+				put(new Integer(port), testController = new CtmTestController(this, controller, port));
+			}
+			catch (Exception e)
+			{
+				//TestEditorPlugin.debugger.warning("run()", "Failed to connect to TestController(" + controller.getHost() + ":" + port + ")", e);
 			}
 		}
+		
+		return testController;
+	}
+
+	public synchronized void cleanup()
+	{
+		CtmTestController testController;
+		Integer key;
+		Enumeration<Integer> keys = keys();
+		
+		while (keys.hasMoreElements())
+		{
+			testController = get(key = keys.nextElement());
+			testController.cleanup();
+			
+			remove(key);
+		}
 	}
 	
-	public CtmRunningTestsTreeNode createTreeModel(CtmElement element) throws ScapaJapiException
+	public synchronized CtmRunningTestsTreeNode createTreeModel(CtmElement element) throws ScapaJapiException
 	{
 		CtmRunningTestsTreeNode runningTests = new CtmRunningTestsTreeNode(null, CtmRunningTestsTreeNode.TYPE_ROOT, "RunningTests");
 
-		synchronized(this)
+		Enumeration<CtmTestController> testControllersEnum = elements();
+		CtmTestController ctmTestController;
+		
+		while (testControllersEnum.hasMoreElements())
 		{
-			Enumeration<CtmTestController> testControllersEnum = elements();
-			CtmTestController ctmTestController;
+			ctmTestController = testControllersEnum.nextElement();
 			
-			while (testControllersEnum.hasMoreElements())
-			{
-				ctmTestController = testControllersEnum.nextElement();
-				
-				runningTests.addTestController(ctmTestController);
-			}
+			runningTests.addTestController(ctmTestController);
 		}
 
 		// A this point we have the complete tree
@@ -131,15 +146,5 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 		}
 		
 		return runningTests;
-	}
-	
-	public CtmTestController getCtmTestController(int port)
-	{
-		CtmTestController testController = get(new Integer(port));
-		
-		if (testController != null && testController.isConnected())
-			return testController;
-		
-		return null;
 	}
 }
