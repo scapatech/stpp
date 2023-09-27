@@ -332,6 +332,21 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
+	
+	public void flushDataCache()
+	{
+		filterCachePeriodSize = 0;
+		filterCachePeriodMax = 0;
+		filterCachePeriodMin = 0;
+		filterCacheMetrics = "";
+		filterCacheTimerIds = "";
+		filterCacheAgents = "";
+		filterCacheIterations = "";
+		filterCacheSystemMetricIds = "";
+		
+		timersModel = null;
+		samplesModel = null;
+	}
 
 	public void updateGraphs(LogStack logStack, boolean refreshData, boolean automatic, boolean valuesScalesChanged) throws ScapaJapiException, SCException, ZoomSliderConfigurationException
 	{

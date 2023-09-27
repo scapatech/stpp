@@ -143,7 +143,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				}
 				catch (SCException e)
 				{
-					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexepected " + e.getClass().getSimpleName() + " persisting Timers data-cache.", e);
+					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " persisting Timers data-cache.", e);
 				}
 			}
 		}
@@ -188,7 +188,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				}
 				catch (Exception e)
 				{
-					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexepected " + e.getClass().getSimpleName() + " creating Timers model from persisted data-cache", e);
+					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " creating Timers model from persisted data-cache", e);
 				}
 			}
 		}
@@ -306,6 +306,18 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		logStack.finishMethod();
 	}
 	
+	public void flushDataCache()
+	{
+		filterCachePeriod = -1;
+		filterCacheMetrics = "";
+		filterCacheTimerIds = "";
+		filterCacheSegmentIds = "";
+		filterCacheAgents = "";
+		filterCacheIterations = "";
+		filterCacheShowSegments = false;
+		
+		timersModel = null;
+	}	
 	private StppdbResultSet mergeElements(LogStack logStack, boolean isTimers, boolean showingPeriodsOrSegments, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
 	{
 		StppdbResultSet data = null;

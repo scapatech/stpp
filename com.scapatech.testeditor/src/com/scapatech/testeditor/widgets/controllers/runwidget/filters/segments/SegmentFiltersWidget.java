@@ -130,6 +130,16 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
+	
+	public void flushDataCache()
+	{
+		segmentsTree.flushDataCache();
+	}
+	
+	public boolean isSegmentsTreeVisible()
+	{
+		return ((StackLayout)mainComposite.getLayout()).topControl == segmentsTree;
+	}
 
 	public void setActive(boolean active)
 	{
@@ -150,6 +160,11 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		this.uniqueSettingsId = settingsId;
 		settings = null;		
 		getSettings().open();
+	}
+	
+	public int getTestMainLoopRunCount()
+	{
+		return segmentsTree.getTestMainLoopRunCount();
 	}
 	
 	public int [] getCheckedSegmentIds()

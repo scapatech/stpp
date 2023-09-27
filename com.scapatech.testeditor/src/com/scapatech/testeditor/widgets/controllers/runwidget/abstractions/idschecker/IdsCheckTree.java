@@ -15,21 +15,25 @@ import org.eclipse.swt.widgets.TreeItem;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowSQLAction;
-import com.scapatech.ui.widgets.Debugger;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
 
 public abstract class IdsCheckTree extends UIElementTreeble implements IRunQueryTreeble, SelectionListener, IShowSQL, IShowJSON
 {
-	public static String CHECKED_NODES = "CheckedNodes";
+	public static final String CHECKED_NODES 	= "CheckedNodes";
+	public static final String DATA				= "Data";
 	
 	protected RunWidget parentRunWidget;
 	
@@ -72,7 +76,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		{
 			String structureString = null;
 			
-			StppdbResultSet tmp = run.stppdbQuery(logStack, null, getSQL(logStack), getSQLName());
+			StppdbResultSet tmp = automatic || resultSet == null ? run.stppdbQuery(logStack, null, getSQL(logStack), getSQLName()) : resultSet;
 			
 			try
 			{
@@ -91,9 +95,17 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 			{
 				throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + resultSet.getClass().getSimpleName(), e);
 			}
+			
+			if (!automatic)
+				getSettings().save();
 		}
 
 		logStack.finishMethod();
+	}
+	
+	public void flushDataCache()
+	{
+		resultSet = null;
 	}
 	
 	public void fillContributionManager(IContributionManager manager)
@@ -244,24 +256,54 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 
 	public void putDialogSettings(IDialogSettings dialogSettings)
 	{
+		LogStack logStack = new LogStack(this, "getDialogSettings()");
+		
 		super.putDialogSettings(dialogSettings);
 		
 		IDialogSettings [] sections = dialogSettings.getSections();
 		
-		for (int i=0; i<sections.length && checkedNodesFromSettings == null; i++)
-			checkedNodesFromSettings = sections[i].getArray(CHECKED_NODES);
+		try
+		{
+			for (int i=0; i<sections.length && checkedNodesFromSettings == null; i++)
+			{
+				checkedNodesFromSettings = sections[i].getArray(CHECKED_NODES);
+
+				String data = sections[i].get(DATA);
+				if (!Utilities.isBlank(data))
+					resultSet = new StppdbResultSet(data);
+			}
+		}
+		catch (Exception e)
+		{
+			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexepected " + e.getClass().getSimpleName() + " creating " + getQueryName() + " model from persisted data-cache", e);
+		}
 	}
-	
+
 	public void getDialogSettings(IDialogSettings dialogSettings)
 	{
+		LogStack logStack = new LogStack(this, "getDialogSettings()");
+		
 		super.getDialogSettings(dialogSettings);
 		
+		CtmRun run = getCtmRun();
+		
 		IDialogSettings [] sections = dialogSettings.getSections();
-		for (int i=0; i<sections.length; i++)
+		
+		try
 		{
-			ArrayList<String> checkedNodeIds = new ArrayList<String>();
-			((IdsCheckTreeElement)element).getCheckedModelElementIds(getDialogSettingsLogStack, checkedNodeIds);
-			sections[i].put(CHECKED_NODES, checkedNodeIds.toArray(new String[checkedNodeIds.size()]));
+			for (int i=0; i<sections.length; i++)
+			{
+				ArrayList<String> checkedNodeIds = new ArrayList<String>();
+				((IdsCheckTreeElement)element).getCheckedModelElementIds(getDialogSettingsLogStack, checkedNodeIds);
+				sections[i].put(CHECKED_NODES, checkedNodeIds.toArray(new String[checkedNodeIds.size()]));
+				
+				if (resultSet != null && run != null && !run.isAbortable())
+					sections[i].put(DATA, resultSet.getSerialisedResultSet());
+			}
+		}
+		catch (SCException e)
+		{
+			TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " persisting " + getQueryName() + " data-cache.", e);
 		}
 	}	
 	

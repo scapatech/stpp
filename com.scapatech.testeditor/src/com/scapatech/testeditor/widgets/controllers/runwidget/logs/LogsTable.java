@@ -161,6 +161,11 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 		
 		logStack.finishMethod();
 	}
+	
+	public void flushDataCache()
+	{
+		resultSet = null;
+	}
 
 	public String getQueryName()
 	{

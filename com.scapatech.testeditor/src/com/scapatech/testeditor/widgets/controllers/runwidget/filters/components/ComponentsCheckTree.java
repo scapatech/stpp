@@ -32,19 +32,19 @@ public class ComponentsCheckTree extends IdsCheckTree
 
 	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
-		/*
-		if (resultSet != null)
-		{
-			System.out.println(getClass().getSimpleName());
-			System.out.println("====================");
-			System.out.println(resultSet.getFormattedResultSet("csv"));
-			System.out.println("");
-		}
-		*/
-	
 		return new ComponentsModel(logStack);
 	}
 	
+	public int getComponentsCount()
+	{
+		return element != null && element instanceof ComponentsModel ? ((ComponentsModel)element).getChildren().length : 0;
+	}
+
+	public int getAgentsCount()
+	{
+		return element != null && element instanceof ComponentsModel ? ((ComponentsModel)element).getAgentsCount() : 0;
+	}
+
 	public int [] getCheckedComponentIds()
 	{
 		if (element != null && element instanceof ComponentsModel)
@@ -74,7 +74,8 @@ public class ComponentsCheckTree extends IdsCheckTree
 			sql.append("\tSections.ComponentId,\n");
 			sql.append("\tSections.SectionId,\n");
 			sql.append("\tSections.SectionTypeId AS TypeId,\n");
-			sql.append("\tParents.SectionTypeId AS ParentTypeId\n");
+			sql.append("\tParents.SectionTypeId AS ParentTypeId,\n");
+			sql.append("\tComponents.Population\n");	// Population must be the last column in result-set
 			sql.append("FROM\n");
 			sql.append("\tSections\n");
 			sql.append("\tJOIN SectionTypesLookup USING (SectionTypeId)\n");
@@ -101,7 +102,8 @@ public class ComponentsCheckTree extends IdsCheckTree
 		else
 		{
 			sql.append("SELECT\n");
-			sql.append("\tComponentId\n");
+			sql.append("\tComponentId,\n");
+			sql.append("\tPopulation\n");	// Population must be the last column in result-set
 			sql.append("FROM\n");
 			sql.append("\tComponents\n");
 			sql.append("\tJOIN Runs USING (RunId)\n");
@@ -141,30 +143,37 @@ public class ComponentsCheckTree extends IdsCheckTree
 		
 		return structure.toString();
 	}
-
+	
 	class ComponentsModel extends IdsCheckTreeElement
 	{
 		public ComponentsModel(LogStack logStack) throws SCException
 		{
 			super(null, 0);
 			
-			logStack.startMethod(this, "open()");
 			open(logStack, 0);
-			logStack.finishMethod();
 		}
 
 		public int open(LogStack logStack, int row) throws SCException
 		{
-			Component element;
+			logStack.startMethod(this, "open()");
 			
-			while (row < resultSet.getRowCount())
+			if (resultSet != null)
 			{
-				element = new Component(this);
-				
-				row = element.open(logStack, row);
-				
-				children.add(element);
+				Component element;
+			
+				//resultSet.debug("Components");
+			
+				while (row < resultSet.getRowCount())
+				{
+					element = new Component(this);
+					
+					row = element.open(logStack, row);
+					
+					children.add(element);
+				}
 			}
+			
+			logStack.finishMethod();
 			
 			return row;
 		}
@@ -172,6 +181,16 @@ public class ComponentsCheckTree extends IdsCheckTree
 		public CtmRun getRun()
 		{
 			return parentRunWidget.getRun();
+		}
+		
+		public int getAgentsCount()
+		{
+			int agentsCount = 0;
+			
+			for (int i=0; i<children.size(); i++)
+				agentsCount += ((Component)children.get(i)).population;
+			
+			return agentsCount;
 		}
 		
 		public int [] getCheckedComponentIds()
@@ -219,6 +238,8 @@ public class ComponentsCheckTree extends IdsCheckTree
 	
 	class Component extends IdsCheckTreeComponent
 	{
+		int population = 1;
+		
 		public Component(IdsCheckTreeElement parent)
 		{
 			super(parent, 0);
@@ -234,9 +255,14 @@ public class ComponentsCheckTree extends IdsCheckTree
 		{
 			Script script = null;
 
-			id = resultSet.getCellAsInt(row++, idColumn);
+			id = resultSet.getCellAsInt(row, idColumn);
 			
-			if (getCtmRun().helper.namedScriptsSupported(logStack))
+			if (resultSet.getColumnCount() > 1)
+				population = resultSet.getCellAsInt(row, resultSet.getColumnCount() - 1);
+			
+			row++;
+			
+			if (getCtmRun().helper.namedScriptsSupported(logStack) && resultSet.getColumnCount() == 5)
 			{
 				while (row < resultSet.getRowCount() && resultSet.getCellAsInt(row, idColumn) == id)
 				{
@@ -271,6 +297,11 @@ public class ComponentsCheckTree extends IdsCheckTree
 					if (child.isChecked() && child.isFiltered())
 						((Script)child).getCheckedScriptIds(checkedScriptIds);
 			}
+		}
+		
+		public String present(LogStack logStack, int column)
+		{
+			return column == 0 ? "" + population + " x " + getRun().helper.getComponentName(logStack, (int)id) : "";
 		}
 	}
 	

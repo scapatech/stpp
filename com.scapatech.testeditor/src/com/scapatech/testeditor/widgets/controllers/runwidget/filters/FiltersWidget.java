@@ -357,6 +357,15 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
+	
+	public void flushDataCache()
+	{
+		componentsTree.flushDataCache();
+		segmentsWidget.flushDataCache();
+		timersWidget.flushDataCache();
+		systemWidget.flushDataCache();
+	}
+
 
 	public void setUniqueSettingsId(String settingsId)
 	{
@@ -924,6 +933,43 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	{
 		boolean [] includeSections = includeSections();
 		return parentRunWidget.getRun().getMinDataTime(includeSections[0], includeSections[1], includeSections[2]);
+	}
+	
+	public int getTestMainLoopRunCount(LogStack logStack)
+	{
+		int runCount = -1;
+		
+		if (detailTabber.getTabFolder().getSelectionIndex() == SEGMENTS_TAB_INDEX && segmentsWidget.isSegmentsTreeVisible())
+			runCount = segmentsWidget.getTestMainLoopRunCount();
+		
+		if (runCount < 0)
+		{
+			try
+			{
+				CtmRun run = parentRunWidget.getRun();
+				
+				if (run != null)
+				{
+					String sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
+					StppdbResultSet rs = run.stppdbQuery(logStack, null, sql, "CountIterations");
+				
+					runCount = rs.getCellAsIntWithDefault(0, 0, 0);
+				}
+			}
+			catch (Exception e){}
+		}
+		
+		return runCount;
+	}
+	
+	public int getComponentsCount()
+	{
+		return componentsTree.getComponentsCount();
+	}
+
+	public int getAgentsCount()
+	{
+		return componentsTree.getAgentsCount();
 	}
 
 	public void customiseSegment(long segmentId, int startTime, int finishTime) throws ScapaJapiException, SCException

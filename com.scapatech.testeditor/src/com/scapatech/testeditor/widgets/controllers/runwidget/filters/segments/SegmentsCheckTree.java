@@ -250,7 +250,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		
 		return sql.toString();
 	}
-
+	
 	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
 		return new SegmentsModel(logStack);
@@ -471,7 +471,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				segment.finishTime = openSegments.getCellAsLongWithDefault(i, MODEL_FINISH_COL, 0);
 				segment.runCount = openSegments.getCellAsInt(i, MODEL_ITERATIONS_COL);
 				segment.failCount = openSegments.getCellAsInt(i, MODEL_FAILED_ITERATIONS_COL);
-				
+
 				refresh(segment, false);
 			}
 		}
@@ -502,44 +502,34 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public int [] getCheckedSegmentIds()
 	{
-		if (element != null && element instanceof SegmentsModel)
-			return ((SegmentsModel)element).getCheckedSegmentIds();
-		else
-			return new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedSegmentIds() : new int[0];
 	}
 	
 	public int [] getCheckedTestSegmentIds()
 	{
-		if (element != null && element instanceof SegmentsModel)
-			return ((SegmentsModel)element).getCheckedTestSegmentIds();
-		else
-			return new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedTestSegmentIds() : new int[0];
 	}
 
 	public int [] getCheckedComponentSegmentIds(int componentId)
 	{
-		if (element != null && element instanceof SegmentsModel)
-			return ((SegmentsModel)element).getCheckedComponentSegmentIds(componentId);
-		else
-			return new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedComponentSegmentIds(componentId) : new int[0];
 	}
 
 	public SegmentData getSegmentData(LogStack logStack, int segmentId)
 	{
-		if (element != null && element instanceof SegmentsModel)
-			return ((SegmentsModel)element).getSegmentData(logStack, segmentId);
-		else
-			return null;
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getSegmentData(logStack, segmentId) : null;
 	}
 	
 	public long getComponentId(long segmentId)
 	{
-		if (element != null && element instanceof SegmentsModel)
-			return ((SegmentsModel)element).getComponentId(segmentId);
-		else
-			return 0L;
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getComponentId(segmentId) : 0L;
 	}
 	
+	public int getTestMainLoopRunCount()
+	{
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getTestMainLoopRunCount() : -1;
+	}
+
 	public void fillContributionManager(IContributionManager manager)
 	{
 		if (parentRunWidget.getRun().isStarted())
@@ -706,6 +696,20 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					
 			return data;
 		}
+		
+		public int getTestMainLoopRunCount()
+		{
+			int runCount = -1;
+			
+			IdsCheckTreeElement child;
+			
+			for (int i=0; i<children.size() && runCount < 0; i++)
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Segment)
+					if (((Segment)child).isTestMainLoopSegment)
+						runCount = ((Segment)child).runCount;
+
+			return runCount;
+		}
 	}
 	
 	class Component extends IdsCheckTreeComponent
@@ -824,6 +828,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		int type;
 		int section;
 		
+		boolean isTestMainLoopSegment = false;
+		
 		public Segment(IdsCheckTreeElement parent)
 		{
 			super(parent, MODEL_SEGMENT_COL);
@@ -844,7 +850,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			
 			type = resultSet.getCellAsInt(row, MODEL_SEGTYPE_COL);
 			
-			this.component = getParent() instanceof Component;
+			component = getParent() instanceof Component;
 			
 			startTime = resultSet.getCellAsInt(row, MODEL_START_COL);
 			finishTime = resultSet.getCellAsIntWithDefault(row, MODEL_FINISH_COL, 0);
@@ -858,20 +864,23 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			int [] sectionTypeIds = run.helper.getSectionTypeIds(logStack);
 			
 			String segmentTypeName = run.helper.getSegmentTypeName(logStack, type);
+			String sectionTypeName = null;
 			
 			for (int j=0; j<sectionTypeIds.length; j++)
 			{
-				if (run.helper.getSectionTypeName(logStack, sectionTypeIds[j]).equals("Initialisation"))
+				sectionTypeName = run.helper.getSectionTypeName(logStack, sectionTypeIds[j]);
+				
+				if (sectionTypeName.equals("Initialisation"))
 				{
-					if (segmentTypeName.equals((getParent() instanceof Component ? "TestComponent" : "Test") + " Initialisation"))
+					if (segmentTypeName.equals((component ? "TestComponent" : "Test") + " Initialisation"))
 					{
 						section = sectionTypeIds[j];
 						break;
 					}
 				}
-				else if (run.helper.getSectionTypeName(logStack, sectionTypeIds[j]).equals("Finalisation"))
+				else if (sectionTypeName.equals("Finalisation"))
 				{
-					if (segmentTypeName.equals((getParent() instanceof Component ? "TestComponent" : "Test") + " Finalisation"))
+					if (segmentTypeName.equals((component ? "TestComponent" : "Test") + " Finalisation"))
 					{
 						section = sectionTypeIds[j];
 						break;
@@ -879,9 +888,12 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				}
 				else
 				{
-					if (!(segmentTypeName.equals((getParent() instanceof Component ? "TestComponent" : "Test") + " Initialisation") || segmentTypeName.equals((getParent() instanceof Component ? "TestComponent" : "Test") + " Finalisation")))
+					if (!(segmentTypeName.equals((component ? "TestComponent" : "Test") + " Initialisation") || segmentTypeName.equals((component ? "TestComponent" : "Test") + " Finalisation")))
 					{
 						section = sectionTypeIds[j];
+						
+						isTestMainLoopSegment = segmentTypeName.equals("Test MainLoop");
+						
 						break;
 					}
 				}

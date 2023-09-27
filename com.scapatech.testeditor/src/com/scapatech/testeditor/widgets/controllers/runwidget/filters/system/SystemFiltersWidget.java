@@ -133,6 +133,11 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
+	
+	public void flushDataCache()
+	{
+		systemTree.flushDataCache();
+	}
 
 	public void setActive(boolean active)
 	{

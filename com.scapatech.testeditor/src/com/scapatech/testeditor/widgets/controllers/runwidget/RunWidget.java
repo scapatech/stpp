@@ -71,6 +71,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 
 	static final String TIMINGS_PRESENTATION = "timings_presentation";
 	static final String THROUGHPUT_PRESENTATION = "throughput_presentation";
+	static final String TEST_MAIN_LOOP_RUN_COUNT = "test_main_loop_run_count";
 	
 	// RunWidget calculates concurrency and throughput itself, based on iterations-count, average-response-time, and aggregation-period.
 	// As such, certain metrics are explicitly marked as 'unsupported' (just in case they somehow crop-up, which they shouldn't). 
@@ -100,6 +101,8 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	
 	String timingsPresentation = SECS;
 	String throughputPresentation = PERMIN;
+	
+	int testMainLoopRunCount = -1;
 	
 	transient boolean everWasAbortable = false;
 	transient int postAbortabilityRefreshCount = 0;
@@ -191,18 +194,19 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
 		filtersWidget.setRun(logStack, run);
-		if (resultsWidget != null)
-			resultsWidget.setRun(run);
+
+		resultsWidget.setRun(run);
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
-	void updateSummary(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
+	void updateSummary(LogStack logStack, boolean automatic)// throws ScapaJapiException, SCException
 	{
 		if (run != null)
 		{
 			logStack.startMethod(this, "updateSummary()", true);
 			
+			/*
 			String sql;
 			StppdbResultSet rs;
 			ScapaJapiController cntrlr = run.getScapaJapiController();
@@ -211,9 +215,18 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			rs = run.stppdbQuery(logStack, cntrlr, sql, "CountIterations");
 			
 			summaryLabels[2].setText("" + rs.getCellAsIntWithDefault(0, 0, 0));
+			*/
+			
+			int runCount = testMainLoopRunCount;
+			
+			if (runCount < 0)
+				runCount = filtersWidget.getTestMainLoopRunCount(logStack);
+			
+			summaryLabels[2].setText(runCount < 0 ? "?" : ("" + runCount));
 			
 			if (!automatic)
 			{
+				/*
 				int componentsCount = 0;
 				int agentsCount = 0;
 				
@@ -226,6 +239,10 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				
 				summaryLabels[0].setText("" + componentsCount);
 				summaryLabels[1].setText("" + agentsCount);
+				*/
+
+				summaryLabels[0].setText("" + filtersWidget.getComponentsCount());
+				summaryLabels[1].setText("" + filtersWidget.getAgentsCount());
 				
 				summaryComposite.layout(true);
 			}
@@ -247,11 +264,14 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 
 		try
 		{
-			updateSummary(logStack, automatic);
-			
 			filtersWidget.updateUI(logStack, automatic);
 
+			updateSummary(logStack, automatic);	// updateSummary() depends on values set by filtersWidget.updateUI(), so call that first.
+			
 			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
+			
+			if (!automatic)
+				getSettings().save();
 		}
 		catch (Throwable t)
 		{
@@ -291,12 +311,23 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 	}
 	
+	public void flushDataCache()
+	{
+		testMainLoopRunCount = -1;
+		
+		filtersWidget.flushDataCache();
+
+		resultsWidget.flushDataCache();
+	}
+	
 	public void putDialogSettings(IDialogSettings settings)
 	{
 		super.putDialogSettings(settings);
 		
 		timingsPresentation = ScapaDialogSettings.get(settings, TIMINGS_PRESENTATION, timingsPresentation);
 		throughputPresentation = ScapaDialogSettings.get(settings, THROUGHPUT_PRESENTATION, throughputPresentation);
+		
+		testMainLoopRunCount = ScapaDialogSettings.getInt(settings, TEST_MAIN_LOOP_RUN_COUNT, -1);
 	}
 
 	public void getDialogSettings(IDialogSettings settings)
@@ -305,6 +336,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		settings.put(TIMINGS_PRESENTATION, timingsPresentation);
 		settings.put(THROUGHPUT_PRESENTATION, throughputPresentation);
+		
+		if (run != null && !run.isAbortable() && testMainLoopRunCount >= 0)
+			settings.put(TEST_MAIN_LOOP_RUN_COUNT, testMainLoopRunCount);
 	}
 	
 	public void setZooming(boolean zooming)
@@ -954,6 +988,18 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 			}
 			
 			logStack.finishMethod(TestEditorPlugin.debugger);
+		}
+		
+		public void flushDataCache()
+		{
+			if (statCon != null && !statCon.isDisposed())
+				statCon.flushDataCache();
+			
+			if (statsTable != null && !statsTable.isDisposed())
+				statsTable.flushDataCache();
+			
+			if (logsTable != null && !logsTable.isDisposed())
+				logsTable.flushDataCache();
 		}
 	}
 }

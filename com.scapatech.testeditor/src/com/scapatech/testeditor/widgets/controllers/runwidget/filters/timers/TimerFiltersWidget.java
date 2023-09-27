@@ -148,6 +148,11 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
+	public void flushDataCache()
+	{
+		timersTree.flushDataCache();
+	}
+
 	public void setActive(boolean active)
 	{
 		Color oldColour = timersTree.getTreeViewer().getTree().getBackground();
