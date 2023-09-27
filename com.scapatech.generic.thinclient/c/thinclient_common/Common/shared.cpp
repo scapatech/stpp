@@ -3,11 +3,14 @@
 #include "message.h"
 #include "fileutil.hpp"
 
-static char* LOGIN_STORM_MUTEX_NAME = "Global\\STPPThinClientLoginStormMutex";
 static char* GLOBAL_THINCLIENT_WORKAREA = "%ALLUSERSPROFILE%\\Scapa\\ThinClient\\";
+
+static char* LOGIN_STORM_MUTEX_NAME = "Global\\STPPThinClientLoginStormMutex";
 static char* LOGIN_STORM_FILE_NAME = "LoginStorm.txt";
 static unsigned long LOGIN_STORM_TIMEOUT = 10000;
 static HANDLE loginStormMutex = NULL;
+
+static char* SCRIPT_PIPE_FILE_NAME = "ScriptPipe.txt";
 
 int GetRegistryValue(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HKEY key, char*keyDesc, char* path, char *name, char val[])
 {
@@ -205,7 +208,106 @@ int parseLine(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, c
 	return retval;
 }
 
-BOOL CreateLoginStormMutex(char* callingMethod, void* se, Logger* logger, LoggerUser *logData)
+HANDLE CreateHostLevelMutex(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char* mutexName)
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + strlen(mutexName) + 32));
+	HANDLE mutex = NULL;
+	SECURITY_DESCRIPTOR sd;
+
+	sprintf(methodDesc, "%s::CreateHostLevelMutex(%s)\0", callingMethod, mutexName);
+
+	if (InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION))
+	{
+		if (SetSecurityDescriptorDacl(&sd, TRUE, NULL, FALSE))
+		{
+			SECURITY_ATTRIBUTES sa;
+
+			sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+			sa.bInheritHandle = FALSE;
+			sa.lpSecurityDescriptor = &sd;
+
+			if (!(mutex = CreateMutexEx(&sa, mutexName, 0, SYNCHRONIZE)))
+				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "CreateMutexEx Failed");
+		}
+		else
+			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "SetSecurityDescriptionDacl Failed");
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "InitializeSecurityDescriptor Failed");
+
+	free(methodDesc);
+
+	return mutex;
+}
+
+HANDLE CreateAccessibleNamedPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char* pipeName)
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + strlen(pipeName) + 32));
+	HANDLE namedPipe = NULL;
+	SECURITY_DESCRIPTOR sd;
+
+	sprintf(methodDesc, "%s::CreateAccessibleNamedPipe(%s)\0", callingMethod, pipeName);
+
+	if (InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION))
+	{
+		if (SetSecurityDescriptorDacl(&sd, TRUE, NULL, FALSE))
+		{
+			SECURITY_ATTRIBUTES sa;
+
+			sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+			sa.bInheritHandle = FALSE;
+			sa.lpSecurityDescriptor = &sd;
+
+			if ((namedPipe = CreateNamedPipe(pipeName, PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED, PIPE_WAIT, PIPE_UNLIMITED_INSTANCES, 0, 4096, NMPWAIT_USE_DEFAULT_WAIT, &sa)) == INVALID_HANDLE_VALUE)
+			{
+				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "CreateNamedPipe Failed");
+				namedPipe = NULL;
+			}
+		}
+		else
+			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "SetSecurityDescriptionDacl Failed");
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "InitializeSecurityDescriptor Failed");
+
+	free(methodDesc);
+
+	return namedPipe;
+}
+
+BOOL AwaitMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE mutex, DWORD timeout, char* name)
+{
+	DWORD result = WaitForSingleObject(mutex, timeout);
+
+	if (result == WAIT_OBJECT_0)
+		logger->Log(se, LOG_DEBUG, 0, methodDesc, logData, "Entered serialisation-zone of mutex '%s'", name);
+	else
+	{
+		if (result == WAIT_ABANDONED)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get clean ownership of mutex '%s' - Previous owner abandoned it", name);
+		else if (result == WAIT_TIMEOUT)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get ownership of mutex '%s' - Timed-out after %lu ms", name, timeout);
+		else
+			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to get ownership of mutex '%s'", name);
+	}
+
+	return result == WAIT_OBJECT_0;
+}
+
+BOOL ReleaseMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE mutex, char* name)
+{
+	BOOL released = ReleaseMutex(mutex);
+
+	if (released)
+		logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Exited serialisation-zone of mutex '%s'", name);
+	else
+		logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to exit serialisation-zone of mutex '%s' - ReleaseMutex() failed!", name);
+
+	return released;
+}
+
+/*
+BOOL CreateLoginStormMutex_ORIGINAL(char* callingMethod, void* se, Logger* logger, LoggerUser *logData)
 {
 	SID_IDENTIFIER_AUTHORITY SIDAuthWorld = SECURITY_WORLD_SID_AUTHORITY;
 	PSID pEveryoneSID = NULL;
@@ -238,7 +340,7 @@ BOOL CreateLoginStormMutex(char* callingMethod, void* se, Logger* logger, Logger
 
 			if ((pSD = (PSECURITY_DESCRIPTOR)LocalAlloc(LPTR, SECURITY_DESCRIPTOR_MIN_LENGTH)) != NULL)
 			{
-				// Initialize a security descriptor.  
+				// Initialize a security descriptor.
 				if (InitializeSecurityDescriptor(pSD, SECURITY_DESCRIPTOR_REVISION))
 				{
 					// Add a null DACL to the security descriptor (i.e. allow everyone access)
@@ -279,23 +381,7 @@ BOOL CreateLoginStormMutex(char* callingMethod, void* se, Logger* logger, Logger
 
 	return result;
 }
-
-BOOL AwaitLoginStormMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData)
-{
-	DWORD result = WaitForSingleObject(loginStormMutex, LOGIN_STORM_TIMEOUT);
-
-	if (result != WAIT_OBJECT_0)
-	{
-		if (result == WAIT_ABANDONED)
-			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get clean ownership of mutex '%s' - Previous owner abandoned it", LOGIN_STORM_MUTEX_NAME);
-		else if (result == WAIT_TIMEOUT)
-			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Failed to get ownership of mutex '%s' - Timed-out after %lu ms", LOGIN_STORM_MUTEX_NAME, LOGIN_STORM_TIMEOUT);
-		else
-			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to get ownership of mutex '%s'", LOGIN_STORM_MUTEX_NAME);
-	}
-
-	return result == WAIT_OBJECT_0;
-}
+*/
 
 /*
 	Append a new line of client details to the global clients file, within a global critical-section
@@ -307,9 +393,9 @@ int RegisterGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUs
 	
 	sprintf(methodDesc, "%s::RegisterGlobalClient\0", callingMethod);
 
-	if (loginStormMutex || CreateLoginStormMutex(methodDesc, se, logger, logData))
+	if (loginStormMutex || (loginStormMutex = CreateHostLevelMutex(methodDesc, se, logger, logData, LOGIN_STORM_MUTEX_NAME)))
 	{
-		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		if (AwaitMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_TIMEOUT, LOGIN_STORM_MUTEX_NAME))
 		{
 			// We should now be in a host-level exclusion zone
 
@@ -342,8 +428,7 @@ int RegisterGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUs
 			else
 				logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or create directory '%s'", dirPath);
 
-			if (!ReleaseMutex(loginStormMutex))
-				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+			ReleaseMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_MUTEX_NAME);
 
 			free(dirPath);
 		}
@@ -375,7 +460,7 @@ int GetNextGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUse
 
 	if (loginStormMutex || (loginStormMutex = OpenMutex(SYNCHRONIZE, FALSE, LOGIN_STORM_MUTEX_NAME)))
 	{
-		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		if (AwaitMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_TIMEOUT, LOGIN_STORM_MUTEX_NAME))
 		{
 			// We should now be in a host-level exclusion zone
 
@@ -415,8 +500,7 @@ int GetNextGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUse
 			else
 				logger->Log(se, LOG_VERBOSE, 0, methodDesc, logData, "File not found - '%s'.", filePath);
 
-			if (!ReleaseMutex(loginStormMutex))
-				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+			ReleaseMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_MUTEX_NAME);
 		}
 	}
 	else
@@ -451,7 +535,7 @@ int RemoveGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser
 
 	if (loginStormMutex || (loginStormMutex = OpenMutex(SYNCHRONIZE, FALSE, LOGIN_STORM_MUTEX_NAME)))
 	{
-		if (AwaitLoginStormMutex(methodDesc, se, logger, logData))
+		if (AwaitMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_TIMEOUT, LOGIN_STORM_MUTEX_NAME))
 		{
 			// We should now be in a host-level exclusion zone
 
@@ -494,13 +578,95 @@ int RemoveGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser
 				free(fileContents);
 			}
 
-			if (!ReleaseMutex(loginStormMutex))
-				logger->Log(se, LOG_WARNING, GetLastError(), methodDesc, logData, "Failed to release mutex '%s'", LOGIN_STORM_MUTEX_NAME);
+			ReleaseMutex(methodDesc, se, logger, logData, loginStormMutex, LOGIN_STORM_MUTEX_NAME);
 		}
 	}
 	else
 		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or open mutex '%s'", LOGIN_STORM_MUTEX_NAME);
 
+	free(filePath);
+	free(dirPath);
+	free(methodDesc);
+
+	return retval;
+}
+
+int SetScriptPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char pipeName[])
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 32));
+	int retval = FALSE;
+	char* dirPath = NULL;
+
+	sprintf(methodDesc, "%s::SetScriptPipeName\0", callingMethod);
+
+	FileUtil::replaceEnvironmentVars(GLOBAL_THINCLIENT_WORKAREA, &dirPath);
+
+	if (FileUtil::checkFilePath(dirPath) == 0)
+	{
+		FILE* f;
+		char* filePath = (char*)malloc(strlen(dirPath) + strlen(SCRIPT_PIPE_FILE_NAME) + 1);
+		
+		sprintf(filePath, "%s%s", dirPath, SCRIPT_PIPE_FILE_NAME);
+
+		if ((f = fopen(filePath, "wb")))
+		{
+			fprintf(f, "%s\0", pipeName);
+			fclose(f);
+
+			retval = TRUE;
+
+			logger->Log(se, LOG_DEBUG, 0, methodDesc, logData, "Set Script pipe-name '%s' in file '%s'", pipeName, filePath);
+		}
+		else
+			logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to open or create file '%s'", filePath);
+
+		free(filePath);
+	}
+	else
+		logger->Log(se, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to find or create directory '%s'", dirPath);
+
+	free(dirPath);
+	free(methodDesc);
+
+	return retval;
+}
+
+int GetScriptPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char pipeName[])
+{
+	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
+	char* dirPath = NULL;
+	char* filePath = NULL;
+	char* fileContents = NULL;
+	int retval = FALSE;
+
+	sprintf(methodDesc, "%s::GetScriptPipeName\0", callingMethod);
+
+	FileUtil::replaceEnvironmentVars(GLOBAL_THINCLIENT_WORKAREA, &dirPath);
+	filePath = (char*)malloc(strlen(dirPath) + strlen(SCRIPT_PIPE_FILE_NAME) + 1);
+	sprintf(filePath, "%s%s", dirPath, SCRIPT_PIPE_FILE_NAME);
+
+	if ((fileContents = ansiiFileContents(filePath)) != NULL)
+	{
+		size_t len = strlen(fileContents);
+
+		if (len == 0)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "File '%s' is empty.", filePath);
+		else if (len >= PIPE_NAME_SIZE)
+			logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "Contents of file '%s' is > %d characters, so not a valid pipe name.", filePath, PIPE_NAME_SIZE);
+		else
+		{
+			memcpy(pipeName, fileContents, len);
+			memset(pipeName + len, 0, 1);
+
+			retval = TRUE;
+
+			logger->Log(se, LOG_DEBUG, 0, methodDesc, logData, "Got Script pipe-name '%s' from file '%s'", pipeName, filePath);
+		}
+	}
+	else
+		logger->Log(se, LOG_ERROR, 0, methodDesc, logData, "File '%s' not found.", filePath);
+
+	free(fileContents);
 	free(filePath);
 	free(dirPath);
 	free(methodDesc);
@@ -876,6 +1042,9 @@ BOOL AwaitPipeClientConnection(char* callingMethod, void* se, Logger* logger, Lo
 	free(myTimeoutDesc);
 	free(myDesc);
 	free(methodDesc);
+
+	//if (connected)
+	//	ImpersonateNamedPipeClient(pipe);
 
 	return connected;
 }

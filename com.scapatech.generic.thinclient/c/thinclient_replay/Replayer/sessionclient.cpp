@@ -1091,7 +1091,7 @@ BOOL Replayer::CreateNamedPipes(char* callingMethod, SE_HANDLE *handle)
 	SECURITY_ATTRIBUTES sa;
 
 	methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
-	sprintf(methodDesc, "%s::CreateNamedPipes\0", callingMethod);
+	sprintf(methodDesc, "%s::CreateNamedPipe\0", callingMethod);
 	
 	sa.nLength = sizeof(sa);
 	sa.lpSecurityDescriptor = NULL;
@@ -1103,15 +1103,8 @@ BOOL Replayer::CreateNamedPipes(char* callingMethod, SE_HANDLE *handle)
 
 	sprintf(controlRqPipeName, "\\\\.\\pipe\\%08x%08xCRLRQ\0", GetCurrentProcessId(), GetCurrentThreadId());
 
-	// make the pipes
-	if((writeChannel->handle = CreateNamedPipe(controlRqPipeName, PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED, PIPE_WAIT, PIPE_UNLIMITED_INSTANCES, 0, 4096, NMPWAIT_USE_DEFAULT_WAIT, &sa)))
-	{
+	if (success = (writeChannel->handle = CreateAccessibleNamedPipe(methodDesc, handle, logger, logData, controlRqPipeName)) != NULL)
 		readChannel->handle = writeChannel->handle;	// There is really only one pipe now, its just that a lot of source code still refers to two different pipes
-
-		success = TRUE;
-	}
-	else
-		logger->Log(handle, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to create named-pipe - PipeName:[%s])", controlRqPipeName);
 
 	free(methodDesc);
 

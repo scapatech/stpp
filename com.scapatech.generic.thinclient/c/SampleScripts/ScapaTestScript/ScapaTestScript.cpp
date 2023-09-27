@@ -237,6 +237,31 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	return 0;
 }
 
+void run_minimal()
+{
+	if (scapaFunctions)
+	{
+		//MessageBox(NULL, "Script Initialisation", "ScapaTestScript", MB_OK);
+
+		ScapaStart();
+
+		ScapaLogging(scapaLogLevel);
+
+		while (ScapaAutoBeginLoop())
+		{
+			//MessageBox(NULL, "Script MainLoop", "ScapaTestScript", MB_OK);
+
+			ScapaAutoEndLoop(0);
+		}
+
+		//MessageBox(NULL, "Script Finalisation", "ScapaTestScript", MB_OK);
+
+		ScapaFinish(0);
+	}
+	//else
+	//	MessageBox(NULL, "Running...", "ScapaTestScript", MB_OK);
+}
+
 void run()
 {
 	int rtn = 0;

@@ -120,6 +120,8 @@ class MetaFrameAgent
 		int sessionValidationPIDCandidate;
 		int sessionValidationTimeout;
 
+		char scriptPipeName[PIPE_NAME_SIZE];
+
 		int initScriptTimeout;
 		int finiScriptTimeout;
 

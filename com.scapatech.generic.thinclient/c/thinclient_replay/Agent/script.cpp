@@ -17,62 +17,90 @@ void MetaFrameAgent::RunScript()
 	scriptStoppedItself = FALSE;
 
 	if(executeCommand && strlen(executeCommand))
-	{	//
+	{
+		//
 		//	The script command list is not empty
 		//
+	
 		GetScriptForIndex(executeCommand, &currentScriptCmd);	// Choose a single script command from the (potential) list of script commands
 
 		if (currentScriptCmd)
-		{	//
-			//	We have a single valid script command
+		{
 			//
-			BOOL processCreated = FALSE;
+			//	We have an individual script command
+			//
+		
+			BOOL ok = FALSE;
 			const size_t usernameSize = (executeUserName ? strlen(executeUserName) : 0) + 1;
-			
+			char* scriptPipeMutexName = "Global\\STPPThinClientScriptPipeMutex";
+			HANDLE scriptPipeMutex = NULL;
+			BOOL gotMutex = FALSE;
+
 			logger->Log(NULL, LOG_DEBUG, 0, methodDesc, logData, "Extracted script command index:%d:[%s] from command list:[%s]", scriptCmdIndex, currentScriptCmd, executeCommand);
 
 			if (usernameSize > 1)
-			{	//
+			{
+				//
 				// We want to run the Script as the specified user (by using CreateProcessWithLogonW)
 				//
+
 				const size_t domainSize = (executeUserDomain ? strlen(executeUserDomain) : 0) + 1;
 				const size_t pwdSize = (executeUserPassword ? strlen(executeUserPassword) : 0) + 1;
 
 				if (pwdSize > 1)
 				{
-					STARTUPINFOW si;
-					const size_t cmdSize = strlen(currentScriptCmd) + 1;
-					wchar_t* w_username = new wchar_t[usernameSize];
-					wchar_t* w_domain = domainSize > 1 ? new wchar_t[domainSize] : NULL;
-					wchar_t* w_password = new wchar_t[pwdSize];
-					wchar_t* w_cmd = new wchar_t[cmdSize];
-
-					mbstowcs(w_username, executeUserName, usernameSize);
-					if (w_domain)
-						mbstowcs(w_domain, executeUserDomain, domainSize);
-					mbstowcs(w_password, executeUserPassword, pwdSize);
-					mbstowcs(w_cmd, currentScriptCmd, cmdSize);
-
-					memset(&si, 0, sizeof(si));
-					si.cb = sizeof(si);
-
-					if (processCreated = CreateProcessWithLogonW(w_username, w_domain, w_password, LOGON_WITH_PROFILE, w_cmd, NULL, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
-						logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], succeeded. New Process-ID:[%d]", currentScriptCmd, executeUserName, executeUserDomain, scriptCmdProcess.dwProcessId);
+					if (unModScript)
+						ok = TRUE;
 					else
 					{
-						char* sysErr = logger->GetSystemErrorMessage(GetLastError());
+						// Script contains Scapa functions.
+						// We're about to launch the Script as another user, and so we can't rely on passing the pipe-name to ScapaStart in bbexternal via the Script's environment variables.
+						// Instead we pass the pipe-name via a special, global, Scapa text file protected by a host-level mutex.
 
-						errMsg = (char*)realloc(errMsg, cmdSize + usernameSize + domainSize + strlen(sysErr) + 128);
-						sprintf(errMsg, "Script startup failed - System.CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], failed - %s\0", currentScriptCmd, executeUserName, executeUserDomain, sysErr);
+						if (scriptPipeMutex = CreateHostLevelMutex(methodDesc, NULL, logger, logData, scriptPipeMutexName))
+							if (gotMutex = AwaitMutex(methodDesc, NULL, logger, logData, scriptPipeMutex, scriptScapaStartTimeout, scriptPipeMutexName))
+								ok = SetScriptPipeName(methodDesc, NULL, logger, logData, scriptPipeName);
 
-						free(sysErr);
+						if (!ok)
+							sprintf(errMsg = (char*)realloc(errMsg, strlen(scriptPipeName) + 48), "Failed to 'publish' Script pipe-name '%s'\0", scriptPipeName);
 					}
 
-					delete[] w_username;
-					if (w_domain)
-						delete[] w_domain;
-					delete[] w_password;
-					delete[] w_cmd;
+					if (ok)
+					{
+						STARTUPINFOW si;
+						const size_t cmdSize = strlen(currentScriptCmd) + 1;
+						wchar_t* w_username = new wchar_t[usernameSize];
+						wchar_t* w_domain = domainSize > 1 ? new wchar_t[domainSize] : NULL;
+						wchar_t* w_password = new wchar_t[pwdSize];
+						wchar_t* w_cmd = new wchar_t[cmdSize];
+
+						mbstowcs(w_username, executeUserName, usernameSize);
+						if (w_domain)
+							mbstowcs(w_domain, executeUserDomain, domainSize);
+						mbstowcs(w_password, executeUserPassword, pwdSize);
+						mbstowcs(w_cmd, currentScriptCmd, cmdSize);
+
+						memset(&si, 0, sizeof(si));
+						si.cb = sizeof(si);
+
+						if (ok = CreateProcessWithLogonW(w_username, w_domain, w_password, LOGON_WITH_PROFILE, NULL, w_cmd, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
+							logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], succeeded. New Process-ID:[%d]", currentScriptCmd, executeUserName, executeUserDomain, scriptCmdProcess.dwProcessId);
+						else
+						{
+							char* sysErr = logger->GetSystemErrorMessage(GetLastError());
+
+							errMsg = (char*)realloc(errMsg, cmdSize + usernameSize + domainSize + strlen(sysErr) + 128);
+							sprintf(errMsg, "Script startup failed - System.CreateProcessWithLogonW(%s), as User:[%s] of Domain:[%s], failed - %s\0", currentScriptCmd, executeUserName, executeUserDomain, sysErr);
+
+							free(sysErr);
+						}
+
+						delete[] w_username;
+						if (w_domain)
+							delete[] w_domain;
+						delete[] w_password;
+						delete[] w_cmd;
+					}
 				}
 				else
 				{
@@ -81,15 +109,17 @@ void MetaFrameAgent::RunScript()
 				}
 			}
 			else
-			{	//
+			{
+				//
 				// We want to run the Script as the current user (by using CreateProcess)
 				//
+					
 				STARTUPINFO si;
 
 				memset(&si, 0, sizeof(si));
 				si.cb = sizeof(si);
 
-				if (processCreated = CreateProcess(NULL, currentScriptCmd, NULL, NULL, TRUE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
+				if (ok = CreateProcess(NULL, currentScriptCmd, NULL, NULL, TRUE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &scriptCmdProcess))
 					logger->Log(NULL, LOG_INFO, 0, methodDesc, logData, "Launched Script - CreateProcess(%s) succeeded. New Process-ID:[%d]", currentScriptCmd, scriptCmdProcess.dwProcessId);
 				else
 				{
@@ -102,14 +132,15 @@ void MetaFrameAgent::RunScript()
 				}
 			}
 
-			if (processCreated)
-			{	//
+			if (ok)
+			{
+				//
 				//	We've successfully launched the script process
 				//
 
 				StartTestStopDetector(methodDesc);
 
-				if(unModScript)
+				if (unModScript)
 				{	//
 					//	For an unmodified script (no Scapa functions), our work here is basically done, we just need to tell the client that we've started the script
 					//
@@ -129,6 +160,12 @@ void MetaFrameAgent::RunScript()
 						int sts = MESSAGE_ERROR;
 						char* scriptErrMsg = NULL;
 
+						if (scriptPipeMutex && gotMutex)
+						{
+							ReleaseMutex(methodDesc, NULL, logger, logData, scriptPipeMutex, scriptPipeMutexName);
+							gotMutex = FALSE;
+						}
+
 						if ((sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_START, timeout, timeoutDesc, LOG_ERROR, &scriptErrMsg, FALSE)) == MESSAGE_SUCCESS)
 						{	//
 							//	What happens after ScapaStart depends on whether or not the script contains a Scapa loop...
@@ -143,13 +180,13 @@ void MetaFrameAgent::RunScript()
 									//	With a loopy script we must now wait for the script to 'initialise' (to call ScapaAutoBeginLoop) or to 're-initialise',
 									//	i.e to call ScapaAutoBeginLoop again, having already been round the loop (called ScapaAutoEndLoop) at least once
 									//
-									if ((sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_AUTOBEGINLOOP, timeout=scriptScapaAutoBeginLoopTimeout, timeoutDesc=SCRIPT_INITIALISATION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, FALSE)) == MESSAGE_SUCCESS)
+									if ((sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_AUTOBEGINLOOP, timeout = scriptScapaAutoBeginLoopTimeout, timeoutDesc = SCRIPT_INITIALISATION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, FALSE)) == MESSAGE_SUCCESS)
 									{	//
 										//	When the script reaches ScapaAutoBeginLoop it is essentially stopping to ask the client (the test)
 										//	whether to enter the Scapa loop or to skip it. It will wait forever (or at least the session idle timeout)
 										//	to get an answer from the client.
 										//
-										if ((sts = AwaitClientResponse(methodDesc, METAFRAME_CLIENT_RQ_BEGINLOOP, clientBeginLoopRespondedEvent, timeout=sessionIdleTimeout, timeoutDesc=SESSION_IDLE_TIMEOUT_DESC)) == MESSAGE_SUCCESS)
+										if ((sts = AwaitClientResponse(methodDesc, METAFRAME_CLIENT_RQ_BEGINLOOP, clientBeginLoopRespondedEvent, timeout = sessionIdleTimeout, timeoutDesc = SESSION_IDLE_TIMEOUT_DESC)) == MESSAGE_SUCCESS)
 										{	//
 											//	We may be instructed to either enter the Scapa loop, or to skip it (if the test has been stopped)
 											//
@@ -157,13 +194,13 @@ void MetaFrameAgent::RunScript()
 											{	//
 												//	Enter the Scapa loop and wait for ScapaAutoEndLoop
 												//
-												sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_AUTOENDLOOP, timeout=scriptScapaMainLoopTimeout, timeoutDesc=SCRIPT_EXECUTION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, TRUE);	
+												sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_AUTOENDLOOP, timeout = scriptScapaMainLoopTimeout, timeoutDesc = SCRIPT_EXECUTION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, TRUE);
 											}
 											else
 											{	//
 												//	Skip over the Scapa loop and wait for ScapaFinish
 												//
-												sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_FINISH, timeout=scriptScapaFinishTimeout, timeoutDesc=SCRIPT_FINALISATION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, FALSE);
+												sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_FINISH, timeout = scriptScapaFinishTimeout, timeoutDesc = SCRIPT_FINALISATION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, FALSE);
 											}
 										}
 									}
@@ -173,7 +210,7 @@ void MetaFrameAgent::RunScript()
 							{	//
 								// With a non-loopy script, the script has now essentially started and so we're just waiting for it to finish (to call ScapaFinish)
 								//
-								sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_FINISH, timeout=scriptScapaMainLoopTimeout, timeoutDesc=SCRIPT_EXECUTION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, TRUE);
+								sts = AwaitScriptMessage(methodDesc, BBEXTERN_RQ_FINISH, timeout = scriptScapaMainLoopTimeout, timeoutDesc = SCRIPT_EXECUTION_TIMEOUT_DESC, LOG_ERROR, &scriptErrMsg, TRUE);
 							}
 						}
 
@@ -203,7 +240,7 @@ void MetaFrameAgent::RunScript()
 								if (sts == MESSAGE_ERROR)
 								{
 									errMsg = (char*)realloc(errMsg, sizeof(char) * 48);
-									sprintf(errMsg, "%s\0", scriptStoppedItself?"Script self-terminated with ScapaStopScript":(testStopDetected?"Test-Stop detected":"Script connection broken unexpectedly"));
+									sprintf(errMsg, "%s\0", scriptStoppedItself ? "Script self-terminated with ScapaStopScript" : (testStopDetected ? "Test-Stop detected" : "Script connection broken unexpectedly"));
 								}
 								else if (sts == MESSAGE_TIMEOUT)
 								{
@@ -263,6 +300,14 @@ void MetaFrameAgent::RunScript()
 				}
 
 				StopTestStopDetector(methodDesc);
+			}
+
+			if (scriptPipeMutex)
+			{
+				if (gotMutex)
+					ReleaseMutex(methodDesc, NULL, logger, logData, scriptPipeMutex, scriptPipeMutexName);
+
+				CloseHandle(scriptPipeMutex);
 			}
 		}
 		else

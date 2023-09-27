@@ -8,12 +8,15 @@
  ***********************************************************************/
 #define WIN32_LEAN_AND_MEAN
 
+#define no_init_all deprecated
+
 #include "windows.h"
 #include "message.hpp"
 #include "com_scapatech_bbexternal_BBexternal.h"
 #include "logger.hpp"
 #include <stdio.h>
 #include <Lmcons.h>
+#include "shared.hpp"
 
 #define BBEXTERN_SUCCESS 0
 #define BBEXTERN_FAILURE -1
@@ -149,13 +152,13 @@ static int Start(char *methodDesc)
 	if (!frameworked)
 	{
 		char envarName[] = "hWATWrite";
-		char pipeName[128];
-
-		if(GetEnvironmentVariable(envarName, pipeName, sizeof(pipeName)))
+		char pipeName[PIPE_NAME_SIZE];
+		
+		if (GetEnvironmentVariable(envarName, pipeName, sizeof(pipeName)) || GetScriptPipeName(methodDesc, NULL, logger, logData, pipeName))
 		{
 			if (WaitNamedPipe(pipeName, 0))	// 0 timeout value means default set by named-pipe server in CreateNamedPipe
 			{
-				if((metagentChannel->handle = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_NEW, FILE_FLAG_OVERLAPPED, NULL)) != NULL)
+				if((metagentChannel->handle = CreateFile(pipeName, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_NEW, FILE_FLAG_OVERLAPPED, NULL)) != INVALID_HANDLE_VALUE)
 				{
 					logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Created named-pipe connection to Metagent (%s)", pipeName);
 
@@ -170,13 +173,13 @@ static int Start(char *methodDesc)
 					}
 				}
 				else
-					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to create named pipe connection (write channel) to Metagent. CreateFile(%s) failed.", pipeName);
+					logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to create named-pipe connection to Metagent. CreateFile(%s) failed.", pipeName);
 			}
 			else
 				logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to connect named-pipe - System.WaitNamedPipe(%s) returned FALSE - Named pipe invalid or doesn't exist", pipeName);
 		}
 		else
-			logger->Log(NULL, LOG_ERROR, GetLastError(), methodDesc, logData, "Failed to read pipe name (write channel) from environment. GetEnvironmentVariable(%s) failed.", envarName);
+			logger->Log(NULL, LOG_ERROR, 0, methodDesc, logData, "Failed to read pipe name from environment (GetEnvironmentVariable(%s) failed), or from Scapa's shared ScriptPipe file.", envarName);
 	}
 	else
 		sts = logSuccess(methodDesc, frameworked);

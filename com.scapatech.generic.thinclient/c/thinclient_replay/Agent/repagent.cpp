@@ -663,22 +663,16 @@ int MetaFrameAgent::CreateScriptPipe(char* callingMethod)
 {
 	int sts = MESSAGE_ERROR;
 	char* methodDesc = (char*)malloc(sizeof(char) * (strlen(callingMethod) + 24));
-	SECURITY_ATTRIBUTES sa;
-	char scriptPipeName[128];
 
 	sprintf(methodDesc, "%s::CreateScriptPipe\0", callingMethod);
 	
-	sa.nLength = sizeof(sa);
-	sa.bInheritHandle = TRUE;
-	sa.lpSecurityDescriptor = NULL;
-	
 	sprintf(scriptPipeName, "\\\\.\\pipe\\%08x%08xCNTRL\0", GetCurrentProcessId(), GetCurrentThreadId());
 
-	if((scriptChannel->handle = CreateNamedPipe(scriptPipeName, PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED, PIPE_WAIT, PIPE_UNLIMITED_INSTANCES, 0, 4096, NMPWAIT_USE_DEFAULT_WAIT, &sa)) != NULL)
+	if (scriptChannel->handle = CreateAccessibleNamedPipe(methodDesc, NULL, logger, logData, scriptPipeName))
 	{
-		if(SetEnvironmentVariable("hWATWrite", scriptPipeName))
+		if (SetEnvironmentVariable("hWATWrite", scriptPipeName))
 		{
-			logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Created named pipe - Name:[%s]", scriptPipeName);
+			logger->Log(NULL, LOG_VERBOSE, 0, methodDesc, logData, "Created named-pipe - Name:[%s]", scriptPipeName);
 
 			sts = MESSAGE_SUCCESS;
 		}

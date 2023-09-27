@@ -27,6 +27,12 @@
     <ClCompile Include="..\..\thinclient_common\Common\message.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\thinclient_common\Common\shared.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\thinclient_common\Common\fileutil.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="scapaver_filedesc.h">

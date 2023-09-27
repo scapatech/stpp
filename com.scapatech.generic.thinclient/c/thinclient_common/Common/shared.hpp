@@ -24,7 +24,14 @@ int RegisterGlobalClient(char* methodDesc, void* se, Logger *logger, LoggerUser 
 int GetNextGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[], char serverPID[]);
 int RemoveGlobalClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char shmem[], char pipeName[]);
 
-int ConnectPipe(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe);
+HANDLE CreateHostLevelMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, char* mutexName);
+BOOL AwaitMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE mutex, DWORD timeout, char* name);
+BOOL ReleaseMutex(char* methodDesc, void* se, Logger* logger, LoggerUser *logData, HANDLE mutex, char* name);
+
+HANDLE CreateAccessibleNamedPipe(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char* pipeName);
+
+int GetScriptPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char pipeName[]);
+int SetScriptPipeName(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, char pipeName[]);
 
 BOOL ConnectClient(char* callingMethod, void* se, Logger* logger, LoggerUser *logData, HANDLE *pipe, int** shmem, int protocol);
 
