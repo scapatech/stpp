@@ -97,7 +97,7 @@ public class ConnectorsList extends Composite
 			{
 				try
 				{
-					if (!list[i].equals("com.scapatech.scapapapi") || TestEditorPlugin.getDefault().showScapaPAPI())
+					if (!list[i].equals(TestEditorPlugin.SCAPAAPI_CONNECTOR) || TestEditorPlugin.getDefault().showScapaPAPI())
 						store.addElement(helper.fetchScapaDocFromXMLContainer(applicationsDirectoryName + File.separator + list[i] + File.separator + "application.xml", true));
 				}
 				catch (DocumentHelperException e)

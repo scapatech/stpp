@@ -393,7 +393,7 @@ public class TestComponentEditorWidget extends Composite implements ScapaTreeSec
 					}
 					
 					if (!selectedElements.hasNext() && element instanceof TEMTestComponent)
-						invokers2First = element.getUsecase().getApplicationName().equals("com.scapatech.generic.ThinClient");
+						invokers2First = element.getUsecase().getApplicationName().equals(TestEditorPlugin.THINCLIENT_CONNECTOR);
 				}
 				
 				if (onlyExecuteSiblings)

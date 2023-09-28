@@ -52,6 +52,11 @@ public class TestEditorPlugin extends AbstractUIPlugin
 	public static final String SCAPA_TESTSUITE_DESC = "com.scapatech.hyades.testsuite";
 	public static final String SCAPA_TESTCASE_DESC = "com.scapatech.hyades.testcase";
 	
+	public static final String SCAPAAPI_CONNECTOR = "com.scapatech.scapapapi";
+	public static final String THINCLIENT_CONNECTOR = "com.scapatech.generic.ThinClient";
+	public static final String BBEXTERNAL_CONNECTOR = "com.scapatech.bbexternal";
+	
+	
 	public static TestEditorImageManager img = TestEditorImageManager.INSTANCE;
 	
 	public static FileLogger debugger;

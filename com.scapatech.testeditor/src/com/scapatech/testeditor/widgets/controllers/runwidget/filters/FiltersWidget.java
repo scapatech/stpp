@@ -366,7 +366,6 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		systemWidget.flushDataCache();
 	}
 
-
 	public void setUniqueSettingsId(String settingsId)
 	{
 		this.uniqueSettingsId = settingsId;
@@ -472,13 +471,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			
 			for (int i=0; i<sectionTypeCount; i++)	// Associate the first three section type ids with the 3 section buttons
 				for (int j=0; j<sectionButtons.length; j++)
-				{
 					if (rs.getCell(i, 2).equals(sectionButtonNames[j]))
 					{
 						sectionButtons[j].setData(rs.getColumnName(0), new Integer(rs.getCell(i, 0)));
 						sectionButtons[j].setData(rs.getColumnName(1), new Integer(rs.getCell(i, 1)));
 					}
-				}
 			
 			if (sectionTypeCount > 3 && rs.getCell(3, 2).equals("Script"))
 				componentsTree.setData("ScriptTypeId", new Integer(rs.getCellAsInt(3,1)));

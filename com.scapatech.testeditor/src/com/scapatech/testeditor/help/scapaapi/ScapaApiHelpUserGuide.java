@@ -1,5 +1,6 @@
 package com.scapatech.testeditor.help.scapaapi;
 
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.help.TestEditorHelp;
 import com.scapatech.testeditor.help.connectors.ConnectorsHelpApplication;
 import com.scapatech.ui.help.Help;
@@ -22,7 +23,7 @@ public class ScapaApiHelpUserGuide extends TestEditorHelp
 		
 		try
 		{
-			subTopicProviders.add(ConnectorsHelpApplication.getFunctionsReference(parent, new Application("com.scapatech.scapapapi"), true));
+			subTopicProviders.add(ConnectorsHelpApplication.getFunctionsReference(parent, new Application(TestEditorPlugin.SCAPAAPI_CONNECTOR), true));
 		}
 		catch (Exception e){}
 	}

@@ -504,9 +504,9 @@ public class TestComponentMultiWidget extends Composite implements IDialogSettin
 			{
 				if ((hint & HINT_APP_EDITOR_OFF) != HINT_APP_EDITOR_OFF)
 				{
-					if (testComponent.getApplicationName().equalsIgnoreCase("com.scapatech.generic.thinclient"))
+					if (testComponent.getApplicationName().equalsIgnoreCase(TestEditorPlugin.THINCLIENT_CONNECTOR))
 						ids.add(new Integer(THINCLIENT_EDITOR));
-					//else if (testComponent.getApplicationName().equalsIgnoreCase("com.scapatech.scapapapi"))
+					//else if (testComponent.getApplicationName().equalsIgnoreCase(TestEditorPlugin.SCAPAAPI_CONNECTOR))
 					//	ids.add(new Integer(TESTBENCH_EDITOR));
 				}
 			}
@@ -585,9 +585,9 @@ public class TestComponentMultiWidget extends Composite implements IDialogSettin
 			{
 				try
 				{
-					if  (testComponent.getApplicationName().equalsIgnoreCase("com.scapatech.generic.thinclient"))
+					if  (testComponent.getApplicationName().equalsIgnoreCase(TestEditorPlugin.THINCLIENT_CONNECTOR))
 						editorID = THINCLIENT_EDITOR;
-					//else if (testComponent.getApplicationName().equalsIgnoreCase("com.scapatech.scapapapi"))
+					//else if (testComponent.getApplicationName().equalsIgnoreCase(TestEditorPlugin.SCAPAAPI_CONNECTOR))
 					//	editorID = TESTBENCH_EDITOR;
 					else
 						editorID = BASE_EDITOR;

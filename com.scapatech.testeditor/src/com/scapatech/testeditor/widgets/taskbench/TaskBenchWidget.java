@@ -514,7 +514,7 @@ public class TaskBenchWidget extends Composite implements ScapaTreeSection, ISel
 					}
 					
 					if (!selectedElements.hasNext() && element instanceof TEMTestComponent)
-						invokers2First = element.getUsecase().getApplicationName().equals("com.scapatech.generic.ThinClient");
+						invokers2First = element.getUsecase().getApplicationName().equals(TestEditorPlugin.THINCLIENT_CONNECTOR);
 				}
 				
 				if (onlyExecuteSiblings)

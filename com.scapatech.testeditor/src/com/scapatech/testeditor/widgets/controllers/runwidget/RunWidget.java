@@ -19,7 +19,6 @@ import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.controller.testruntimemodel.ScapaTest;
-import com.scapatech.japi.ScapaJapiController;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
@@ -419,22 +418,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 	}
 	
-	/*
-	// Work out reasonable, initial, start and finish times for the new Segment.
-	long finishTime = run.getDefaultSegmentFinishTime();
-	long startTime = 0;
-	
-	if (finishTime > 0)
-	{
-		finishTime -= run.getStartTime();
-		long segSize = finishTime < 30000 ? finishTime-1 : 30000;
-		
-		startTime = finishTime - segSize;
-	}
-	else
-		startTime = run.getLastUpdateTime() - run.getStartTime();
-	*/
-	 
 	public long [] getNewSegmentStartFinish(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
 		if (statCon != null && !statCon.isDisposed())

@@ -3,6 +3,7 @@ package com.scapatech.testeditor.help.products;
 import java.util.ArrayList;
 
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.help.TestEditorHelp;
 import com.scapatech.testeditor.help.connectors.ConnectorsHelpApplication;
 import com.scapatech.testeditor.help.platform.STPPHelp;
@@ -22,7 +23,7 @@ public class ProductHelpCitrix extends TestEditorHelp
 		{
 			relatedTopicProviders = super.getHelpRelatedTopics();
 	
-			ConnectorsHelpApplication thinClientHelp = ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp("com.scapatech.generic.ThinClient");
+			ConnectorsHelpApplication thinClientHelp = ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp(TestEditorPlugin.THINCLIENT_CONNECTOR);
 			
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, thinClientHelp.getHelp(new String[]{"vdi", "citrix"})));
 			//relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, thinClientHelp.getHelp(new String[]{"gui", "xap"})));

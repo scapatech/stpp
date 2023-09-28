@@ -507,7 +507,6 @@ public abstract class CtmRun extends CtmElement
 				int rowCount = rs.getRowCount();
 				int iterations = 0;
 				int population = 0;
-				float tmp = 0;
 				
 				for (int i=0; i<rowCount; i++)
 				{

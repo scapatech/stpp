@@ -6,6 +6,7 @@ import org.eclipse.jface.action.Separator;
 import com.scapatech.controller.testruntimemodel.macros.Macro;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.actions.TestComponentControlAction;
 import com.scapatech.ui.views.control.ControlView;
@@ -23,7 +24,7 @@ public class CtmTestComponent
 	{
 		this.name = name;
 		this.scapaJapiTestComponent = scapaJapiTestController;
-		this.thinClient = scapaJapiTestComponent.getConnector().equalsIgnoreCase("com.scapatech.generic.ThinClient");
+		this.thinClient = scapaJapiTestComponent.getConnector().equalsIgnoreCase(TestEditorPlugin.THINCLIENT_CONNECTOR);
 		this.population = scapaJapiTestComponent.getConfiguredPopulationSize();
 	}
 	

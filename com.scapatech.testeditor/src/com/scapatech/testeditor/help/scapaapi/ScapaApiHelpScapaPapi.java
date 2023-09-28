@@ -2,6 +2,7 @@ package com.scapatech.testeditor.help.scapaapi;
 
 import java.util.ArrayList;
 
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.help.TestEditorHelp;
 import com.scapatech.testeditor.help.platform.STPPHelp;
 import com.scapatech.ui.help.Help;
@@ -22,7 +23,7 @@ public class ScapaApiHelpScapaPapi extends TestEditorHelp
 			
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, (ScapaApiHelp)getHelpParent()));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getEngineHelp()));
-			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp("com.scapatech.scapapapi")));
+			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp(TestEditorPlugin.SCAPAAPI_CONNECTOR)));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp()));
 
 		}

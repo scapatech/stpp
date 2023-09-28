@@ -123,7 +123,7 @@ public class SetHintAction extends ControllersTreeAction
 			wizardGuiButton.setText(TestComponentMultiWidget.editorNames[TestComponentMultiWidget.TEMPLATE_EDITOR]);
 			wizardGuiButton.setImage(TestEditorImageManager.INSTANCE.getImage(TestComponentMultiWidget.editorImageNames[TestComponentMultiWidget.TEMPLATE_EDITOR]));
 
-			if (connector.equalsIgnoreCase("com.scapatech.generic.thinclient"))
+			if (connector.equalsIgnoreCase(TestEditorPlugin.THINCLIENT_CONNECTOR))
 			{
 				Composite connectorGuiComposite = new Composite(this, SWT.NONE);
 				connectorGuiComposite.setLayout(new GridLayout(2, false));

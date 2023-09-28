@@ -3,6 +3,7 @@ package com.scapatech.testeditor.help.controller.workspace.project;
 import java.util.ArrayList;
 
 import com.scapatech.testeditor.TestEditorImageManager;
+import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.help.TestEditorHelp;
 import com.scapatech.testeditor.help.platform.STPPHelp;
 import com.scapatech.ui.help.Help;
@@ -31,7 +32,7 @@ public class ProjectHelpWorkflow extends TestEditorHelp
 			//relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, (ProjectHelp)((ProjectHelpComponents)getHelpParent()).getHelpParent()));
 			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((ProjectHelp)((ProjectHelpComponents)getHelpParent()).getHelpParent()).getTestHelp()));
 			//relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getTaskHelp()));
-			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp("com.scapatech.scapapapi")));
+			relatedTopicProviders.add(new HelpObject(HelpObject.HELP_PROVIDER_TYPE, ((STPPHelp)getRoot()).getArchitectureHelp().getConnectorsHelp().getConnectorHelp(TestEditorPlugin.SCAPAAPI_CONNECTOR)));
 		}
 		
 		return relatedTopicProviders;
