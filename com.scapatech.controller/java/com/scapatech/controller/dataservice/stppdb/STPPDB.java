@@ -209,9 +209,17 @@ public class STPPDB
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS SectionTypesLookup(SectionTypeId INTEGER PRIMARY KEY ASC AUTOINCREMENT, Name VARCHAR(255) NOT NULL)");		
 				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Sections(SectionId INTEGER PRIMARY KEY ASC AUTOINCREMENT, ParentSectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, ComponentId INTEGER REFERENCES Components(ComponentId) ON UPDATE CASCADE ON DELETE CASCADE, SectionTypeId INTEGER REFERENCES SectionTypesLookup(SectionTypeId), Name VARCHAR(255) NOT NULL DEFAULT '')");
-				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsParentSectionIdIndex ON Sections(ParentSectionId)");
 				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsComponentIdIndex ON Sections(ComponentId)");
 				statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsSectionTypeIdIndex ON Sections(SectionTypeId)");
+				
+				try
+				{
+					statement.execute("SELECT ParentSectionId, Name FROM Sections LIMIT 1");
+					statement.executeUpdate("CREATE INDEX IF NOT EXISTS SectionsParentSectionIdIndex ON Sections(ParentSectionId)");
+					sectionsTableUpgraded = true;
+				}
+				catch (SQLException e){}
+
 				
 				statement.executeUpdate("CREATE TABLE IF NOT EXISTS Timers(TimerId INTEGER PRIMARY KEY ASC AUTOINCREMENT, SectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE, Name VARCHAR(255), IsSubSequence INTEGER, IsScriptBased INTEGER, IsEventBased INTEGER DEFAULT 1)");
 				statement.executeUpdate("CREATE INDEX IF NOT EXISTS TimersSectionsIdIndex ON Timers(SectionId)");
@@ -1572,6 +1580,7 @@ public class STPPDB
 			{
 				stppdbUpdate(methodDesc, "ALTER TABLE Sections ADD ParentSectionId INTEGER REFERENCES Sections(SectionId) ON UPDATE CASCADE ON DELETE CASCADE");
 				stppdbUpdate(methodDesc, "ALTER TABLE Sections ADD Name VARCHAR(255) NOT NULL DEFAULT ''");
+				stppdbUpdate(methodDesc, "CREATE INDEX IF NOT EXISTS SectionsParentSectionIdIndex ON Sections(ParentSectionId)");
 				stppdbUpdate(methodDesc, "UPDATE Sections Set Name=(SELECT Name FROM SectionTypesLookup WHERE SectionTypeId=Sections.SectionTypeId)");
 			}
 			
