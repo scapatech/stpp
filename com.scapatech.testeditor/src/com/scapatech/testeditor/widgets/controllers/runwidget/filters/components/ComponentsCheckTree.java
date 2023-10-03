@@ -29,6 +29,17 @@ public class ComponentsCheckTree extends IdsCheckTree
 	{
 		return "Components";
 	}
+	
+	public String getColumnToolTipText(int columnIndex)
+	{
+		switch (columnIndex)
+		{
+			case 0:
+				return "Components - A Test comprises one or more independent Components, each of which comprises a pool of simulated test-users (Agents) that share a common test-behaviour (Task)";
+			default:
+				return null;
+		}
+	}
 
 	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
