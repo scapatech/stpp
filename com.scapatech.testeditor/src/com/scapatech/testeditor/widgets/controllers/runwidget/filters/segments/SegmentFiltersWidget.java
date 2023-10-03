@@ -162,11 +162,6 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		getSettings().open();
 	}
 	
-	public int getTestMainLoopRunCount()
-	{
-		return segmentsTree.getTestMainLoopRunCount();
-	}
-	
 	public int [] getCheckedSegmentIds()
 	{
 		return segmentsTree.getCheckedSegmentIds();

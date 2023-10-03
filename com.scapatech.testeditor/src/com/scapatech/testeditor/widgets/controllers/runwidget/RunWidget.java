@@ -70,7 +70,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 
 	static final String TIMINGS_PRESENTATION = "timings_presentation";
 	static final String THROUGHPUT_PRESENTATION = "throughput_presentation";
-	static final String TEST_MAIN_LOOP_RUN_COUNT = "test_main_loop_run_count";
 	
 	// RunWidget calculates concurrency and throughput itself, based on iterations-count, average-response-time, and aggregation-period.
 	// As such, certain metrics are explicitly marked as 'unsupported' (just in case they somehow crop-up, which they shouldn't). 
@@ -100,8 +99,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	
 	String timingsPresentation = SECS;
 	String throughputPresentation = PERMIN;
-	
-	int testMainLoopRunCount = -1;
 	
 	transient boolean everWasAbortable = false;
 	transient int postAbortabilityRefreshCount = 0;
@@ -199,57 +196,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
-	void updateSummary(LogStack logStack, boolean automatic)// throws ScapaJapiException, SCException
-	{
-		if (run != null)
-		{
-			logStack.startMethod(this, "updateSummary()", true);
-			
-			/*
-			String sql;
-			StppdbResultSet rs;
-			ScapaJapiController cntrlr = run.getScapaJapiController();
-
-			sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
-			rs = run.stppdbQuery(logStack, cntrlr, sql, "CountIterations");
-			
-			summaryLabels[2].setText("" + rs.getCellAsIntWithDefault(0, 0, 0));
-			*/
-			
-			int runCount = testMainLoopRunCount;
-			
-			if (runCount < 0)
-				runCount = filtersWidget.getTestMainLoopRunCount(logStack);
-			
-			summaryLabels[2].setText(runCount < 0 ? "?" : ("" + runCount));
-			
-			if (!automatic)
-			{
-				/*
-				int componentsCount = 0;
-				int agentsCount = 0;
-				
-				sql = "SELECT Population FROM Components JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId();
-				rs = run.stppdbQuery(logStack, cntrlr, sql, "GetPopulation");
-				
-				componentsCount = rs.getRowCount();
-				for (int i=0; i<componentsCount; i++)
-					agentsCount += rs.getCellAsIntWithDefault(i, 0, 0);
-				
-				summaryLabels[0].setText("" + componentsCount);
-				summaryLabels[1].setText("" + agentsCount);
-				*/
-
-				summaryLabels[0].setText("" + filtersWidget.getComponentsCount());
-				summaryLabels[1].setText("" + filtersWidget.getAgentsCount());
-				
-				summaryComposite.layout(true);
-			}
-			
-			logStack.finishMethod(TestEditorPlugin.debugger);
-		}
-	}
-	
 	/*
 	 * Function; updateUI() is generally about actually refreshing the UI.
 	 * The CtmRun object should already have been set, and all widgets should have already loaded their UI preferences.
@@ -264,13 +210,19 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		try
 		{
 			filtersWidget.updateUI(logStack, automatic);
-
-			updateSummary(logStack, automatic);	// updateSummary() depends on values set by filtersWidget.updateUI(), so call that first.
 			
-			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
+			int runCount = filtersWidget.getIterationsCount();
+			summaryLabels[2].setText(runCount < 0 ? "?" : ("" + runCount));
 			
 			if (!automatic)
-				getSettings().save();
+			{
+				summaryLabels[0].setText("" + filtersWidget.getComponentsCount());
+				summaryLabels[1].setText("" + filtersWidget.getAgentsCount());
+				
+				summaryComposite.layout(true);
+			}
+
+			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
 		}
 		catch (Throwable t)
 		{
@@ -310,10 +262,18 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 	}
 	
+	public int getIterationsCount()
+	{
+		return filtersWidget.getIterationsCount();
+	}
+	
+	public int getFailedIterationsCount()
+	{
+		return filtersWidget.getFailedIterationsCount();
+	}
+	
 	public void flushDataCache()
 	{
-		testMainLoopRunCount = -1;
-		
 		filtersWidget.flushDataCache();
 
 		resultsWidget.flushDataCache();
@@ -325,8 +285,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		timingsPresentation = ScapaDialogSettings.get(settings, TIMINGS_PRESENTATION, timingsPresentation);
 		throughputPresentation = ScapaDialogSettings.get(settings, THROUGHPUT_PRESENTATION, throughputPresentation);
-		
-		testMainLoopRunCount = ScapaDialogSettings.getInt(settings, TEST_MAIN_LOOP_RUN_COUNT, -1);
 	}
 
 	public void getDialogSettings(IDialogSettings settings)
@@ -335,9 +293,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		settings.put(TIMINGS_PRESENTATION, timingsPresentation);
 		settings.put(THROUGHPUT_PRESENTATION, throughputPresentation);
-		
-		if (run != null && !run.isAbortable() && testMainLoopRunCount >= 0)
-			settings.put(TEST_MAIN_LOOP_RUN_COUNT, testMainLoopRunCount);
 	}
 	
 	public void setZooming(boolean zooming)

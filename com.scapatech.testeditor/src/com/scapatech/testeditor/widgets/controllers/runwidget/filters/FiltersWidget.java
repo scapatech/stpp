@@ -64,6 +64,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	static final String ITERATION_MAXVIS	= "iteration_maxvis";
 	static final String ITERATION_MINVIS	= "iteration_minvis";
 	
+	static final String MAIN_LOOP_RUN_COUNT = "main_loop_run_count";
+	static final String MAIN_LOOP_FAIL_COUNT = "main_loop_fail_count";
+	
 	RunWidget parentRunWidget;
 	
 	PersistedSashForm 		mainSash;
@@ -108,6 +111,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	boolean sectionsTableUpgraded = false;
 	
+	int mainLoopIterationsCount = -1;
+	int mainLoopFailedIterationsCount = 0;
+	
 	public FiltersWidget(Composite parent, RunWidget runWidget)
 	{
 		super(parent, SWT.NONE);
@@ -120,7 +126,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		((GridLayout)getLayout()).marginHeight = 0;
 		((GridLayout)getLayout()).marginWidth = 0;
 
-		mainSash = new PersistedSashForm(this, SWT.HORIZONTAL, new int[]{12,88});
+		mainSash = new PersistedSashForm(this, SWT.HORIZONTAL, new int[]{20,80});
 		mainSash.setLayoutData(new GridData(GridData.FILL_BOTH));
 
 		Composite leftComp = new Composite(mainSash.getSashForm(), SWT.NONE);
@@ -333,6 +339,24 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		
 		componentsTree.updateUI(logStack, true, automatic);
 		
+		if (automatic || mainLoopIterationsCount < 0)
+		{
+			try
+			{
+				CtmRun run = parentRunWidget.getRun();
+				
+				if (run != null)
+				{
+					String sql = "SELECT COUNT(Timings.TimingId) AS Runs, SUM(CASE WHEN Timings.FailCount > 0 THEN 1 ELSE 0 END) AS Fails FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
+					StppdbResultSet rs = run.stppdbQuery(logStack, null, sql, "MainLoopIterationsCount");
+				
+					mainLoopIterationsCount = rs.getCellAsIntWithDefault(0, 0, 0);
+					mainLoopFailedIterationsCount = rs.getCellAsIntWithDefault(0, 1, 0);
+				}
+			}
+			catch (Exception e){}
+		}
+		
 		if (automatic)
 		{
 			switch (detailTabber.getTabFolder().getSelectionIndex())
@@ -353,6 +377,8 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			segmentsWidget.updateUI(logStack, automatic);
 			timersWidget.updateUI(logStack, automatic);
 			systemWidget.updateUI(logStack, automatic);
+			
+			getSettings().save();
 		}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
@@ -360,6 +386,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	
 	public void flushDataCache()
 	{
+		mainLoopIterationsCount = -1;
+		mainLoopFailedIterationsCount = 0;
+		
 		componentsTree.flushDataCache();
 		segmentsWidget.flushDataCache();
 		timersWidget.flushDataCache();
@@ -395,6 +424,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		iterationSelected = ScapaDialogSettings.getInt(settings, ITERATION_SELECTED, iterationSelected);
 		iterationMaxVis = ScapaDialogSettings.getInt(settings, ITERATION_MAXVIS, iterationMaxVis);
 		iterationMinVis = ScapaDialogSettings.getInt(settings, ITERATION_MINVIS, iterationMinVis);
+		
+		mainLoopIterationsCount = ScapaDialogSettings.getInt(settings, MAIN_LOOP_RUN_COUNT, -1);
+		mainLoopFailedIterationsCount = ScapaDialogSettings.getInt(settings, MAIN_LOOP_FAIL_COUNT, 0);
 	}
 
 	public void getDialogSettings(IDialogSettings settings)
@@ -434,6 +466,13 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			settings.put(ITERATION_MAXVIS, iterationMaxVis);
 		if (iterationMinVis < iterationSelected && iterationMinVis >= 0)
 			settings.put(ITERATION_MINVIS, iterationMinVis);
+
+		CtmRun run = parentRunWidget.getRun();
+		if (run != null && !run.isAbortable() && mainLoopIterationsCount >= 0)
+		{
+			settings.put(MAIN_LOOP_RUN_COUNT, mainLoopIterationsCount);
+			settings.put(MAIN_LOOP_FAIL_COUNT, mainLoopFailedIterationsCount);
+		}
 	}
 	
 	public ScapaDialogSettings getSettings()
@@ -932,33 +971,16 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return parentRunWidget.getRun().getMinDataTime(includeSections[0], includeSections[1], includeSections[2]);
 	}
 	
-	public int getTestMainLoopRunCount(LogStack logStack)
+	public int getIterationsCount()
 	{
-		int runCount = -1;
-		
-		if (detailTabber.getTabFolder().getSelectionIndex() == SEGMENTS_TAB_INDEX && segmentsWidget.isSegmentsTreeVisible())
-			runCount = segmentsWidget.getTestMainLoopRunCount();
-		
-		if (runCount < 0)
-		{
-			try
-			{
-				CtmRun run = parentRunWidget.getRun();
-				
-				if (run != null)
-				{
-					String sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
-					StppdbResultSet rs = run.stppdbQuery(logStack, null, sql, "CountIterations");
-				
-					runCount = rs.getCellAsIntWithDefault(0, 0, 0);
-				}
-			}
-			catch (Exception e){}
-		}
-		
-		return runCount;
+		return mainLoopIterationsCount;
 	}
 	
+	public int getFailedIterationsCount()
+	{
+		return mainLoopFailedIterationsCount;
+	}
+
 	public int getComponentsCount()
 	{
 		return componentsTree.getComponentsCount();
