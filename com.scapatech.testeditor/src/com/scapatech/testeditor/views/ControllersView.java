@@ -31,6 +31,7 @@ import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.CtmException;
+import com.scapatech.testeditor.widgets.controllers.model.CtmPoller;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.utils.logger.LogStack;
@@ -244,22 +245,24 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 	public void selectionChanged(SelectionChangedEvent event)
 	{
 		ControllersTree controllersTree = getControllersTree();
+		CtmControllers controllers = null;
 		
-		if (controllersTree != null)
+		if (controllersTree != null && (controllers = controllersTree.getCtmControllers()) != null)
 		{
 			LogStack logStack = new LogStack(getPartName(), "SelectionChanged");
+			long startTime = 0;
 			
 			try
 			{
+				CtmElement root = null;
 				boolean useConch = false;
 				boolean conchRequested = false;
-				if (!event.getSelection().isEmpty() && useConch)
+				
+				if (useConch && !event.getSelection().isEmpty())
 				{
-					controllersTree.getCtmControllers().requestConch(logStack.methodDesc());
+					controllers.requestConch(logStack.methodDesc());
 					conchRequested = true;
 				}
-				
-				CtmElement root = null;
 				
 				if (event.getSelection().isEmpty())
 				{
@@ -268,6 +271,13 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 					// We never show the root CtmControllers object (we don't even have a widget for it).
 					//if (root == null)
 					//	root = controllersTree.getCtmControllers();
+				}
+				
+				if (controllers.getAutoRefresh())
+				{
+					// Pause auto-refresh
+					controllers.setAutoRefresh(false);
+					startTime = System.currentTimeMillis();
 				}
 				
 				// Refresh the selection displayer, i.e. the console widget
@@ -279,13 +289,24 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 				super.selectionChanged(event);
 				
 				if (conchRequested)
-					controllersTree.getCtmControllers().relinquishConch(logStack.methodDesc(), true);
+					controllers.relinquishConch(logStack.methodDesc(), true);
 			}
 			catch (CtmException e)
 			{
 				e.printStackTrace();
 			}
 			catch (InterruptedException ignore){}
+			
+			if (startTime > 0)
+			{
+				// Restart auto-refresh
+				long period = (System.currentTimeMillis() - startTime) * 3;
+				if (period < CtmPoller.MIN_PERIOD)
+					period = CtmPoller.MIN_PERIOD;
+				
+				controllers.setAutoRefreshPeriod(period, true);
+				controllers.setAutoRefresh(true);
+			}
 		}
 	}
 	

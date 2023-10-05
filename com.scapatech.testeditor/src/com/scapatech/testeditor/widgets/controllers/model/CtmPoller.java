@@ -28,7 +28,10 @@ import com.scapatech.utils.logger.Logger;
 
 public class CtmPoller implements Runnable
 {
-	long period = 5000;
+	public static final long MIN_PERIOD = 5000;
+	
+	long period = MIN_PERIOD;
+	long lastScanTimestamp; 
 	
 	CtmControllers controllers;	// Controllers model
 	CtmIPollee pollee;			// Controllers widget
@@ -37,8 +40,6 @@ public class CtmPoller implements Runnable
 	
 	ArrayList<CtmElement> refreshNodes = new ArrayList<CtmElement>(); // The nodes to refresh after each scan (those in which structural model changes have been detected).
 	ArrayList<CtmElement> autoSelect = new ArrayList<CtmElement>();
-	
-	ScannerRefresher scannerRefresher = new ScannerRefresher();	// This is the Runnable we run with the main UI thread that scans/updates the model and refreshes the tree
 	
 	Conch conch = new Conch();	// The conch is used to enforce single-threaded access to the Scapa API (the controller connection is not thread-safe) - No user actions can proceed until they 'get the conch'.
 	
@@ -57,29 +58,50 @@ public class CtmPoller implements Runnable
 		return pollee.isPollable();
 	}
 	
+	public void setPeriod(long period, boolean reset)
+	{
+		this.period = period;
+		
+		if (reset)
+			lastScanTimestamp = System.currentTimeMillis();
+	}
+	
 	public void run()
 	{
 		LogStack logStack = new LogStack(this, null);
+		long scanStart;
+		long scanTime;
+		long oldPeriod;
 		
 		TestEditorPlugin.debugger.log(logStack.methodDesc(), "Started");
 		
-		try{Thread.sleep(321);}catch(Exception e){}
-		scan(logStack);
-		long lastScanTime = System.currentTimeMillis();
-		
+		lastScanTimestamp = System.currentTimeMillis();
+
 		while (running())
 		{
 			try
 			{
 				if (processConchRequest(logStack.methodDesc()))
 				{
-					lastScanTime = immediateEffect ? 0 : System.currentTimeMillis();	// Setting lastScanTime to 0 means next scan will be immediate, setting it to current time means delaying next scan by 1 polling period
+					lastScanTimestamp = immediateEffect ? 0 : System.currentTimeMillis();	// Setting lastScanTime to 0 means next scan will be immediate, setting it to current time means delaying next scan by 1 polling period
 					immediateEffect = false;	//reset
 				}
-				else if (System.currentTimeMillis() - lastScanTime >= period && controllers.getAutoRefresh())
+				else if (controllers.getAutoRefresh() && (scanStart = System.currentTimeMillis()) - lastScanTimestamp >= period)
 				{
 					scan(logStack);
-					lastScanTime = System.currentTimeMillis();
+					
+					lastScanTimestamp = System.currentTimeMillis();
+					
+					scanTime = lastScanTimestamp - scanStart;
+					
+					oldPeriod = period;
+					
+					period = (scanTime * 3) > MIN_PERIOD ? (scanTime * 3) : MIN_PERIOD;
+					
+					if (period > MIN_PERIOD && period > oldPeriod)
+						TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Auto-refresh scan time is high and increasing. Scan period increased. Scan#" + scanCount + " took " + scanTime + " ms -> Next scan in " + period + " ms");
+					else
+						TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Scan#" + scanCount + " took " + scanTime + " ms -> Next scan in " + period + " ms");
 				}
 				else
 					Thread.sleep(500);
@@ -99,19 +121,20 @@ public class CtmPoller implements Runnable
 	
 	private void scan(LogStack logStack)
 	{
-		scanCount++;
-		
-		logStack.startMethod(this, "scan#" + scanCount, true);
-		String methodDesc = logStack.methodDesc();
-
-		refreshNodes.clear();
-		autoSelect.clear();
-		
-		CtmElement visibleRoot = pollee.getVisibleRoot();
-		
 		CtmController controller;
 		CtmTestControllers testControllers;
 
+		scanCount++;
+		
+		refreshNodes.clear();
+		autoSelect.clear();
+		
+		logStack.startMethod(this, "scan#" + scanCount + ".ScanForChanges", true);
+		
+		String methodDesc = logStack.methodDesc();
+
+		CtmElement visibleRoot = pollee.getVisibleRoot();
+		
 		if (visibleRoot == null)
 		{
 			ArrayList<CtmController> children = controllers.getControllers();
@@ -185,30 +208,35 @@ public class CtmPoller implements Runnable
 			else
 				TestEditorPlugin.DBG.log(methodDesc, "No changes detected");
 		}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 
 		if (refreshNodes.size() > 0)
 			if (pollee != null && pollee.isPollable())
 			{
 				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "GUI refresh required on " + refreshNodes.size() + " element" + (refreshNodes.size() == 1 ?"":"s") + " - Launching " + ScannerRefresher.class.getSimpleName());
+
+				logStack.startMethod(this, "scan#" + scanCount + ".RefreshGUI", true);
 				
-				pollee.getDisplay().asyncExec(scannerRefresher);
+				pollee.getDisplay().syncExec(new ScannerRefresher(logStack));
+				
+				logStack.finishMethod(TestEditorPlugin.debugger);
 			}
-		
-		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
 	private class ScannerRefresher implements Runnable
 	{
+		LogStack logStack;
+		
+		public ScannerRefresher(LogStack logStack)
+		{
+			this.logStack = logStack;
+		}
+		
 		public void run()
 		{
 			if (running())
-			{
-				LogStack logStack = new LogStack(CtmPoller.this, this.getClass().getSimpleName(), true);
-				
 				pollee.refreshElements(logStack, refreshNodes, autoSelect);
-				
-				logStack.finishMethod(TestEditorPlugin.debugger);
-			}
 		}
 	}
 	

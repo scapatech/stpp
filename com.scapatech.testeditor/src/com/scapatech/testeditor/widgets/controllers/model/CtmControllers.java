@@ -320,6 +320,12 @@ public class CtmControllers extends CtmElement
 	{
 		return autoRefresh;
 	}
+	
+	public void setAutoRefreshPeriod(long period, boolean reset)
+	{
+		if (autoRefresh && poller != null)
+			poller.setPeriod(period, reset);
+	}
 
 	public boolean isVisibleInMinimalTree()
 	{
