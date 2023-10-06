@@ -353,12 +353,12 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			sql.append("\t\t\t\tSegments.ComponentId = Components.ComponentId\n");
 			sql.append("\t\t\t)\n");
 			sql.append("\t\t\tAND\n");
-			sql.append("\t\t\tTimings.FinishTime > Segments.StartTime\n");
+			sql.append("\t\t\tTimings.FinishTime >= Segments.StartTime\n");
 			sql.append("\t\t\tAND\n");
 			sql.append("\t\t\t(\n");
 			sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
 			sql.append("\t\t\t\tOR\n");
-			sql.append("\t\t\t\tTimings.FinishTime <= Segments.FinishTime\n");
+			sql.append("\t\t\t\tTimings.FinishTime < Segments.FinishTime\n");
 			sql.append("\t\t\t)\n");
 			sql.append("\t\t)\n");
 			
