@@ -73,14 +73,29 @@ public class CtmRunHelper
 		return getPresentationName(logStack, SECTION, id);
 	}
 	
+	public Integer getSectionId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, SECTION, name);
+	}
+	
 	public String getSectionTypeName(LogStack logStack, int id)
 	{
 		return getPresentationName(logStack, SECTION_TYPE, id);
 	}
 	
+	public Integer getSectionTypeId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, SECTION_TYPE, name);
+	}
+
 	public String getSegmentName(LogStack logStack, int id)
 	{
 		return getPresentationName(logStack, SEGMENT, id);
+	}
+	
+	public Integer getSegmentId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, SEGMENT, name);
 	}
 	
 	public String getSegmentTypeName(LogStack logStack, int id)
@@ -88,14 +103,29 @@ public class CtmRunHelper
 		return getPresentationName(logStack, SEGMENT_TYPE, id);
 	}
 	
+	public Integer getSegmentTypeId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, SEGMENT_TYPE, name);
+	}
+
 	public String getTimerName(LogStack logStack, int id)
 	{
 		return getPresentationName(logStack, TIMER, id);
 	}
 	
+	public Integer getTimerId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, TIMER, name);
+	}
+
 	public String getMetricName(LogStack logStack, int id)
 	{
 		return getPresentationName(logStack, METRIC, id);
+	}
+
+	public Integer getMetricId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, METRIC, name);
 	}
 
 	public String getComponentName(LogStack logStack, int id)
@@ -103,9 +133,19 @@ public class CtmRunHelper
 		return getPresentationName(logStack, COMPONENT, id);
 	}
 	
+	public Integer getComponentId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, COMPONENT, name);
+	}
+
 	public String getHostName(LogStack logStack, int id)
 	{
 		return getPresentationName(logStack, HOST, id);
+	}
+	
+	public Integer getHostId(LogStack logStack, String name)
+	{
+		return getIdForName(logStack, HOST, name);
 	}
 	
 	public int getSectionTypeId(LogStack logStack, int id)
@@ -283,6 +323,37 @@ public class CtmRunHelper
 		}
 		
 		return name == null ? "" + id : name;
+	}
+	
+	private Integer getIdForName(LogStack logStack, int type, String name)
+	{
+		Integer id = null;
+		
+		for (int i=0; i<2 && id == null; i++)
+		{
+			Enumeration<Integer> ids = names[type].keys();
+			
+			while(ids.hasMoreElements() && id == null)
+			{
+				id = ids.nextElement();
+				if (!names[type].get(id).equals(name))
+					id = null;
+			}
+			
+			if (i == 0 && id == null)
+			{
+				try
+				{
+					refreshNames(logStack, type);
+				}
+				catch (ScapaJapiException e)
+				{
+					e.printStackTrace();
+				}
+			}
+		}
+					
+		return id;
 	}
 	
 	private String getCacheTypeName(int type)

@@ -570,6 +570,11 @@ public abstract class CtmRun extends CtmElement
 		return runState.times[CtmRunState.LAST_UPDATE_TIME] >= runState.times[CtmRunState.INI_FINISH_TIME];
 	}
 	
+	public boolean isDataComplete()
+	{
+		return runState.dataComplete;
+	}
+	
 	public void markAsCompleted() throws ScapaJapiException
 	{
 		String myRunId = getRunId();

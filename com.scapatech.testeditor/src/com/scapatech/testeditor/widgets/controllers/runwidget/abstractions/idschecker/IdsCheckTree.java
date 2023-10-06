@@ -297,7 +297,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 				((IdsCheckTreeElement)element).getCheckedModelElementIds(getDialogSettingsLogStack, checkedNodeIds);
 				sections[i].put(CHECKED_NODES, checkedNodeIds.toArray(new String[checkedNodeIds.size()]));
 				
-				if (resultSet != null && run != null && !run.isAbortable())
+				if (resultSet != null && run != null && run.isDataComplete())
 					sections[i].put(DATA, resultSet.getSerialisedResultSet());
 			}
 		}

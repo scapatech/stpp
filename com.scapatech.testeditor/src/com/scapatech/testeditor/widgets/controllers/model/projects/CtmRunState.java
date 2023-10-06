@@ -16,6 +16,7 @@ public class CtmRunState
 	public String name;
 	public long [] times = new long[8];
 	public int testControllerPort;
+	public boolean dataComplete;
 	public int maxAgentId;
 	public int maxIteration;
 	
@@ -30,6 +31,7 @@ public class CtmRunState
 			newRunState.parentRunGuid = runState.parentRunGuid;
 			newRunState.name = runState.name;
 			newRunState.testControllerPort = runState.testControllerPort;
+			newRunState.dataComplete = runState.dataComplete;
 	
 			for (int i=0; i<newRunState.times.length; i++)
 				newRunState.times[i] = runState.times[i];
@@ -49,8 +51,9 @@ public class CtmRunState
 		
 		if (i == times.length)
 			if (runState.testControllerPort == testControllerPort)
-				if (runState.name.equals(name))
-					return true;
+				if (runState.dataComplete == dataComplete)
+					if (runState.name.equals(name))
+						return true;
 		
 		return false;
 	}
@@ -67,6 +70,7 @@ public class CtmRunState
 		System.out.println("FinStart:\t" + times[6]);
 		System.out.println("FinFinish:\t" + times[7]);
 		System.out.println("Port:\t\t" + testControllerPort);
+		System.out.println("DataComplete:\t" + dataComplete);
 	}
 }
 

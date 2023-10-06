@@ -194,7 +194,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		settings.put(HIGH_RES, highRes);
 		settings.put(SHOW_TITLES, showTitles);
 		
-		if (run != null && !run.isAbortable())
+		if (run != null && run.isDataComplete())
 		{
 			if (filterCachePeriodSize > 0 && filterCachePeriodMax > 0 && filterCachePeriodMin > 0)
 			{

@@ -468,7 +468,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 			settings.put(ITERATION_MINVIS, iterationMinVis);
 
 		CtmRun run = parentRunWidget.getRun();
-		if (run != null && !run.isAbortable() && mainLoopIterationsCount >= 0)
+		if (run != null && run.isDataComplete() && mainLoopIterationsCount >= 0)
 		{
 			settings.put(MAIN_LOOP_RUN_COUNT, mainLoopIterationsCount);
 			settings.put(MAIN_LOOP_FAIL_COUNT, mainLoopFailedIterationsCount);

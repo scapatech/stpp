@@ -80,13 +80,11 @@ public class CtmStppdbRunsModel
 		ScapaJapiDatabaseQueryResult dqr = null;
 		StppdbResultSet rs = null;
 		
-		String fieldsList = "Runs.RunGuid, Runs.Name, Parents.RunGuid AS Parent, Runs.StartTime, Runs.LastUpdateTime, Runs.InitialisationStartTime, Runs.InitialisationFinishTime, Runs.StopTime, Runs.AbortTime, Runs.FinalisationStartTime, Runs.FinalisationFinishTime, Runs.TestControllerPort";
+		StringBuffer buf = new StringBuffer();
+		boolean perSnapshot = element instanceof CtmResultsDbSnapshot || element instanceof CtmResultsDb;
 		
-		String runsCacheSQL = "SELECT " + fieldsList + " FROM Runs LEFT JOIN Runs AS Parents ON Runs.ParentRunId = Parents.RunId ORDER BY Runs.StartTime";
-
-		if (element instanceof CtmResultsDbSnapshot || element instanceof CtmResultsDb)
+		if (perSnapshot)
 		{
-			StringBuffer buf = new StringBuffer();
 			buf.append("WITH RECURSIVE\n");
 		    buf.append("\tSnapshotRuns(RunId)\n");
 		    buf.append("\tAS\n");
@@ -99,15 +97,36 @@ public class CtmStppdbRunsModel
 		    buf.append("\t\tUNION\n");
 		    buf.append("\t\tSELECT Runs.RunId FROM Runs, SnapshotRuns WHERE SnapshotRuns.RunId = Runs.ParentRunId\n");
 		    buf.append("\t)\n");
-		    buf.append("SELECT " + fieldsList + " FROM Runs LEFT JOIN Runs AS Parents ON Runs.ParentRunId = Parents.RunId WHERE Runs.RunId IN SnapshotRuns\n");
-		    buf.append("ORDER BY Runs.StartTime");
-		    
-		    runsCacheSQL = buf.toString();
 		}
+	    buf.append("SELECT\n");
+		buf.append("\tRuns.RunGuid,\n");
+		buf.append("\tRuns.Name,\n");
+		buf.append("\tParents.RunGuid AS Parent,\n");
+		buf.append("\tRuns.StartTime,\n");
+		buf.append("\tRuns.LastUpdateTime,\n");
+		buf.append("\tRuns.InitialisationStartTime,\n");
+		buf.append("\tRuns.InitialisationFinishTime,\n");
+		buf.append("\tRuns.StopTime,\n");
+		buf.append("\tRuns.AbortTime,\n");
+		buf.append("\tRuns.FinalisationStartTime,\n");
+		buf.append("\tRuns.FinalisationFinishTime,\n");
+		buf.append("\tRuns.TestControllerPort,\n");
+		buf.append("\tRuns.AbortTime IS NOT NULL OR (Segments.RunCount IS NOT NULL AND Segments.RunCount > 0) AS DataComplete\n");	// Test data is considered complete (meaning all data has been written to the database) if the RunCount has been set for the 'Test Finalisation' segment (or if the Test run has been aborted).
+	    buf.append("FROM\n");
+	    buf.append("\tRuns\n");
+	    buf.append("\tLEFT JOIN Runs AS Parents ON Runs.ParentRunId=Parents.RunId\n");
+	    buf.append("\tLEFT JOIN Segments ON Runs.RunId=Segments.RunId AND Segments.SegmentTypeId=(SELECT SegmentTypeId FROM SegmentTypesLookup WHERE Description='Test Finalisation')\n");
+	    if (perSnapshot)
+	    {
+	    	buf.append("WHERE\n");
+	    	buf.append("\tRuns.RunId IN SnapshotRuns\n");
+	    }
+	    buf.append("ORDER BY\n");
+	    buf.append("\tRuns.StartTime");
 
 		try
 		{
-			dqr = getDatabase(cntrlr).query(runsCacheSQL, false);
+			dqr = getDatabase(cntrlr).query(buf.toString(), false);
 			rs = new StppdbResultSet(dqr.getFormattedResultSet("scapa"));
 		}
 		catch (ScapaJapiException e)
@@ -143,6 +162,7 @@ public class CtmStppdbRunsModel
 					newRunState.times[CtmRunState.FIN_START_TIME] = (tmp = rs.getCellAsLongWithDefault(i, 9, 0L)) + (tmp > 0 ? startTime : 0L);
 					newRunState.times[CtmRunState.FIN_FINISH_TIME] = (tmp = rs.getCellAsLongWithDefault(i, 10, 0L)) + (tmp > 0 ? startTime : 0L);
 					newRunState.testControllerPort = rs.getCellAsIntWithDefault(i, 11, 0);
+					newRunState.dataComplete = rs.getCellAsIntWithDefault(i, 12, 0) != 0;
 					
 					cachedRunStates.put(newRunState.runGuid, newRunState);
 					

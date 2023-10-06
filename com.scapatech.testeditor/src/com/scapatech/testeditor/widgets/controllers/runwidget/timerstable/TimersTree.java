@@ -113,7 +113,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			sections[i].put(SHOW_TITLES, showTitles);
 			sections[i].put(SHOW_EMPTY_TIMERS, showEmptyTimers);
 			
-			if (run != null && !run.isAbortable())
+			if (run != null && run.isDataComplete())
 			{
 				if (filterCacheAgents != null)
 					sections[i].put(RunWidget.AGENTS, filterCacheAgents);
