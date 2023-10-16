@@ -177,6 +177,11 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 		super.treeExpanded(event);
 	}
 
+	public void clearCache()
+	{
+		if (selectionDisplayer != null)
+			selectionDisplayer.clearCache();
+	}
 
 	public void selectionChanged(SelectionChangedEvent event)
 	{

@@ -317,7 +317,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		filterCacheShowSegments = false;
 		
 		timersModel = null;
-	}	
+		
+		getSettings().save();
+	}
+	
 	private StppdbResultSet mergeElements(LogStack logStack, boolean isTimers, boolean showingPeriodsOrSegments, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
 	{
 		StppdbResultSet data = null;

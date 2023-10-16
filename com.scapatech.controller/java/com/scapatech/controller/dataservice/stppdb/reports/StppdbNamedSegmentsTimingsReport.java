@@ -348,17 +348,31 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			sql.append("\t\t\tSegments.RunId = Runs.RunId\n");
 			sql.append("\t\t\tAND\n");
 			sql.append("\t\t\t(\n");
+			sql.append("\t\t\t\tSegments.SectionTypeId IS NULL\n");
+			sql.append("\t\t\t\tOR\n");
+			sql.append("\t\t\t\tSegments.SectionTypeId = Sections.SectionTypeId\n");
+			sql.append("\t\t\t)\n");
+			sql.append("\t\t\tAND\n");
+			sql.append("\t\t\t(\n");
 			sql.append("\t\t\t\tSegments.ComponentId IS NULL\n");
 			sql.append("\t\t\t\tOR\n");
 			sql.append("\t\t\t\tSegments.ComponentId = Components.ComponentId\n");
 			sql.append("\t\t\t)\n");
 			sql.append("\t\t\tAND\n");
-			sql.append("\t\t\tTimings.FinishTime >= Segments.StartTime\n");
-			sql.append("\t\t\tAND\n");
 			sql.append("\t\t\t(\n");
-			sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
-			sql.append("\t\t\t\tOR\n");
-			sql.append("\t\t\t\tTimings.FinishTime < Segments.FinishTime\n");
+			sql.append("\t\t\t\tTimings.FinishTime > Segments.StartTime\n");
+			sql.append("\t\t\t\tAND\n");
+			sql.append("\t\t\t\t(\n");
+			sql.append("\t\t\t\t\tSegments.SegmentTypeID IN (1,2,3,5,8,9)\n");
+			sql.append("\t\t\t\t\tOR\n");
+			sql.append("\t\t\t\t\t(\n");
+
+			sql.append("\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
+			sql.append("\t\t\t\t\t\tOR\n");
+			sql.append("\t\t\t\t\t\tTimings.FinishTime <= Segments.FinishTime\n");
+			
+			sql.append("\t\t\t\t\t)\n");
+			sql.append("\t\t\t\t)\n");
 			sql.append("\t\t\t)\n");
 			sql.append("\t\t)\n");
 			

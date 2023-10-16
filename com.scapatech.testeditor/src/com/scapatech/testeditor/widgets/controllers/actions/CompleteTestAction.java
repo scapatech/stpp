@@ -36,12 +36,15 @@ public class CompleteTestAction extends ControllersTreeAction
 			
 			try
 			{
-				run.markAsCompleted();
+				run.markAsCompleted(logStack);
 			}
 			catch (Exception e)
 			{
 				Debugger.showErrorDialog(controllersTree.getShell(), commandName + " Failed", "Mark " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' as completed Failed", e); //MessageDialog.openError(controllersTree.getShell(), commandName, "Abort " + run.getTypeLabel() + " '" + run.getTreeLabel() + "' Failed + \n\n" + e.getClass().getName() + " - " + e.getMessage());
 			}
 		}
+
+		if (completeableRuns.size() == 1)
+			controllersTree.clearCache();
 	}
 }

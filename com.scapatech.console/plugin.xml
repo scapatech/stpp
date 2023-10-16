@@ -110,6 +110,7 @@
 			<command commandId="com.scapatech.console.commands.stopTest" ><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.abortTest" ><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.completeTest" ><visibleWhen checkEnabled="true"/></command>
+			<command commandId="com.scapatech.console.commands.clearCache" ><visibleWhen checkEnabled="true"/></command>
 			<command commandId="com.scapatech.console.commands.debugTest" ><visibleWhen checkEnabled="true"/></command>
 			<!--<command commandId="com.scapatech.console.commands.setType"><visibleWhen checkEnabled="true"/></command>-->
 			<command commandId="com.scapatech.console.commands.setHint"><visibleWhen checkEnabled="true"/></command>

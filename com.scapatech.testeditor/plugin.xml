@@ -56,8 +56,9 @@
 		<command id="com.scapatech.console.commands.runTest"		name="%COMMAND_RUN_TEST_NAME"		description="%COMMAND_RUN_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.stopTest"		name="%COMMAND_STOP_TEST_NAME"		description="%COMMAND_STOP_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.abortTest"		name="%COMMAND_ABORT_TEST_NAME"		description="%COMMAND_ABORT_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
-	    <command id="com.scapatech.console.commands.debugTest"		name="%COMMAND_SLL_TEST_NAME"		description="%COMMAND_SLL_TEST_DESC"			categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.debugTest"		name="%COMMAND_SLL_TEST_NAME"		description="%COMMAND_SLL_TEST_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	    <command id="com.scapatech.console.commands.completeTest"	name="%COMMAND_COMPLETE_TEST_NAME"	description="%COMMAND_COMPLETE_TEST_DESC"	categoryId="com.scapatech.testeditor.test.execution.commands" />
+	    <command id="com.scapatech.console.commands.clearCache"		name="%COMMAND_CLEAR_CACHE_NAME"	description="%COMMAND_CLEAR_CACHE_DESC"		categoryId="com.scapatech.testeditor.test.execution.commands" />
 	</extension>
 	
 	<extension point="org.eclipse.ui.commandImages">
@@ -626,6 +627,21 @@
 		<handler
 			commandId="com.scapatech.console.commands.completeTest"
 			class="com.scapatech.testeditor.widgets.controllers.actions.CompleteTestAction">
+	      <activeWhen>
+	        <or>
+			  <with variable="activeWorkbenchWindow.activePerspective">
+			    <equals value="com.scapatech.console.perspective"/>
+			  </with>
+			  <with variable="activePartId">
+			    <equals value="com.scapatech.testeditor.views.controllers"/>
+			  </with>
+			</or>
+		  </activeWhen>
+		</handler>
+
+		<handler
+			commandId="com.scapatech.console.commands.clearCache"
+			class="com.scapatech.testeditor.widgets.controllers.actions.ClearCacheAction">
 	      <activeWhen>
 	        <or>
 			  <with variable="activeWorkbenchWindow.activePerspective">

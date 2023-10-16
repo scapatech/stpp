@@ -135,7 +135,6 @@ public class Reports
 																											serialiseFilters(filters.getFilterIterations()),
 																											showEmpties,
 																											false);
-
 				}
 				else
 				{

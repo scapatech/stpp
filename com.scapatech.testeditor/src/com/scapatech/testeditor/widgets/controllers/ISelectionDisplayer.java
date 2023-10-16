@@ -9,4 +9,6 @@ public interface ISelectionDisplayer
 	public void update();
 	
 	public void selectionHasChanged(LogStack logStack, ISelection selection);
+	
+	public void clearCache();
 }

@@ -106,6 +106,8 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 	public void flushDataCache()
 	{
 		resultSet = null;
+		
+		getSettings().save();
 	}
 	
 	public void fillContributionManager(IContributionManager manager)

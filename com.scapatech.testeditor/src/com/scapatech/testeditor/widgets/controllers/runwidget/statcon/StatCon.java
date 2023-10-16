@@ -346,6 +346,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		timersModel = null;
 		samplesModel = null;
+		
+		getSettings().save();
 	}
 
 	public void updateGraphs(LogStack logStack, boolean refreshData, boolean automatic, boolean valuesScalesChanged) throws ScapaJapiException, SCException, ZoomSliderConfigurationException

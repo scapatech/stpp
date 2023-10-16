@@ -100,9 +100,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	String timingsPresentation = SECS;
 	String throughputPresentation = PERMIN;
 	
-	transient boolean everWasAbortable = false;
-	transient int postAbortabilityRefreshCount = 0;
-	
 	transient boolean statConZooming;
 	
 	public RunWidget(Composite parent) 
@@ -184,9 +181,6 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
 		}
 		
-		everWasAbortable = ctmTestController != null;
-		postAbortabilityRefreshCount = 0;
-		
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
 		filtersWidget.setRun(logStack, run);
@@ -210,18 +204,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		try
 		{
 			filtersWidget.updateUI(logStack, automatic);
-			
-			int runCount = filtersWidget.getIterationsCount();
-			summaryLabels[2].setText(runCount < 0 ? "?" : ("" + runCount));
-			
-			if (!automatic)
-			{
-				summaryLabels[0].setText("" + filtersWidget.getComponentsCount());
-				summaryLabels[1].setText("" + filtersWidget.getAgentsCount());
-				
-				summaryComposite.layout(true);
-			}
 
+			updateSummary(logStack, automatic);
+			
 			resultsWidget.updateUI(logStack, filtersWidget.getShowStats(), filtersWidget.getShowTable(), filtersWidget.getShowLogs(), automatic);
 		}
 		catch (Throwable t)
@@ -230,6 +215,21 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
+	}
+	
+	public void updateSummary(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
+	{
+		int runCount = filtersWidget.getIterationsCount(logStack, automatic);
+		
+		summaryLabels[2].setText(runCount < 0 ? "?" : ("" + runCount));
+		
+		if (!automatic)
+		{
+			summaryLabels[0].setText("" + filtersWidget.getComponentsCount());
+			summaryLabels[1].setText("" + filtersWidget.getAgentsCount());
+			
+			summaryComposite.layout(true);
+		}
 	}
 	
 	/*
@@ -241,35 +241,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	{
 		if (!statConZooming)
 		{
-			boolean updated = false;
-			
-			if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
-			{
+			if (!run.isDataComplete())
 				updateUI(true);
-				updated = true;
-			}
-			else
-			{
-				if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
-				{
-					updateUI(true);
-					updated = true;
-				}
-			}
-			
-			if (!updated && statCon != null && !statCon.isDisposed())
+			else if (statCon != null && !statCon.isDisposed())
 				statCon.updateClock();
 		}
-	}
-	
-	public int getIterationsCount()
-	{
-		return filtersWidget.getIterationsCount();
-	}
-	
-	public int getFailedIterationsCount()
-	{
-		return filtersWidget.getFailedIterationsCount();
 	}
 	
 	public void flushDataCache()

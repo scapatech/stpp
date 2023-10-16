@@ -187,6 +187,11 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		return timersTree.getCheckedTimerIds();
 	}
 	
+	public int getTotalTimerId(int sectionTypeId)
+	{
+		return timersTree.getTotalTimerId(sectionTypeId);
+	}
+	
 	public boolean getUseTimers()
 	{
 		return useTimersButton.getSelection() && !isBlocked();

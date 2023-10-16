@@ -5,6 +5,7 @@ import java.util.Hashtable;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
+import com.scapatech.controller.dataservice.stppdb.STPPDB;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.logger.LogStack;
@@ -52,6 +53,8 @@ public class CtmRunHelper
 	
 	boolean sectionsTableNeedsChecked = true;
 	boolean sectionsTableUpgraded = false; 
+	
+	String mainSegmentIds = null;
 	
 	public CtmRunHelper(CtmRun run)
 	{
@@ -788,6 +791,37 @@ public class CtmRunHelper
 			data[SEG_FAIL_COUNT] = failCount;
 			data[SEG_PRIORITY] = priority;
 		}
+	}
+	
+	public String getMainSegmentIds(LogStack logStack)
+	{
+		String result = "";
+		
+		if (mainSegmentIds != null)
+			result = mainSegmentIds;
+		else
+		{
+			StringBuffer buf = new StringBuffer();
+			Integer id;
+			boolean started = false;
+			boolean gotThemAll = true;
+			
+			for (int i=0; i<STPPDB.mainSegmentTypeNames.size() && gotThemAll; i++)
+				if((id = getSegmentTypeId(logStack, STPPDB.mainSegmentTypeNames.get(i))) != null)
+				{
+					buf.append((started?",":"") + id.intValue());
+					started = true;
+				}
+				else	// if the segment type doesn't exist (yet) we might as well exit the loop (a data refresh will have been performed in getSegmentTypeId).
+					gotThemAll = false;
+			
+			result = buf.toString();
+			
+			if (gotThemAll)
+				mainSegmentIds = result;
+		}
+		
+		return result;
 	}
 	
 	private TimerData getTimerData(LogStack logStack, int id)

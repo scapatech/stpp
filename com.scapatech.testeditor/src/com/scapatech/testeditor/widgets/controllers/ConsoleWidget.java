@@ -269,6 +269,15 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 			}
 	}
 	
+	public void clearCache()
+	{
+		if (widget instanceof RunWidget)
+		{
+			((RunWidget)widget).flushDataCache();
+			((RunWidget)widget).updateUI(false);
+		}
+	}
+	
 	private void removeControl()
 	{
 		if (widget != null)

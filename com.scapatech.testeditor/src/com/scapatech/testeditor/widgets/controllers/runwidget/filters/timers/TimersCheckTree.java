@@ -159,6 +159,14 @@ public class TimersCheckTree extends IdsCheckTree
 			return new int[0];
 	}
 	
+	public int getTotalTimerId(int sectionTypeId)
+	{
+		if (element != null && element instanceof TimersModel)
+			return ((TimersModel)element).getTotalTimerId(sectionTypeId);
+		else
+			return 0;
+	}
+	
 	public int [] getCheckedTimerIds()
 	{
 		if (element != null && element instanceof TimersModel)
@@ -337,6 +345,16 @@ public class TimersCheckTree extends IdsCheckTree
 			return result;
 		}
 		
+		public int getTotalTimerId(int sectionTypeId)
+		{
+			int totalTimerId = -1;
+			
+			for (int i=0; i<children.size() && totalTimerId < 0; i++)
+				totalTimerId = ((Component)children.get(i)).getTotalTimerId(sectionTypeId);
+			
+			return totalTimerId;
+		}
+
 		public CtmRun getRun()
 		{
 			return parentRunWidget.getRun();
@@ -498,6 +516,16 @@ public class TimersCheckTree extends IdsCheckTree
 			}
 		}
 		
+		public int getTotalTimerId(int sectionTypeId)
+		{
+			if (isFiltered())
+				for (int i=0; i<children.size(); i++)
+					if (((Section)children.get(i)).getSectionTypeId() == sectionTypeId)
+						return (int)((Section)children.get(i)).getTotalTimerId();
+			
+			return -1;
+		}
+
 		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isChecked() && isFiltered())
@@ -659,6 +687,13 @@ public class TimersCheckTree extends IdsCheckTree
 			}
 		}
 		
+		public void getTotalTimerIds(ArrayList<Integer> timerIds)
+		{
+			if (isFiltered())
+				if (totalTimer != null)
+					timerIds.add(new Integer((int)totalTimer.getId()));
+		}
+
 		public void getCheckedTimersNamesJSON(LogStack logStack, JSONArray data)
 		{
 			if (isFiltered())

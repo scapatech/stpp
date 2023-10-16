@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
+import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.dialogs.IDialogSettings;
@@ -14,13 +15,18 @@ import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
+import com.scapatech.controller.dataservice.stppdb.STPPDB;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiController;
+import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.testeditor.widgets.controllers.runwidget.Reports;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.FiltersAdapter;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowTitles;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTree;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeComponent;
@@ -29,8 +35,11 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentAddAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentDeleteAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentFinishAction;
+import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentRecalculateAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentStartAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
+import com.scapatech.testeditor.widgets.testcomponent.taskproperties.BigTextDialog;
+import com.scapatech.ui.widgets.dialogs.TextMessageDialog;
 import com.scapatech.ui.widgets.treeble.TreeAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
 import com.scapatech.utils.logger.LogStack;
@@ -39,23 +48,23 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 {
 	public static final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss SSS");
 	
-	// Columns in underlying data model (database query result-set)
-	static final int MODEL_COMPONENT_COL = 0;
-	static final int MODEL_SEGMENT_COL = 1;
-	static final int MODEL_SEGTYPE_COL = 2;
-	static final int MODEL_START_COL = 3;
-	static final int MODEL_FINISH_COL = 4;
-	static final int MODEL_ITERATIONS_COL = 5;
-	static final int MODEL_FAILED_ITERATIONS_COL = 6;
-	static final int MODEL_PRIORITY_COL = 7;
+	// Columns in main result-set (used to construct SegmentsModel)
+	static final int MODEL_COMPONENT_COL			= 0;
+	static final int MODEL_SEGMENT_COL				= 1;
+	static final int MODEL_SEGTYPE_COL				= 2;
+	static final int MODEL_START_COL				= 3;
+	static final int MODEL_FINISH_COL				= 4;
+	static final int MODEL_ITERATIONS_COL			= 5;
+	static final int MODEL_FAILED_ITERATIONS_COL	= 6;
+	static final int MODEL_PRIORITY_COL 			= 7;
 
 	// Columns in presentation table
-	static final int SEGMENT_COL = 0;
-	static final int START_COL = 1;
-	static final int FINISH_COL = 2;
-	static final int ITERATIONS_COL = 3;
-	static final int FAILED_ITERATIONS_COL = 4;
-	static final int PRIORITY_COL = 5;
+	static final int SEGMENT_COL			= 0;
+	static final int START_COL				= 1;
+	static final int FINISH_COL				= 2;
+	static final int ITERATIONS_COL 		= 3;
+	static final int FAILED_ITERATIONS_COL	= 4;
+	static final int PRIORITY_COL			= 5;
 	
 	static final String SHOW_TITLES = "show_titles";
 	
@@ -93,42 +102,34 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		
 		if (element != null && element instanceof SegmentsModel)
 		{
-			// We should've already fetched the run-count for the Test Main-Loop, so use that.
-			Segment testMainLoopSegment = ((SegmentsModel)element).getTestMainLoopSegment();
-			if (testMainLoopSegment != null)
-			{
-				testMainLoopSegment.runCount = parentRunWidget.getIterationsCount();
-				testMainLoopSegment.failCount = parentRunWidget.getFailedIterationsCount();
-				
-				refresh(testMainLoopSegment, false);
-			}
-
-			int [] segmentIds = ((SegmentsModel)element).getUnfinishedSegmentIds(false);
+			int [] unfinishedSegmentIds = ((SegmentsModel)element).getUnfinishedSegmentIds(true);
 			
-			if (segmentIds.length > 0)
+			if (unfinishedSegmentIds.length > 0)
 			{
 				CtmRun run = parentRunWidget.getRun();
 				
 				if (run != null && !run.isDataComplete())
 				{
-					StppdbResultSet unfinishedSegments = run.stppdbQuery(logStack, null, getUnfinishedSegmentsRunCountSQL(segmentIds), "CalculateUnfinishedSegmentRunCounts");
+					//StppdbResultSet unfinishedSegmentsResultSet = getCalculatedSegmentRunCounts(true, unfinishedSegmentIds);
 					
-					for (int i=0; i<unfinishedSegments.getRowCount() && ok; i++)
+					StppdbResultSet unfinishedSegmentsResultSet = run.stppdbQuery(logStack,  null, getCalculatedRunCountSQL(true, unfinishedSegmentIds), "CalcUnfinishedSegments");
+					
+					for (int i=0; i<unfinishedSegmentsResultSet.getRowCount() && ok; i++)
 					{
-						long openSegmentId = unfinishedSegments.getCellAsLong(i, MODEL_SEGMENT_COL);
+						long openSegmentId = unfinishedSegmentsResultSet.getCellAsLong(i, MODEL_SEGMENT_COL);
 						
 						Segment segment = ((SegmentsModel)element).getSegment(openSegmentId);
 						
 						if (ok = segment != null)
 						{
-							segment.startTime = unfinishedSegments.getCellAsLongWithDefault(i, MODEL_START_COL, 0);
-							segment.finishTime = unfinishedSegments.getCellAsLongWithDefault(i, MODEL_FINISH_COL, 0);
-							segment.runCount = unfinishedSegments.getCellAsInt(i, MODEL_ITERATIONS_COL);
-							segment.failCount = unfinishedSegments.getCellAsInt(i, MODEL_FAILED_ITERATIONS_COL);
-			
+							segment.runCount = unfinishedSegmentsResultSet.getCellAsInt(i, MODEL_ITERATIONS_COL);
+							segment.failCount = unfinishedSegmentsResultSet.getCellAsInt(i, MODEL_FAILED_ITERATIONS_COL);
+
 							refresh(segment, false);
 						}
 					}
+					
+					unfinishedSegmentsResultSet.close();
 				}
 			}
 		}
@@ -157,12 +158,12 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		return structure.toString();
 	}
 	
-	public String getSQL(LogStack logStack)
+	public String getSQLName()
 	{
-		return getCachedRunCountSQL();
+		return super.getSQLName() + " (Cached RunCounts)";
 	}
 	
-	private String getCachedRunCountSQL()
+	public String getSQL(LogStack logStack)
 	{
 		StringBuffer sql = new StringBuffer();
 		
@@ -190,204 +191,19 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		return sql.toString();
 	}
 	
-	private String getUnfinishedSegmentsRunCountSQL(int [] segmentIds) 
+	private String getCalculatedRunCountSQL(boolean unfinishedSegmentsOnly, int [] segmentIds) throws ScapaJapiException
 	{
-		StringBuffer sql = new StringBuffer();
+		LogStack logStack = new LogStack(this, "getCalculatedRunCountSQL");
 		
-		StringBuffer segmentIdsClause = null;
+		String mainSegmentIds = parentRunWidget.getRun().helper.getMainSegmentIds(logStack);
+		
+		StringBuffer requestedSegmentIds = new StringBuffer();
 		
 		if (segmentIds != null && segmentIds.length > 0)
-		{
-			segmentIdsClause = new StringBuffer("Segment IN (");
-			
 			for (int i=0; i<segmentIds.length; i++)
-				segmentIdsClause.append((i==0?"":",") + segmentIds[i]);
-			
-			segmentIdsClause.append(")");
-		}
-		
-		sql.append("SELECT\n");
-		sql.append("\tSegments.ComponentId AS Component,\n");
-		sql.append("\tSegments.SegmentId AS Segment,\n");
-		sql.append("\tSegments.SegmentTypeId AS Type,\n");
-		sql.append("\tSegments.StartTime AS Start,\n");
-		sql.append("\tSegments.FinishTime AS Finish,\n");
-		sql.append("\tCOUNT(Timings.TimingId) AS Runs,\n");
-		sql.append("\tSUM(CASE WHEN Timings.FailCount > 0 THEN 1 ELSE 0 END) AS Fails,\n");
-		sql.append("\tSegmentTypesLookup.Priority AS Priority\n");
-		sql.append("FROM\n");
-		sql.append("\tTimings\n");
-		sql.append("\tJOIN Timers USING (TimerId)\n");
-		sql.append("\tJOIN Sections USING (SectionId)\n");
-		sql.append("\tJOIN Components USING (ComponentId)\n");
-		sql.append("\tJOIN Runs USING (RunId)\n");
-		sql.append("\tJOIN Segments ON\n");
-		sql.append("\t(\n");
-		sql.append("\t\tSegments.RunId = Runs.RunId\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\t(\n");
-		sql.append("\t\t\tSegments.ComponentId IS NULL\n");
-		sql.append("\t\t\tOR\n");
-		sql.append("\t\t\tSegments.ComponentId = Components.ComponentId\n");
-		sql.append("\t\t)\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\t\tTimings.FinishTime >= Segments.StartTime\n");
-		sql.append("\t)\n");
-		sql.append("\t\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
-		sql.append("\tWHERE\n");
-		//sql.append("\t\tSections.SectionTypeId=2\n");
-		//sql.append("\t\tAND\n");
-		sql.append("\t\tTimers.IsSubSequence=0\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\t" + segmentIdsClause + "\n");
-		sql.append("\tGROUP BY\n");
-		sql.append("\t\tSegment\n");
-		sql.append("\tORDER BY\n");
-		sql.append("\t\tComponent,\n");
-		sql.append("\t\tSegment");
-		
-		return sql.toString();
-	}
-	
-	private String getCalculatedRunCountSQL(boolean unfinishedSegmentsOnly, int [] segmentIds) 
-	{
-		StringBuffer sql = new StringBuffer();
-		
-		StringBuffer segmentIdsClause = null;
-		
-		if (segmentIds != null && segmentIds.length > 0)
-		{
-			segmentIdsClause = new StringBuffer("Segment IN (");
-			
-			for (int i=0; i<segmentIds.length; i++)
-				segmentIdsClause.append((i==0?"":",") + segmentIds[i]);
-			
-			segmentIdsClause.append(")");
-		}	
-		
-		sql.append("SELECT\n");
-		sql.append("\tComponent,\n");
-		sql.append("\tSegment,\n");
-		sql.append("\tType,\n");
-		sql.append("\tStart,\n");
-		sql.append("\tFinish,\n");
-		sql.append("\tIFNULL (Runs, 0) AS Runs,\n");
-		sql.append("\tIFNULL (Fails, 0) AS Fails,\n");
-		sql.append("\tPriority\n");
-		sql.append("FROM\n");
-		sql.append("(\n");
-		sql.append("\tSELECT\n");
-		sql.append("\t\tSegments.ComponentId AS Component,\n");
-		sql.append("\t\tSegments.SegmentId AS Segment,\n");
-		sql.append("\t\tSegments.SegmentTypeId AS Type,\n");
-		sql.append("\t\tSegments.StartTime AS Start,\n");
-		sql.append("\t\tSegments.FinishTime AS Finish,\n");
-		sql.append("\t\tSegmentTypesLookup.Priority AS Priority\n");
-		sql.append("\tFROM\n");
-		sql.append("\t\tSegments\n");
-		sql.append("\t\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
-		sql.append("\t\tJOIN Runs USING (RunId)\n");
-		sql.append("\tWHERE\n");
-		sql.append("\t\tRunGuid=" + getRunGuid() + "\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\tPriority>=200\n");
-		if (unfinishedSegmentsOnly)
-		{
-			sql.append("\t\tAND\n");
-			
-			if (segmentIdsClause == null)
-			{
-				sql.append("\t\tFinish IS NULL\n");
-			}
-			else
-			{
-				sql.append("\t\t(\n");
-				sql.append("\t\t\tFinish IS NULL\n");
-				sql.append("\t\t\tOR\n");
-				sql.append("\t\t\t" + segmentIdsClause + "\n");
-				sql.append("\t\t)\n");
-			}
-		}
-		else
-		{
-			if (segmentIdsClause != null)
-			{
-				sql.append("\t\tAND\n");
-				sql.append("\t\t" + segmentIdsClause + "\n");
-			}
-		}
-		sql.append(")\n");
-		sql.append("LEFT JOIN\n");
-		sql.append("(\n");
-		sql.append("\tSELECT\n");
-		sql.append("\t\tSegments.SegmentId AS Segment,\n");
-		sql.append("\t\tTimers.TimerId AS Timer,\n");
-		sql.append("\t\tCOUNT(Timings.TimingId) AS Runs,\n");
-		sql.append("\t\tSUM(CASE WHEN Timings.FailCount > 0 THEN 1 ELSE 0 END) AS Fails\n");
-		sql.append("\tFROM\n");
-		sql.append("\t\tTimings\n");
-		sql.append("\t\tJOIN Timers USING (TimerId)\n");
-		sql.append("\t\tJOIN Sections USING (SectionId)\n");
-		sql.append("\t\tJOIN Components USING (ComponentId)\n");
-		sql.append("\t\tJOIN Runs USING (RunId)\n");
-		sql.append("\t\tJOIN Segments ON\n");
-		sql.append("\t\t(\n");
-		sql.append("\t\t\tSegments.RunId = Runs.RunId\n");
-		sql.append("\t\t\tAND\n");
-		sql.append("\t\t\t(\n");
-		sql.append("\t\t\t\tSegments.ComponentId IS NULL\n");
-		sql.append("\t\t\t\tOR\n");
-		sql.append("\t\t\t\tSegments.ComponentId = Components.ComponentId\n");
-		sql.append("\t\t\t)\n");
-		sql.append("\t\t\tAND\n");
-		sql.append("\t\t\tTimings.FinishTime >= Segments.StartTime\n");
-		sql.append("\t\t\tAND\n");
-		sql.append("\t\t\t(\n");
-		sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
-		if (!unfinishedSegmentsOnly)
-		{
-			sql.append("\t\t\t\tOR\n");
-			sql.append("\t\t\t\tTimings.FinishTime < Segments.FinishTime\n");
-		}
-		sql.append("\t\t\t)\n");
-		sql.append("\t\t)\n");
-		sql.append("\tWHERE\n");
-		sql.append("\t\tRunGuid=" + getRunGuid() + "\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\tTimers.IsSubSequence=0\n");
-		if (unfinishedSegmentsOnly)
-		{
-			sql.append("\t\tAND\n");
-			
-			if (segmentIdsClause == null)
-			{
-				sql.append("\t\tSegments.FinishTime IS NULL\n");
-			}
-			else
-			{
-				sql.append("\t\t(\n");
-				sql.append("\t\t\tSegments.FinishTime IS NULL\n");
-				sql.append("\t\t\tOR\n");
-				sql.append("\t\t\t" + segmentIdsClause + "\n");
-				sql.append("\t\t)\n");
-			}
-		}
-		else
-		{
-			if (segmentIdsClause != null)
-			{
-				sql.append("\t\tAND\n");
-				sql.append("\t\t" + segmentIdsClause + "\n");
-			}
-		}
-		sql.append("\tGROUP BY\n");
-		sql.append("\t\tSegment\n");
-		sql.append(") USING (Segment)\n");
-		sql.append("ORDER BY\n");
-		sql.append("\tComponent,\n");
-		sql.append("\tSegment\n");
-		
-		return sql.toString();
+				requestedSegmentIds.append((i==0?"":",") + segmentIds[i]);
+
+		return STPPDB.getSegmentsCalculatedRunCountSQL(unfinishedSegmentsOnly, getRunGuid(), requestedSegmentIds.toString(), mainSegmentIds);
 	}
 	
 	public TreebleColumn[] getColumns()
@@ -457,17 +273,17 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public int [] getCheckedSegmentIds()
 	{
-		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedSegmentIds() : new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getSegmentIds(true) : new int[0];
 	}
 	
 	public int [] getCheckedTestSegmentIds()
 	{
-		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedTestSegmentIds() : new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getTestSegmentIds(true) : new int[0];
 	}
 
 	public int [] getCheckedComponentSegmentIds(int componentId)
 	{
-		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getCheckedComponentSegmentIds(componentId) : new int[0];
+		return element != null && element instanceof SegmentsModel ? ((SegmentsModel)element).getComponentSegmentIds(true, componentId) : new int[0];
 	}
 
 	public SegmentData getSegmentData(LogStack logStack, int segmentId)
@@ -499,14 +315,71 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				manager.add(new SegmentDeleteAction(this));
 			}
 			
+			if (isSelectedFinished())
+				manager.add(new SegmentRecalculateAction(this, false));
+
+			manager.add(new SegmentRecalculateAction(this, true));
+			
 			manager.add(new Separator());
 		}
 		
 		manager.add(new ShowTitlesAction("Show Column Titles", this));
 		
 		super.fillContributionManager(manager);
+		
+		manager.add(new ShowCalculatedSegmentsSQLAction());
 	}
+	
+	public class ShowCalculatedSegmentsSQLAction extends Action
+	{
+		public ShowCalculatedSegmentsSQLAction()
+		{
+			super("View SQL (Calculate RunCounts)");
+		}
+		
+		public void run()
+		{
+			try
+			{
+				new BigTextDialog(getShell(), SegmentsCheckTree.this.getClass().getSimpleName() + " SQL Query (Calculate RunCounts)", getCalculatedRunCountSQL(false, null)).open();
+			}
+			catch (Throwable t)
+			{
+				t.printStackTrace();
+			}
+		}
+	}
+	
+	public int getIterationsCount(LogStack logStack, boolean automatic, boolean visible) throws ScapaJapiException, SCException
+	{
+		int iterationsCount = -1;
+		
+		if (element != null && element instanceof SegmentsModel && visible)
+		{
+			Segment testMainLoopSegment = ((SegmentsModel)element).getTestMainLoopSegment();
+			
+			if (testMainLoopSegment != null)
+				iterationsCount = testMainLoopSegment.runCount;
+		}
+		
+		if (iterationsCount < 0)
+		{
+			CtmRun run = parentRunWidget.getRun();
+			
+			if (run != null)
+			{
+				String sql = "SELECT COUNT(Timings.TimingId) FROM Timings JOIN Timers USING (TimerId) JOIN Sections USING (SectionId) JOIN Components USING (ComponentId) JOIN Runs USING (RunId) WHERE RunGuid=" + run.getRunId() + " AND SectionTypeId=2 AND Timers.IsSubSequence=0";
+				StppdbResultSet rs = run.stppdbQuery(logStack, null, sql, "TestMainLoopIterationsCount");
+			
+				iterationsCount = rs.getCellAsIntWithDefault(0, 0, 0);
 
+				rs.close();
+			}
+		}
+		
+		return iterationsCount;
+	}
+	
 	public IdsCheckTreeElement createModel(LogStack logStack) throws SCException
 	{
 		return new SegmentsModel(logStack);
@@ -520,14 +393,14 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			
 			filteredSectionTypeIds = parentRunWidget.getFilters().getFilterSectionTypeIds(true);
 			filteredComponentIds = parentRunWidget.getFilters().getFilterComponentIds();
-			
-			logStack.startMethod(this, "open()");
+
 			open(logStack, 0);
-			logStack.finishMethod();
 		}
 		
 		public int open(LogStack logStack, int row) throws SCException
 		{
+			logStack.startMethod(this, "open()");
+			
 			IdsCheckTreeElement element;
 			
 			while (row < resultSet.getRowCount())
@@ -537,6 +410,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				row = element.open(logStack, row);
 			}
 			
+			logStack.finishMethod();
 			return row;
 		}
 		
@@ -550,59 +424,59 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			return resultSet;
 		}
 		
-		public int [] getCheckedSegmentIds()
+		public int [] getSegmentIds(boolean checked)
 		{
-			ArrayList<Integer> checkedSegmentIds = new ArrayList<Integer>();
+			ArrayList<Integer> segmentIds = new ArrayList<Integer>();
 			IdsCheckTreeElement child;
 			
 			for (int i=0; i<children.size(); i++)
 			{
 				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Component)
-					((Component)child).getCheckedSegmentIds(checkedSegmentIds);
+					((Component)child).getSegmentIds(checked, segmentIds);
 				else if (child instanceof Segment)
 				{
-					if (child.isChecked() && child.isFiltered())
-						checkedSegmentIds.add(new Integer((int)child.getId()));
+					if ((!checked || child.isChecked()) && child.isFiltered())
+						segmentIds.add(new Integer((int)child.getId()));
 				}
 			}
 			
-			int [] result = new int[checkedSegmentIds.size()];
+			int [] result = new int[segmentIds.size()];
 			for (int i=0; i<result.length; i++)
-				result[i] = checkedSegmentIds.get(i).intValue();
+				result[i] = segmentIds.get(i).intValue();
 			
 			return result;
 		}
 
-		public int [] getCheckedTestSegmentIds()
+		public int [] getTestSegmentIds(boolean checked)
 		{
-			ArrayList<Integer> checkedTestSegmentIds = new ArrayList<Integer>();
+			ArrayList<Integer> testSegmentIds = new ArrayList<Integer>();
 			IdsCheckTreeElement child;
 			
 			for (int i=0; i<children.size(); i++)
-				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Segment && child.isChecked() && child.isFiltered())
-					checkedTestSegmentIds.add(new Integer((int)child.getId()));
+				if ((child = (IdsCheckTreeElement)children.get(i)) instanceof Segment && (!checked || child.isChecked()) && child.isFiltered())
+					testSegmentIds.add(new Integer((int)child.getId()));
 			
-			int [] result = new int[checkedTestSegmentIds.size()];
+			int [] result = new int[testSegmentIds.size()];
 			for (int i=0; i<result.length; i++)
-				result[i] = checkedTestSegmentIds.get(i).intValue();
+				result[i] = testSegmentIds.get(i).intValue();
 			
 			return result;
 		}
 		
-		public int [] getCheckedComponentSegmentIds(int componentId)
+		public int [] getComponentSegmentIds(boolean checked, int componentId)
 		{
-			ArrayList<Integer> checkedComponentSegmentIds = new ArrayList<Integer>();
+			ArrayList<Integer> componentSegmentIds = new ArrayList<Integer>();
 			IdsCheckTreeElement child;
 			
 			boolean foundBranch = false;
 			for (int i=0; i<children.size() && !foundBranch; i++)
 				if ((foundBranch = (child = (IdsCheckTreeElement)children.get(i)) instanceof Component && child.getId() == componentId))
-					if (child.isChecked() && child.isFiltered())
-						((Component)child).getCheckedSegmentIds(checkedComponentSegmentIds);
+					if ((!checked || child.isChecked()) && child.isFiltered())
+						((Component)child).getSegmentIds(checked, componentSegmentIds);
 			
-			int [] result = new int[checkedComponentSegmentIds.size()];
+			int [] result = new int[componentSegmentIds.size()];
 			for (int i=0; i<result.length; i++)
-				result[i] = checkedComponentSegmentIds.get(i).intValue();
+				result[i] = componentSegmentIds.get(i).intValue();
 			return result;
 		}
 				
@@ -714,9 +588,9 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			return row;
 		}
 		
-		public void getCheckedSegmentIds(ArrayList<Integer> checkedSegmentIds)
+		public void getSegmentIds(boolean checked, ArrayList<Integer> segmentIds)
 		{
-			if (isChecked() && isFiltered())
+			if ((!checked || isChecked()) && isFiltered())
 			{
 				Segment segment;
 			
@@ -724,8 +598,8 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				{
 					segment = (Segment)children.get(i);
 					
-					if (segment.isChecked() && segment.isFiltered())
-						checkedSegmentIds.add(new Integer((int)segment.getId()));
+					if ((!checked || segment.isChecked()) && segment.isFiltered())
+						segmentIds.add(new Integer((int)segment.getId()));
 				}
 			}
 		}
@@ -872,11 +746,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					{
 						section = sectionTypeIds[j];
 						
-						if (isTestMainLoopSegment = segmentTypeName.equals("Test MainLoop"))
-						{
-							runCount = parentRunWidget.getIterationsCount();
-							failCount = parentRunWidget.getFailedIterationsCount();
-						}
+						isTestMainLoopSegment = segmentTypeName.equals("Test MainLoop");
 						
 						break;
 					}
@@ -925,17 +795,15 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		 */
 		public String getIdPath(LogStack logStack)
 		{
-			return super.getIdPath(logStack) + TreeAdapter.ITEM_LEVEL_SEPARATOR + startTime; 
+			return component ? (super.getIdPath(logStack) + TreeAdapter.ITEM_LEVEL_SEPARATOR + startTime) : super.getIdPath(logStack); 
 		}
 	}
 	
 	public void addSegment(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
 	{
-		//String methodDesc = "addSegment(" + (openSegment?"open":"closed") + ")";
-		
 		logStack.startMethod(this, "addSegment(" + (openSegment?"open":"closed") + ")");
 		
-		// Get the cntrlr and runguid
+		// Get the cntrlr and RunGuid
 		CtmRun run = parentRunWidget.getRun();
 		ScapaJapiController cntrlr = run.getScapaJapiController();
 		String runGuid = run.getRunId();
@@ -1011,15 +879,19 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					
 					if (finishTime > 0)
 					{
-						StppdbResultSet tmp = run.stppdbQuery(logStack, cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}), "GetCalculatedRunCount");
+						//StppdbResultSet tmp = getCalculatedSegmentRunCounts(false, new int[]{(int)segmentId});
+						
+						StppdbResultSet tmp = run.stppdbQuery(logStack,  null, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}), "CalcNewSegment");
 						
 						if (tmp != null)
 						{
 							int runCount = tmp.getCellAsIntWithDefault(0, MODEL_ITERATIONS_COL, 0);
 							int failCount = tmp.getCellAsIntWithDefault(0, MODEL_FAILED_ITERATIONS_COL, 0);
-							
+
 							run.stppdbUpdate(cntrlr, "UPDATE Segments Set RunCount=" + runCount + ", FailCount=" + failCount + " WHERE SegmentId=" + segmentId);
 						}
+						
+						tmp.close();
 					}
 					
 					// Refresh the tree
@@ -1137,17 +1009,128 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 			String sql = "UPDATE Segments SET StartTime=" + startTime + ", FinishTime=" + (finishTime > startTime ? finishTime : "NULL") + " WHERE SegmentId=" + segmentId;
 			run.stppdbUpdate(cntrlr, sql);
 			
-			StppdbResultSet tmp = run.stppdbQuery(logStack, cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}), "CalculateSegmentRunCount");
+			//StppdbResultSet tmp = getCalculatedSegmentRunCounts(false, new int[]{(int)segmentId});
+			
+			StppdbResultSet tmp = run.stppdbQuery(logStack,  null, getCalculatedRunCountSQL(false, new int[]{(int)segmentId}), "CalcSegment");
+			
 			if (tmp != null)
 			{
 				seg.runCount = tmp.getCellAsIntWithDefault(0, MODEL_ITERATIONS_COL, 0);
 				seg.failCount = tmp.getCellAsIntWithDefault(0, MODEL_FAILED_ITERATIONS_COL, 0);
-				
+
 				sql = "UPDATE Segments Set RunCount=" + seg.runCount + ", FailCount=" + seg.failCount + " WHERE SegmentId=" + segmentId;
 				run.stppdbUpdate(cntrlr, sql);
+				
+				tmp.close();
 			}
 			
 			refresh(seg, false);
+		}
+	}
+	
+	public void recalculateSegments(LogStack logStack, boolean all, String title) throws ScapaJapiException, SCException
+	{
+		CtmRun run = parentRunWidget.getRun();
+		ScapaJapiController cntrlr;
+		
+		if (run != null && (cntrlr = run.getScapaJapiController()) != null && element != null && element instanceof SegmentsModel)
+		{
+			logStack.startMethod("recalculate" + (all?"AllSegments":"SelectedSegment"));
+			
+			StppdbResultSet rs = null;
+			
+			if (all)
+			{
+				//rs = getCalculatedSegmentRunCounts(false, null);
+				
+				rs = run.stppdbQuery(logStack, cntrlr, getCalculatedRunCountSQL(false, null), "RecalculateAllSegments");
+			}
+			else
+			{
+				Object selected = getSelectedObject();
+				
+				if (selected != null && selected instanceof Segment)
+				{
+					//rs = getCalculatedSegmentRunCounts(false, new int[]{(int)((Segment)selected).getId()});
+					
+					rs = run.stppdbQuery(logStack, cntrlr, getCalculatedRunCountSQL(false, new int[]{(int)((Segment)selected).getId()}), "RecalculateSelectedSegments");
+				}
+			}
+				
+			if (rs != null && rs.getRowCount() > 0)
+			{
+				Segment segment;
+				int segmentId, runCount, failCount;
+				boolean runCountChanged;
+				
+				ArrayList<Segment> modifiedSegments = new ArrayList<Segment>(); 
+				StringBuffer modifiedSegmentsDesc = new StringBuffer();
+
+				for (int i=0; i<rs.getRowCount(); i++)
+				{
+					segmentId = rs.getCellAsInt(i, MODEL_SEGMENT_COL);
+					runCount = rs.getCellAsIntWithDefault(i, MODEL_ITERATIONS_COL, 0);
+					failCount = rs.getCellAsIntWithDefault(i, MODEL_FAILED_ITERATIONS_COL, 0);
+
+					segment = ((SegmentsModel)element).getSegment(segmentId);
+
+					if (segment == null || runCount != segment.runCount || failCount != segment.failCount)
+					{
+						run.stppdbUpdate(cntrlr, "UPDATE Segments Set RunCount=" + runCount + ", FailCount=" + failCount + " WHERE SegmentId=" + segmentId);
+						
+						if (segment != null)
+						{
+							if (modifiedSegments.size() > 0)
+								modifiedSegmentsDesc.append("\n");
+
+							modifiedSegments.add(segment);
+							
+							modifiedSegmentsDesc.append(segment.present(logStack, SEGMENT_COL));
+							
+							if (runCountChanged = segment.runCount != runCount)
+							{
+								modifiedSegmentsDesc.append(" - Run-Count changed from " + segment.runCount + " to " + runCount);
+								
+								segment.runCount = runCount;
+							}
+
+							if (segment.failCount != failCount)
+							{
+								if (runCountChanged)
+									modifiedSegmentsDesc.append(", ");
+								else
+									modifiedSegmentsDesc.append(" - ");
+								modifiedSegmentsDesc.append("Fail-Count changed from " + segment.failCount + " to " + failCount);
+
+								segment.failCount = failCount;
+							}
+						}
+					}
+				}
+				
+				if (modifiedSegments.size() > 0)
+				{
+					modifiedSegmentsDesc.insert(0, "" + modifiedSegments.size() + " Segment" + (modifiedSegments.size()==1?"":"s") + " Updated.\n\n");
+					
+					new TextMessageDialog(getShell(), 1, title, modifiedSegmentsDesc.toString(), null, null).open();
+					
+					for (int i=0; i<modifiedSegments.size(); i++)
+						refresh(modifiedSegments.get(i), false);
+					
+					flushDataCache();
+					
+					parentRunWidget.updateSummary(logStack, false);
+				}
+				else
+					MessageDialog.openInformation(getShell(), title, "No changes detected");
+			}
+			else
+				MessageDialog.openError(getShell(), title, "Recalculate Failed - No run-count" + (all?"s":"") + " returned");
+			
+			if (rs != null)
+				rs.close();
+			
+			logStack.finishMethod();
 		}
 	}
 	
@@ -1185,5 +1168,141 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		
 		for (int i=0; i<sections.length; i++)
 			sections[i].put(SHOW_TITLES, showTitles);
+	}
+	
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	
+	// Unused/experimental Code
+	
+	// Columns in calculated Run-Counts result-set (used to update SegmentsModel).
+	/*
+	static final int CALC_COMPONENT_COL			= 0;
+	static final int CALC_SEGMENT_COL			= 1;
+	static final int CALC_SECTION_COL			= 2;
+	static final int CALC_TIMER_COL				= 3;
+	static final int CALC_ITERATIONS_COL		= 4;
+	static final int CALC_FAILED_ITERATIONS_COL	= 5;
+	*/
+
+	/*
+	 * Alternative way to calculate Segment RunCounts using standard Report queries.
+	 * Currently unused.
+	 */
+	private StppdbResultSet getCalculatedSegmentRunCount(boolean unfinishedSegmentsOnly, int [] segmentIds) throws ScapaJapiException
+	{
+		LogStack logStack = new LogStack(this, "getCalculatedSegmentRunCounts");
+		
+		ScapaJapiDatabaseQueryResult query = null;
+		StppdbResultSet rs = null;
+		ScapaJapiException exc = null;
+		
+		StppdbMetrics metrics = new StppdbMetrics();
+		metrics.clear();
+		metrics.include(StppdbMetrics.MET_ITRNS_ID, StppdbMetrics.AGG_CNT_ID, true);
+		metrics.include(StppdbMetrics.MET_ITRNS_FAIL_ID, StppdbMetrics.AGG_CNT_ID, true);
+		
+		try
+		{
+			query = Reports.doReportQuery(logStack, parentRunWidget.getRun(), metrics, new SegmentCalculationReportFilters(segmentIds), !unfinishedSegmentsOnly, false, true);
+		
+			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+		
+			rs.debug("Report");
+		}
+		catch (ScapaJapiException e)
+		{
+			exc = e;
+		}
+
+		if (rs != null)
+			rs.close();
+		
+		if (query != null)
+			try{query.destroy();}catch(Throwable ignore) {}
+		
+		if (exc != null)
+			throw exc;
+		
+		return rs;
+	}
+	
+	class SegmentCalculationReportFilters extends FiltersAdapter
+	{
+		int [] segmentIds = null;
+		int [] sectionTypeIds = null;
+		int [] timerIds = null;
+		
+		public SegmentCalculationReportFilters(int [] segmentIds)
+		{
+			super(parentRunWidget.getFilters());
+			
+			// We try to increase the Report/query efficiency by filtering out irrelevant SectionTypes and Timers
+			
+			if (segmentIds == null || segmentIds.length == 0)
+			{
+				this.segmentIds = ((SegmentsModel)element).getSegmentIds(false);	// To do all Segments we have to explicitly specify all the SegmentIds.
+				
+				sectionTypeIds = super.getFilterSectionTypeIds(true);				// And we can defer to the parent RunWiget's section type filtering.
+			}
+			else
+			{
+				ArrayList<Integer> sectionTypes = new ArrayList<Integer>();
+
+				Segment segment;
+				Integer tmp;
+
+				this.segmentIds = segmentIds;
+				
+				// Filter out any SectionTypes that are not relevant to the specified Segments
+				for (int i=0; i<segmentIds.length; i++)
+					if ((segment = ((SegmentsModel)element).getSegment(segmentIds[i])) != null)
+						if (!sectionTypes.contains(tmp = new Integer(segment.section)))
+							sectionTypes.add(tmp);
+					
+				sectionTypeIds = new int[sectionTypes.size()];
+				for (int i=0; i<sectionTypeIds.length; i++)
+					sectionTypeIds[i] = sectionTypes.get(i).intValue();
+			}
+
+			// Filter out any main (Total) Section Timers that are not relevant to the SectionTypes of the specified Segments.
+			timerIds = new int[sectionTypeIds.length];
+			for (int i=0; i<timerIds.length; i++)
+				timerIds[i] = parentRunWidget.getFiltersWidget().getTotalTimerId(sectionTypeIds[i]);
+		}
+		
+		public boolean getFilterBySegments()
+		{
+			return true;
+		}
+		
+		public int [] getFilterSegmentIds()
+		{
+			return segmentIds;
+		}
+		
+		public String getFilterSegmentsMode()
+		{
+			return SELECTED_MODE;
+		}
+		
+		public int [] getFilterSectionTypeIds(boolean rootOnly)
+		{
+			return sectionTypeIds;
+		}
+		
+		public int [] getFilterTimerIds()
+		{
+			return timerIds;
+		}
+		
+		public int [] getFilterAgentIds()
+		{
+			return new int[0];
+		}
+
+		public int [] getFilterIterations()
+		{
+			return new int[0];
+		}
 	}
 }

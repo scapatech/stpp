@@ -562,7 +562,7 @@ public abstract class CtmRun extends CtmElement
 	
 	public boolean isCompletable()
 	{
-		return runState.testControllerPort > 0 && !testControllerExists;
+		return !testControllerExists && (runState.testControllerPort > 0 || !runState.dataComplete);
 	}
 	
 	public boolean isStarted()
@@ -575,12 +575,62 @@ public abstract class CtmRun extends CtmElement
 		return runState.dataComplete;
 	}
 	
-	public void markAsCompleted() throws ScapaJapiException
+	public void markAsCompleted(LogStack logStack) throws ScapaJapiException, SCException
 	{
 		String myRunId = getRunId();
 		
 		if (myRunId != null)
-			stppdbUpdate(getScapaJapiController(), "UPDATE Runs SET TestControllerPort=0 WHERE RunGuid=" + myRunId);
+		{
+			if (!testControllerExists)
+			{
+				ScapaJapiController cntrlr = getScapaJapiController();
+				
+				if (cntrlr != null)
+				{
+					if (runState.testControllerPort > 0)
+					{
+						stppdbUpdate(cntrlr, "UPDATE Runs SET TestControllerPort=0 WHERE RunGuid=" + myRunId);
+						runState.testControllerPort = 0;
+					}
+					
+					if (!runState.dataComplete)
+					{
+						StppdbResultSet rs = stppdbQuery(logStack, cntrlr, "SELECT SegmentId FROM Segments JOIN Runs USING (RunId) JOIN SegmentTypesLookup USING (SegmentTypeId) WHERE Runs.RunGuid=" + myRunId + " AND SegmentTypesLookup.Description='Test Finalisation'", "GetTestFinalisationSegmentId");
+						
+						rs.debug("GetSegmentId");
+						
+						if (rs.getRowCount() == 0)
+						{
+							rs = stppdbQuery(logStack, cntrlr, "SELECT RunId, LastUpdateTime-StartTime FROM Runs WHERE RunGuid=" + myRunId, "GetTestRunIdAndLatestTime");
+							
+							rs.debug("GetRunIdAndLatestTime");
+						
+							if (rs.getRowCount() > 0)
+							{
+								int runId = rs.getCellAsInt(0, 0);
+								int time = rs.getCellAsInt(0, 1);
+								
+								int sectionTypeId = helper.getSectionTypeId(logStack, "Finalisation");
+								int segmentTypeId = helper.getSegmentTypeId(logStack, "Test Finalisation");
+
+								StringBuffer buf = new StringBuffer();
+								
+								buf.append("INSERT INTO Segments(SegmentId, SegmentTypeId, RunId, SectionTypeId, ComponentId, ControlChangeId, Description, StartTime, FinishTime, IsManual, isStable, RunCount, FailCount)\n");
+								buf.append("VALUES (NULL, " + segmentTypeId + ", " + runId + ", " + sectionTypeId + ", NULL, NULL, 'Test Finalisation (Created Manually)'," + time + ", " + time + ", 0, 0, 1, 0)");
+								
+								stppdbUpdate(cntrlr, buf.toString());
+							}
+							else
+								throw new ScapaJapiException(ScapaJapiException.ERRTYPE_DATA, "Cannot determine RunId and LastUpdateTime for Run: " + myRunId);
+						}
+						else
+							stppdbUpdate(cntrlr, "UPDATE Segments SET RunCount=1, Description='Test Finalisation (Updated Manually)' WHERE SegmentId=" + rs.getCell(0, 0));
+						
+						runState.dataComplete = true;
+					}
+				}
+			}
+		}
 	}
 
 	public long getStartTime()

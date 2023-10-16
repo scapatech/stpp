@@ -165,6 +165,8 @@ public class LogsTable extends TableAdapter implements IRunQueryTreeble, IShowSQ
 	public void flushDataCache()
 	{
 		resultSet = null;
+		
+		getSettings().save();
 	}
 
 	public String getQueryName()

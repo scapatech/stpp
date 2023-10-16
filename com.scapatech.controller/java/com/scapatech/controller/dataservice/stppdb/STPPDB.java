@@ -21,6 +21,7 @@ import com.scapatech.controller.SCBehaviour;
 import com.scapatech.controller.SCController;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.controller.dataservice.stppdb.reports.StppdbNamedSegmentsSamplesReport;
 import com.scapatech.controller.dataservice.stppdb.reports.StppdbNamedSegmentsTimingsReport;
 import com.scapatech.controller.dataservice.stppdb.reports.StppdbPeriodicSamplesReport;
@@ -60,6 +61,17 @@ public class STPPDB
 	public static final String SEGMENT_TYPE_TESTCOMPONENT_RAMP					= "TestComponent Driving-Concurrency Ramp";
 	public static final String SEGMENT_TYPE_MANUAL								= "Manual";	
 	
+	public static ArrayList<String> mainSegmentTypeNames = new ArrayList<String>();
+	static
+	{
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TEST_RUN);
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TEST_INITIALISATION);
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TESTCOMPONENT_INITIALISATION);
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TEST_MAINLOOP);
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TEST_FINALISATION);
+		mainSegmentTypeNames.add(SEGMENT_TYPE_TESTCOMPONENT_FINALISATION);
+	}
+	
 	public static final int SEGMENT_PRIORITY_ALL			= 100;
 	public static final int SEGMENT_PRIORITY_TEST			= 200;
 	public static final int SEGMENT_PRIORITY_RAMP			= 250;
@@ -79,7 +91,6 @@ public class STPPDB
 	public static final int STD_TIMER_PROPS = 3;
 	public static final int TIMER_PROPS = 4;
 	public static final int CONTROLS = 5;
-	
 	
 	public static final String [] batchDescs = new String[]{"Timings", "Logs", "SampledValues", "StdTimerProps", "TimerProps", "ControlChanges"};
 	
@@ -1823,31 +1834,65 @@ public class STPPDB
 		q.close();
 	}
 	
-	private String getCalculatedSegmentSummarySQL(int segmentId) 
+	public static String getSegmentsCalculatedRunCountSQL(boolean unfinishedSegmentsOnly, String runGuid, String requestedSegmentIds, String mainSegmentIds) 
 	{
 		StringBuffer sql = new StringBuffer();
-		
+
 		sql.append("SELECT\n");
 		sql.append("\tComponent,\n");
 		sql.append("\tSegment,\n");
+		sql.append("\tType,\n");
+		sql.append("\tStart,\n");
+		sql.append("\tFinish,\n");
 		sql.append("\tIFNULL (Runs, 0) AS Runs,\n");
-		sql.append("\tIFNULL (Fails, 0) AS Fails\n");
+		sql.append("\tIFNULL (Fails, 0) AS Fails,\n");
+		sql.append("\tPriority\n");
 		sql.append("FROM\n");
 		sql.append("(\n");
+		sql.append("\t-- This first sub-query fetches basic descriptive data for all requested Segments, even those that contain no Timings.\n\n");
 		sql.append("\tSELECT\n");
 		sql.append("\t\tSegments.ComponentId AS Component,\n");
-		sql.append("\t\tSegments.SegmentId AS Segment\n");
+		sql.append("\t\tSegments.SegmentId AS Segment,\n");
+		sql.append("\t\tSegments.SegmentTypeId AS Type,\n");
+		sql.append("\t\tSegments.StartTime AS Start,\n");
+		sql.append("\t\tSegments.FinishTime AS Finish,\n");
+		sql.append("\t\tSegmentTypesLookup.Priority AS Priority\n");
 		sql.append("\tFROM\n");
 		sql.append("\t\tSegments\n");
+		sql.append("\t\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
 		sql.append("\t\tJOIN Runs USING (RunId)\n");
 		sql.append("\tWHERE\n");
-		sql.append("\t\tSegment=" + segmentId + "\n");
+		sql.append("\t\tRunGuid=" + runGuid + "\n");
+		sql.append("\t\tAND\n");
+		sql.append("\t\tPriority>=200    -- Ignore low-priority Segments, such as the overall 'Test Run' Segment\n");
+		if (unfinishedSegmentsOnly)
+		{
+			sql.append("\t\tAND\n");
+			
+			if (Utilities.isBlank(requestedSegmentIds))
+			{
+				sql.append("\t\tFinish IS NULL\n");
+			}
+			else
+			{
+				sql.append("\t\t(\n");
+				sql.append("\t\t\tFinish IS NULL\n");
+				sql.append("\t\t\tOR\n");
+				sql.append("\t\t\tSegment IN (" + requestedSegmentIds + ")\n");
+				sql.append("\t\t)\n");
+			}
+		}
+		else if (!Utilities.isBlank(requestedSegmentIds))
+		{
+			sql.append("\t\tAND\n");
+			sql.append("\t\tSegment IN (" + requestedSegmentIds + ")\n");
+		}
 		sql.append(")\n");
 		sql.append("LEFT JOIN\n");
 		sql.append("(\n");
+		sql.append("\t-- This second sub-query fetches calculated Timings counts for all requested Segments that contain Timings.\n\n");
 		sql.append("\tSELECT\n");
 		sql.append("\t\tSegments.SegmentId AS Segment,\n");
-		sql.append("\t\tTimers.TimerId AS Timer,\n");
 		sql.append("\t\tCOUNT(Timings.TimingId) AS Runs,\n");
 		sql.append("\t\tSUM(CASE WHEN Timings.FailCount > 0 THEN 1 ELSE 0 END) AS Fails\n");
 		sql.append("\tFROM\n");
@@ -1858,7 +1903,15 @@ public class STPPDB
 		sql.append("\t\tJOIN Runs USING (RunId)\n");
 		sql.append("\t\tJOIN Segments ON\n");
 		sql.append("\t\t(\n");
+		sql.append("\t\t\t-- Here lies the logic that maps (and groups) Timings in terms of the Segments in which they occur.\n\n");
+		sql.append("\t\t\t-- Most fundamentally, Timings must be mapped to Segments by matching their Runs, SectionTypes, and Components.\n\n");
 		sql.append("\t\t\tSegments.RunId = Runs.RunId\n");
+		sql.append("\t\t\tAND\n");
+		sql.append("\t\t\t(\n");
+		sql.append("\t\t\t\tSegments.SectionTypeId IS NULL\n");
+		sql.append("\t\t\t\tOR\n");
+		sql.append("\t\t\t\tSegments.SectionTypeId = Sections.SectionTypeId\n");
+		sql.append("\t\t\t)\n");
 		sql.append("\t\t\tAND\n");
 		sql.append("\t\t\t(\n");
 		sql.append("\t\t\t\tSegments.ComponentId IS NULL\n");
@@ -1866,18 +1919,56 @@ public class STPPDB
 		sql.append("\t\t\t\tSegments.ComponentId = Components.ComponentId\n");
 		sql.append("\t\t\t)\n");
 		sql.append("\t\t\tAND\n");
-		sql.append("\t\t\tTimings.FinishTime >= Segments.StartTime\n");
-		sql.append("\t\t\tAND\n");
 		sql.append("\t\t\t(\n");
-		sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
+		sql.append("\t\t\t\t-- For the test's main structural Segments (Test Run, Test Initialisation, Component Initialisation, Test MainLoop, Test\n");
+		sql.append("\t\t\t\t-- Finalisation, and Component Finalisation), matching Timings by RunId, SectionType and ComponentId is sufficient.\n\n");
+		sql.append("\t\t\t\tSegments.SegmentTypeID IN (" + mainSegmentIds.toString() + ")\n");
 		sql.append("\t\t\t\tOR\n");
-		sql.append("\t\t\t\tTimings.FinishTime < Segments.FinishTime\n");
+		sql.append("\t\t\t\t(\n");
+		sql.append("\t\t\t\t\t-- For all other Segments (broadly, Control-Change and Custom Segments contained by the Test Main-Loop Segment), Timings\n");
+		sql.append("\t\t\t\t\t-- must also be matched by timestamp, i.e. only map those that occurred (finished) between the Segment's bounding timestamps.\n\n");
+		sql.append("\t\t\t\t\tTimings.FinishTime > Segments.StartTime\n");
+		if (!unfinishedSegmentsOnly)
+		{
+			sql.append("\t\t\t\t\tAND\n");
+			sql.append("\t\t\t\t\t(\n");
+			sql.append("\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
+			sql.append("\t\t\t\t\t\tOR\n");
+			sql.append("\t\t\t\t\t\tTimings.FinishTime <= Segments.FinishTime\n");
+			sql.append("\t\t\t\t\t)\n");
+		}
+		sql.append("\t\t\t\t)\n");
 		sql.append("\t\t\t)\n");
 		sql.append("\t\t)\n");
+		sql.append("\t\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
 		sql.append("\tWHERE\n");
-		sql.append("\t\tSegment=" + segmentId + "\n");
+		sql.append("\t\tRunGuid=" + runGuid + "\n");
 		sql.append("\t\tAND\n");
-		sql.append("\t\tTimers.IsSubSequence=0\n");
+		sql.append("\t\tSegmentTypesLookup.Priority>=200    -- Ignore low-priority Segments, such as the overall 'Test Run' Segment\n");
+		sql.append("\t\tAND\n");
+		sql.append("\t\tTimers.IsSubSequence=0    -- Main Section Timers only (no Sub-Sequence Timers)\n");
+		if (unfinishedSegmentsOnly)
+		{
+			sql.append("\t\tAND\n");
+			
+			if (Utilities.isBlank(requestedSegmentIds))
+			{
+				sql.append("\t\tSegments.FinishTime IS NULL\n");
+			}
+			else
+			{
+				sql.append("\t\t(\n");
+				sql.append("\t\t\tSegments.FinishTime IS NULL\n");
+				sql.append("\t\t\tOR\n");
+				sql.append("\t\t\tSegment IN (" + requestedSegmentIds + ")\n");
+				sql.append("\t\t)\n");
+			}
+		}
+		else if (!Utilities.isBlank(requestedSegmentIds))
+		{
+			sql.append("\t\tAND\n");
+			sql.append("\t\tSegment IN (" + requestedSegmentIds + ")\n");
+		}
 		sql.append("\tGROUP BY\n");
 		sql.append("\t\tSegment\n");
 		sql.append(") USING (Segment)\n");
@@ -1887,6 +1978,7 @@ public class STPPDB
 		
 		return sql.toString();
 	}
+
 	
 	////	Standard Queries (Reports)	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
@@ -3356,12 +3448,16 @@ public class STPPDB
 	class DanglingSegment
 	{
 		int runId = 0;
+		int runGuid = 0;
 		int segmentId = 0;
 		int timestamp = 0;
 		int runCount = 0;
 		int failCount = 0;
 		String desc = getClass().getSimpleName() + "#" + hashCode();
 		boolean isTestRunSegment = false;
+		boolean isMainSegment = false;
+		int segmentTypeId = 0;
+		int sectionTypeId = 0;
 		
 		long birth = System.currentTimeMillis();
 		int prodCount = 0;
@@ -3373,16 +3469,41 @@ public class STPPDB
 			
 			String methodDesc = getClass().getSimpleName() + "(Segment:" + segmentId + ", Timestamp:" + timestamp + ")";
 			
-			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunCount, FailCount, Description, SectionTypeId FROM Segments WHERE SegmentId=" + segmentId);
+			StringBuffer sql = new StringBuffer();
+			sql.append("\n");
+			
+			sql.append("SELECT\n");
+			sql.append("\tRunId,\n");
+			sql.append("\tRunGuid,\n");
+			sql.append("\tRunCount,\n");
+			sql.append("\tFailCount,\n");
+			sql.append("\tSegments.Description,\n");
+			sql.append("\tSegmentTypeId,\n");
+			sql.append("\tSegmentTypesLookup.Description,\n");
+			sql.append("\tSectionTypeId\n");
+			sql.append("FROM\n");
+			sql.append("\tSegments\n");
+			sql.append("\tJOIN Runs USING (RunId)\n");
+			sql.append("\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
+			sql.append("WHERE\n");
+			sql.append("\tSegmentId=" + segmentId + "\n");
+			
+			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunGuid, RunCount, FailCount, Segments.Description, SegmentTypeId, SegmentTypesLookup.Description, SectionTypeId FROM Segments JOIN SegmentTypesLookup USING (SegmentTypeId) WHERE SegmentId=" + segmentId);
 			if (q.getRowCount() > 0)
 			{
 				try
 				{
 					runId = Integer.parseInt(q.getCell(0, 0));
-					runCount = Integer.parseInt(q.getCell(0, 1));
-					failCount = Integer.parseInt(q.getCell(0, 2));
-					desc = q.getCell(0, 3);
-					isTestRunSegment = q.getCell(0, 4) == null;
+					runGuid = Integer.parseInt(q.getCell(0, 1));
+					runCount = Integer.parseInt(q.getCell(0, 2));
+					failCount = Integer.parseInt(q.getCell(0, 3));
+					desc = q.getCell(0, 4);
+					segmentTypeId = Integer.parseInt(q.getCell(0, 5));
+					isMainSegment = mainSegmentTypeNames.contains(q.getCell(0,6));
+
+					String tmp = q.getCell(0, 7);
+					if (!(isTestRunSegment = tmp == null))
+						sectionTypeId = Integer.parseInt(tmp);
 				}
 				catch (NumberFormatException ignore){}
 			}
@@ -3408,13 +3529,20 @@ public class STPPDB
 				
 				try
 				{
-					q = stppdbQuery(methodDesc, getCalculatedSegmentSummarySQL(segmentId));
+					//StppdbMetrics metrics = new StppdbMetrics();
+					//metrics.clear();
+					//metrics.include(StppdbMetrics.MET_ITRNS_ID, StppdbMetrics.AGG_CNT_ID, true);
+					//metrics.include(StppdbMetrics.MET_ITRNS_FAIL_ID, StppdbMetrics.AGG_CNT_ID, true);
+					
+					//stppdbSegmentedTimingsReport(methodDesc, runGuid, metrics, sectionTypeId>0?"" + sectionTypeId:"", "", timersFilter, "" + segmentId, "", "", true, false);
+					
+					q = stppdbQuery(methodDesc, getSegmentsCalculatedRunCountSQL(false, "" + runGuid, "" + segmentId, isMainSegment ? "" + segmentTypeId : ""));
 					
 					if (q.getRowCount() > 0)
 					{
-						calcRunCount = Integer.parseInt(q.getCell(0, 2)); 
-						calcFailCount = Integer.parseInt(q.getCell(0, 3));
-						
+						calcRunCount = Integer.parseInt(q.getCell(0, 5)); 
+						calcFailCount = Integer.parseInt(q.getCell(0, 6));
+
 						doUpdate = calcRunCount != runCount || calcFailCount != failCount;
 						logWarning = Math.abs(calcRunCount - runCount) > 1 || Math.abs(calcFailCount - failCount) > 1; // Only bother logging a warning if the difference is greater than 1
 					}

@@ -111,7 +111,7 @@ public class CtmStppdbRunsModel
 		buf.append("\tRuns.FinalisationStartTime,\n");
 		buf.append("\tRuns.FinalisationFinishTime,\n");
 		buf.append("\tRuns.TestControllerPort,\n");
-		buf.append("\tRuns.AbortTime IS NOT NULL OR (Segments.RunCount IS NOT NULL AND Segments.RunCount > 0) AS DataComplete\n");	// Test data is considered complete (meaning all data has been written to the database) if the RunCount has been set for the 'Test Finalisation' segment (or if the Test run has been aborted).
+		buf.append("\tRuns.AbortTime IS NOT NULL OR (Segments.RunCount IS NOT NULL AND Segments.RunCount > 0) OR (Segments.FailCount IS NOT NULL AND Segments.FailCount > 0) AS DataComplete\n");	// Test data is considered complete (meaning all data has been written to the database) if the RunCount has been set for the 'Test Finalisation' segment (or if the Test run has been aborted).
 	    buf.append("FROM\n");
 	    buf.append("\tRuns\n");
 	    buf.append("\tLEFT JOIN Runs AS Parents ON Runs.ParentRunId=Parents.RunId\n");

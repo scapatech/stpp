@@ -182,6 +182,11 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 		return segmentsTree.getSegmentData(logStack, segmentId);
 	}
 
+	public int getIterationsCount(LogStack logStack, boolean automatic, boolean visible) throws ScapaJapiException, SCException
+	{
+		return segmentsTree.getIterationsCount(logStack, automatic, visible && isSegmentsTreeVisible());
+	}
+	
 	public String getMode()
 	{
 		//return useSegmentsButton.getSelection() ? (String)getSelectedButton().getData() : IFilters.SELECTED_MODE;
