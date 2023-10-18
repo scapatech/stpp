@@ -250,6 +250,17 @@ void run_minimal()
 		while (ScapaAutoBeginLoop())
 		{
 			//MessageBox(NULL, "Script MainLoop", "ScapaTestScript", MB_OK);
+			ScapaTimer("Picard", "start");
+			ScapaSleep(100);
+			ScapaTimer("Riker", "start");
+			ScapaSleep(125);
+			ScapaTimer("Data", "start");
+			ScapaSleep(85);
+			ScapaTimer("Picard", "finish");
+			ScapaSleep(55);
+			ScapaTimer("Data", "finish");
+			ScapaSleep(125);
+			ScapaTimer("Riker", "finish");
 
 			ScapaAutoEndLoop(0);
 		}
