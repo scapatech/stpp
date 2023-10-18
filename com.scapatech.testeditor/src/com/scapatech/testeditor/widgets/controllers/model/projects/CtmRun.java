@@ -597,13 +597,13 @@ public abstract class CtmRun extends CtmElement
 					{
 						StppdbResultSet rs = stppdbQuery(logStack, cntrlr, "SELECT SegmentId FROM Segments JOIN Runs USING (RunId) JOIN SegmentTypesLookup USING (SegmentTypeId) WHERE Runs.RunGuid=" + myRunId + " AND SegmentTypesLookup.Description='Test Finalisation'", "GetTestFinalisationSegmentId");
 						
-						rs.debug("GetSegmentId");
+						//rs.debug("GetSegmentId");
 						
 						if (rs.getRowCount() == 0)
 						{
 							rs = stppdbQuery(logStack, cntrlr, "SELECT RunId, LastUpdateTime-StartTime FROM Runs WHERE RunGuid=" + myRunId, "GetTestRunIdAndLatestTime");
 							
-							rs.debug("GetRunIdAndLatestTime");
+							//rs.debug("GetRunIdAndLatestTime");
 						
 							if (rs.getRowCount() > 0)
 							{

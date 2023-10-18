@@ -1207,7 +1207,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		
 			rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 		
-			rs.debug("Report");
+			//rs.debug("Report");
 		}
 		catch (ScapaJapiException e)
 		{
