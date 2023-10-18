@@ -6,6 +6,7 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 
 import com.scapatech.controller.SCException;
+import com.scapatech.controller.dataservice.stppdb.STPPDB;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.utils.SQLUtils;
@@ -20,6 +21,8 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 	Hashtable<Integer, ArrayList<Integer>> componentSegmentsFilter = new Hashtable<Integer, ArrayList<Integer>>();
 	
 	boolean showSegments = false;
+	
+	String mainSegmentTypeIds = "";
 
 	public StppdbNamedSegmentsTimingsReport(Connection connection, String runGuid, String metricsBuffer, String sectionsFilter, String componentsFilter, String timersFilter, String segmentsFilter, String agentsFilter, String iterationsFilter, boolean showEmptyTimers, boolean showNames) throws SCException
 	{
@@ -28,6 +31,8 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		this.segmentsFilter = segmentsFilter;
 
 		sortSegments(connection);
+		
+		mainSegmentTypeIds = getMainSegmentTypeIds(connection);
 
 		stppdbResultSet = new StppdbResultSet(connection, generateSql());
 	}
@@ -129,10 +134,10 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 				sql.append("\t\tSegments.SegmentId AS Segment" + (showNames?"ID":"") + ",\n");
 			sql.append("\t\tSections.SectionId AS Section" + (showNames?"ID":"") + ",\n");
 			if (namedScriptsSupported)
-				sql.append("\t\tSections.ParentSectionId AS ParentSection" + (showNames?"ID":"") + ",\n");
-			sql.append("\t\tSections.SectionTypeId AS SectionTypeId,\n");
+				sql.append("\t\tSections.ParentSectionId" + (showNames?"ID":"") + ",\n");
+			sql.append("\t\tSections.SectionTypeId,\n");
 			if (namedScriptsSupported)
-				sql.append("\t\tParentSections.SectionTypeId AS ParentSectionTypeId,\n");
+				sql.append("\t\tParentSections.SectionTypeId,\n");
 			if (includeDurations)
 				sql.append("\t\tDurations.Duration AS Duration,\n");
 
@@ -169,113 +174,143 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		        
 		        sql.append("\t\t\tAND\n");
 		        sql.append("\t\t\t(\n");
-		        if (includeInitialisation)
+		        
+		        boolean comtemporarySegments = true;	// Contemporary Segments 'know' their SectionType.
+		        
+		        if(comtemporarySegments)
 		        {
-		            sql.append("\t\t\t\t(\n");   
+		        	// Contemporary Segments know their SectionType, meaning we can directly match Segments to Sections.
+		        	// Note: We match by the new 'Script' Sections by their parent Sections. 
+		        	
 		            if (namedScriptsSupported)
 		            {
-			            sql.append("\t\t\t\t\t(\n");   
-			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
-			            sql.append("\t\t\t\t\t\tOR\n");
-			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=1\n");
-			            sql.append("\t\t\t\t\t)\n");
+			            sql.append("\t\t\t\t(\n");   
+			            sql.append("\t\t\t\t\tSections.ParentSectionId IS NULL\n");
+			            sql.append("\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
+			            sql.append("\t\t\t\t)\n");
+			            sql.append("\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\tSegments.SectionTypeId=ParentSections.SectionTypeId\n");
 		            }
 		            else
-		            	sql.append("\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationStartTime\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.InitialisationFinishTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t\t\tOR\n");
-					sql.append("\t\t\t\t\t\tSegments.FinishTime <= Runs.InitialisationFinishTime\n");
-		            sql.append("\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t)\n");
-		            sql.append("\t\t\t\tOR\n");
+		            	
+		            	sql.append("\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
 		        }
-		        if (includeMainLoop)
+		        else
 		        {
-		            sql.append("\t\t\t\t(\n");
-		            if (namedScriptsSupported)
-		            {
+		        	// Originally, Segments didn't know their SectionType and so we had to use timestamps to match Segments to Sections.
+		        	
+		        	// This code-branch is unused.
+		        	
+			        if (includeInitialisation)
+			        {
+			            sql.append("\t\t\t\t(\n");   
+			            if (namedScriptsSupported)
+			            {
+				            sql.append("\t\t\t\t\t(\n");   
+				            sql.append("\t\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
+				            sql.append("\t\t\t\t\t\tOR\n");
+				            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=1\n");
+				            sql.append("\t\t\t\t\t)\n");
+			            }
+			            else
+			            	sql.append("\t\t\t\t\tSections.SectionTypeId=1    -- Initialisation\n");
+			            sql.append("\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationStartTime\n");
+			            sql.append("\t\t\t\t\tAND\n");
 			            sql.append("\t\t\t\t\t(\n");
-			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
+			            sql.append("\t\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.InitialisationFinishTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t)\n");
 			            sql.append("\t\t\t\t\t\tOR\n");
-			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=2\n");
+						sql.append("\t\t\t\t\t\tSegments.FinishTime <= Runs.InitialisationFinishTime\n");
 			            sql.append("\t\t\t\t\t)\n");
-		            }
-		            else
-		            	sql.append("\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationFinishTime\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.FinalisationStartTime IS NOT NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NOT NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime <= Runs.FinalisationStartTime\n");
-		            sql.append("\t\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t\t\tOR\n");
-		            sql.append("\t\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.AbortTime IS NOT NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NOT NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime <= Runs.AbortTime\n");
-		            sql.append("\t\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t\t\tOR\n");
-		            sql.append("\t\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.FinalisationStartTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.AbortTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t)\n");
-		            sql.append("\t\t\t\tOR\n");
-		        }
-		        if (includeFinalisation)
-		        {
-		            sql.append("\t\t\t\t(\n");
-		            if (namedScriptsSupported)
-		            {
+			            sql.append("\t\t\t\t)\n");
+			            sql.append("\t\t\t\tOR\n");
+			        }
+			        if (includeMainLoop)
+			        {
+			            sql.append("\t\t\t\t(\n");
+			            if (namedScriptsSupported)
+			            {
+				            sql.append("\t\t\t\t\t(\n");
+				            sql.append("\t\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
+				            sql.append("\t\t\t\t\t\tOR\n");
+				            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=2\n");
+				            sql.append("\t\t\t\t\t)\n");
+			            }
+			            else
+			            	sql.append("\t\t\t\t\tSections.SectionTypeId=2    -- Main Loop\n");
+			            sql.append("\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.InitialisationFinishTime\n");
+			            sql.append("\t\t\t\t\tAND\n");
 			            sql.append("\t\t\t\t\t(\n");
-			            sql.append("\t\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
+			            sql.append("\t\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.FinalisationStartTime IS NOT NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NOT NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime <= Runs.FinalisationStartTime\n");
+			            sql.append("\t\t\t\t\t\t)\n");
 			            sql.append("\t\t\t\t\t\tOR\n");
-			            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=3\n");
+			            sql.append("\t\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.AbortTime IS NOT NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NOT NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime <= Runs.AbortTime\n");
+			            sql.append("\t\t\t\t\t\t)\n");
+			            sql.append("\t\t\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.FinalisationStartTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.AbortTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t)\n");
 			            sql.append("\t\t\t\t\t)\n");
-		            }
-		            else
-		            	sql.append("\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.FinalisationStartTime\n");
-		            sql.append("\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t(\n");
-		            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t\tAND\n");
-		            sql.append("\t\t\t\t\t\t\tRuns.FinalisationFinishTime IS NULL\n");
-		            sql.append("\t\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t\t\tOR\n");
-		            sql.append("\t\t\t\t\t\tSegments.FinishTime <= Runs.FinalisationFinishTime\n");
-		            sql.append("\t\t\t\t\t)\n");
-		            sql.append("\t\t\t\t)\n");
-		           	sql.append("\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t)\n");
+			            sql.append("\t\t\t\tOR\n");
+			        }
+			        if (includeFinalisation)
+			        {
+			            sql.append("\t\t\t\t(\n");
+			            if (namedScriptsSupported)
+			            {
+				            sql.append("\t\t\t\t\t(\n");
+				            sql.append("\t\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
+				            sql.append("\t\t\t\t\t\tOR\n");
+				            sql.append("\t\t\t\t\t\tParentSections.SectionTypeId=3\n");
+				            sql.append("\t\t\t\t\t)\n");
+			            }
+			            else
+			            	sql.append("\t\t\t\t\tSections.SectionTypeId=3    -- Finalisation\n");
+			            sql.append("\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\tSegments.StartTime >= Runs.FinalisationStartTime\n");
+			            sql.append("\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t(\n");
+			            sql.append("\t\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t\tAND\n");
+			            sql.append("\t\t\t\t\t\t\tRuns.FinalisationFinishTime IS NULL\n");
+			            sql.append("\t\t\t\t\t\t)\n");
+			            sql.append("\t\t\t\t\t\tOR\n");
+			            sql.append("\t\t\t\t\t\tSegments.FinishTime <= Runs.FinalisationFinishTime\n");
+			            sql.append("\t\t\t\t\t)\n");
+			            sql.append("\t\t\t\t)\n");
+			           	sql.append("\t\t\t\tOR\n");
+			        }
+			        sql.append("\t\t\t\t(\n");
+			        sql.append("\t\t\t\t\tSegments.StartTime <= Runs.InitialisationStartTime\n");
+			        sql.append("\t\t\t\t\tAND\n");
+			        sql.append("\t\t\t\t\t(\n");
+			        sql.append("\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
+			        sql.append("\t\t\t\t\t\tOR\n");
+			        sql.append("\t\t\t\t\t\tSegments.FinishTime >= Runs.FinalisationFinishTime\n");
+			        sql.append("\t\t\t\t\t)\n");
+			        sql.append("\t\t\t\t)\n");
 		        }
-		        sql.append("\t\t\t\t(\n");
-		        sql.append("\t\t\t\t\tSegments.StartTime <= Runs.InitialisationStartTime\n");
-		        sql.append("\t\t\t\t\tAND\n");
-		        sql.append("\t\t\t\t\t(\n");
-		        sql.append("\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
-		        sql.append("\t\t\t\t\t\tOR\n");
-		        sql.append("\t\t\t\t\t\tSegments.FinishTime >= Runs.FinalisationFinishTime\n");
-		        sql.append("\t\t\t\t\t)\n");
-		        sql.append("\t\t\t\t)\n");
+		        
 		        sql.append("\t\t\t)\n");
 		    	sql.append("\t\t)\n");
 		    	
@@ -332,6 +367,9 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		sql.append("\t\tJOIN Timers USING (TimerId)\n");
 		sql.append("\t\tJOIN Sections USING (SectionId)\n");
 		
+		if (namedScriptsSupported)
+			sql.append("\t\tLEFT JOIN Sections AS ParentSections ON (Sections.ParentSectionId = ParentSections.SectionId)\n");
+		
 		if (includeDurations && !showSegments)
 			sql.append("\t\tJOIN Durations USING (SectionId)\n");
 
@@ -348,29 +386,35 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			sql.append("\t\t\tSegments.RunId = Runs.RunId\n");
 			sql.append("\t\t\tAND\n");
 			sql.append("\t\t\t(\n");
-			sql.append("\t\t\t\tSegments.SectionTypeId IS NULL\n");
-			sql.append("\t\t\t\tOR\n");
-			sql.append("\t\t\t\tSegments.SectionTypeId = Sections.SectionTypeId\n");
-			sql.append("\t\t\t)\n");
-			sql.append("\t\t\tAND\n");
-			sql.append("\t\t\t(\n");
 			sql.append("\t\t\t\tSegments.ComponentId IS NULL\n");
 			sql.append("\t\t\t\tOR\n");
 			sql.append("\t\t\t\tSegments.ComponentId = Components.ComponentId\n");
 			sql.append("\t\t\t)\n");
 			sql.append("\t\t\tAND\n");
 			sql.append("\t\t\t(\n");
-			sql.append("\t\t\t\tTimings.FinishTime > Segments.StartTime\n");
-			sql.append("\t\t\t\tAND\n");
 			sql.append("\t\t\t\t(\n");
-			sql.append("\t\t\t\t\tSegments.SegmentTypeID IN (1,2,3,5,8,9)\n");
-			sql.append("\t\t\t\t\tOR\n");
+			sql.append("\t\t\t\t\tSections.ParentSectionId IS NULL\n");
+			sql.append("\t\t\t\t\tAND\n");
+			sql.append("\t\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
+			sql.append("\t\t\t\t)\n");
+			sql.append("\t\t\t\tOR\n");
+			sql.append("\t\t\t\t\tSegments.SectionTypeId=ParentSections.SectionTypeId\n");
+			sql.append("\t\t\t)\n");
+			sql.append("\t\t\tAND\n");
+			sql.append("\t\t\t(\n");
+			sql.append("\t\t\t\t-- For the test's main structural Segments (Test Run, Test Initialisation, Component Initialisation, Test MainLoop, Test\n");
+			sql.append("\t\t\t\t-- Finalisation, and Component Finalisation), it is enough to match Timings by RunId, SectionType and ComponentId.\n\n");
+			sql.append("\t\t\t\tSegments.SegmentTypeID IN (" + mainSegmentTypeIds + ")\n");
+			sql.append("\t\t\t\tOR\n");
+			sql.append("\t\t\t\t(\n");
+			sql.append("\t\t\t\t\t-- For all other Segments (i.e. Control-Change and Custom Segments contained by the Test Main-Loop Segment), Timings\n");
+			sql.append("\t\t\t\t\t-- must also be matched by timestamp, i.e. only match those that occurred (finished) between the Segment's bounding timestamps.\n\n");
+			sql.append("\t\t\t\t\tTimings.FinishTime > Segments.StartTime\n");
+			sql.append("\t\t\t\t\tAND\n");
 			sql.append("\t\t\t\t\t(\n");
-
 			sql.append("\t\t\t\t\t\tSegments.FinishTime IS NULL\n");
 			sql.append("\t\t\t\t\t\tOR\n");
 			sql.append("\t\t\t\t\t\tTimings.FinishTime <= Segments.FinishTime\n");
-			
 			sql.append("\t\t\t\t\t)\n");
 			sql.append("\t\t\t\t)\n");
 			sql.append("\t\t\t)\n");
@@ -508,6 +552,32 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			
 			tmp.close();
 		}
+	}
+	
+	private String getMainSegmentTypeIds(Connection connection) throws SCException
+	{
+		StppdbResultSet tmp = new StppdbResultSet(connection, "SELECT SegmentTypeId, Description FROM SegmentTypesLookup");
+		
+		StringBuffer buf = new StringBuffer();
+		
+		int sz = tmp.getRowCount();
+		
+		boolean started = false;
+		
+		for (int i=0; i<sz; i++)
+		{
+			if (STPPDB.mainSegmentTypeNames.contains(tmp.getCell(i, 1)))
+			{
+				if (started)
+					buf.append(",");
+				
+				buf.append(tmp.getCell(i, 0));
+				
+				started = true;
+			}
+		}		
+		
+		return buf.toString();
 	}
 
 	public int[] getFilterTestSegmentIds()

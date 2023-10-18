@@ -3483,12 +3483,14 @@ public class STPPDB
 			sql.append("\tSectionTypeId\n");
 			sql.append("FROM\n");
 			sql.append("\tSegments\n");
-			sql.append("\tJOIN Runs USING (RunId)\n");
 			sql.append("\tJOIN SegmentTypesLookup USING (SegmentTypeId)\n");
+			sql.append("\tJOIN Runs USING (RunId)\n");
 			sql.append("WHERE\n");
 			sql.append("\tSegmentId=" + segmentId + "\n");
 			
-			StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunGuid, RunCount, FailCount, Segments.Description, SegmentTypeId, SegmentTypesLookup.Description, SectionTypeId FROM Segments JOIN SegmentTypesLookup USING (SegmentTypeId) WHERE SegmentId=" + segmentId);
+			//StppdbQuery q = stppdbQuery(methodDesc, "SELECT RunId, RunGuid, RunCount, FailCount, Segments.Description, SegmentTypeId, SegmentTypesLookup.Description, SectionTypeId FROM Segments JOIN SegmentTypesLookup USING (SegmentTypeId) WHERE SegmentId=" + segmentId);
+			StppdbQuery q = stppdbQuery(methodDesc, sql.toString());
+			
 			if (q.getRowCount() > 0)
 			{
 				try
