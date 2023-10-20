@@ -171,7 +171,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								try
 								{
 									controllersTree.setSelected(logStack, postActionSelectionParent, postActionSelectionId, postActionSelectionExpanded, postActionSelectionFullScan);
-									controllersView.doSelectionChange();
+									//controllersView.doSelectionChange();
 								}
 								catch (ScapaJapiException e)
 								{

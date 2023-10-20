@@ -440,9 +440,11 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			{
 				selectionDisplayer.selectionHasChanged(logStack, getTreeViewer().getSelection());
 				
+				/*
 				ControllersView view = ControllersTreeAction.getControllersView();
 				if (view != null)
 					view.doSelectionChange();
+				*/
 			}
 			else
 				selectionDisplayer.update();

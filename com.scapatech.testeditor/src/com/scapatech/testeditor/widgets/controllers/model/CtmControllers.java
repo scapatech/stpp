@@ -12,7 +12,6 @@ import com.scapatech.japi.ScapaJapi;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.element.HostPort;
-import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestControllers;
 import com.scapatech.ui.iui.element.IUITreeElement;
 
 public class CtmControllers extends CtmElement
