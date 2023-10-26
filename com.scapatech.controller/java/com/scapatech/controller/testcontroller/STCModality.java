@@ -2,6 +2,7 @@ package com.scapatech.controller.testcontroller;
 
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.Hashtable;
 import java.util.Vector;
 
 import org.w3c.dom.Document;
@@ -24,8 +25,6 @@ import com.scapatech.controller.testruntimemodel.exceptions.ProjectConfiguration
 import com.scapatech.controller.testruntimemodel.exceptions.ProjectFileParseException;
 import com.scapatech.controller.testruntimemodel.timers.SSTimerManager;
 import com.scapatech.japi.ScapaJapi;
-import com.scapatech.japi.ScapaJapiController;
-import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.utils.Utilities;
 import com.scapatech.utils.document.DocumentHelper;
 
@@ -225,6 +224,8 @@ public class STCModality extends Modality
 	    			ArrayList<TEMParameter> explicitTestControllerParentRunGuids = new ArrayList<TEMParameter>();
 	    			ArrayList<TEMParameter> explicitTestControllerProjectInfos = new ArrayList<TEMParameter>();
 	    			
+	    			Hashtable<TEMParameter, TEMApiCall> testControllersWithUnspecifiedEngineDistrib = new Hashtable<TEMParameter, TEMApiCall>();
+	    			
 	    			for (int i=0; i<sections.length; i++)
 	    			{
 	    				section = sections[i];
@@ -397,9 +398,58 @@ public class STCModality extends Modality
 		        						section.removeChild(call);
 	        						}
 	        					}
+	        					else if (call.getProcedure().equals("TestControllerCreate")
+	        							|| call.getProcedure().equals("TestControllerCreateInProc"))
+	        					{
+	        						param2 = ((TEMData)call.getDatas().get(2)).getOut().getParameter();	// Test-Controller
+	        						
+	        						if (param2 != null)
+	        							testControllersWithUnspecifiedEngineDistrib.put(param2, call);
+	        					}
+	        					else if (call.getProcedure().equals("TestControllerConfigureSetEngineDistribution")
+	        							|| call.getProcedure().equals("TestControllerConfigureSetInstanceHost")
+	        							|| call.getProcedure().equals("TestControllerConfigureAddAgentHost"))
+	        					{
+	        						param1 = ((TEMData)call.getDatas().get(1)).getIn().getParameter();	// Test-Controller
+	        						
+	        						if (param1 != null && testControllersWithUnspecifiedEngineDistrib.get(param1) != null)
+        								testControllersWithUnspecifiedEngineDistrib.remove(param1);
+	        					}
 	        				}
 	    					
 	    					j++;
+	    				}
+	    			}
+	    			
+	    			if (testControllersWithUnspecifiedEngineDistrib.size() > 0)
+	    			{
+		    			// For each TestController, if it's engine distribution isn't explicitly specified in the task, then we'll explicitly specify one
+	    				// based on the default, i.e. all on localhost. In theory this shouldn't be required, but there's a mysterious bug where the engine
+	    				// sometimes, for certain tests, enters a death-spiral near the end of initialisation. It is not at all clear what causes this,
+	    				// but including an explicit engine-distribution call in the task seems to avert it for some reason ???
+	
+	    				Enumeration<TEMParameter> keys = testControllersWithUnspecifiedEngineDistrib.keys();
+	    				
+	    				while (keys.hasMoreElements())
+	    				{
+	    					param2 = keys.nextElement();	// The hashtable key is the TestController parameter
+
+	    					call = testControllersWithUnspecifiedEngineDistrib.get(param2);	// The hashtable value is the TestControllerCreate call
+	    					
+    						param0 = ((TEMData)call.getDatas().get(0)).getIn().getParameter();	// ScapaApiClient parameter
+    						
+    						if (param0 != null && param2 != null)
+    						{
+    							section = (TEMExecuteSection)call.getParent();
+    							
+        						newCall = new TEMApiCall(section, "TestControllerConfigureSetEngineDistribution");
+        						
+        						((TEMData)newCall.getDatas().get(0)).getIn().setParameter(param0);
+        						((TEMData)newCall.getDatas().get(1)).getIn().setParameter(param2);
+        						((TEMData)newCall.getDatas().get(2)).getIn().setValue("localhost");
+        						
+        						section.insertChildAfter(newCall, call);
+    						}
 	    				}
 	    			}
     			}
