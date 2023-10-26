@@ -45,7 +45,7 @@ public class StopTestAction extends ControllersTreeAction
 					
 					if (testControllerPort > 0)
 					{
-						CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+						CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort, false, false);
 						
 						if (ctmTestController != null)
 							scapaJapiTestController = ctmTestController.getScapaJapiTestController();

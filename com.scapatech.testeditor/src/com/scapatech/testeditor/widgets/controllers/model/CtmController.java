@@ -21,7 +21,7 @@ public class CtmController extends CtmElement
 	
 	ScapaJapiController scapaJapiController;
 
-	boolean connected;
+	boolean connected = false;
 	ScapaJapiException connectionException;
 	
 	String workspace = null;
@@ -66,7 +66,7 @@ public class CtmController extends CtmElement
 			
 			mediators.populate(scapaJapiController);
 			
-			refreshTestControllers();
+			testControllers = new CtmTestControllers(this);
 		}
 		catch (ScapaJapiException e)
 		{
@@ -101,6 +101,24 @@ public class CtmController extends CtmElement
 		return scapaJapiController;
 	}
 	
+	public void cleanup()
+	{
+		connected = false;
+
+		if (scapaJapiController != null)
+		{
+			try
+			{
+				scapaJapiController.disconnect();
+			}
+			catch (Exception e){}
+			scapaJapiController = null;
+		}
+		
+		if (testControllers != null)
+			testControllers.stop();
+	}
+	
 	public boolean isConnected()
 	{
 		return connected;
@@ -116,37 +134,12 @@ public class CtmController extends CtmElement
 		return mediators;
 	}
 	
-	public void refreshTestControllers()
-	{
-		if (testControllers == null)
-			testControllers = new CtmTestControllers(this);
-		else
-			testControllers.refresh();
-	}
-	
 	public CtmTestControllers getCtmTestControllers()
 	{
 		if (testControllers == null)
 			testControllers = new CtmTestControllers(this);
 		
 		return testControllers;
-	}
-	
-	public void cleanup()
-	{
-		if (testControllers != null)
-			testControllers.cleanup();
-		
-		if (scapaJapiController != null)
-		{
-			try
-			{
-				scapaJapiController.disconnect();
-			}
-			catch (Exception e){}
-			scapaJapiController = null;
-			connected = false;
-		}
 	}
 	
 	public CtmController getCtmController()

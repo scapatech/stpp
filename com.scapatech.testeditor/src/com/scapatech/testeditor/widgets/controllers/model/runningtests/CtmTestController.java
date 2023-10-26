@@ -7,14 +7,15 @@ import java.util.Hashtable;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.japi.ScapaJapiTestController;
 import com.scapatech.japi.ScapaJapiTestControllerComponent;
-import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.ui.views.control.ControlView;
 import com.scapatech.ui.views.control.IActionPlatform;
 
-public class CtmTestController
+public class CtmTestController implements Runnable
 {
+	static final long TESTCONTROLLER_POLLING_PERIOD = 3000;
+	
 	CtmController controller;
 	int port;
 	
@@ -28,17 +29,52 @@ public class CtmTestController
 	
 	Hashtable<String, CtmTestComponent> testComponents = new Hashtable<String, CtmTestComponent>();
 	
-	public CtmTestController(CtmTestControllers testControllers, CtmController controller, int port) throws ScapaJapiException
+	Thread pollingThread;
+	boolean running = false;
+	
+	public CtmTestController(CtmTestControllers testControllers, CtmController controller, int port)
 	{
 		this.testControllers = testControllers;
 		this.controller = controller;
 		this.port = port;
-		
-		connect();
-		connected = true;
 	}
 	
-	private void connect() throws ScapaJapiException
+	public void start()
+	{
+		pollingThread = new Thread(null, this, getClass().getSimpleName() + "(" + controller.getHost() + ":" + port + ")");
+		pollingThread.start();
+	}
+	
+	public void run()
+	{
+		running = true;
+		
+		try
+		{
+			long ts;
+			
+			if (!connected)
+				connect();
+			
+			while (running && connected)
+			{
+				ts = System.currentTimeMillis();
+				while (running && connected && System.currentTimeMillis() - ts < TESTCONTROLLER_POLLING_PERIOD)
+					try {Thread.sleep(333);}catch(InterruptedException e) {running = false;}
+
+				if (running)
+					isConnectedNow(false);
+			}
+		}
+		catch (Exception t){}
+
+		if (scapaJapiTestController != null)
+			try{scapaJapiTestController.disconnect();}catch(Throwable ignore) {}
+
+		testControllers.remove(new Integer(port));
+	}
+	
+	public synchronized void connect() throws ScapaJapiException
 	{
 		scapaJapiTestController = controller.getScapaJapiController().testControllerConnect(port);
 		
@@ -52,25 +88,35 @@ public class CtmTestController
 		testComponents.clear();
 		for (int i=0; i<testComponentNames.length; i++)
 			testComponents.put(testComponentNames[i], new CtmTestComponent(testComponentNames[i], scapaJapiTestController.getTestComponent(testComponentNames[i])));
+		
+		connected = true;
 	}
 	
-	public void refresh()
+	public void stop()
 	{
-		if (!(connected = isConnectedRightNow(false)))
+		running = false;
+		
+		if (pollingThread != null)
+			try {pollingThread.join(TESTCONTROLLER_POLLING_PERIOD);}catch(Throwable ignore) {}
+	}
+
+	public synchronized boolean isConnectedNow(boolean interactive)
+	{
+		try
 		{
-			String methodDesc = getClass().getSimpleName() + ".refresh()";
-			
-			try
-			{
-				scapaJapiTestController.disconnect();
-				
-				TestEditorPlugin.debugger.log(methodDesc, "Connection to TestController closed on detection of Test termination.");
-			}
-			catch(Throwable ignore)
-			{
-				TestEditorPlugin.debugger.warning(methodDesc, "Connection to TestController terminated by TestController.");
-			}
+			connected = scapaJapiTestController != null && scapaJapiTestController.getRunning(interactive);
 		}
+		catch (ScapaJapiException e)
+		{
+			connected = false;
+		}
+		
+		return connected;
+	}
+	
+	public boolean isConnected()
+	{
+		return connected;
 	}
 	
 	public ScapaJapiTestController getScapaJapiTestController()
@@ -78,22 +124,6 @@ public class CtmTestController
 		return scapaJapiTestController;
 	}
 
-	public boolean isConnected()
-	{
-		return connected;
-	}
-	
-	public boolean isConnectedRightNow(boolean interactive)
-	{
-		try
-		{
-			return scapaJapiTestController != null && scapaJapiTestController.getRunning(interactive);
-		}
-		catch (ScapaJapiException e) {}
-		
-		return false;
-	}
-	
 	public ArrayList<String> getComponentNames()
 	{
 		ArrayList<String> names = new ArrayList<String>();
@@ -162,17 +192,11 @@ public class CtmTestController
 	
 	public void createMenus(IActionPlatform platform, ControlView controlView, ControllersTree controllersTree) throws ScapaJapiException
 	{
-		if (isConnectedRightNow(true))
+		if (isConnectedNow(true))
 		{
 			Enumeration<String> keys = testComponents.keys();
 			while(keys.hasMoreElements())
 				testComponents.get(keys.nextElement()).createMenu(platform, controlView, controllersTree);
 		}
-	}
-	
-	public void cleanup()
-	{
-		if (connected && scapaJapiTestController != null)
-			try{scapaJapiTestController.disconnect();}catch(Throwable ignore) {}
 	}
 }

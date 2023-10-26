@@ -12,6 +12,8 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.SelectionDialog;
 import com.scapatech.testeditor.widgets.controllers.SelectionTree;
+import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
+import com.scapatech.testeditor.widgets.controllers.model.CtmPoller;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProjectTask;
@@ -38,6 +40,11 @@ public class RunTestAction extends ControllersTreeAction
 		return true;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		ArrayList<CtmElement> as = getApplicableSelection(controllersTree);
@@ -45,6 +52,7 @@ public class RunTestAction extends ControllersTreeAction
 		for (int i=0; i<as.size(); i++)
 		{
 			CtmElement runnable = as.get(i);
+			int testControllerPort = 0;
 			
 			if (runnable instanceof CtmTest)
 			{
@@ -154,8 +162,10 @@ public class RunTestAction extends ControllersTreeAction
 								try
 								{
 									db = cntrlr.stppdbFileDatabaseConnect(dbPath);
-									q = db.query("SELECT SnapshotId FROM Runs WHERE RunGuid=" + runGuid, false);
+									q = db.query("SELECT SnapshotId, TestControllerPort FROM Runs WHERE RunGuid=" + runGuid, false);
 									String snapshotId = q.getCellValueWithDefault(0, 0, true, "");
+									
+									try {testControllerPort = Integer.parseInt(q.getCellValueWithDefault(0, 1, true, "0"));}catch(NumberFormatException ignore) {}
 
 									if (!Utilities.isBlank(snapshotId))
 										newSelectionPath.append(ControllersTree.ITEM_LEVEL_SEPARATOR + snapshotId);
@@ -184,14 +194,27 @@ public class RunTestAction extends ControllersTreeAction
 			else if (runnable instanceof CtmResultsDbSnapshot)
 			{
 				CtmResultsDbSnapshot rdb = (CtmResultsDbSnapshot)runnable;
-				
-				String runGuid = rdb.getScapaJapiController().projectRunResultsDbSnapshot(rdb.getCtmProject().getName(), rdb.getCtmResultsDb().getName(), rdb.getName());
+				ScapaJapiController cntrlr = rdb.getScapaJapiController();
+
+				String runGuid = cntrlr.projectRunResultsDbSnapshot(rdb.getCtmProject().getName(), rdb.getCtmResultsDb().getName(), rdb.getName());
+
+				ScapaJapiDatabaseQueryResult q = null;
+				try
+				{
+					q = rdb.getDatabase(cntrlr).query("SELECT TestControllerPort FROM Runs WHERE RunGuid=" + runGuid, false);
+					try {testControllerPort = Integer.parseInt(q.getCellValueWithDefault(0, 0, true, "0"));}catch(NumberFormatException ignore) {}
+				}
+				catch(ScapaJapiException e){}
+				CtmRun.destroyQueryResult(logStack.methodDesc(), q);
 				
 				postActionSelectionParent = rdb;
 				postActionSelectionId = new String[]{runGuid};
 				postActionSelectionExpanded = true;
 				postActionSelectionFullScan = false;
 			}
+			
+			if (testControllerPort > 0)
+				runnable.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort, true, false);	// Force-refresh our running-tests model
 		}
 	}
 }

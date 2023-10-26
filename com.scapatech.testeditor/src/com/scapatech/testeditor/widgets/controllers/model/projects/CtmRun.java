@@ -547,7 +547,7 @@ public abstract class CtmRun extends CtmElement
 
 	public boolean isTestControllerThere(int port)
 	{
-		return port > 0 && getCtmController().getCtmTestControllers().getCtmTestController(port) != null;
+		return port > 0 && getCtmController().getCtmTestControllers().getCtmTestController(port, false, false) != null;
 	}
 	
 	public boolean isStoppable()
@@ -800,7 +800,7 @@ public abstract class CtmRun extends CtmElement
 	
 				if (testControllerPort > 0)
 				{
-					CtmTestController testController = getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+					CtmTestController testController = getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort, false, false);
 					
 					if (testController != null)
 						testController.createMenus(platform, controlView, controllersTree);

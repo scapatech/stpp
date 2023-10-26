@@ -80,6 +80,11 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 		return false;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return false;
+	}
+	
 	public Object execute(ExecutionEvent event) throws ExecutionException 
 	{
 		String commandName = getCommandName(event);
@@ -101,6 +106,10 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 				{
 					boolean gotConch = false;
 					boolean immediateConchRefresh = true;
+					boolean autoRefresh = pauseAutoRefresh() && controllers.getAutoRefresh();
+					
+					if (autoRefresh)
+						controllers.setAutoRefresh(false);
 					
 					try
 					{
@@ -190,6 +199,9 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 					
 					if (gotConch)
 						controllers.relinquishConch(logStack.methodDesc(), immediateConchRefresh);
+					
+					if (autoRefresh)
+						controllers.setAutoRefresh(true);
 				}
 				else
 					exc = new ExecutionException(CtmControllers.class.getSimpleName() + " not found");

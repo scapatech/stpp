@@ -942,7 +942,7 @@ public abstract class Modality implements Logger
     			{
     				if (newMode == mode && newCntl == cntl)
     				{
-    					warning(methodDesc, DRIVE_MODE_DESC + "/" + DRIVE_CNTL_DESC + " values are already in effect.");
+    					verbose(methodDesc, DRIVE_MODE_DESC + "/" + DRIVE_CNTL_DESC + " values are already in effect.");
     				}
     				else
     				{
@@ -2447,6 +2447,8 @@ public abstract class Modality implements Logger
         timerManager.deregisterAllEmitters();
         
         getPerfmonHarness().initialise();
+        
+        padding = false;
     }
 
     
@@ -3232,7 +3234,7 @@ public abstract class Modality implements Logger
                 }
                 catch (InterruptedException e){}
                 
-                if ((System.currentTimeMillis() - realPadderTimeStamp) > 2000) 
+                if (padding && (System.currentTimeMillis() - realPadderTimeStamp) > 2000) 
                 { 
                 	pad();
                 	realPadderTimeStamp += 1000;

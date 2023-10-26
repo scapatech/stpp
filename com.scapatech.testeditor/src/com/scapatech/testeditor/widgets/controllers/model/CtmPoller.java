@@ -69,7 +69,6 @@ public class CtmPoller implements Runnable
 	public void run()
 	{
 		LogStack logStack = new LogStack(this, null);
-		long scanStart;
 		long scanTime;
 		long oldPeriod;
 		
@@ -86,13 +85,11 @@ public class CtmPoller implements Runnable
 					lastScanTimestamp = immediateEffect ? 0 : System.currentTimeMillis();	// Setting lastScanTime to 0 means next scan will be immediate, setting it to current time means delaying next scan by 1 polling period
 					immediateEffect = false;	//reset
 				}
-				else if (controllers.getAutoRefresh() && (scanStart = System.currentTimeMillis()) - lastScanTimestamp >= period)
+				else if (controllers.getAutoRefresh() && System.currentTimeMillis() - lastScanTimestamp >= period)
 				{
-					scan(logStack);
+					scanTime = scan(logStack);
 					
 					lastScanTimestamp = System.currentTimeMillis();
-					
-					scanTime = lastScanTimestamp - scanStart;
 					
 					oldPeriod = period;
 					
@@ -101,7 +98,7 @@ public class CtmPoller implements Runnable
 					if (period > MIN_PERIOD && period > oldPeriod)
 						TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Auto-refresh scan time is high and increasing. Scan period increased. Scan#" + scanCount + " took " + scanTime + " ms -> Next scan in " + period + " ms");
 					else
-						TestEditorPlugin.debugger.debug(logStack.methodDesc(), "Scan#" + scanCount + " took " + scanTime + " ms -> Next scan in " + period + " ms");
+						TestEditorPlugin.debugger.log(logStack.methodDesc(), "Scan#" + scanCount + " took " + scanTime + " ms -> Next scan in " + period + " ms");
 				}
 				else
 					Thread.sleep(500);
@@ -119,22 +116,26 @@ public class CtmPoller implements Runnable
 		TestEditorPlugin.debugger.log(logStack.methodDesc(), "Finished");
 	}
 	
-	private void scan(LogStack logStack)
+	private long scan(LogStack logStack)
 	{
 		CtmController controller;
 		CtmTestControllers testControllers;
 
+		long startTS = System.currentTimeMillis();
+		long controllersTS = startTS;
+		long totalScanTime;
+
 		scanCount++;
 		
-		refreshNodes.clear();
-		autoSelect.clear();
-		
-		logStack.startMethod(this, "scan#" + scanCount + ".ScanForChanges", true);
+		logStack.startMethod("scan#" + scanCount);
 		
 		String methodDesc = logStack.methodDesc();
 
-		CtmElement visibleRoot = pollee.getVisibleRoot();
+		refreshNodes.clear();
+		autoSelect.clear();
 		
+		CtmElement visibleRoot = pollee.getVisibleRoot();
+
 		if (visibleRoot == null)
 		{
 			ArrayList<CtmController> children = controllers.getControllers();
@@ -147,7 +148,6 @@ public class CtmPoller implements Runnable
 				try
 				{
 					TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + controller.getPresentationName() + "...");
-					testControllers.refresh();
 					controller.scan(refreshNodes, true, pollee, testControllers.createTreeModel(null), autoSelect);
 					TestEditorPlugin.DBG.debug(methodDesc, "Scan " + controller.getPresentationName() + " complete");
 				}
@@ -165,7 +165,6 @@ public class CtmPoller implements Runnable
 			try
 			{
 				TestEditorPlugin.DBG.debug(methodDesc, "Scanning " + visibleRoot.getPresentationName() + "...");
-				testControllers.refresh();
 				visibleRoot.scan(visibleRoot.getScapaJapiController(), refreshNodes, true, pollee, testControllers.createTreeModel(visibleRoot), autoSelect);
 				TestEditorPlugin.DBG.debug(methodDesc, "Scan " + visibleRoot.getPresentationName() + " complete");
 			}
@@ -186,7 +185,7 @@ public class CtmPoller implements Runnable
 				if (obj instanceof CtmRun && !refreshNodes.contains(obj))
 				{
 					// If there is only one object selected and it is a CtmRun (i.e. if the RunWiget is currently visible), then we always refresh it,
-					// even if no changes have been detected, and even if it's not running. The wall-time indicator on the RunWiget's time-scale may still 'need' to be updated.
+					// even if no changes have been detected, and even if it's not running. The wall-time indicator on the RunWiget's time-scale may still need updated.
 					refreshNodes.add((CtmRun)obj);
 				}
 			}
@@ -209,21 +208,28 @@ public class CtmPoller implements Runnable
 				TestEditorPlugin.DBG.log(methodDesc, "No changes detected");
 		}
 		
-		logStack.finishMethod(TestEditorPlugin.debugger);
-
+		controllersTS = System.currentTimeMillis();
+		TestEditorPlugin.debugger.verbose(methodDesc, "ScanControllers - Time: " + (controllersTS - startTS) + " ms");
+		
 		if (refreshNodes.size() > 0)
 			if (pollee != null && pollee.isPollable())
 			{
-				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "GUI refresh required on " + refreshNodes.size() + " element" + (refreshNodes.size() == 1 ?"":"s") + " - Launching " + ScannerRefresher.class.getSimpleName());
+				TestEditorPlugin.debugger.debug(methodDesc, "GUI refresh required on " + refreshNodes.size() + " element" + (refreshNodes.size() == 1 ?"":"s") + " - Launching " + ScannerRefresher.class.getSimpleName());
 
-				logStack.startMethod(this, "scan#" + scanCount + ".RefreshGUI", true);
-				
 				pollee.getDisplay().syncExec(new ScannerRefresher(logStack));
 				
-				logStack.finishMethod(TestEditorPlugin.debugger);
+				TestEditorPlugin.debugger.verbose(methodDesc, "RefreshGUI - Time: " + (System.currentTimeMillis() - controllersTS) + " ms");
 			}
+		
+		totalScanTime = System.currentTimeMillis() - startTS;
+				
+		TestEditorPlugin.debugger.log(methodDesc, "Total - Time: " + totalScanTime + " ms");
+		
+		logStack.finishMethod();
+		
+		return totalScanTime;
 	}
-	
+
 	private class ScannerRefresher implements Runnable
 	{
 		LogStack logStack;

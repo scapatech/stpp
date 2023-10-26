@@ -45,7 +45,7 @@ public class DebugTestAction extends ControllersTreeAction
 		
 		if (run != null)
 		{
-			CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(run.getLatestTestControllerPort(logStack));
+			CtmTestController ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(run.getLatestTestControllerPort(logStack), false, false);
 			
 			if (ctmTestController != null)
 			{

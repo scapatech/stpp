@@ -16,6 +16,8 @@ import com.scapatech.ui.iui.element.IUITreeElement;
 
 public class CtmControllers extends CtmElement
 {
+	static boolean ENFORCE_CONCH = false;
+	 
 	public static final int CLASSIC_MODE	= 0;
 	public static final int EDIT_MODE		= 2;
 	public static final int RUN_MODE		= 3;
@@ -36,8 +38,6 @@ public class CtmControllers extends CtmElement
 	ScapaJapi scapaJapi;
 	
 	int mode = CLASSIC_MODE;
-	
-	//CtmTestControllers testControllers;
 	
 	public CtmControllers(int mode)
 	{
@@ -69,12 +69,6 @@ public class CtmControllers extends CtmElement
 		return this;
 	}
 	
-	public void refreshTestControllers()
-	{
-		for (int i=0; i<children.size(); i++)
-			((CtmController)children.get(i)).refreshTestControllers();
-	}
-	
 	public int getMode()
 	{
 		return mode;
@@ -98,9 +92,8 @@ public class CtmControllers extends CtmElement
 	
 	public void removeController(CtmController controller)
 	{
+		controller.cleanup();
 		children.remove(controller);
-		
-		refreshTestControllers();
 	}
 	
 	class ScapaControllerIDValidator implements IInputValidator
@@ -135,8 +128,6 @@ public class CtmControllers extends CtmElement
 			
 			newController = new CtmController(this, hp.host, hp.port);
 			addController(newController);
-			
-			refreshTestControllers();
 		}
 		
 		return newController;
@@ -370,14 +361,10 @@ public class CtmControllers extends CtmElement
 	{
 		this.pollee = pollee;
 				
-		refreshTestControllers();
-		
 		if (poller == null)
 			new Thread(null, poller = new CtmPoller(this, pollee), "AutoRefresh").start();
 	}
 	
-	static boolean ENFORCE_CONCH = false;
- 
 	public void requestConch(String methodDesc) throws CtmException, InterruptedException
 	{
 		if (ENFORCE_CONCH && poller != null)

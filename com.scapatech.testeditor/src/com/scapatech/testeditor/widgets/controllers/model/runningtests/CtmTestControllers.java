@@ -8,20 +8,41 @@ import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 
-public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
+public class CtmTestControllers extends Hashtable<Integer, CtmTestController> implements Runnable
 {
 	private static final long serialVersionUID = 490046119183466543L;
+	
+	static final long TESTCONTROLLERS_POLLING_PERIOD = 4000;
 
 	CtmController controller;
+	
+	Thread thread;
+	boolean running = false;
 	
 	public CtmTestControllers(CtmController controller)
 	{
 		this.controller = controller;
 		
-		addNewTestControllers();
+		thread = new Thread(null, this, getClass().getSimpleName() + "(" + controller.getHost() + ":" + controller.getPort() + ")");
+		thread.start();
 	}
 	
-	private void addNewTestControllers()
+	public void run()
+	{
+		long ts;
+		running = true;
+		
+		while (running)
+		{
+			addNewTestControllers();
+			
+			ts = System.currentTimeMillis();
+			while (running && System.currentTimeMillis() - ts < TESTCONTROLLERS_POLLING_PERIOD)
+				try {Thread.sleep(333);}catch(InterruptedException e) {running = false;}
+		}
+	}
+	
+	private synchronized void addNewTestControllers()
 	{
 		CtmTestController testController;
 		Integer key;
@@ -32,15 +53,12 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 			
 			for (int j=0; j<ports.length; j++)
 			{
-				key = new Integer(ports[j]);
-				
-				testController = get(key);
-				
-				if (testController == null)
+				if ((testController = get(key = new Integer(ports[j]))) == null)
 				{
 					try
 					{
 						put(key, testController = new CtmTestController(this, controller, key.intValue()));
+						testController.start();
 					}
 					catch (Exception e)
 					{
@@ -55,56 +73,63 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 		}
 	}
 	
-	public synchronized void refresh()
-	{
-		Enumeration<Integer> keys = keys();
-		CtmTestController testController;
-		Integer key;
-		
-		while (keys.hasMoreElements())
-		{
-			testController = get(key = keys.nextElement());
-			
-			if (testController != null)
-			{
-				testController.refresh();
-				
-				if (!testController.isConnected())
-					remove(key);
-			}
-			else
-				remove(key);
-		}
-		
-		addNewTestControllers();
-	}
-	
-	public synchronized CtmTestController getCtmTestController(int port)
+	public synchronized CtmTestController getCtmTestController(int port, boolean connectedNow, boolean interactive)
 	{
 		CtmTestController testController = get(new Integer(port));
 	
-		if (testController != null)
+		try
 		{
-			if (!testController.isConnected())
-				testController = null;
+			if (testController == null)
+			{
+				// The TestController does not exist in the cache.
+				
+				testController = new CtmTestController(this, controller, port);
+
+				if (connectedNow)
+					testController.connect();
+				testController.start();
+
+				put(new Integer(port), testController);
+				
+				if (connectedNow && interactive && !testController.isConnectedNow(interactive))
+					testController = null;
+			}
+			else if (testController.isConnected())
+			{
+				// The TestController exists in the cache and was connected when last checked.
+				
+				if (connectedNow && !testController.isConnectedNow(interactive))
+					testController = null;
+			}
+			else
+			{
+				// The TestController exists in the cache but was not connected when last checked.
+				
+				if (connectedNow)
+				{
+					testController.connect();
+				
+					if (interactive && !testController.isConnectedNow(interactive))
+						testController = null;
+				}
+				else
+					testController = null;
+			}
 		}
-		else
+		catch (Exception e)
 		{
-			try
-			{
-				put(new Integer(port), testController = new CtmTestController(this, controller, port));
-			}
-			catch (Exception e)
-			{
-				//TestEditorPlugin.debugger.warning("run()", "Failed to connect to TestController(" + controller.getHost() + ":" + port + ")", e);
-			}
+			testController = null;
+			
+			TestEditorPlugin.debugger.debug("run()", "Failed to connect to TestController(" + controller.getHost() + ":" + port + ")", e);
 		}
 		
 		return testController;
 	}
 
-	public synchronized void cleanup()
+	public synchronized void stop()
 	{
+		running = false;
+		
 		CtmTestController testController;
 		Integer key;
 		Enumeration<Integer> keys = keys();
@@ -112,10 +137,13 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController>
 		while (keys.hasMoreElements())
 		{
 			testController = get(key = keys.nextElement());
-			testController.cleanup();
+			testController.stop();
 			
 			remove(key);
 		}
+		
+		if (thread != null)
+			try {thread.join(TESTCONTROLLERS_POLLING_PERIOD);}catch(Throwable ignore) {}
 	}
 	
 	public synchronized CtmRunningTestsTreeNode createTreeModel(CtmElement element) throws ScapaJapiException

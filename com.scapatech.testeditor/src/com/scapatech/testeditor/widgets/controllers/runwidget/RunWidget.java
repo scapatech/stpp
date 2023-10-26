@@ -178,7 +178,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		{
 			int testControllerPort = run.getLatestTestControllerPort(logStack);
 			if (testControllerPort > 0)
-				ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort);
+				ctmTestController = run.getCtmController().getCtmTestControllers().getCtmTestController(testControllerPort, false, false);
 		}
 		
 		setUniqueSettingsId(run.getUniqueSettingsId());

@@ -713,10 +713,7 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 				try
 				{
 					CtmController c = new CtmController((CtmControllers)element, "localhost", SCProtocol.SC_DEFAULT_PORT);
-					//c.connect();
 					((CtmControllers)element).addController(c);
-					
-					((CtmControllers)element).refreshTestControllers();
 				}
 				catch (Exception ignore){}
 			}
@@ -755,8 +752,6 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 				}
 			}
 		}
-		
-		((CtmControllers)element).refreshTestControllers();
 		
 		((CtmControllers)element).setZoomee(ScapaDialogSettings.get(settings, ZOOMEE, ((CtmControllers)element).getZoomee()));
 		
