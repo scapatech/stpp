@@ -181,9 +181,9 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 		try
 		{
 			if (run != null && ((everWasAbortable = run.isAbortable()) || run.isModified()))
-				updateUI(logStack, true, true);
+				updateUI(logStack, false, true);
 			else if (everWasAbortable && postAbortabilityRefreshCount++ < 2)
-				updateUI(logStack, true, true);
+				updateUI(logStack, false, true);
 		}
 		catch (Exception e)
 		{
