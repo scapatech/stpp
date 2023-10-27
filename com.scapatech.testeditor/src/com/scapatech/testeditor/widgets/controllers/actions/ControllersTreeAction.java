@@ -32,6 +32,7 @@ import com.scapatech.testeditor.widgets.controllers.ControllersTree;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllerSpecialFolder;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
+import com.scapatech.testeditor.widgets.controllers.model.CtmPoller;
 import com.scapatech.testeditor.widgets.controllers.model.element.CtmElement;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmComponent;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmProject;
@@ -89,9 +90,13 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	{
 		String commandName = getCommandName(event);
 		String commandId = getCommandId(event);
-		LogStack logStack = new LogStack(this, commandName);
 		ExecutionException exc = null;
+
+		LogStack logStack = new LogStack(this, "ExecuteCommand(" + commandName + ")", true);
+		String methodDesc = logStack.methodDesc();
 		
+		TestEditorPlugin.debugger.log(methodDesc, "Started");
+
 		ControllersView controllersView = getControllersView(event);
 
 		if (controllersView != null)
@@ -166,7 +171,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								}
 								catch (ScapaJapiException e)
 								{
-									TestEditorPlugin.debugger.warning(commandName, "Failed to refresh " + postActionRefreshee.getClass().getSimpleName() + " model upon command completion.", e);
+									TestEditorPlugin.debugger.warning(methodDesc, "Failed to refresh " + postActionRefreshee.getClass().getSimpleName() + " model upon command completion.", e);
 								}
 							}
 							
@@ -184,7 +189,7 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 								}
 								catch (ScapaJapiException e)
 								{
-									TestEditorPlugin.debugger.warning(commandName, "Failed to set selection on " + controllersTree.getClass().getSimpleName() + " widget upon command completion.", e);
+									TestEditorPlugin.debugger.warning(methodDesc, "Failed to set selection on " + controllersTree.getClass().getSimpleName() + " widget upon command completion.", e);
 								}
 							}
 			
@@ -201,7 +206,10 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 						controllers.relinquishConch(logStack.methodDesc(), immediateConchRefresh);
 					
 					if (autoRefresh)
+					{
+						controllers.setAutoRefreshPeriod(CtmPoller.MIN_PERIOD, true);
 						controllers.setAutoRefresh(true);
+					}
 				}
 				else
 					exc = new ExecutionException(CtmControllers.class.getSimpleName() + " not found");
@@ -211,6 +219,8 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 		}
 		else
 			exc = new ExecutionException(ControllersView.class.getSimpleName() + " not found");
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 		
 		if (exc != null)
 			throw exc;

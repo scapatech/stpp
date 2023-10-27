@@ -55,7 +55,7 @@ public class LogStack extends ArrayList<LogStackClass>
 			long startTime = get(size - 1).startTime;
 			
 			if (startTime > 0)
-				logger.log(methodDesc(), "Time: " + (System.currentTimeMillis() - startTime) + " ms"); 
+				logger.log(methodDesc(), "Finished - Time: " + (System.currentTimeMillis() - startTime) + " ms"); 
 
 			remove(get(size - 1));
 		}

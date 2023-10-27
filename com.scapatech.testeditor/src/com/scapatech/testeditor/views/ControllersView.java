@@ -249,7 +249,8 @@ public class ControllersView extends ControlView implements IEditorFrame, Select
 		
 		if (controllersTree != null && (controllers = controllersTree.getCtmControllers()) != null)
 		{
-			LogStack logStack = new LogStack(getPartName(), "SelectionChanged");
+			LogStack logStack = new LogStack(this, "SelectionChanged()");
+			
 			long startTime = 0;
 			
 			try

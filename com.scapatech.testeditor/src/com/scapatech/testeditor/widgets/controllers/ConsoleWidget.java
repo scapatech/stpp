@@ -90,7 +90,7 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		if (part != null && part instanceof IEditorFrame)
 			parentEditorFrame = (IEditorFrame)part;
 		
-		selectionHasChanged(new LogStack(this, "SelectionChanged"), selection);
+		selectionHasChanged(new LogStack(this, "SelectionChanged()"), selection);
 	}
 	
 	public void selectionHasChanged(LogStack logStack, ISelection selection)
@@ -99,7 +99,7 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		
 		try
 		{
-			if (selection != null)
+			if (selection != null && !selection.isEmpty())
 			{
 				if (selection instanceof StructuredSelection)
 				{
@@ -128,12 +128,14 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 			ignore.printStackTrace();
 		}
 		
-		updateUI();
+		updateUI(logStack);
 	}
 
-	private void updateUI()
+	private void updateUI(LogStack logStack)
 	{
-		LogStack logStack = new LogStack(this, "updateUI()");
+		logStack.startMethod(this, "updateUI(" + (model == null ? "empty-selection" : (model.getTypeLabel() + ": " + model.getName())) + ")", true);
+		
+		TestEditorPlugin.debugger.log(logStack.methodDesc(), "Started");
 		
 		removeControl();
 		
@@ -267,6 +269,8 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 			{
 				e.printStackTrace();
 			}
+		
+		logStack.finishMethod(TestEditorPlugin.debugger);
 	}
 	
 	public void clearCache()

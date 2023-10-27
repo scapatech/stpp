@@ -313,7 +313,7 @@ public class CtmControllers extends CtmElement
 	
 	public void setAutoRefreshPeriod(long period, boolean reset)
 	{
-		if (autoRefresh && poller != null)
+		if (poller != null)
 			poller.setPeriod(period, reset);
 	}
 

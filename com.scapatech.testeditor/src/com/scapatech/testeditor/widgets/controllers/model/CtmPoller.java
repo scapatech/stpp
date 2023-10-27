@@ -123,7 +123,6 @@ public class CtmPoller implements Runnable
 
 		long startTS = System.currentTimeMillis();
 		long controllersTS = startTS;
-		long totalScanTime;
 
 		scanCount++;
 		
@@ -221,13 +220,9 @@ public class CtmPoller implements Runnable
 				TestEditorPlugin.debugger.verbose(methodDesc, "RefreshGUI - Time: " + (System.currentTimeMillis() - controllersTS) + " ms");
 			}
 		
-		totalScanTime = System.currentTimeMillis() - startTS;
-				
-		TestEditorPlugin.debugger.log(methodDesc, "Total - Time: " + totalScanTime + " ms");
-		
 		logStack.finishMethod();
 		
-		return totalScanTime;
+		return System.currentTimeMillis() - startTS;
 	}
 
 	private class ScannerRefresher implements Runnable
