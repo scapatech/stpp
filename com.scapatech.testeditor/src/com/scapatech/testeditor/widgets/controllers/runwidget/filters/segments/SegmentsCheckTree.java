@@ -88,10 +88,13 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 	public void updateUI(LogStack logStack, boolean refreshData, boolean automatic) throws ScapaJapiException, SCException
 	{
+		CtmRun run = parentRunWidget.getRun();
+		
 		super.updateUI(logStack, refreshData, automatic);
 		
-		if (automatic)
-			refreshUnfinishedSegments(logStack);
+		if (run != null)
+			if (automatic || !run.isDataComplete())
+				refreshUnfinishedSegments(logStack);
 	}
 	
 	private boolean refreshUnfinishedSegments(LogStack logStack) throws ScapaJapiException, SCException
