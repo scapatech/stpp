@@ -23,6 +23,11 @@ public class PasteAction extends EditorAction
 		return element instanceof CtmProjectUserFolder;
 	}
 
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (activeEditor != null)

@@ -31,6 +31,11 @@ public class NewFolderAction extends ControllersTreeAction
 		return false;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if ((postActionSelectionParent = getNewFolderParentFromSelection(controllersTree)) != null)

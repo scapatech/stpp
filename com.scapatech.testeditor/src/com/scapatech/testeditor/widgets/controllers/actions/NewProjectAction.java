@@ -24,6 +24,11 @@ public class NewProjectAction extends ControllersTreeAction
 		return getNewProjectParentFromSelection(controllersTree) != null;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if ((postActionSelectionParent = getNewProjectParentFromSelection(controllersTree)) != null)

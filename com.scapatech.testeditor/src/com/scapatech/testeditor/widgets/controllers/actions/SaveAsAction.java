@@ -20,6 +20,11 @@ public class SaveAsAction extends ControllersTreeAction
 		return false;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		MessageDialog.openInformation(controllersTree.getShell(), commandName, "Save As... not yet implemented.");

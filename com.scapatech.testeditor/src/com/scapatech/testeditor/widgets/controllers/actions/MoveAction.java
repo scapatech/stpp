@@ -53,6 +53,11 @@ public class MoveAction extends ControllersTreeAction
 		return true;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		String errMsg = null;

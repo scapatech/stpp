@@ -37,6 +37,11 @@ public class NewResultsDbAction extends ControllersTreeAction
 		return false;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmProject project = getParentProjectFromSelection(controllersTree);

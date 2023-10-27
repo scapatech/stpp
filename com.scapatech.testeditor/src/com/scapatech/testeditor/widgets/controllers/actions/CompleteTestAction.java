@@ -24,6 +24,11 @@ public class CompleteTestAction extends ControllersTreeAction
 		return run != null && run.isCompletable();
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception 
 	{
 		ArrayList<CtmElement> completeableRuns = getApplicableSelection(controllersTree);

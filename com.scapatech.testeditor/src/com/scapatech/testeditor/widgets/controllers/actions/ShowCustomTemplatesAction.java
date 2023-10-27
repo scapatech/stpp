@@ -26,6 +26,11 @@ public class ShowCustomTemplatesAction extends ControllersTreeAction
 			element.setChecked(controllers.getShowSpecialFolder(CtmControllerSpecialFolder.CUSTOM_TEMPLATES));
 	}
 
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();

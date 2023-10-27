@@ -10,6 +10,11 @@ public class SaveAllAction extends ControllersTreeAction
 		return controllersTree.getAllDirtyCtmElements(true).size() > 0;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree)throws Exception
 	{
 		controllersTree.saveElements(controllersTree.getAllDirtyCtmElements(false));

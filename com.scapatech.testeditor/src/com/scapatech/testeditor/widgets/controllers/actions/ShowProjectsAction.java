@@ -25,7 +25,12 @@ public class ShowProjectsAction extends ControllersTreeAction
 		if (controllers != null)
 			element.setChecked(controllers.getShowSpecialFolder(CtmControllerSpecialFolder.PROJECTS));
 	}
-
+	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();

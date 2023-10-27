@@ -29,7 +29,12 @@ public class AutoRefreshAction extends ControllersTreeAction
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();
 		
-		ctmControllers.setAutoRefresh(!ctmControllers.getAutoRefresh());
+		boolean autoRefresh = !ctmControllers.getAutoRefresh();
+		
+		if (autoRefresh)
+			ctmControllers.setAutoRefreshPeriod(200, true); // If turning-on, cause a refresh almost immediately
+		
+		ctmControllers.setAutoRefresh(autoRefresh);
 		
 		controllersTree.getSettings().save();
 	}

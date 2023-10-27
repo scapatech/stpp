@@ -18,6 +18,11 @@ public class CutAction extends EditorAction
 		return element instanceof CtmComponent;
 	}
 
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		if (activeEditor != null)

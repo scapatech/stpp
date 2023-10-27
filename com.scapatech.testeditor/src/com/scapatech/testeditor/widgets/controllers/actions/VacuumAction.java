@@ -34,6 +34,11 @@ public class VacuumAction extends ControllersTreeAction
 		return true;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmElement element = null;

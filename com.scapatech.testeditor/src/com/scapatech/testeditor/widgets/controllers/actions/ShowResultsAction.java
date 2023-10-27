@@ -26,6 +26,11 @@ public class ShowResultsAction extends ControllersTreeAction
 			element.setChecked(controllers.getShowSpecialFolder(CtmControllerSpecialFolder.RESULTS));
 	}
 
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmControllers ctmControllers = controllersTree.getCtmControllers();

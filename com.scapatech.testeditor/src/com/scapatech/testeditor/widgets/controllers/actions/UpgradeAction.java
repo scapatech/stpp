@@ -27,6 +27,11 @@ public class UpgradeAction extends ControllersTreeAction
 		return false;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmController controller = getCtmControllerFromSelection(controllersTree);

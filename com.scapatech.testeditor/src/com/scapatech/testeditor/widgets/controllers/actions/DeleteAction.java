@@ -61,6 +61,11 @@ public class DeleteAction extends EditorAction
 		return element instanceof CtmControllerSpecialFolder || element instanceof CtmProjectTestsRootFolder || element instanceof CtmProjectTasksRootFolder  || element instanceof CtmProjectResultsRootFolder ? false : true;
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		//String methodDesc = getClass().getSimpleName() + "(" + commandName + ").run";

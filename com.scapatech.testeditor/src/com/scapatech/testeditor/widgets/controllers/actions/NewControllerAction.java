@@ -13,6 +13,11 @@ public class NewControllerAction extends ControllersTreeAction
 		return controllersTree.getCtmControllers().getZoomee().equals(""); // Enabled if not zoomed-in
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		CtmController newController = controllersTree.getCtmControllers().createAddController(controllersTree.getShell());

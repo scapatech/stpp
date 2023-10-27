@@ -12,6 +12,11 @@ public class SaveAction extends ControllersTreeAction
 		return element instanceof IDirtiable && ((IDirtiable)element).isDirty();
 	}
 	
+	public boolean pauseAutoRefresh()
+	{
+		return true;
+	}
+	
 	public void run(LogStack logStack, String commandName, ControllersTree controllersTree) throws Exception
 	{
 		controllersTree.saveElements(getApplicableSelection(controllersTree));
