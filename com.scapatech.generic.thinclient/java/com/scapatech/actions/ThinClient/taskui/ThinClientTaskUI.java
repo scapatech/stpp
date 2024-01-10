@@ -393,9 +393,11 @@ public class ThinClientTaskUI extends Composite implements IDialogSettingsProvid
 			if ((p = task.getUIProperty(ThinClientTask.SCRIPT_SCAPAFINISH_TIMEOUT_RCPROP)) != null)
 				p.setVisible(loopedScript);
 
+		/*
 		if (masks == null || (p = masks.getUIProperty(ThinClientTask.MAX_SCRIPT_ATTEMPT_RCPROP)) == null || p.getVisible())
 			if ((p = task.getUIProperty(ThinClientTask.MAX_SCRIPT_ATTEMPT_RCPROP)) != null)
 				p.setVisible(loopedScript);
+		*/
 
 		if (masks == null || (p = masks.getUIProperty(ThinClientTask.SCRIPT_SCAPASTART_TIMEOUT_RCPROP)) == null || p.getVisible())
 			if ((p = task.getUIProperty(ThinClientTask.SCRIPT_SCAPASTART_TIMEOUT_RCPROP)) != null)

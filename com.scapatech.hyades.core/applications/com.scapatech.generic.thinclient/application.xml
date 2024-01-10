@@ -460,13 +460,12 @@
 </category>
 
 <category id="thinclientRecConfProp_MaxScriptAttempt" name="Script Recovery Property:  Max Script Recoveries  (MaxScriptAttempt)" parent="thinclientRecoveryConfigProps">
-	<describe>Maximum number of times to try restarting a failed script (that contains a Scapa Loop), within a single remote desktop session.</describe>
+	<describe>Maximum number of times to try restarting a failed script within a single remote desktop session.</describe>
 	<describe>Type: Integer</describe>
 	<describe>Default: 10</describe>
 	<describe>Example: MaxScriptAttempt 2</describe>
-	<describe>The value of this property is only relevant, and only used, if the script contains a Scapa Loop.</describe>
-	<describe>At runtime, scripts with a Scapa Loop are intended to persist (within a persistent remote desktop session), over multiple test-user execution cycles (iterations). Script Recovery means returning the script to this persisted state after it has failed for whatever reason (on the previous iteration).</describe>
-	<describe>Without a Scapa Loop, scripts are freshly re-launched on every iteration anyway, so this type of script recovery (where failure in one iteration is recovered in the next) is not applicable.</describe>
+	<describe>The Scapa Server Agent (metagent) keeps a count of the number of script recoveries within a given Remote Desktop session. Script recovery refers to (re)launching the script after the script execution from the previous iteration has failed (i.e. the script timed-out or terminated unexpectedly). After the count reaches the value specified by this property, the next script failure will invoke an automatic Remote Desktop session recovery, i.e. the session will be terminated and restarted (assuming the Max Session Recoveries has not also been reached).</describe>
+	<describe>See also the Session Recovery property 'Max Session Recoveries'.</describe>
 </category>
 
 <category id="thinclientRecConfProp_ScreenDumpOnTimeout" name="Script Recovery Property:  Screen-Grab on Script Timeout  (ScreenDumpOnTimeout)" parent="thinclientRecoveryConfigProps">
