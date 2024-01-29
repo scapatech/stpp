@@ -32,7 +32,7 @@ public class ResponseTimeScale extends ValueScale
 		super(parent, runWidget, "Response-Time (secs)");
 		
 		slider.setData("responseTime");
-		cachedUnits = runWidget.getTimingsPresentation();
+		slider.setTitle("Response-Time (" + (cachedUnits = parentRunWidget.getTimingsPresentation()) + ")");
 	}
 	
 	protected double getDefaultMaxVis(double maxData, double maxLim)
