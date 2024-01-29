@@ -517,7 +517,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	public StppdbMetrics getMetrics()
 	{
 		StppdbMetrics metrics = new StppdbMetrics();
-		metrics.deserialise(parentRunWidget.getMetrics().serialise());
+		metrics.deserialise(parentRunWidget.getMetrics(MetricsTable.TABLE_MODE).serialise());
 		
 		for (int i=0;i<unsupportedMetrics.size(); i++)
 			if (metrics.includes(unsupportedMetrics.get(i)))
@@ -613,8 +613,20 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	
 	public Image getColumnHeaderImage(int columnIndex)
 	{
-		if (columnIndex > 0 && getTimersModel() != null)
-			return MetricsTable.getMetricImage(getTimersModel().column2Metric.get(new Integer(columnIndex)).id);
+		if (columnIndex > 0)
+		{
+			TimersModel tm = getTimersModel();
+			
+			if (tm != null)
+			{
+				StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
+				
+				if (metric != null)
+					return MetricsTable.getMetricImage(metric.id);
+				else
+					System.out.println(getClass().getSimpleName() + ".getColumnHeaderImage(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+			}
+		}
 
 		return super.getColumnHeaderImage(columnIndex);
 	}
@@ -626,8 +638,17 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		if (columnIndex > 0 && getTimersModel() != null)
 		{
-			StppdbMetric metric = getTimersModel().column2Metric.get(new Integer(columnIndex));
-			return metric.name + " - " + metric.description;//getTimersModel().column2Metric.get(new Integer(columnIndex)).description;
+			TimersModel tm = getTimersModel();
+
+			if (tm != null)
+			{
+				StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
+				
+				if (metric != null)
+					return metric.name + " - " + metric.description;
+				else
+					System.out.println(getClass().getSimpleName() + ".getColumnToolTipText(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+			}
 		}
 
 		return super.getColumnToolTipText(columnIndex);

@@ -3,6 +3,8 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers;
 import java.util.ArrayList;
 import java.util.Hashtable;
 
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
@@ -12,6 +14,7 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.Treeble;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
@@ -20,8 +23,12 @@ import com.scapatech.utils.logger.LogStack;
 public class MetricsTable extends TableAdapter
 {
 	static final String METRICS = "metrics";
+
+	public static final int BOTH_MODE = 0;
+	public static final int TABLE_MODE = 1;
+	public static final int GRAPH_MODE = 2;
 	
-	RunWidget parentRunWidget;
+	TimerFiltersWidget parentTimerFiltersWidget;
 	
 	StppdbMetrics metrics;
 	
@@ -35,11 +42,16 @@ public class MetricsTable extends TableAdapter
 	
 	ArrayList<Integer> supportedAggregationIndices = new ArrayList<Integer>();
 	
-	public MetricsTable(Composite parent, RunWidget runWidget)
+	int mode = BOTH_MODE;	// The table's mode controls whether it applies to the graph view only, the table view only, or both.  
+	boolean shared = false;	// If shared is true then the table may switch between modes
+	
+	public MetricsTable(Composite parent, TimerFiltersWidget parentTimerFiltersWidget, int mode, boolean shared)
 	{
 		super(parent, false);
 		
-		this.parentRunWidget = runWidget;
+		this.parentTimerFiltersWidget = parentTimerFiltersWidget;
+		this.mode = mode;
+		this.shared = shared;
 		
 		metrics = new StppdbMetrics();
 		
@@ -51,6 +63,19 @@ public class MetricsTable extends TableAdapter
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_VAR_IDX));
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_SD_IDX));
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_RSD_IDX));
+		
+		enablePopupMenu();
+	}
+	
+	public void setMode(int mode)
+	{
+		this.mode = mode;
+		settings = null;
+	}
+	
+	public int getMode()
+	{
+		return mode;
 	}
 	
 	public void putDialogSettings(IDialogSettings dialogSettings)
@@ -79,13 +104,17 @@ public class MetricsTable extends TableAdapter
 	public void updateUI()
 	{
 		//getTableViewer().getTable().setBackground(parentRunWidget.getRunningTest() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND);
-		
 		configure();
 	}
 	
 	public StppdbMetrics getMetrics()
 	{
 		return metrics;
+	}
+	
+	public void setMetrics(StppdbMetrics metrics)
+	{
+		this.metrics.deserialise(metrics.serialise());
 	}
 	
 	public String getSelectedMetric()
@@ -112,7 +141,7 @@ public class MetricsTable extends TableAdapter
 			
 			// 1st column is metric name column
 			int iCol = (NAME_COL = 0);
-			cols.add(new TreebleColumn("Timer-Metrics", TreebleColumn.EXPAND_AUTO, false));	
+			cols.add(new TreebleColumn(title(), TreebleColumn.EXPAND_AUTO, false));	
 			
 			// 2nd column covers both the Cnt and Avg aggregations (depending on the metric)
 			CNT_AVG_COL = ++iCol;
@@ -153,6 +182,20 @@ public class MetricsTable extends TableAdapter
 		}
 		
 		return columns;
+	}
+	
+	private String title()
+	{
+		return "Timer-Metrics" + (!shared || mode == BOTH_MODE ? "" : " (" + (mode == GRAPH_MODE ? "Graphs" : "Table") + " View)");
+	}
+	
+	public void retitle()
+	{
+		if (columns != null && columns.length > NAME_COL)
+		{
+			String title = title();
+			columns[NAME_COL].setTitle(title);
+		}
 	}
 
 	public Object[] getElements(Object inputObject)
@@ -281,9 +324,9 @@ public class MetricsTable extends TableAdapter
 			if (column == UNITS_COL)
 			{
 				if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-					return parentRunWidget.getTimingsPresentationIndex();
+					return parentTimerFiltersWidget.parentRunWidget.getTimingsPresentationIndex();
 				else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-					return parentRunWidget.getThroughputPresentationIndex();
+					return parentTimerFiltersWidget.parentRunWidget.getThroughputPresentationIndex();
 			}
 		}
 		
@@ -299,9 +342,9 @@ public class MetricsTable extends TableAdapter
 				LogStack logStack = new LogStack(this, "setUnits(Metric:" + ((StppdbMetric)element).id + ", Value:" + newValue + ")");
 				
 				if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-					parentRunWidget.setTimingsPresentation(logStack, RunWidget.responseTimeUnits[newValue.intValue()]);
+					parentTimerFiltersWidget.setTimingsPresentation(logStack, RunWidget.responseTimeUnits[newValue.intValue()]);
 				else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-					parentRunWidget.setThroughputPresentation(logStack, RunWidget.throughputUnits[newValue.intValue()]);
+					parentTimerFiltersWidget.setThroughputPresentation(logStack, RunWidget.throughputUnits[newValue.intValue()]);
 			}
 		}
 	}
@@ -338,11 +381,37 @@ public class MetricsTable extends TableAdapter
 		return imageId == null ? null : TestEditorImageManager.INSTANCE.getImage(imageId);		
 	}
 	
+	public ScapaDialogSettings getSettings()
+	{
+		if (getUniqueSettingsId() == null || mode == BOTH_MODE)
+			return super.getSettings();
+		else
+			return settings = new ScapaDialogSettings(this, getUniqueSettingsId() + "\\" + getClass().getSimpleName() + (mode == GRAPH_MODE ? "_Graphical" : "_Tabular"));
+	}
+	
+	public void fillContributionManager(IContributionManager manager)
+	{
+		manager.add(new SplitAction());
+	}
+
+	class SplitAction extends Action
+	{
+		public SplitAction()
+		{
+			super((mode == BOTH_MODE ? "Separate" : "Merge") + " Timer-Metrics filtering for Graph and Table presentation.");
+		}
+		
+		public void run()
+		{
+			parentTimerFiltersWidget.splitMetrics(new LogStack(this, (mode == BOTH_MODE ? "Separate" : "Merge") + "_Timer-Metrics_Filters"), mode == BOTH_MODE);
+		}
+	}
+
 	void updateRunWidget(LogStack logStack, boolean refreshReport)
 	{
 		logStack.startMethod(this, "updateRunWidget(" + (refreshReport?"refreshReport":"") + ")");
 		
-		CtmRun run = parentRunWidget.getRun();
+		CtmRun run = parentTimerFiltersWidget.parentRunWidget.getRun();
 		
 		if (run != null)
 		{
@@ -357,12 +426,15 @@ public class MetricsTable extends TableAdapter
 					gotConch = true;
 				}
 				
-				parentRunWidget.updateStats(logStack, refreshReport);
-				parentRunWidget.updateTable(logStack, refreshReport);
+				if (mode != TABLE_MODE)
+					parentTimerFiltersWidget.parentRunWidget.updateStats(logStack, refreshReport);
+				
+				if (mode != GRAPH_MODE)
+					parentTimerFiltersWidget.parentRunWidget.updateTable(logStack, refreshReport);
 			}
 			catch(Throwable t)
 			{
-				parentRunWidget.reportUIFailure(t);
+				parentTimerFiltersWidget.parentRunWidget.reportUIFailure(t);
 			}
 			
 			if (gotConch)

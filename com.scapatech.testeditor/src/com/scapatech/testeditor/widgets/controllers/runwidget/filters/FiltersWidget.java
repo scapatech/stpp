@@ -34,6 +34,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.filters.logs.LogFi
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentFiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.system.SystemFiltersWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.TimerFiltersWidget;
 import com.scapatech.ui.widgets.PersistedSashForm;
 import com.scapatech.ui.widgets.PersistedTabFolder;
@@ -164,21 +165,21 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		((GridData)showStatsButton.getLayoutData()).widthHint = 23;
 		((GridData)showStatsButton.getLayoutData()).heightHint = 23;
 		showStatsButton.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_GRAPH));
-		showStatsButton.setToolTipText("Show/Hide graphical view of test-results data.");
+		showStatsButton.setToolTipText("Show/Hide 'Graphs View' - graphical view of test-results timings and statistical data.");
 		
 		showTableButton = new Button(upperButtComp, SWT.TOGGLE);
 		showTableButton.setLayoutData(new GridData());
 		((GridData)showTableButton.getLayoutData()).widthHint = 23;
 		((GridData)showTableButton.getLayoutData()).heightHint = 23;
 		showTableButton.setImage(TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_TABLE));
-		showTableButton.setToolTipText("Show/Hide tabular view of test-results data.");
+		showTableButton.setToolTipText("Show/Hide 'Table View' - tabular view of test-results timings and statistical data.");
 		
 		showLogsButton = new Button(upperButtComp, SWT.TOGGLE);
 		showLogsButton.setLayoutData(new GridData());
 		((GridData)showLogsButton.getLayoutData()).widthHint = 23;
 		((GridData)showLogsButton.getLayoutData()).heightHint = 23;
 		showLogsButton.setImage(PlatformUI.getWorkbench().getSharedImages().getImage(ISharedImages.IMG_OBJS_INFO_TSK));
-		showLogsButton.setToolTipText("Show/Hide test-results log data.");
+		showLogsButton.setToolTipText("Show/Hide 'Log View' - tabular view of test-results log data.");
 		
 		
 		sectionButtons[0] = new Button(lowerButtComp, SWT.TOGGLE);
@@ -537,7 +538,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 					
 					lastShowButton = button;
 				}
-				
+
 				saveSettings = true;
 				refreshShown = true;
 			}
@@ -614,7 +615,10 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 							}
 							
 							if (refreshShown)
+							{
+								timersWidget.configureShown(logStack);
 								parentRunWidget.updateShown(logStack);
+							}
 							else
 							{
 								parentRunWidget.updateStats(logStack, true);
@@ -733,9 +737,9 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return showTableButton.getSelection();
 	}
 
-	public StppdbMetrics getMetrics()
+	public StppdbMetrics getMetrics(int mode)
 	{
-		return timersWidget.metricsTable.getMetrics();
+		return timersWidget.getMetrics(mode);
 	}
 	
 	public String getTimersColoursJSON()

@@ -17,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.model.runningtests.CtmTestCo
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
 import com.scapatech.ui.widgets.zoomslider.ZoomSlider;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
@@ -78,7 +79,7 @@ public class Scales extends Composite
 	public synchronized boolean updateUI(boolean automatic) throws ScapaJapiException, ZoomSliderConfigurationException
 	{
 		String runSettingsId = parentRunWidget.getRun().getUniqueSettingsId();
-		StppdbMetrics metrics = parentRunWidget.getMetrics();
+		StppdbMetrics metrics = parentRunWidget.getMetrics(MetricsTable.GRAPH_MODE);
 		
 		boolean modified = false;
 		int showingCount = 0;

@@ -17,6 +17,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idsch
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSection;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeSegment;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.idschecker.IdsCheckTreeTimer;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.utils.logger.LogStack;
 
@@ -292,7 +293,7 @@ public class TimersModel extends IdsCheckTreeElement
 			result.put(timerId, metricValues);
 			
 			//StppdbMetric [] metrics = reportMetrics.metrics;
-			StppdbMetrics selectedMetrics = runWidget != null ? runWidget.getMetrics() : reportMetrics;
+			StppdbMetrics selectedMetrics = runWidget != null ? runWidget.getMetrics(MetricsTable.GRAPH_MODE) : reportMetrics;	// We choose GRAPH_MODE here because we assume indicate() is only called by StatCon (never by TimersTree). 
 			
 			for (int i=0; i<selectedMetrics.metrics.length; i++)
 			{

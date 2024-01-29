@@ -30,6 +30,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilt
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.FiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.logs.LogsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.StatCon;
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.TimersTree;
@@ -404,9 +405,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget;
 	}
 	
-	public StppdbMetrics getMetrics()
+	public StppdbMetrics getMetrics(int mode)
 	{
-		return filtersWidget.getMetrics();
+		return filtersWidget.getMetrics(mode);
 	}
 	
 	public String getTimersColoursJSON()
@@ -505,7 +506,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 
 				filtersWidget.updateUI(logStack, false);
 				
-				if (getMetrics().includes(StppdbMetrics.MET_RESP_TIME_ID) || getMetrics().includes(StppdbMetrics.MET_WAIT_TIME_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
+				StppdbMetrics metrics = getMetrics(MetricsTable.BOTH_MODE);
+				
+				if (metrics.includes(StppdbMetrics.MET_RESP_TIME_ID) || metrics.includes(StppdbMetrics.MET_WAIT_TIME_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
 				{
 					updateStats(logStack, false);
 					updateTable(logStack, false);
@@ -559,7 +562,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 				
 				filtersWidget.updateUI(logStack, false);
 				
-				if (getMetrics().includes(StppdbMetrics.MET_THROUGHPUT_ID) || getMetrics().includes(StppdbMetrics.MET_STRT_THRU_ID) || getMetrics().includes(StppdbMetrics.MET_FINI_THRU_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
+				StppdbMetrics metrics = getMetrics(MetricsTable.BOTH_MODE);
+				
+				if (metrics.includes(StppdbMetrics.MET_THROUGHPUT_ID) || metrics.includes(StppdbMetrics.MET_STRT_THRU_ID) || metrics.includes(StppdbMetrics.MET_FINI_THRU_ID))	// We only need to redraw the graphs if the relevant metrics are actually showing
 				{
 					//if (statCon != null)
 					//	statCon.updateUnits();
@@ -683,7 +688,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		
 		return millis;
 	}
-
+	
 	public void selectionChanged(SelectionChangedEvent event)
 	{
 		Image selectionImage = null;

@@ -505,4 +505,18 @@ public class StppdbMetrics
 	{
 		return countBasedMetrics.contains(metricId) ? AGG_CNT_ID : AGG_AVG_ID;
 	}
+	
+	public void add(StppdbMetrics metrics)
+	{
+		String [] metricIds = metrics.getMetricIds();
+		String [] aggIds;
+
+		for (int i=0; i<metricIds.length; i++)
+		{
+			aggIds = metrics.getMetricAggregationIds(metricIds[i]);
+
+			for (int j=0; j<aggIds.length; j++)
+				include(metricIds[i], aggIds[j], true);
+		}
+	}
 }

@@ -46,6 +46,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitles
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ThroughputPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.TimingsPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.Scales;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.TimeScale;
 import com.scapatech.ui.widgets.Debugger;
@@ -361,7 +362,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		long viewMin = getFilterPeriodMinTime();
 		String iterations = Reports.serialiseFilters(getFilterIterations());
 		String agents = Reports.serialiseFilters(getFilterAgentIds());
-		String metrics = getReportMetrics().serialise();
+		StppdbMetrics stppdbMetrics = getReportMetrics();
+		String metrics = stppdbMetrics.serialise();
 		String timers = Reports.serialiseFilters(getFilterTimerIds());
 		String systemMetrics = Reports.serialiseFilters(getFilterMetricIds());
 		
@@ -436,7 +438,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				if (data == null)
 					data = timingsReport(logStack, this);
 				
-				timersModel = new TimersModel(logStack, run, parentRunWidget, getReportMetrics(), viewPeriod, data, true);
+				timersModel = new TimersModel(logStack, run, parentRunWidget, stppdbMetrics, viewPeriod, data, true);
 				
 				if (!automatic)
 					saveSettings = true;
@@ -518,6 +520,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		if (valuesScalesChanged)
 		{
 			boolean removed = stopResizeListener();
+			valueScales.layout(true);
 			layout(true);
 			if (removed)
 				startResizeListener();
@@ -1075,7 +1078,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		//System.out.println(getClass().getSimpleName() + "User-Selected-Metrics - '" + parentRunWidget.getMetrics().serialise() + "'");
 		
-		metrics.deserialise(parentRunWidget.getMetrics().serialise());
+		metrics.deserialise(parentRunWidget.getMetrics(MetricsTable.GRAPH_MODE).serialise());
 		
 		// We'll take responsibility for calculating concurrency and throughput from the iterations and response-time metrics
 		// just to take a little bit of work off the database.
@@ -1893,7 +1896,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		if (getFilterShowTimers())
 		{
-			StppdbMetrics metrics = parentRunWidget.getMetrics();
+			StppdbMetrics metrics = parentRunWidget.getMetrics(MetricsTable.GRAPH_MODE);
 			String [] metricIds = metrics.getMetricIds();
 			
 			selectedTimerId = getSelectedTimerId();
