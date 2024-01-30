@@ -265,6 +265,8 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		{
 			// Before splitting or merging the metrics, first cache the checked metrics from the old state/UI.
 			StppdbMetrics cachedMetrics = new StppdbMetrics();
+			cachedMetrics.clear();
+			
 			if (metricsSplit) // Old (pre-change) value
 			{
 				// The metrics were split, so now we're merging them into one.
