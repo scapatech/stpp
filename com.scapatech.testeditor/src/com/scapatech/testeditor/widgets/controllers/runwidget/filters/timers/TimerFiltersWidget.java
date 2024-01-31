@@ -1,5 +1,7 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers;
 
+import java.io.File;
+
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabItem;
@@ -141,13 +143,21 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
 		timersTree.setRun(run);
-		
-		configureMetricsGUI();
-		
+
 		metricsTable.setUniqueSettingsId(uniqueSettingsId);
 		graphMetricsTable.setUniqueSettingsId(uniqueSettingsId);
 		tableMetricsTable.setUniqueSettingsId(uniqueSettingsId);
 
+		// metricsSplit defaults to true if the Run is new, we infer 'newness' from the non-existence of metricsTable settings file.
+		if (!metricsSplit)
+			if (!metricsTable.getSettings().settingsFileExists())
+			{
+				metricsSplit = true;
+				getSettings().save();
+			}
+
+		configureMetricsGUI();
+		
 		metricsTable.getSettings().open();
 		graphMetricsTable.getSettings().open();
 		tableMetricsTable.getSettings().open();

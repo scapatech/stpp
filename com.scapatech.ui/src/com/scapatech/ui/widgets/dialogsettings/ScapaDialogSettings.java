@@ -50,6 +50,11 @@ public class ScapaDialogSettings
 		return lastSeparatorIndex >= 0 && lastSeparatorIndex < (id.length() - 1) ? id.substring(lastSeparatorIndex + 1) : id;
 	}
 	
+	public boolean settingsFileExists()
+	{
+		return new File(getDialogSettingsFileName()).exists();
+	}
+	
 	public void open()
 	{
 		try
