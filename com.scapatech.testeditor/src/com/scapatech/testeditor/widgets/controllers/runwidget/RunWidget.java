@@ -460,9 +460,9 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget.getSelectedTimerId();
 	}
 	
-	public String getSelectedTimerMetric()
+	public String getSelectedTimerMetric(int mode)
 	{
-		return filtersWidget.getSelectedTimerMetric();
+		return filtersWidget.getSelectedTimerMetric(mode);
 	}
 
 	public long getSelectedSampledMetricId()

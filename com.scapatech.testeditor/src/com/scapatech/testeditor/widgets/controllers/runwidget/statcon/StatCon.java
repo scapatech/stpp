@@ -2330,7 +2330,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			if (selectedTimerId > 0)
 			{
 				html.append("\t\tselectedTimerText = \"" + parentRunWidget.getRun().helper.getTimerName(logStack, (int)selectedTimerId) + "\";\n");
-				html.append("\t\tselectedTimerMetric = \"" + parentRunWidget.getSelectedTimerMetric() + "\";\n");
+				html.append("\t\tselectedTimerMetric = \"" + parentRunWidget.getSelectedTimerMetric(MetricsTable.GRAPH_MODE) + "\";\n");
 			}
 			html.append("\n");
 			

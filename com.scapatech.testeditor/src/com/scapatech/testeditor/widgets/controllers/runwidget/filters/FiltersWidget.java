@@ -987,10 +987,10 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return 0;
 	}
 	
-	public String getSelectedTimerMetric()
+	public String getSelectedTimerMetric(int mode)
 	{
 		if (detailTabber.getTabFolder().getSelectionIndex() == 1)
-			return timersWidget.metricsTable.getSelectedMetric();
+			return timersWidget.getSelectedMetric(mode);
 		
 		return "";
 	}

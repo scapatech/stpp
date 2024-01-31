@@ -1,7 +1,5 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers;
 
-import java.io.File;
-
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabItem;
@@ -99,6 +97,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		metricsWidget.setLayout(new StackLayout());
 		
 		metricsTable = new MetricsTable(metricsWidget, this, MetricsTable.BOTH_MODE, true);
+		metricsTable.getTableViewer().getTable().addSelectionListener(this);
 		
 		metricsTabFolder = new PersistedTabFolder(metricsWidget, SWT.TOP, null);
 		metricsTabFolder.setUniqueSettingsName(getClass().getSimpleName() + "_Tabber");
@@ -108,6 +107,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		tabItem.setImage(TestEditorPlugin.img.getImage(TestEditorImageManager.IMG_GRAPH));
 		tabItem.setToolTipText("Timer-Metrics filtering applies to Graphs View only");
 		graphMetricsTable = new MetricsTable(metricsTabFolder.getTabFolder(), this, MetricsTable.GRAPH_MODE, false);
+		graphMetricsTable.getTableViewer().getTable().addSelectionListener(this);
 		tabItem.setControl(graphMetricsTable);
 		
 		tabItem = new CTabItem(metricsTabFolder.getTabFolder(), SWT.NONE);
@@ -115,6 +115,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		tabItem.setImage(TestEditorPlugin.img.getImage(TestEditorImageManager.IMG_TABLE));
 		tabItem.setToolTipText("Timer-Metrics filtering applies to Table View only.");
 		tableMetricsTable = new MetricsTable(metricsTabFolder.getTabFolder(), this, MetricsTable.TABLE_MODE, false);
+		tableMetricsTable.getTableViewer().getTable().addSelectionListener(this);
 		tabItem.setControl(tableMetricsTable);
 		
 		metricsTabFolder.tabsAdded();
@@ -438,11 +439,21 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		return ((StackLayout)timersTreeComposite.getLayout()).topControl != timersTree;
 	}
 	
-	public StppdbMetrics getMetrics(int mode)
+	private MetricsTable getMetricsTable(int mode)
 	{
-		return ((metricsSplit && ((StackLayout)metricsWidget.getLayout()).topControl == metricsTabFolder) ? (mode == MetricsTable.GRAPH_MODE ? graphMetricsTable : tableMetricsTable) : metricsTable).getMetrics();
+		return (metricsSplit && ((StackLayout)metricsWidget.getLayout()).topControl == metricsTabFolder) ? (mode == MetricsTable.GRAPH_MODE ? graphMetricsTable : tableMetricsTable) : metricsTable;		
 	}
 	
+	public StppdbMetrics getMetrics(int mode)
+	{
+		return getMetricsTable(mode).getMetrics();
+	}
+	
+	public String getSelectedMetric(int mode)
+	{
+		return getMetricsTable(mode).getSelectedMetric();
+	}
+
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
@@ -453,8 +464,10 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		boolean updateTableWidget = false;
 		boolean refreshModel = true;
 		boolean saveSettings = false;
+		
+		Object source = e.getSource();
 
-		if (e.getSource() == useTimersButton)
+		if (source == useTimersButton)
 		{
 			logStack = new LogStack(this, FiltersWidget.showHideDesc(showTimers, "Timers"));
 			
@@ -470,7 +483,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		}
 		else if (showTimers)
 		{
-			if (e.getSource() == timersTree.getTreeViewer().getTree())
+			if (source == timersTree.getTreeViewer().getTree())
 			{
 				updateGraphsWidget = true;
 				
@@ -487,6 +500,15 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 					
 					refreshModel = false;
 				}
+			}
+			else if (e.detail != SWT.CHECK && (source == graphMetricsTable.getTableViewer().getTable() || (source == metricsTable.getTableViewer().getTable() && metricsTable.getMode() != MetricsTable.TABLE_MODE)))
+			{
+				// Metric selection changes only really effect the Graphs view (metric names may need to be refreshed on the graph).
+				updateGraphsWidget = true;
+				
+				logStack = new LogStack(this, "MetricSelected");
+				
+				refreshModel = false;
 			}
 		}
 		
