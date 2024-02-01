@@ -54,6 +54,7 @@ public class MetricsTable extends TableAdapter
 		this.shared = shared;
 		
 		metrics = new StppdbMetrics();
+		metrics.setToDefaults(mode == TABLE_MODE);
 		
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_CNT_IDX));
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_AVG_IDX));

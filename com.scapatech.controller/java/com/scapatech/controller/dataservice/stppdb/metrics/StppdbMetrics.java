@@ -135,8 +135,6 @@ public class StppdbMetrics
 		metrics[MET_ITRNS_IDX]			= new StppdbMetric(this, MET_ITRNS_ID,			MET_ITRNS_NAME,			MET_ITRNS_DESC);
 		metrics[MET_ITRNS_FAIL_IDX]		= new StppdbMetric(this, MET_ITRNS_FAIL_ID,		MET_ITRNS_FAIL_NAME,	MET_ITRNS_FAIL_DESC);
 		metrics[MET_AGNTS_IDX]			= new StppdbMetric(this, MET_AGNTS_ID,			MET_AGNTS_NAME,			MET_AGNTS_DESC);
-		
-		setToDefaults();
 	}
 	
 	public void clear()
@@ -145,7 +143,7 @@ public class StppdbMetrics
 			metrics[i].clear();
 	}
 	
-	public void setToDefaults()
+	public void setToDefaults(boolean tableOnly)
 	{
 		clear();
 		
@@ -153,8 +151,11 @@ public class StppdbMetrics
 		metrics[MET_FINI_THRU_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID});
 		metrics[MET_RESP_TIME_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID, AGG_MAX_ID, AGG_MIN_ID});
 		//metrics[MET_WAIT_TIME_IDX].setCheckedAggregationIds(new String[]{AGG_AVG_ID});
-		//metrics[MET_ITRNS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
-		//metrics[MET_ITRNS_FAIL_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
+		if (tableOnly)
+		{
+			metrics[MET_ITRNS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
+			metrics[MET_ITRNS_FAIL_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
+		}
 		//metrics[MET_AGNTS_IDX].setCheckedAggregationIds(new String[]{AGG_CNT_ID});
 
 		/*
