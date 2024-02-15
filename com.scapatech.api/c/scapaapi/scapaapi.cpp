@@ -1,5 +1,5 @@
 /***********************************************************************
- * Copyright (C) Scapa Technologies Limited 1998-2023
+ * Copyright (C) Scapa Technologies Limited 1998-2024
  *
  * Component:	Scapa API
  * Author:		Neil Sanderson
