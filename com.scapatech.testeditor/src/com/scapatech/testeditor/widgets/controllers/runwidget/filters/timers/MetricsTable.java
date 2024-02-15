@@ -72,6 +72,8 @@ public class MetricsTable extends TableAdapter
 	{
 		this.mode = mode;
 		settings = null;
+		metrics.setToDefaults(mode == TABLE_MODE);
+		columns = null;
 	}
 	
 	public int getMode()
@@ -116,6 +118,20 @@ public class MetricsTable extends TableAdapter
 	public void setMetrics(StppdbMetrics metrics)
 	{
 		this.metrics.deserialise(metrics.serialise());
+		
+		if (mode == GRAPH_MODE)
+		{
+			// Remove (uncheck) median, variance, sd and rsd aggregations from all metrics
+			
+			StppdbMetric [] allMetrics = this.metrics.metrics;
+			for (int i=0; i<allMetrics.length; i++)
+			{	
+				this.metrics.include(allMetrics[i].id, StppdbMetrics.AGG_MED_ID, false);
+				this.metrics.include(allMetrics[i].id, StppdbMetrics.AGG_VAR_ID, false);
+				this.metrics.include(allMetrics[i].id, StppdbMetrics.AGG_SD_ID, false);
+				this.metrics.include(allMetrics[i].id, StppdbMetrics.AGG_RSD_ID, false);
+			}
+		}
 	}
 	
 	public String getSelectedMetric()
@@ -163,21 +179,24 @@ public class MetricsTable extends TableAdapter
 			cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
 			columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
 
-			iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_MED_ID);
-			cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
-			columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
-			
-			iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_VAR_ID);
-			cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
-			columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
-
-			iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_SD_ID);
-			cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
-			columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
-
-			iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_RSD_ID);
-			cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
-			columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
+			if (mode != GRAPH_MODE)
+			{
+				iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_MED_ID);
+				cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
+				columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
+				
+				iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_VAR_ID);
+				cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
+				columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
+	
+				iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_SD_ID);
+				cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
+				columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
+	
+				iAgg = metrics.getAggregationIndex(StppdbMetrics.AGG_RSD_ID);
+				cols.add(new TreebleColumn(StppdbMetrics.aggregations[iAgg].id, TreebleColumn.EXPAND_NONE, true));
+				columnIndex2AggregationIndex.put(new Integer(iCol++), new Integer(iAgg));
+			}
 			
 			columns = cols.toArray(new TreebleColumn [cols.size()]);
 		}
@@ -233,7 +252,10 @@ public class MetricsTable extends TableAdapter
 		if (column != NAME_COL)
 		{
 			if (column == UNITS_COL)
-				colType = (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID) || ((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID)) ? Treeble.CHOICE : Treeble.LABEL;
+			{
+				// We only allow throughput and response-time units cell-editing when the table is in BOTH_MODE 
+				colType = mode == BOTH_MODE && ((((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID) || ((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))) ? Treeble.CHOICE : Treeble.LABEL;
+			}
 			else if (StppdbMetrics.getDefaultAggregation(((StppdbMetric)element).id).equals(StppdbMetrics.AGG_CNT_ID))
 				colType = columnIndex2AggregationIndex.get(new Integer(column)) == StppdbMetrics.AGG_CNT_IDX ? Treeble.BOOLEAN : Treeble.LABEL;
 			else
@@ -275,7 +297,17 @@ public class MetricsTable extends TableAdapter
 
 	public String getStringValue(Object element, int column)
 	{
-		return column == NAME_COL ? ((StppdbMetric)element).name : "";
+		if (column == NAME_COL)
+			return ((StppdbMetric)element).name;
+		else if (column == UNITS_COL)
+		{
+			if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
+				return parentTimerFiltersWidget.parentRunWidget.getTimingsPresentation();
+			else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
+				return parentTimerFiltersWidget.parentRunWidget.getThroughputPresentation();
+		}
+		
+		return "";
 	}
 	
 	public Boolean getBooleanValue(Object element, int column)

@@ -325,7 +325,9 @@ public class TimersModel extends IdsCheckTreeElement
 							else if (selectedMetrics.includes(selectedMetric.id, StppdbMetrics.AGG_MAX_ID) && reportMetrics.includes(selectedMetric.id, StppdbMetrics.AGG_MIN_ID))
 								useAgg = StppdbMetrics.AGG_MIN_ID;
 							else
-								System.out.println("Cannot find indicated value for " + selectedMetric.id);
+							{
+								//System.out.println("Cannot find indicated value for " + selectedMetric.id);
+							}
 						}
 						else if (selectedMetric.id.equalsIgnoreCase(StppdbMetrics.MET_CONCURRENCY_ID))
 						{

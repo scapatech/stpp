@@ -246,7 +246,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				{
 					StppdbResultSet data = null;
 					
-					if (!refreshData && timersModel != null)
+					//if (!refreshData && timersModel != null)
+					if (timersModel != null)
 					{
 						if (showSegments == filterCacheShowSegments)
 						{

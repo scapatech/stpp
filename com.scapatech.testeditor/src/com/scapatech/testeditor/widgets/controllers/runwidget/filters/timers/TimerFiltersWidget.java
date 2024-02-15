@@ -233,6 +233,7 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 				((StackLayout)metricsWidget.getLayout()).topControl = metricsTable;
 				
 				int newMode = showStats ? MetricsTable.GRAPH_MODE : MetricsTable.TABLE_MODE;
+
 				if (metricsTable.getMode() != newMode)
 				{
 					metricsTable.setMode(newMode);
@@ -355,6 +356,24 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		}
 	}
 	
+	private MetricsTable getMetricsTable(int mode)
+	{
+		if (metricsSplit && mode != MetricsTable.BOTH_MODE && (isMetricsGuiSplit() || mode != metricsTable.getMode()))
+			return mode == MetricsTable.GRAPH_MODE ? graphMetricsTable : tableMetricsTable;
+		else
+			return metricsTable;
+	}
+	
+	public StppdbMetrics getMetrics(int mode)
+	{
+		return getMetricsTable(mode).getMetrics();
+	}
+	
+	public String getSelectedMetric(int mode)
+	{
+		return getMetricsTable(mode).getSelectedMetric();
+	}
+
 	public void setTimingsPresentation(LogStack logStack, String responseTimeUnits)
 	{
 		parentRunWidget.setTimingsPresentation(logStack, responseTimeUnits);
@@ -439,21 +458,6 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 		return ((StackLayout)timersTreeComposite.getLayout()).topControl != timersTree;
 	}
 	
-	private MetricsTable getMetricsTable(int mode)
-	{
-		return (metricsSplit && ((StackLayout)metricsWidget.getLayout()).topControl == metricsTabFolder) ? (mode == MetricsTable.GRAPH_MODE ? graphMetricsTable : tableMetricsTable) : metricsTable;		
-	}
-	
-	public StppdbMetrics getMetrics(int mode)
-	{
-		return getMetricsTable(mode).getMetrics();
-	}
-	
-	public String getSelectedMetric(int mode)
-	{
-		return getMetricsTable(mode).getSelectedMetric();
-	}
-
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{

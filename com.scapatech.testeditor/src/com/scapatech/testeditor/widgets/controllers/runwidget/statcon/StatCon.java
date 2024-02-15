@@ -1493,16 +1493,16 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		if (maxTime > 0 && minTime > 0)
 		{
-			double dataRange = maxTime - minTime;
+			long dataRange = maxTime - minTime;
 			
 			int tickSize = getFilterPeriodSize();
 			
-			int periodCount = ((int)dataRange/tickSize);
+			long periodCount = dataRange/tickSize;
 		
-			while (dataRange >= (periodCount * tickSize))
+			if (dataRange >= (periodCount * tickSize))
 				periodCount++;
 		
-			return periodCount;
+			return periodCount < Integer.MAX_VALUE ? (int)periodCount : Integer.MAX_VALUE;
 		}
 		else
 			return timeScale.getZoomSlider().getTickVector().size() + 2;
