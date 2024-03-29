@@ -208,7 +208,8 @@ public class Reports
 			}
 			else
 			{
-				String segmentsFilter = segmentsMode.equalsIgnoreCase(IFilters.SELECTED_MODE) ? serialiseFilters(filters.getFilterSegmentIds()) : "";
+				//String segmentsFilter = segmentsMode.equalsIgnoreCase(IFilters.SELECTED_MODE) ? serialiseFilters(filters.getFilterSegmentIds()) : "";
+				String segmentsFilter = segmentsMode.equalsIgnoreCase(IFilters.SELECTED_MODE) && filters.getFilterBySegments() ? serialiseFilters(filters.getFilterSegmentIds()) : "";
 				
 				// Create a description of the api call for the Show Workings dialog.
 				if (timers)
