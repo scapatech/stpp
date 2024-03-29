@@ -2597,12 +2597,14 @@ public class STPPDB
 		        	    	if (resolvedInstance != null && !resolvedInstance.equals("") && (index = uniqueCounter.name.lastIndexOf("\\")) > 0)
 	        		    		counter = uniqueCounter.name.substring(0, index) + resolvedInstance + uniqueCounter.name.substring(index);
 		        	    	
-		        	    	metricIdDatabase = databaseMetrics.get(counter);
+		        	    	String key = "Section" + sectionId + ":" + counter;
+		        	    	
+		        	    	metricIdDatabase = databaseMetrics.get(key);
 			        		
 			        		if (metricIdDatabase == null)
 			        		{
 			        			metricIdDatabase = new Integer(getSampledMetricId(methodDesc, hostIdDatabase.intValue(), counter, uniqueCounter.type, dataCollectorTypeId, sectionId));
-			        	    	databaseMetrics.put(counter, metricIdDatabase);
+			        	    	databaseMetrics.put(key, metricIdDatabase);
 			        	    	
 			        	    	//System.out.println("Added new Metric:[" + counter + "] - ID:[" + metricIdDatabase.intValue() + "] to Metrics table.");
 			        		}
