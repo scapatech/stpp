@@ -15,6 +15,7 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
+import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.Merger;
@@ -63,12 +64,17 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	int filterCachePeriod = -1;
 	String filterCacheMetrics = "";
 	String filterCacheTimerIds = "";
+	String filterCacheSystemMetricIds = "";
 	String filterCacheSegmentIds = "";
 	String filterCacheAgents = "";
 	String filterCacheIterations = "";
 	boolean filterCacheShowSegments = false;
+	boolean filterCacheShowTimers = false;
+	boolean filterCacheShowSystem = false;
 	
-	TimersModel timersModel;
+	TimersModel timersModel = null;
+
+	int systemMetricCol = -1;
 	
 	public TimersTree(Composite parent, RunWidget runWidget)
 	{
@@ -85,17 +91,28 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		cols.add(new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true));
 		
-		StppdbMetric[] metrics = getMetrics().metrics;
-		
-		for (int i=0; i<metrics.length; i++)
+		if (getFilters().getFilterShowTimers() && getFilters().getFilterTimerIds().length > 0)
 		{
-			StppdbMetric metric = metrics[i];
+			StppdbMetric[] metrics = getMetrics().metrics;
 			
-			String [] aggs = metric.getCheckedAggregationIds();
-			
-			for (int j=0; j<aggs.length; j++)
-				cols.add(new TreebleColumn((getShowTitles() ? metric.name + " " : "") + (aggs[j].equalsIgnoreCase("cnt") ? "" : aggs[j]), TreebleColumn.EXPAND_NONE, true));
+			for (int i=0; i<metrics.length; i++)
+			{
+				StppdbMetric metric = metrics[i];
+				
+				String [] aggs = metric.getCheckedAggregationIds();
+				
+				for (int j=0; j<aggs.length; j++)
+					cols.add(new TreebleColumn((getShowTitles() ? metric.name + " " : "") + (aggs[j].equalsIgnoreCase("cnt") ? "" : aggs[j]), TreebleColumn.EXPAND_NONE, true));
+			}
 		}
+		
+		if (getFilters().getFilterShowSystem() && getFilters().getFilterMetricIds().length > 0)
+		{
+			cols.add(new TreebleColumn(getShowTitles() ? "SystemMetricValue" : "", TreebleColumn.EXPAND_NONE, true));
+			systemMetricCol = cols.size() - 1;
+		}
+		else
+			systemMetricCol = -1;
 		
 		return cols.toArray(new TreebleColumn[cols.size()]);
 	}
@@ -134,16 +151,28 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 						
 						if (filterCacheTimerIds != null)
 							sections[i].put(RunWidget.TIMERS_TIMER_IDS, filterCacheTimerIds);
-						
+
 						if (filterCacheSegmentIds != null)
 							sections[i].put(RunWidget.TIMERS_SEGMENT_IDS, filterCacheSegmentIds);
 						
 						sections[i].put(RunWidget.TIMERS_SHOW_SEGMENTS, filterCacheShowSegments);
+						
+						sections[i].put(RunWidget.TIMERS_SHOW_TIMERS, filterCacheShowTimers);
+						
+						sections[i].put(RunWidget.TIMERS_SHOW_SYSTEM, filterCacheShowSystem);
+						
+						if (timersModel.getSystemResultSet() != null)
+						{
+							sections[i].put(RunWidget.SYSTEM_DATA, timersModel.getSystemResultSet().getSerialisedResultSet());
+
+							if (filterCacheSystemMetricIds != null)
+								sections[i].put(RunWidget.SYSTEM_METRIC_IDS, filterCacheSystemMetricIds);
+						}
 					}
 				}
 				catch (SCException e)
 				{
-					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " persisting Timers data-cache.", e);
+					TestEditorPlugin.debugger.warning(logStack.methodDesc(), "Unexpected " + e.getClass().getSimpleName() + " persisting " + getClass().getSimpleName() + " data-cache.", e);
 				}
 			}
 		}
@@ -165,25 +194,40 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			filterCacheIterations = sections[i].get(RunWidget.ITERATIONS);
 			filterCacheAgents = sections[i].get(RunWidget.AGENTS);
 			
-			String data = sections[i].get(RunWidget.TIMERS_DATA);
-			if (!Utilities.isBlank(data))
+			String timersData = sections[i].get(RunWidget.TIMERS_DATA);
+			String systemData = sections[i].get(RunWidget.SYSTEM_DATA);
+			
+			if (!Utilities.isBlank(timersData))
 			{
 				try
 				{
-					StppdbResultSet rs = new StppdbResultSet(data);
+					StppdbResultSet rs = new StppdbResultSet(timersData);
 					
 					filterCachePeriod = sections[i].getInt(RunWidget.PERIOD_SIZE);
 					filterCacheMetrics = sections[i].get(RunWidget.TIMERS_METRICS);
 					filterCacheTimerIds = sections[i].get(RunWidget.TIMERS_TIMER_IDS);
+					
 					filterCacheSegmentIds = sections[i].get(RunWidget.TIMERS_SEGMENT_IDS);
 					filterCacheShowSegments = sections[i].getBoolean(RunWidget.TIMERS_SHOW_SEGMENTS);
+					filterCacheShowTimers = sections[i].getBoolean(RunWidget.TIMERS_SHOW_TIMERS);
+					filterCacheShowSystem = sections[i].getBoolean(RunWidget.TIMERS_SHOW_SYSTEM);
 					
 					if (!Utilities.isBlank(filterCacheMetrics))
 					{
 						StppdbMetrics metrics = new StppdbMetrics();
 						metrics.deserialise(filterCacheMetrics);
 						
-						timersModel = new TimersModel(logStack, run, parentRunWidget, metrics, filterCachePeriod, rs, filterCacheShowSegments);
+						timersModel = new TimersModel(logStack, run, parentRunWidget, metrics, filterCachePeriod, rs);
+						
+						if (!Utilities.isBlank(systemData))
+						{
+							rs = new StppdbResultSet(systemData);
+							
+							timersModel.setSystemResultSet(logStack, rs);
+							timersModel.openSystemData(logStack);
+							
+							filterCacheSystemMetricIds = sections[i].get(RunWidget.SYSTEM_METRIC_IDS);
+						}
 					}
 				}
 				catch (Exception e)
@@ -204,14 +248,19 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 
 		if (run == null)
 			setUIElement(null);
+		else if (!refreshData && !automatic && timersModel != null)
+			setUIElement(getTimersModel());	// If refreshData is false that means this is a specific request to just refresh the presentation, i.e. to recreate the tree from the current model. 
 		else
 		{
 			boolean showSegments = getFilters().getFilterBySegments();
+			boolean showTimers = getFilters().getFilterShowTimers();
+			boolean showSystem = getFilters().getFilterShowSystem();
 			int period = getFilters().getFilterSegmentsMode().equalsIgnoreCase(IFilters.PERIODIC_MODE) ? getFilters().getFilterPeriodSize() : 0;
 			String iterations = Reports.serialiseFilters(getFilters().getFilterIterations());
 			String agents = Reports.serialiseFilters(getFilters().getFilterAgentIds());
 			String metrics = getMetrics().serialise();
 			String timers = Reports.serialiseFilters(getFilters().getFilterTimerIds());
+			String systemMetrics = Reports.serialiseFilters(getFilters().getFilterMetricIds());
 			String segments = Reports.serialiseFilters(getFilters().getFilterSegmentIds());
 			String components = Reports.serialiseFilters(getFilters().getFilterComponentIds());
 			String sections = Reports.serialiseFilters(getFilters().getFilterSectionIds(true));
@@ -231,96 +280,154 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				timersModel = null;
 				setUIElement(new IdsCheckTreeMessageModel("No Segments Selected"));
 			}
-			else if (timers.length() == 0)
+			else if ((!showTimers || timers.length() == 0) && (!showSystem || systemMetrics.length() == 0))
 			{
 				timersModel = null;
-				setUIElement(new IdsCheckTreeMessageModel("No Timers Selected"));
+				setUIElement(new IdsCheckTreeMessageModel("No Timers or System-Metrics Selected"));
 			}
 			else
 			{
-				boolean fullRefresh = false;
+				boolean recreateModel = false;
 				
-				if (!refreshData && !automatic && timersModel != null)
-					fullRefresh = true;
-				else
+				StppdbResultSet timersData = null;
+				StppdbResultSet systemData = null;
+				
+				if (!automatic && timersModel != null)
 				{
-					StppdbResultSet data = null;
-					
-					//if (!refreshData && timersModel != null)
-					if (timersModel != null)
+					boolean timersStructureChanged = true;
+					boolean systemStructureChanged = true;
+
+					if (showSegments == filterCacheShowSegments)
 					{
-						if (showSegments == filterCacheShowSegments)
+						if (showTimers == filterCacheShowTimers)
 						{
-							if (filterCachePeriod >= 0 && filterCachePeriod == period)
+							if (showSystem == filterCacheShowSystem)
 							{
-								if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
+								if (filterCachePeriod >= 0 && filterCachePeriod == period)
 								{
-									if (filterCacheAgents != null && filterCacheAgents.equals(agents))
+									boolean segmentsChanged = showSegments &&  (filterCacheSegmentIds == null || !filterCacheSegmentIds.equals(segments));
+									
+									if (filterCacheIterations != null && filterCacheIterations.equals(iterations))
 									{
-										if (filterCacheMetrics != null && filterCacheMetrics.equals(metrics))
+										if (filterCacheAgents != null && filterCacheAgents.equals(agents))
 										{
-											boolean timersChanged = filterCacheTimerIds == null || !filterCacheTimerIds.equals(timers);
-											boolean segmentsChanged = filterCacheSegmentIds == null || !filterCacheSegmentIds.equals(segments);
-											
-											if (!timersChanged && !segmentsChanged)
+											if (filterCacheMetrics != null && filterCacheMetrics.equals(metrics))
 											{
-												if (!automatic)
-													data = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
+												boolean timersChanged = showTimers && (filterCacheTimerIds == null || !filterCacheTimerIds.equals(timers));
+												
+												if (!timersChanged && !segmentsChanged)
+												{
+													if (!automatic)
+													{
+														timersData = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
+														timersStructureChanged = false;
+													}
+												}
+												else if (timersChanged && !segmentsChanged)
+												{
+													timersData = mergeTimerElements(logStack, true, showSegments, Reports.deserialiseFilters(filterCacheTimerIds), getFilters().getFilterTimerIds());
+												}
+												else if (segmentsChanged && !timersChanged)
+												{
+													timersData = mergeTimerElements(logStack, false, showSegments, Reports.deserialiseFilters(filterCacheSegmentIds), getFilters().getFilterSegmentIds());
+												}
 											}
-											else if (timersChanged && !segmentsChanged)
+										}
+									}
+									
+									if (timersModel.getSystemResultSet() != null)
+									{
+										boolean systemMetricsChanged = showSystem && (filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics));
+										
+										if (!systemMetricsChanged && !segmentsChanged)
+										{
+											if (!automatic)
 											{
-												data = mergeElements(logStack, true, showSegments, Reports.deserialiseFilters(filterCacheTimerIds), getFilters().getFilterTimerIds());
+												systemData = new StppdbResultSet(timersModel.getSystemResultSet().getSerialisedResultSet());
+												systemStructureChanged = false;
 											}
-											else if (segmentsChanged && !timersChanged)
-											{
-												data = mergeElements(logStack, false, showSegments, Reports.deserialiseFilters(filterCacheSegmentIds), getFilters().getFilterSegmentIds());
-											}
+										}
+										else if (systemMetricsChanged && !segmentsChanged)
+										{
+											systemData = mergeSystemElements(logStack, true, showSegments, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilters().getFilterMetricIds());
+										}
+										else if (segmentsChanged && !systemMetricsChanged)
+										{
+											systemData = mergeSystemElements(logStack, false, showSegments, Reports.deserialiseFilters(filterCacheSegmentIds), getFilters().getFilterSegmentIds());
 										}
 									}
 								}
 							}
 						}
 					}
-
-					if (data == null)
-						data = timingsReport(logStack, null);
 					
-					if (data.getRowCount() == 0 && showEmptyTimers)
+					recreateModel = timersStructureChanged || systemStructureChanged;
+				}
+
+				if (timersData == null)
+					timersData = timingsReport(logStack, null);
+				
+				if (systemData == null)
+					systemData = samplesReport(logStack, null);
+				
+				if (showEmptyTimers && timersData.getRowCount() == 0 && systemData.getRowCount() == 0)
+				{
+					timersModel = null;
+					setUIElement(new IdsCheckTreeMessageModel("No data found for the selected combination of Sections, Components, Segments, Timers and System-Metrics"));
+				}
+				else
+				{
+					if (automatic)
 					{
-						timersModel = null;
-						setUIElement(new IdsCheckTreeMessageModel("No data found for the selected combination of Sections, Components, Segments and Timers"));
+						run.helper.refreshScripts(logStack);
+
+						if (!recreateModel)
+						{
+							int maxCol = showSegments?4:3;
+							
+							if (!(recreateModel = timersModel == null || !getResultSetStructureString(timersModel.getResultSet(), maxCol).equals(getResultSetStructureString(timersData, maxCol))))
+								recreateModel = timersModel.getSystemResultSet() == null || !getResultSetStructureString(timersModel.getSystemResultSet(), maxCol).equals(getResultSetStructureString(systemData, maxCol));
+						}
+					}
+
+					if (recreateModel || timersModel == null)
+					{
+						// Structural changes have been detected, so the TimersModel has to be recreated.
+						
+						timersModel = new TimersModel(logStack, run, parentRunWidget, getMetrics(), period, timersData);
+						timersModel.setSystemResultSet(logStack, systemData);
+						timersModel.openSystemData(logStack);
+
+						setUIElement(timersModel);
+					}
+					else if (element == null || element != timersModel)
+					{
+						// Typical first update - the TimersModel has been fetched from cache and confirmed as valid.
+						
+						setUIElement(timersModel);
 					}
 					else
 					{
-						String oldStructure = timersModel != null && automatic ? getTimingsResultSetStructureString(timersModel.getResultSet()) : null;
+						// Typical automatic update - no structural changes detected so we don't need to recreate the TimersModel, just update it's data-sets and minimally refresh the presentation tree.
 						
-						if (automatic)
-							run.helper.refreshScripts(logStack);
+						((TimersModel)element).setTimingsResultSet(timersData);
+						((TimersModel)element).setSystemResultSet(logStack, systemData);
 						
-						if (!automatic || oldStructure == null || !oldStructure.equals(getTimingsResultSetStructureString(data)))
-						{
-							timersModel = new TimersModel(logStack, run, parentRunWidget, getMetrics(), period, data, showSegments);
-							
-							fullRefresh = true;
-						}
-						else
-							((TimersModel)element).setStppdbResultSet(data);
+						refreshVisibleItems();
 					}
 				}
-				
-				if (fullRefresh)
-					setUIElement(getTimersModel());
-				else
-					refreshVisibleItems();
 			}
 			
 			filterCachePeriod = period;
 			filterCacheMetrics = metrics;
 			filterCacheTimerIds = timers;
+			filterCacheSystemMetricIds = systemMetrics;
 			filterCacheAgents = agents;
 			filterCacheIterations = iterations;
 			filterCacheSegmentIds = segments;
 			filterCacheShowSegments = showSegments;
+			filterCacheShowTimers = showTimers;
+			filterCacheShowSystem = showSystem;
 			
 			if (!automatic)
 				getSettings().save();
@@ -328,23 +435,26 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		logStack.finishMethod();
 	}
-	
+
 	public void flushDataCache()
 	{
 		filterCachePeriod = -1;
 		filterCacheMetrics = "";
 		filterCacheTimerIds = "";
+		filterCacheSystemMetricIds = "";
 		filterCacheSegmentIds = "";
 		filterCacheAgents = "";
 		filterCacheIterations = "";
 		filterCacheShowSegments = false;
+		filterCacheShowTimers = false;
+		filterCacheShowSystem = false;
 		
 		timersModel = null;
 		
 		getSettings().save();
 	}
 	
-	private StppdbResultSet mergeElements(LogStack logStack, boolean isTimers, boolean showingPeriodsOrSegments, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
+	private StppdbResultSet mergeTimerElements(LogStack logStack, boolean isTimers, boolean showingPeriodsOrSegments, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
 	{
 		StppdbResultSet data = null;
 		
@@ -358,16 +468,11 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			data = new StppdbResultSet(timersModel.getResultSet().getSerialisedResultSet());
 			
 			if (removedElementIds.size() > 0)
-			{
-				int elementIdColumn = showingPeriodsOrSegments ? (isTimers ? 3 : 1) : 2;
-				
-				data = Merger.removeElements(logStack, data, removedElementIds, elementIdColumn , elementDesc);
-			}
+				data = Merger.removeElements(logStack, data, removedElementIds, isTimers ? timersModel.timingsDataTimerColumn : timersModel.timingsDataSegmentColumn, elementDesc);
 
 			if (addedElementIds.size() > 0)
 			{
 				StppdbResultSet addedElementsData = timingsReport(logStack, isTimers ? new TimerFilters(addedElementIds) : new SegmentFilters(addedElementIds));
-				
 				data = Merger.addElements(logStack, data, addedElementsData, elementDesc, showingPeriodsOrSegments);
 			}
 		}
@@ -375,7 +480,33 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return data;
 	}
 
-	public StppdbResultSet timingsReport(LogStack logStack, IFilters filters) throws ScapaJapiException
+	private StppdbResultSet mergeSystemElements(LogStack logStack, boolean isMetrics, boolean showingPeriodsOrSegments, int [] cachedElementIds, int [] elementIds) throws ScapaJapiException, SCException
+	{
+		StppdbResultSet data = null;
+		
+		ArrayList<Integer> removedElementIds = Utilities.getExclusiveIntegers(cachedElementIds, elementIds); // Those that are in cachedElementIds but not in elementIds.
+		ArrayList<Integer> addedElementIds = Utilities.getExclusiveIntegers(elementIds, cachedElementIds);  // Those that are in elementIds but not in cachedElementIds.
+		
+		if (removedElementIds.size() > 0 || addedElementIds.size() > 0)
+		{
+			String elementDesc = isMetrics ? "SystemMetrics":"Segments";
+			
+			data = new StppdbResultSet(timersModel.getSystemResultSet().getSerialisedResultSet());
+			
+			if (removedElementIds.size() > 0)
+				data = Merger.removeElements(logStack, data, removedElementIds, isMetrics ? timersModel.systemDataMetricColumn : timersModel.systemDataSegmentColumn, elementDesc);
+
+			if (addedElementIds.size() > 0)
+			{
+				StppdbResultSet addedElementsData = samplesReport(logStack, isMetrics ? new MetricFilters(addedElementIds) : new SegmentFilters(addedElementIds));
+				data = Merger.addElements(logStack, data, addedElementsData, elementDesc, showingPeriodsOrSegments);
+			}
+		}
+
+		return data;
+	}
+
+	public StppdbResultSet timingsReport(LogStack logStack, IFilters filters) throws ScapaJapiException, SCException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
@@ -406,19 +537,30 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return rs;
 	}
 	
-	public StppdbResultSet samplesReport(LogStack logStack) throws ScapaJapiException
+	public StppdbResultSet samplesReport(LogStack logStack, IFilters filters) throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
+
+		if (filters == null)
+			filters = getFilters();
 		
-		if (getFilters().getFilterShowSystem() && getFilters().getFilterMetricIds().length > 0)
+		if (filters.getFilterShowSystem() && filters.getFilterMetricIds().length > 0)
 		{
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
-
+			
 			try
 			{
-				query = doSamplesReportQuery(logStack);
-				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+				if (filters.getFilterBySegments() && filters.getFilterSegmentIds().length > 0)
+				{
+					String sql = getSystemMetricsSQL(filters);
+					rs = run.stppdbQuery(logStack, null, sql, "GetTabularSystemMetrics");
+				}
+				else
+				{
+					query = doSamplesReportQuery(logStack, filters);
+					rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+				}
 			}
 			catch (ScapaJapiException e)
 			{
@@ -433,27 +575,83 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		return rs;
 	}
+	
+	private String getSystemMetricsSQL(IFilters filters)
+	{
+		StringBuffer sql = new StringBuffer();
+		sql.append("SELECT\n");
+		sql.append("\tComponents.ComponentId AS 'Component',\n");
+		sql.append("\tSegments.SegmentId AS 'Segment',\n");
+		//sql.append("\tCASE WHEN ParentSections.SectionId IS NULL THEN Sections.SectionTypeId ELSE ParentSections.SectionTypeId END AS 'Section',\n");
+		sql.append("\tSections.SectionId AS 'Section',\n");
+		sql.append("\tSampledMetrics.SampledMetricId AS 'SampledMetric',\n");
+		//sql.append("\tMetricsLookup.Type AS 'Type',\n");
+		sql.append("\tROUND(AVG(SampledValues.Value), 2) AS 'val Avg'\n");
+		//sql.append("\tCOUNT(SampledValues.SampledValueId) AS 'Cnt'\n");
+		sql.append("FROM\n");
+		sql.append("\tSampledMetrics\n");
+		//sql.append("\tJOIN MetricsLookup USING (MetricId)\n");
+		sql.append("\tJOIN SampledValues USING (SampledMetricId)\n");
+		sql.append("\tJOIN Samples USING (SampleId)\n");
+		sql.append("\tJOIN Sections USING (SectionId)\n");
+		sql.append("\tLEFT JOIN Sections AS ParentSections ON (Sections.ParentSectionId = ParentSections.SectionId)\n");
+		sql.append("\tJOIN Components USING (ComponentId)\n");
+		sql.append("\tJOIN Segments ON\n");
+		sql.append("\t(\n");
+		sql.append("\t\t(\n");
+		sql.append("\t\t\t(\n");
+		sql.append("\t\t\t\tSections.ParentSectionId IS NULL\n");
+		sql.append("\t\t\t\tAND\n");
+		sql.append("\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
+		sql.append("\t\t\t)\n");
+		sql.append("\t\t\tOR\n");
+		sql.append("\t\t\t\tSegments.SectionTypeId=ParentSections.SectionTypeId\n");
+		sql.append("\t\t)\n");
+		sql.append("\t\tAND\n");
+		sql.append("\t\t(\n");
+		sql.append("\t\t\tSamples.FinishTime > Segments.StartTime\n");
+		sql.append("\t\t\tAND\n");
+		sql.append("\t\t\t(\n");
+		sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
+		sql.append("\t\t\tOR\n");
+		sql.append("\t\t\t\tSamples.FinishTime <= Segments.FinishTime\n");
+		sql.append("\t\t\t)\n");
+		sql.append("\t\t)\n");
+		sql.append("\t)\n");
+		sql.append("WHERE\n");
+		sql.append("\tSections.SectionTypeId IN (" + Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)) + ")\n");
+		sql.append("\tAND\n");
+		sql.append("\tSampledMetrics.SampledMetricId IN (" + Reports.serialiseFilters(filters.getFilterMetricIds()) + ")\n");
+		sql.append("\tAND\n");
+		sql.append("\tSegments.SegmentId IN (" + Reports.serialiseFilters(filters.getFilterSegmentIds()) + ")\n");
+		sql.append("GROUP BY\n");
+		sql.append("\tSegments.SegmentId,\n");
+		sql.append("\tSampledMetrics.SampledMetricId\n");
+		sql.append("ORDER BY\n");
+		sql.append("\tComponents.ComponentId,\n");
+		sql.append("\tSegments.SegmentId,\n");
+		sql.append("\tSections.SectionId,\n");
+		sql.append("\tSampledMetrics.SampledMetricId\n");
+		return sql.toString();
+	}
 
-	private String getTimingsResultSetStructureString(StppdbResultSet resultSet) throws SCException
+	private String getResultSetStructureString(StppdbResultSet resultSet, int maxCol) throws SCException
 	{
 		StringBuffer structure = new StringBuffer();
 		
 		int row = 0;
 		int rowCount = resultSet.getRowCount();
 		
-		boolean showSegments = getFilters().getFilterBySegments();
-		
 		while(row < rowCount)
 		{
-			for (int i=0; i<(showSegments?4:3); i++)
-				structure.append(resultSet.getCellAsLongWithDefault(row, i, 0));
-			
+			for (int col=0; col<maxCol; col++)
+				structure.append(resultSet.getCellAsLongWithDefault(row, col, 0));
 			row++;
 		}
 		
 		return structure.toString();
 	}
-	
+
 	public String getQueryName()
 	{
 		return "Timers";
@@ -474,9 +672,9 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		return Reports.describeReportQuery(run, getMetrics(), getFilters(), showEmptyTimers, false, true);
 	}
 
-	public ScapaJapiDatabaseQueryResult doSamplesReportQuery(LogStack logStack) throws ScapaJapiException
+	public ScapaJapiDatabaseQueryResult doSamplesReportQuery(LogStack logStack, IFilters filters) throws ScapaJapiException
 	{
-		return Reports.doReportQuery(logStack, run, null, getFilters(), showEmptyTimers, false, false);
+		return Reports.doReportQuery(logStack, run, null, filters == null ? getFilters() : filters, showEmptyTimers, false, false);
 	}
 
 	public String getSamplesApiDesc() throws ScapaJapiException
@@ -488,7 +686,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	{
 		manager.add(new ShowTitlesAction("Show Column Titles", this));
 		manager.add(new ShowEmptyTimersAction(this));
-
+		
 		MenuManager componentMenu = new MenuManager("Response-Time Units", "response_time_units");
 		componentMenu.add(new TimingsPresentationAction(parentRunWidget, RunWidget.MILLIS,	"Milliseconds"));
 		componentMenu.add(new TimingsPresentationAction(parentRunWidget, RunWidget.SECS, 	"Seconds"));
@@ -616,16 +814,21 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	{
 		if (columnIndex > 0)
 		{
-			TimersModel tm = getTimersModel();
-			
-			if (tm != null)
+			if (columnIndex == systemMetricCol)
+				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM);
+			else
 			{
-				StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
+				TimersModel tm = getTimersModel();
 				
-				if (metric != null)
-					return MetricsTable.getMetricImage(metric.id);
-				else
-					System.out.println(getClass().getSimpleName() + ".getColumnHeaderImage(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+				if (tm != null)
+				{
+					StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
+					
+					if (metric != null)
+						return MetricsTable.getMetricImage(metric.id);
+					else
+						System.out.println(getClass().getSimpleName() + ".getColumnHeaderImage(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+				}
 			}
 		}
 
@@ -637,18 +840,23 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (columnIndex == 0)
 			return "Timers - Every Component has 3 fundamental Timers; its Initialisation, Main Loop, and Finalisation API sequences. Within those, Components may define their own, custom 'Sub-Sequence-Timers'";
 		
-		if (columnIndex > 0 && getTimersModel() != null)
+		if (columnIndex > 0)
 		{
-			TimersModel tm = getTimersModel();
-
-			if (tm != null)
+			if (columnIndex == systemMetricCol)
+				return "System Metric Value";
+			else
 			{
-				StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
-				
-				if (metric != null)
-					return metric.name + " - " + metric.description;
-				else
-					System.out.println(getClass().getSimpleName() + ".getColumnToolTipText(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+				TimersModel tm = getTimersModel();
+	
+				if (tm != null)
+				{
+					StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
+					
+					if (metric != null)
+						return metric.name + " - " + metric.description;
+					else
+						System.out.println(getClass().getSimpleName() + ".getColumnToolTipText(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
+				}
 			}
 		}
 
@@ -724,6 +932,26 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		public int [] getFilterTimerIds()
 		{
 			return timerIds;
+		}
+	}
+
+	class MetricFilters extends FiltersAdapter
+	{
+		int [] metricIds;
+		
+		public MetricFilters(ArrayList<Integer> metrics)
+		{
+			super(getFilters());
+
+			this.metricIds = new int[metrics.size()];
+			
+			for (int i=0; i<metricIds.length; i++)
+				metricIds[i] = metrics.get(i).intValue();
+		}
+		
+		public int [] getFilterMetricIds()
+		{
+			return metricIds;
 		}
 	}
 

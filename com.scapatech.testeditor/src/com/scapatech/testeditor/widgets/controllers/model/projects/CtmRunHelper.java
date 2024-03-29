@@ -21,10 +21,9 @@ public class CtmRunHelper
 	static final int COMPONENT		= 3;
 	static final int SECTION_TYPE	= 4;
 	static final int SEGMENT_TYPE	= 5;
-	static final int METRIC			= 6;
-	static final int HOST			= 7;
+	static final int HOST			= 6;
 	
-	static final String [] typeNames = new String[] {"Section", "Segment", "Timer", "Component", "SectionType", "SegmentType", "Metric", "Host"};
+	static final String [] typeNames = new String[] {"Section", "Segment", "Timer", "Component", "SectionType", "SegmentType", "Host"};
 	
 	static final int SEG_TYPE			= 0;
 	static final int SEG_COMPONENT		= 1;
@@ -37,7 +36,7 @@ public class CtmRunHelper
 	CtmRun run;
 	
 	@SuppressWarnings("unchecked")
-	Hashtable<Integer, String>[] names = (Hashtable<Integer, String>[])new Hashtable<?, ?>[8];	// An array of Hashtables, each of which holds a map of ids (Integers) to names (Strings).
+	Hashtable<Integer, String>[] names = (Hashtable<Integer, String>[])new Hashtable<?, ?>[7];	// An array of Hashtables, each of which holds a map of ids (Integers) to names (Strings).
 	
 	Hashtable<Integer, SegmentData> segments;
 
@@ -45,7 +44,9 @@ public class CtmRunHelper
 	int [] sectionTypeIdsCache = null;
 	int [] componentIdsCache = null;
 	
-	Hashtable<Integer, SystemMetricData> systemMetrics;
+	Hashtable<Integer, Integer> sampledMetrics;	// Maps SampledMetricIds to MetricIds.
+	
+	Hashtable<Integer, SystemMetricData> systemMetrics; // Maps MetricIds to their properties (name, type, etc).
 	
 	Hashtable<Integer, TimerData> timers;
 	
@@ -64,6 +65,8 @@ public class CtmRunHelper
 			names[i] = new Hashtable<Integer, String>();
 		
 		segments = new Hashtable<Integer, SegmentData>();
+
+		sampledMetrics = new Hashtable<Integer, Integer>();
 		systemMetrics = new Hashtable<Integer, SystemMetricData>();
 		
 		timers = new Hashtable<Integer, TimerData>();
@@ -119,16 +122,6 @@ public class CtmRunHelper
 	public Integer getTimerId(LogStack logStack, String name)
 	{
 		return getIdForName(logStack, TIMER, name);
-	}
-
-	public String getMetricName(LogStack logStack, int id)
-	{
-		return getPresentationName(logStack, METRIC, id);
-	}
-
-	public Integer getMetricId(LogStack logStack, String name)
-	{
-		return getIdForName(logStack, METRIC, name);
 	}
 
 	public String getComponentName(LogStack logStack, int id)
@@ -428,11 +421,6 @@ public class CtmRunHelper
 			sql.append("\tSegmentTypeId,\n");
 			sql.append("\tSegmentTypesLookup.Description\n");
 			break;
-		case METRIC:
-			sql.append("DISTINCT\n");
-			sql.append("\tMetricId,\n");
-			sql.append("\tMetricsLookup.Name\n");
-			break;
 		case HOST:
 			sql.append("\tHostId,\n");
 			sql.append("\tHostsLookup.Name\n");
@@ -465,12 +453,6 @@ public class CtmRunHelper
 				break;
 			case SEGMENT_TYPE:
 				sql.append("\tSegmentTypesLookup\n");
-				break;
-			case METRIC:
-				sql.append("\tMetricsLookup\n");
-				sql.append("\tJOIN Samples USING (MetricId)\n");
-				sql.append("\tJOIN Sections USING (SectionId)\n");
-				sql.append("\tJOIN Components USING (ComponentId)\n");
 				break;
 			case HOST:
 				sql.append("\tHostsLookup\n");
@@ -519,11 +501,6 @@ public class CtmRunHelper
 		return getIds(logStack, SEGMENT_TYPE);
 	}
 
-	public int [] getMetricIds(LogStack logStack)
-	{
-		return getIds(logStack, METRIC);
-	}
-	
 	public int [] getHostIds(LogStack logStack)
 	{
 		return getIds(logStack, HOST);
@@ -583,9 +560,6 @@ public class CtmRunHelper
 		case SEGMENT_TYPE:
 			sql.append("\tSegmentTypeId\n");
 			break;
-		case METRIC:
-			sql.append("\tMetricId\n");
-			break;
 		case HOST:
 			sql.append("\tHostId\n");
 			break;
@@ -612,21 +586,15 @@ public class CtmRunHelper
 		case COMPONENT:
 			sql.append("\tComponents\n");
 			break;
-		//case SECTION_TYPE:
-		//	sql.append("\tSectionTypesLookup\n");
-		//	break;
 		case SEGMENT_TYPE:
 			sql.append("\tSegmentTypesLookup\n");
-			break;
-		case METRIC:
-			sql.append("\tMetricsLookup\n");
 			break;
 		case HOST:
 			sql.append("\tComponents\n");
 			break;
 		}
 		
-		if (!(type == SEGMENT_TYPE || type == METRIC || type == HOST))
+		if (!(type == SEGMENT_TYPE || type == HOST))
 		{
 			sql.append("\tJOIN Runs USING (RunId)\n");
 			sql.append("WHERE\n");
@@ -933,8 +901,6 @@ public class CtmRunHelper
 		sql.append("\tJOIN Runs USING (RunId)\n");
 		sql.append("WHERE\n");
 		sql.append("\tRunGuid=" + run.getRunId());
-		//sql.append("ORDER BY\n");
-		//sql.append("\tSegments.SegmentId");
 		
 		return sql.toString();
 	}
@@ -953,6 +919,63 @@ public class CtmRunHelper
 		}
 	}
 	
+	public int getSampledMetricMetricId(LogStack logStack, int sampledMetricId)
+	{
+		Integer metricId = sampledMetrics.get(new Integer(sampledMetricId));
+		
+		if (metricId == null)
+		{
+			try
+			{
+				refreshSampledMetrics(logStack);
+				metricId = sampledMetrics.get(new Integer(sampledMetricId));
+			}
+			catch(ScapaJapiException e)
+			{
+				e.printStackTrace();
+			}
+		}
+		
+		return metricId == null ? 0 : metricId.intValue();
+	}
+	
+	private void refreshSampledMetrics(LogStack logStack) throws ScapaJapiException
+	{
+		StppdbResultSet rs = run.stppdbQuery(logStack, null, getSampledMetricsSql(), "RefreshSampledMetrics");
+		
+		sampledMetrics.clear();
+		
+		try
+		{
+			int count = rs.getRowCount();
+
+			for (int i=0; i<count; i++)
+				sampledMetrics.put(new Integer(rs.getCellAsInt(i, 0)), new Integer(rs.getCellAsInt(i, 1)));
+		}
+		catch (SCException e)
+		{
+			throw new ScapaJapiException(SCProtocol.INTERNAL_ERR, "Unexpected error accessing " + rs.getClass().getSimpleName(), e);
+		}
+	}
+	
+	private String getSampledMetricsSql()
+	{
+		StringBuffer sql = new StringBuffer();
+		
+		sql.append("SELECT\n");
+		sql.append("\tSampledMetricId,\n");
+		sql.append("\tMetricId\n");
+		sql.append("FROM\n");
+		sql.append("\tSampledMetrics\n");
+		sql.append("\tJOIN Sections USING (SectionId)\n");
+		sql.append("\tJOIN Components USING (ComponentId)\n");
+		sql.append("\tJOIN Runs USING (RunId)\n");
+		sql.append("WHERE\n");
+		sql.append("\tRunGuid=" + run.getRunId() + "\n");
+		
+		return sql.toString();
+	}
+
 	public String getSystemMetricName(LogStack logStack, int id)
 	{
 		logStack.startMethod(this, "getSystemMetricName(" + id + ")");

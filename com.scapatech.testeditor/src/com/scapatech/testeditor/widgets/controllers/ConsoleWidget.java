@@ -278,7 +278,7 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		if (widget instanceof RunWidget)
 		{
 			((RunWidget)widget).flushDataCache();
-			((RunWidget)widget).updateUI(false);
+			((RunWidget)widget).updateUI(true);	// Technically this is not an automatic update, but we set automatic to true here to force a data-refresh in all RunWidget's sub-widgets.
 		}
 	}
 	

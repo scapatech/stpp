@@ -206,45 +206,33 @@ public class SegmentFiltersWidget extends Composite implements IDialogSettingsPr
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
-		LogStack logStack = new LogStack(this, "widgetSelected()");
-		
-		boolean updateResultsWidget = false;
-		boolean saveSettings = false;
-
 		boolean showSegments = useSegmentsButton.getSelection();
 		
 		if (e.getSource() == useSegmentsButton)
 		{
-			logStack = new LogStack(this, FiltersWidget.showHideDesc(showSegments, "Segments"));
-			
 			if (!isBlocked())
 			{
-				updateResultsWidget = true;
-				setActive(useSegmentsButton.getSelection());
+				LogStack logStack = new LogStack(this, FiltersWidget.showHideDesc(showSegments, "Segments"));
+				
+				setActive(showSegments);
+				
+				parentRunWidget.updateStats(logStack, false);
+				parentRunWidget.updateTable(logStack, true);
 			}
 			
-			saveSettings = true;
+			getSettings().save();
 			
 		}
 		else if (e.getSource() == segmentsTree.getTreeViewer().getTree())
 		{
 			if (showSegments && e.detail == SWT.CHECK)
 			{
-				logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Segment"));
-				updateResultsWidget = true;
+				LogStack logStack = new LogStack(this, FiltersWidget.checkUncheckDesc(((TreeItem)e.item).getChecked(), "Segment"));
+
+				parentRunWidget.updateStats(logStack, false);
+				parentRunWidget.updateTable(logStack, true);
 			}
-			
-			saveSettings = true;
 		}
-		
-		if (updateResultsWidget)
-		{
-			parentRunWidget.updateStats(logStack, false);
-			parentRunWidget.updateTable(logStack, true);
-		}
-		
-		if (saveSettings)
-			getSettings().save();
 	}
 	
 	public ScapaDialogSettings getSettings()

@@ -331,7 +331,7 @@ public class MetricsTable extends TableAdapter
 		
 		((StppdbMetric)element).selectedAggregations[aggregationIndex] = newValue.booleanValue();
 
-		updateRunWidget(new LogStack(this, "Metric_(" + ((StppdbMetric)element).id + ")_" + (newValue.booleanValue()?"SELECTED":"DESELECTED")), true);
+		updateRunWidget(new LogStack(this, "Metric_(" + ((StppdbMetric)element).id + ")_" + (newValue.booleanValue()?"SELECTED":"DESELECTED")));
 	}
 	
 	public String[] getComboChoices(Object element, int column)
@@ -440,9 +440,9 @@ public class MetricsTable extends TableAdapter
 		}
 	}
 
-	void updateRunWidget(LogStack logStack, boolean refreshReport)
+	void updateRunWidget(LogStack logStack)
 	{
-		logStack.startMethod(this, "updateRunWidget(" + (refreshReport?"refreshReport":"") + ")");
+		logStack.startMethod(this, "updateRunWidget()");
 		
 		CtmRun run = parentTimerFiltersWidget.parentRunWidget.getRun();
 		
@@ -453,17 +453,17 @@ public class MetricsTable extends TableAdapter
 			
 			try
 			{
-				if (refreshReport && useConch)
+				if (useConch)
 				{
 					run.getCtmControllers().requestConch(logStack.methodDesc());
 					gotConch = true;
 				}
 				
 				if (mode != TABLE_MODE)
-					parentTimerFiltersWidget.parentRunWidget.updateStats(logStack, refreshReport);
+					parentTimerFiltersWidget.parentRunWidget.updateStats(logStack, true);
 				
 				if (mode != GRAPH_MODE)
-					parentTimerFiltersWidget.parentRunWidget.updateTable(logStack, refreshReport);
+					parentTimerFiltersWidget.parentRunWidget.updateTable(logStack, true);
 			}
 			catch(Throwable t)
 			{

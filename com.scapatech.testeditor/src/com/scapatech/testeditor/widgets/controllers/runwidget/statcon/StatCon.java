@@ -224,10 +224,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	
 				if (samplesModel != null)
 				{
-					settings.put(RunWidget.SAMPLES_DATA, samplesModel.getResultSet().getSerialisedResultSet());
+					settings.put(RunWidget.SYSTEM_DATA, samplesModel.getResultSet().getSerialisedResultSet());
 					
 					if (filterCacheSystemMetricIds != null)
-						settings.put(RunWidget.SAMPLES_METRIC_IDS, filterCacheSystemMetricIds);
+						settings.put(RunWidget.SYSTEM_METRIC_IDS, filterCacheSystemMetricIds);
 
 				}
 			}
@@ -267,7 +267,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						StppdbMetrics reportMetrics = new StppdbMetrics();
 						reportMetrics.deserialise(filterCacheMetrics);
 						
-						timersModel = new TimersModel(logStack, run, parentRunWidget, reportMetrics, filterCachePeriodSize, rs, true);
+						timersModel = new TimersModel(logStack, run, parentRunWidget, reportMetrics, filterCachePeriodSize, rs);
 					}
 				}
 				catch (Exception e)
@@ -276,14 +276,14 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				}
 			}
 			
-			data = settings.get(RunWidget.SAMPLES_DATA);
+			data = settings.get(RunWidget.SYSTEM_DATA);
 			if (!Utilities.isBlank(data))
 			{
 				try
 				{
 					StppdbResultSet rs = new StppdbResultSet(data);
 					
-					filterCacheSystemMetricIds = settings.get(RunWidget.SAMPLES_METRIC_IDS);
+					filterCacheSystemMetricIds = settings.get(RunWidget.SYSTEM_METRIC_IDS);
 					
 					samplesModel = new SystemModel(logStack, run, parentRunWidget, this, rs, true);
 				}
@@ -438,7 +438,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				if (data == null)
 					data = timingsReport(logStack, this);
 				
-				timersModel = new TimersModel(logStack, run, parentRunWidget, stppdbMetrics, viewPeriod, data, true);
+				timersModel = new TimersModel(logStack, run, parentRunWidget, stppdbMetrics, viewPeriod, data);
 				
 				if (!automatic)
 					saveSettings = true;

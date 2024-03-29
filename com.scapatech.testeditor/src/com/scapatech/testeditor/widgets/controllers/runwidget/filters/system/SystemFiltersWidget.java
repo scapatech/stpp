@@ -173,45 +173,36 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
-		LogStack logStack = new LogStack(this, "widgetSelected()");
-		
-		boolean updateResultsWidget = false;
-		boolean refreshModel = true;
 		boolean showSystemMetrics = useSystemButton.getSelection();
 
 		if (e.getSource() == useSystemButton)
 		{
-			logStack = new LogStack(this, FiltersWidget.showHideDesc(showSystemMetrics, "SystemMetrics"));
-			
 			if (!isBlocked())
 			{
-				updateResultsWidget = true;
+				LogStack logStack = new LogStack(this, FiltersWidget.showHideDesc(showSystemMetrics, "SystemMetrics"));
+				
 				setActive(showSystemMetrics);
+				
+				parentRunWidget.updateStats(logStack, true);
+				parentRunWidget.updateTable(logStack, true);
 			}
+
 			getSettings().save();
 		}
-		else if (showSystemMetrics && e.getSource() == systemTree.getTreeViewer().getTree())
+		else if (e.getSource() == systemTree.getTreeViewer().getTree())
 		{
-			updateResultsWidget = true;
-			
-			if (e.detail == SWT.CHECK)
+			if (useSystemButton.getSelection())
 			{
-				logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "SystemMetric"));
-				
-				getSettings().save();
+				if (e.detail == SWT.CHECK)
+				{
+					LogStack logStack = new LogStack(this, FiltersWidget.checkUncheckDesc(((TreeItem)e.item).getChecked(), "SystemMetric"));
+					
+					parentRunWidget.updateStats(logStack, true);
+					parentRunWidget.updateTable(logStack, true);
+				}
+				else
+					parentRunWidget.updateStats(new LogStack(this, "SelectSystemMetric"), false);
 			}
-			else
-			{
-				logStack = new LogStack(this, "SystemMetricSelected");
-				
-				refreshModel = false;
-			}
-		}
-		
-		if (updateResultsWidget)
-		{
-			parentRunWidget.updateStats(logStack, refreshModel);
-			//parentRunWidget.updateTable(refreshModel);
 		}
 	}
 	

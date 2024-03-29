@@ -44,4 +44,19 @@ public abstract class IdsCheckTreeSection extends IdsCheckTreeElement
 		LogStack logStack = new LogStack(this, "getSectionTypeId()");
 		return getRun().helper.getSectionTypeId(logStack, (int)id);
 	}
+
+	/**
+	 * The 'Data Parent' refers to the element's parent in the result-set data grid.
+	 * This is normally the same thing as the parent element/node in the presentation tree (TreeModel), but not in the case of Sections,
+	 * or more specifically Scripts - A Script is a special type of Section whose presentation parent is one of Test's main Sections,
+	 * but that parent Section's id is not part of the result-set row for this Script Section. We skip past it to the parent Segment
+	 * or Component (or whatever). 
+	 */
+	public IdsCheckTreeElement getDataParent()
+	{
+		if (parent != null && parent instanceof IdsCheckTreeSection)
+			return (IdsCheckTreeElement)parent.getParent();
+		
+		return super.getDataParent();
+	}
 }

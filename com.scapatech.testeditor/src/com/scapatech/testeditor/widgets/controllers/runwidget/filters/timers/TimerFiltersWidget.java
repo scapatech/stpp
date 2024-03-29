@@ -461,69 +461,43 @@ public class TimerFiltersWidget extends Composite implements IDialogSettingsProv
 	public void widgetDefaultSelected(SelectionEvent e){widgetSelected(e);}
 	public void widgetSelected(SelectionEvent e)
 	{
-		LogStack logStack = new LogStack(this, "widgetSelected()");
-		
 		boolean showTimers = useTimersButton.getSelection();
-		boolean updateGraphsWidget = false;
-		boolean updateTableWidget = false;
-		boolean refreshModel = true;
-		boolean saveSettings = false;
 		
 		Object source = e.getSource();
 
 		if (source == useTimersButton)
 		{
-			logStack = new LogStack(this, FiltersWidget.showHideDesc(showTimers, "Timers"));
-			
 			if (!isBlocked())
 			{
-				updateGraphsWidget = true;
-				updateTableWidget = true;
+				LogStack logStack = new LogStack(this, FiltersWidget.showHideDesc(showTimers, "Timers"));
 				
-				setActive(useTimersButton.getSelection());
+				setActive(showTimers);
+				
+				parentRunWidget.updateStats(logStack, true);
+				parentRunWidget.updateTable(logStack, true);
 			}
 			
-			saveSettings = true;
+			getSettings().save();
 		}
 		else if (showTimers)
 		{
 			if (source == timersTree.getTreeViewer().getTree())
 			{
-				updateGraphsWidget = true;
-				
 				if (e.detail == SWT.CHECK)
 				{
-					logStack = new LogStack(this, FiltersWidget.showHideDesc(((TreeItem)e.item).getChecked(), "Timer"));
+					LogStack logStack = new LogStack(this, FiltersWidget.checkUncheckDesc(((TreeItem)e.item).getChecked(), "Timer"));
 					
-					updateTableWidget = true;
-					saveSettings = true;
+					parentRunWidget.updateStats(logStack, true);
+					parentRunWidget.updateTable(logStack, true);
 				}
 				else
-				{
-					logStack = new LogStack(this, "TimerSelected");
-					
-					refreshModel = false;
-				}
+					parentRunWidget.updateStats(new LogStack(this, "SelectTimer"), false);	// On Timer selection changes, Graphs view needs updated to modify its displayed metric names.
 			}
-			else if (e.detail != SWT.CHECK && (source == graphMetricsTable.getTableViewer().getTable() || (source == metricsTable.getTableViewer().getTable() && metricsTable.getMode() != MetricsTable.TABLE_MODE)))
+			else if (e.detail != SWT.CHECK && (source == graphMetricsTable.getTableViewer().getTable() || metricsTable.getMode() != MetricsTable.TABLE_MODE))
 			{
-				// Metric selection changes only really effect the Graphs view (metric names may need to be refreshed on the graph).
-				updateGraphsWidget = true;
-				
-				logStack = new LogStack(this, "MetricSelected");
-				
-				refreshModel = false;
+				parentRunWidget.updateStats(new LogStack(this, "SelectTimerMetric"), false);	// On TimerMetric selection changes, Graphs view needs updated to modify its displayed metric names.
 			}
 		}
-		
-		if (updateGraphsWidget)
-			parentRunWidget.updateStats(logStack, refreshModel);
-
-		if (updateTableWidget)
-			parentRunWidget.updateTable(logStack, refreshModel);
-		
-		if (saveSettings)
-			getSettings().save();
 	}
 	
 	public ScapaDialogSettings getSettings()

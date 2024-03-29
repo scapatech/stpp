@@ -196,6 +196,7 @@ public class TestEditorImageManager extends BaseImageManager
 	public static final String IMG_STOP_TIMER_OFF		= "subsequence_stop.png";
 	public static final String IMG_TIMERS_GENERATE		= "timers_generate.png";
 	public static final String IMG_TIMER_DELETE			= "timer_delete.png";
+	public static final String IMG_TIMER_COMPONENT		= "timer_component.png";
 	public static final String IMG_TIMER_INITIALISE		= "timer_initialise.png";
 	public static final String IMG_TIMER_FINALISE		= "timer_finalise.png";
 	public static final String IMG_TIMER_MAINLOOP		= "timer_mainloop.png";
@@ -394,6 +395,7 @@ public class TestEditorImageManager extends BaseImageManager
 		add(FOLDER_CORE, IMG_STOP_TIMER_OFF);
 		add(FOLDER_CORE, IMG_TIMERS_GENERATE);
 		add(FOLDER_CORE, IMG_TIMER_DELETE);
+		add(FOLDER_CORE, IMG_TIMER_COMPONENT);
 		add(FOLDER_CORE, IMG_TIMER_INITIALISE);
 		add(FOLDER_CORE, IMG_TIMER_MAINLOOP);
 		add(FOLDER_CORE, IMG_TIMER_FINALISE);

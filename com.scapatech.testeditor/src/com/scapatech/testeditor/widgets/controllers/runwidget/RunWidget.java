@@ -51,9 +51,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public static final String TIMERS_TIMER_IDS		= "timers_timer_ids";
 	public static final String TIMERS_SEGMENT_IDS	= "timers_segment_ids";
 	public static final String TIMERS_SHOW_SEGMENTS	= "timers_by_segment";
+	public static final String TIMERS_SHOW_TIMERS	= "show_timers";
+	public static final String TIMERS_SHOW_SYSTEM	= "show_system";
 	public static final String TIMERS_DATA 			= "timers_data";
-	public static final String SAMPLES_DATA 		= "samples_data";
-	public static final String SAMPLES_METRIC_IDS	= "samples_metric_ids";
+	public static final String SYSTEM_DATA 			= "system_data";
+	public static final String SYSTEM_METRIC_IDS	= "system_metric_ids";
 	
 	public static final RGB testColor = new RGB(75,130,230); // A nice blue for the overall test (components have their own custom colours).
 	

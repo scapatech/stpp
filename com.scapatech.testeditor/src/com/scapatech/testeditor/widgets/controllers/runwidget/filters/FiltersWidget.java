@@ -651,6 +651,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return (show ? "Show":"Hide") + desc; 
 	}
 	
+	public static String checkUncheckDesc(boolean check, String desc)
+	{
+		return (check ? "Check":"Uncheck") + desc; 
+	}
+
 	private void showHideAgentSelector() throws SCException, ScapaJapiException
 	{
 		if (showAgentsFilterButton.getSelection())

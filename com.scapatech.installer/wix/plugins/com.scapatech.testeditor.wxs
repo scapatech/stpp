@@ -772,6 +772,9 @@
             <Component Id="CMP_TESTEDITOR_TIMER_SETSCRIPT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="0523054D-133E-4863-B61E-A216B4F67B36">
                 <File Id="FILE_TESTEDITOR_TIMER_SETSCRIPT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_setscript.png" />
             </Component>
+            <Component Id="CMP_TESTEDITOR_TIMER_COMPONENT_PNG" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="5C884237-51C8-4DD5-BC99-4D0F44E70E31">
+                <File Id="FILE_TESTEDITOR_TIMER_COMPONENT_PNG" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_component.png" />
+            </Component>
             <Component Id="cmpD3A11EF6AB02EAE427C93CA028489B5D" Directory="dir58FE47BC266FC7256B816FFBD2CCD255" Guid="3132A8FC-5ECE-411D-9E4A-B3AD191D9770">
                 <File Id="fil4356A2C9311F00501FAE6961E85A7B5C" KeyPath="yes" Source="!(wix.ScapaTestEditorSource)\icons\full\core\timer_start.png" />
             </Component>

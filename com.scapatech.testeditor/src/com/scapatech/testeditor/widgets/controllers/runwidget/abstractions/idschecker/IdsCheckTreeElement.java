@@ -62,6 +62,22 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 				
 		return filteredChildren.toArray(new IUITreeElement[filteredChildren.size()]);
 	}
+	
+	public IdsCheckTreeElement getChild(long id)
+	{
+		IdsCheckTreeElement child = null;
+		
+		for (int i=0; i<children.size() && child == null; i++)
+			if (((IdsCheckTreeElement)children.get(i)).getId() == id)
+				child = (IdsCheckTreeElement)children.get(i);
+		
+		return child;
+	}
+	
+	public void addChild(IdsCheckTreeElement child)
+	{
+		children.add(child);
+	}
 
 	public String present(LogStack logStack, int column)
 	{
@@ -136,5 +152,39 @@ public abstract class IdsCheckTreeElement extends UITreeElementAdapter
 	public StppdbResultSet getResultSet()
 	{
 		return getParent() == null ? null : ((IdsCheckTreeElement)getParent()).getResultSet();
+	}
+	
+	/**
+	 * Does the specified row in the specified data-set pertain to this element 
+	 */
+	protected boolean dataRowPertains(int row, StppdbResultSet data) throws SCException
+	{
+		boolean pertains = true;
+		
+		if (pertains = data.getCellAsLongWithDefault(row, idColumn, 0) == id)
+		{
+			int col = idColumn - 1;
+			
+			IdsCheckTreeElement parent = getDataParent();
+
+			while (pertains && parent != null && col >= 0)
+			{
+				if (pertains = data.getCellAsLongWithDefault(row, col, 0)  == parent.getId())
+				{
+					col--;
+					parent = parent.getDataParent();
+				}
+			}
+		}
+		
+		return pertains;
+	}
+	
+	/**
+	 * The 'Data Parent' and the TreeModel parent are usually the same thing (subclasses may override).
+	 */
+	public IdsCheckTreeElement getDataParent()
+	{
+		return (IdsCheckTreeElement)getParent();
 	}
 }
