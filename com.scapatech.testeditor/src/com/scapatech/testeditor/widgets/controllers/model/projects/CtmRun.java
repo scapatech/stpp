@@ -643,11 +643,26 @@ public abstract class CtmRun extends CtmElement
 		return runState.times[CtmRunState.LAST_UPDATE_TIME];
 	}
 	
+	public long getInitialisationStartTime()
+	{
+		return runState.times[CtmRunState.INI_START_TIME];
+	}
+	
 	public long getInitialisationFinishTime()
 	{
 		return runState.times[CtmRunState.INI_FINISH_TIME];
 	}
+
+	public long getFinalisationStartTime()
+	{
+		return runState.times[CtmRunState.FIN_START_TIME];
+	}
 	
+	public long getFinalisationFinishTime()
+	{
+		return runState.times[CtmRunState.FIN_FINISH_TIME];
+	}
+
 	public long getDefaultSegmentFinishTime(LogStack logStack) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "getDefaultSegmentFinishTime()");

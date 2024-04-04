@@ -75,6 +75,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	TimersModel timersModel = null;
 
 	int systemMetricCol = -1;
+	int timestampCol = -1;
+	int durationCol = -1;
 	
 	public TimersTree(Composite parent, RunWidget runWidget)
 	{
@@ -91,6 +93,15 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 		cols.add(new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true));
 		
+		if (timersModel != null && timersModel.getPeriod() == 0)
+		{
+			cols.add(new TreebleColumn("Start", TreebleColumn.EXPAND_NONE, true));
+			timestampCol = 1;
+			
+			cols.add(new TreebleColumn("Duration", TreebleColumn.EXPAND_NONE, true));
+			durationCol = 2;
+		}
+
 		if (getFilters().getFilterShowTimers() && getFilters().getFilterTimerIds().length > 0)
 		{
 			StppdbMetric[] metrics = getMetrics().metrics;
@@ -287,7 +298,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			}
 			else
 			{
-				boolean recreateModel = false;
+				boolean recreateModel = timersModel == null;
 				
 				StppdbResultSet timersData = null;
 				StppdbResultSet systemData = null;
@@ -334,8 +345,13 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 											}
 										}
 									}
-									
-									if (timersModel.getSystemResultSet() != null)
+
+									if (timersModel.getSystemResultSet() == null)
+									{
+										if (!showSystem || Utilities.isBlank(filterCacheSystemMetricIds))
+											systemStructureChanged = false;
+									}
+									else
 									{
 										boolean systemMetricsChanged = showSystem && (filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics));
 										
@@ -802,11 +818,17 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	{
 		IdsCheckTreeElement selected = (IdsCheckTreeElement)getSelectedObject();
 		StringBuffer buffy = new StringBuffer();
+		TimersModel tm = getTimersModel();
 		
-		if (getTimersModel().isTimer(selected))
-			for (int i=1; i<getTimersModel().COLUMN_COUNT; i++)
-				buffy.append((i==1?"":"\n") + getColumn(i).getText() + ": " + selected.present(logStack, i));
-		
+		if (tm.isTimer(selected))
+			for (int i=0; i<tm.METRIC_COLUMN_COUNT; i++)
+			{
+				if (i==0)
+					buffy.append("\n");
+				
+				buffy.append(getColumn(i + tm.CONTEXT_COLUMN_COUNT).getText() + ": " + selected.present(logStack, i + tm.CONTEXT_COLUMN_COUNT));
+			}
+				
 		return buffy.toString();
 	}
 	
@@ -816,6 +838,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		{
 			if (columnIndex == systemMetricCol)
 				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM);
+			else if (columnIndex == timestampCol)
+				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_START);
 			else
 			{
 				TimersModel tm = getTimersModel();
@@ -826,8 +850,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 					
 					if (metric != null)
 						return MetricsTable.getMetricImage(metric.id);
-					else
-						System.out.println(getClass().getSimpleName() + ".getColumnHeaderImage(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
 				}
 			}
 		}
@@ -844,6 +866,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		{
 			if (columnIndex == systemMetricCol)
 				return "System Metric Value";
+			else if (columnIndex == timestampCol)
+				return "Segment/Section Start-Time";
+			else if (columnIndex == durationCol)
+				return "Segment/Section Duration";
 			else
 			{
 				TimersModel tm = getTimersModel();
@@ -854,8 +880,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 					
 					if (metric != null)
 						return metric.name + " - " + metric.description;
-					else
-						System.out.println(getClass().getSimpleName() + ".getColumnToolTipText(" + columnIndex + ") - column2Metric(col:" + columnIndex + ") is NULL");
 				}
 			}
 		}

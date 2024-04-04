@@ -1,6 +1,8 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget;
 
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
@@ -26,6 +28,10 @@ import com.scapatech.utils.logger.LogStack;
 
 public class TimersModel extends IdsCheckTreeElement
 {
+	public static final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+	public static final DecimalFormat floatFormat = new DecimalFormat("#.##");
+	public static final DecimalFormat roundingFormat = new DecimalFormat("#");	// Presents a double as an int with rounding.
+	
 	CtmRun run;
 	RunWidget runWidget;
 	
@@ -36,7 +42,11 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	int period;
 
-	public int COLUMN_COUNT = 0;
+	public int NAME_COLUMN = 0;
+	public int TIME_COLUMN = -1;
+	public int DURATION_COLUMN = -1;
+	public int CONTEXT_COLUMN_COUNT = 1;	// The context columns (in the presentation table) are all those that precede the metric columns. 
+	public int METRIC_COLUMN_COUNT = 0;		// We'll determine and store the number of metric columns during instantiation.
 	
 	public int timingsDataComponentColumn = -1;
 	public int timingsDataSegmentColumn = -1;
@@ -101,7 +111,22 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	public void initialiseColumnsFromMetrics()
 	{
-		COLUMN_COUNT = 1;
+		if (period > 0)
+		{
+			CONTEXT_COLUMN_COUNT = 1;
+			TIME_COLUMN = -1;
+			DURATION_COLUMN = -1;
+
+		}
+		else
+		{
+			CONTEXT_COLUMN_COUNT = 3;
+			TIME_COLUMN = 1;
+			DURATION_COLUMN = 2;
+		}
+
+		METRIC_COLUMN_COUNT = 0;
+		
 		column2Metric.clear();
 		column2Aggregation.clear();
 		
@@ -116,7 +141,7 @@ public class TimersModel extends IdsCheckTreeElement
 				for (int j=0; j<aggregationIds.length; j++)
 				{
 					String aggregation = aggregationIds[j];
-					Integer col = new Integer(COLUMN_COUNT);
+					Integer col = new Integer(CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT);
 					
 					column2Metric.put(col, metric);
 					column2Aggregation.put(col, aggregation);
@@ -124,9 +149,9 @@ public class TimersModel extends IdsCheckTreeElement
 					metric2Column.put(StppdbMetrics.serialiseAggregationMetric(metric.id, aggregation), col);
 					
 					if (metric.id.equals(StppdbMetrics.MET_ITRNS_ID) && aggregation.equals(StppdbMetrics.AGG_CNT_ID))
-						iterationsCntColumn = col + timingsDataTimerColumn;
+						iterationsCntColumn = METRIC_COLUMN_COUNT + (timingsDataTimerColumn + 1);
 	
-					COLUMN_COUNT++;
+					METRIC_COLUMN_COUNT++;
 				}
 			}
 		}
@@ -358,7 +383,11 @@ public class TimersModel extends IdsCheckTreeElement
 						row = timer.open(logStack, row);
 					}
 					else
-						row = ((Component)component).setAsTimer(row, timerId);
+					{
+						timer = new Timer(component);
+						row = timer.open(logStack, row);
+						((Component)component).setAsTimer((Timer)timer);
+					}
 				}
 				else
 				{
@@ -383,6 +412,7 @@ public class TimersModel extends IdsCheckTreeElement
 	{
 		int totalRow = -1;
 		long totalTimerId = -1;
+		boolean containsTimings;
 
 		public Component(IdsCheckTreeElement parent)
 		{
@@ -395,12 +425,16 @@ public class TimersModel extends IdsCheckTreeElement
 			this.id = id;
 		}
 		
-		public int setAsTimer(int row, long timerId)
+		public void setAsTimer(Timer timer) throws SCException
 		{
-			totalRow = row;
-			totalTimerId = timerId;
-			
-			return row+1;
+			totalRow = timer.row;
+			totalTimerId = timer.getId();
+			containsTimings = timer.containsTimings();
+		}
+		
+		public boolean isTimer()
+		{
+			return totalRow >= 0 && totalTimerId >= 0;
 		}
 
 		public int open(LogStack logStack, int row) throws SCException
@@ -420,11 +454,11 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
-			if (column > 0 && column < COLUMN_COUNT)
+			if (column >= CONTEXT_COLUMN_COUNT && column < (CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT))
 			{
 				try
 				{
-					return totalRow >= 0 ? getMetricPresentation(totalRow, column, true) : "";
+					return isTimer() ? getMetricPresentation(totalRow, column, true) : "";
 				}
 				catch (SCException e)
 				{
@@ -437,7 +471,7 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public Image getImage()
 		{
-			return TestEditorImageManager.INSTANCE.getImage(totalRow >= 0 ? TestEditorImageManager.IMG_TIMER_COMPONENT : TestEditorImageManager.IMG_COMPONENT);
+			return TestEditorImageManager.INSTANCE.getImage(isTimer() ? TestEditorImageManager.IMG_TIMER_COMPONENT : TestEditorImageManager.IMG_COMPONENT);
 		}
 		
 		public void updateIndicatedTimers()
@@ -466,9 +500,33 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
-			int componentId = getRun().helper.getSegmentComponent(logStack, (int)id);
+			if (column == NAME_COLUMN)
+			{
+				int componentId = getRun().helper.getSegmentComponent(logStack, (int)id);
 			
-			return column == 0 ? (componentId > 0 ? (getRun().helper.getComponentName(logStack, componentId) + " - ") : "") + getRun().helper.getSegmentName(logStack, (int)id) : "";
+				return (componentId > 0 ? (getRun().helper.getComponentName(logStack, componentId) + " - ") : "") + getRun().helper.getSegmentName(logStack, (int)id);
+			}
+			else if (column == TIME_COLUMN)
+			{
+				long startTime = getRun().helper.getSegmentStartTime(logStack, (int)id);
+				
+				if (startTime > 0)
+					return dateFormat.format(new Date(getRun().getStartTime() + startTime));
+			}
+			else if (column == DURATION_COLUMN)
+			{
+				long startTime = getRun().helper.getSegmentStartTime(logStack, (int)id);
+				
+				if (startTime > 0)
+				{
+					long finishTime = getRun().helper.getSegmentFinishTime(logStack, (int)id);
+					
+					if (finishTime > startTime)
+						return presentDuration(finishTime - startTime);
+				}
+			}
+			
+			return "";
 		}
 		
 		// Unused
@@ -528,7 +586,7 @@ public class TimersModel extends IdsCheckTreeElement
 
 		public String present(LogStack logStack, int column)
 		{
-			return column == 0 ? ("" + id/1000 + " - " + (id + period)/1000 + " seconds") : "";
+			return column == NAME_COLUMN ? ("" + id/1000 + " - " + (id + period)/1000 + " seconds") : "";
 		}
 		
 		public Image getImage()
@@ -601,7 +659,7 @@ public class TimersModel extends IdsCheckTreeElement
 
 		public String present(LogStack logStack, int column)
 		{
-			if (column > 0 && column < COLUMN_COUNT)
+			if (column >= CONTEXT_COLUMN_COUNT && column < (CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT))
 			{
 				try
 				{
@@ -654,7 +712,58 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
-			return column == 0 ? getRun().helper.getSectionTypeName(logStack, (int)id) : "";
+			if (column == NAME_COLUMN)
+			{
+				return getRun().helper.getSectionTypeName(logStack, (int)id);
+			}
+			else if (column == TIME_COLUMN)
+			{
+				long time = 0;
+				String sectionName = getRun().helper.getSectionTypeName(logStack, getSectionTypeId());
+				
+				if (sectionName.equals("Initialisation"))
+					time = getRun().getInitialisationStartTime();
+				else if (sectionName.equals("Main Loop"))
+					time = getRun().getInitialisationFinishTime();
+				else if (sectionName.equals("Finalisation"))
+					time = getRun().getFinalisationStartTime();
+
+				if (time > 0)
+					return dateFormat.format(new Date(time));
+			}
+			else if (column == DURATION_COLUMN)
+			{
+				long start = 0;
+				long finish = 0;
+				String sectionName = getRun().helper.getSectionTypeName(logStack, getSectionTypeId());
+				
+				if (sectionName.equals("Initialisation"))
+				{
+					if ((start = getRun().getInitialisationStartTime()) > 0)
+						finish = getRun().getInitialisationFinishTime();
+				}
+				else if (sectionName.equals("Main Loop"))
+				{
+					if ((start = getRun().getInitialisationFinishTime()) > 0)
+						finish = getRun().getFinalisationStartTime();
+				}
+				else if (sectionName.equals("Finalisation"))
+				{
+					if ((start = getRun().getFinalisationStartTime()) > 0)
+						finish = getRun().getFinalisationFinishTime();
+				}
+
+				if (start > 0)
+				{
+					if (!(finish > 0))
+						finish = getRun().getLastUpdateTime();
+					
+					if (finish > start)
+						return presentDuration(finish - start);
+				}
+			}
+			
+			return "";
 		}
 		
 		public int getSectionTypeId()
@@ -680,7 +789,7 @@ public class TimersModel extends IdsCheckTreeElement
 			
 			configure(getRun().helper.isTimerScriptBased(logStack, (int)id), getRun().helper.isTimerEventBased(logStack, (int)id));
 			
-			checkRange(row, idColumn);
+			checkTimingsRange(row);
 			
 			containsTimings = containsTimings();
 			
@@ -689,7 +798,7 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
-			if (column > 0 && column < COLUMN_COUNT)
+			if (column >= CONTEXT_COLUMN_COUNT && column < (CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT))
 			{
 				try
 				{
@@ -753,7 +862,7 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
-			if (column == COLUMN_COUNT)
+			if (column == (CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT))
 			{
 				try
 				{
@@ -773,11 +882,16 @@ public class TimersModel extends IdsCheckTreeElement
 		}
 	}
 	
+	private int treebleColumn2TimingsDataColumn(int treebleColumn)
+	{
+		return timingsDataTimerColumn + 1 + (treebleColumn - CONTEXT_COLUMN_COUNT);
+	}
+	
 	private String getMetricPresentation(int row, int column, boolean eventBased) throws SCException
 	{
 		String metricId = column2Metric.get(new Integer(column)).id;
 		String aggregationId = column2Aggregation.get(new Integer(column));
-		String cellValue = timingsDataResultSet.getCellAsString(row, column + timingsDataTimerColumn /*(showSegments?3:2)*/);
+		String cellValue = timingsDataResultSet.getCellAsString(row, treebleColumn2TimingsDataColumn(column));
 		
 		boolean noUnits = aggregationId.equalsIgnoreCase(StppdbMetrics.AGG_VAR_ID) || aggregationId.equalsIgnoreCase(StppdbMetrics.AGG_RSD_ID);
 
@@ -807,7 +921,7 @@ public class TimersModel extends IdsCheckTreeElement
 				
 				double throughput = (cellValue == null ? 0 : Double.parseDouble(cellValue)) * multiplier;
 				
-				cellValue = new DecimalFormat("#.##").format(throughput) + " " + units;
+				cellValue = floatFormat.format(throughput) + " " + units;
 			}
 			catch (NumberFormatException nfe)
 			{
@@ -842,7 +956,7 @@ public class TimersModel extends IdsCheckTreeElement
 						else if (timingsPresentation.equalsIgnoreCase(RunWidget.HOURS))
 							conversionFactor = 1000 * 60 * 60;
 						
-						cellValue = new DecimalFormat("#.##").format(value/conversionFactor);
+						cellValue = floatFormat.format(value/conversionFactor);
 					}
 					catch (NumberFormatException nfe)
 					{
@@ -857,7 +971,7 @@ public class TimersModel extends IdsCheckTreeElement
 		{
 			try
 			{
-				cellValue = new DecimalFormat("#.##").format(cellValue == null ? 0 : Double.parseDouble(cellValue));
+				cellValue = floatFormat.format(cellValue == null ? 0 : Double.parseDouble(cellValue));
 				
 				if (aggregationId.equalsIgnoreCase(StppdbMetrics.AGG_RSD_ID))
 					cellValue += " %";
@@ -870,6 +984,32 @@ public class TimersModel extends IdsCheckTreeElement
 		}
 		
 		return cellValue;
+	}
+	
+	static String presentDuration(long durationMillis)
+	{
+		String [] units = new String[] {"d", "h", "m", "s"};	// Our basic units are - days, hours, minutes and seconds
+		long [] divisors = new long[] {86400000, 3600000, 60000, 1000};	// Our basic units as milliseconds
+		
+		for (int i=0; i<divisors.length; i++)
+			if (durationMillis > divisors[i])
+			{
+				double duration = (double)durationMillis/divisors[i];
+
+				if (i<3)	// Unless our chosen main units is seconds, then we'll present as a pair of units, e.g. 2h 40m 
+				{
+					double fraction = (duration-(long)duration) * (divisors[i+1]/1000);
+					
+					String s = roundingFormat.format(fraction);
+					
+					if (!s.equals("0"))
+						return roundingFormat.format(duration) + units[i] + " " + s + units[i+1];
+				}
+				
+				return roundingFormat.format(duration) + units[i];
+			}
+			
+		return "" + durationMillis + "ms";
 	}
 	
 	private Double getCellValueFromResultSet(int row, int column) throws SCException
@@ -891,25 +1031,21 @@ public class TimersModel extends IdsCheckTreeElement
 		return null;
 	}
 
-	private void checkRange(int row, int idColumn) throws SCException
+	private void checkTimingsRange(int row) throws SCException
 	{
 		String cellValue;
 		String metricName;
 		double value;
-		
-		int resultSetColumn = idColumn + 1;
-		
 		double iterationsCount = 0;
 		double responseTimeAvg = 0;
 		
-		//for (int metricsColumn = resultSetColumn - (showSegments?3:2); metricsColumn<COLUMN_COUNT; metricsColumn = ++resultSetColumn - (showSegments?3:2))
-		for (int metricsColumn = resultSetColumn - timingsDataTimerColumn; metricsColumn<COLUMN_COUNT; metricsColumn = ++resultSetColumn - timingsDataTimerColumn)
+		for (int treebleColumn = CONTEXT_COLUMN_COUNT; treebleColumn < CONTEXT_COLUMN_COUNT + METRIC_COLUMN_COUNT; treebleColumn++)	// Cycle through the metric columns in the Treeble
 		{
-			cellValue = timingsDataResultSet.getCellAsStringWithDefault(row, resultSetColumn, "<error>");
+			cellValue = timingsDataResultSet.getCellAsStringWithDefault(row, treebleColumn2TimingsDataColumn(treebleColumn), "<error>");
 			
 			if (!cellValue.equals("<error>"))
 			{
-				metricName = column2Metric.get(new Integer(metricsColumn)).id;
+				metricName = column2Metric.get(new Integer(treebleColumn)).id;
 				
 				try
 				{
@@ -925,9 +1061,6 @@ public class TimersModel extends IdsCheckTreeElement
 						
 						if (value < minIterations)
 							minIterations = value;
-						
-						//if (value == 0 && metricName.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID))
-						//	break;	 // If there are no iterations, we might as well abandon this row of data
 					}
 					else if (metricName.equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID))
 					{
@@ -963,7 +1096,7 @@ public class TimersModel extends IdsCheckTreeElement
 					}
 					else if (metricName.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID) || metricName.equalsIgnoreCase(StppdbMetrics.MET_WAIT_TIME_ID))
 					{
-						if (metricName.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID) && column2Aggregation.get(new Integer(metricsColumn)).equals(StppdbMetrics.AGG_AVG_ID))
+						if (metricName.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID) && column2Aggregation.get(new Integer(treebleColumn)).equals(StppdbMetrics.AGG_AVG_ID))
 							responseTimeAvg = value;
 
 						if (value > maxResponseTime)
@@ -1198,7 +1331,7 @@ public class TimersModel extends IdsCheckTreeElement
 	
 	public boolean isTimer(IdsCheckTreeElement element)
 	{
-		return element instanceof Timer;
+		return element instanceof Timer || (element instanceof Component && ((Component)element).isTimer());
 	}
 	
 	public Image getImage()
