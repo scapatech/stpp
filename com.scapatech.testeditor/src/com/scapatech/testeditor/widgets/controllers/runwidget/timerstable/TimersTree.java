@@ -260,7 +260,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (run == null)
 			setUIElement(null);
 		else if (!refreshData && !automatic && timersModel != null)
-			setUIElement(getTimersModel());	// If refreshData is false that means this is a specific request to just refresh the presentation, i.e. to recreate the tree from the current model. 
+			setUIElement(timersModel);	// If refreshData is false then this is an explicit request to fully refresh just the presentation, i.e. to recreate the tree from the current model. 
 		else
 		{
 			boolean showSegments = getFilters().getFilterBySegments();

@@ -312,7 +312,7 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		if (period > 0)
 		{
-			// For data aggregated by Period (as used by Graphical view) we use the usual, recursive 'open()' approach to build the model.
+			// For data aggregated by Period (as used by Graphical view) we use the usual, recursive 'open()' approach to build the tree-model.
 			
 			Component component;
 			
@@ -324,7 +324,7 @@ public class TimersModel extends IdsCheckTreeElement
 		}
 		else
 		{
-			// For data aggregated by Section or Segment (as used by Tabular view) we do most of the model building right here, just because it's easier.
+			// For data aggregated by Section or Segment (as used by Tabular view) we do most of the tree-model building right here, just because it's a bit easier.
 			
 			IdsCheckTreeElement sectionType, segment, component, script, timer;
 			int sectionId, parentSectionId, sectionTypeId, segmentId, componentId, timerId;
@@ -357,10 +357,7 @@ public class TimersModel extends IdsCheckTreeElement
 				{
 					segmentId = timingsDataResultSet.getCellAsInt(row, timingsDataSegmentColumn);
 					
-					segment = sectionType.getChild(segmentId);
-					
-					if (segment == null)
-						sectionType.addChild(segment = new Segment(sectionType, segmentId));
+					segment = ((SectionType)sectionType).getAddSegment(logStack, segmentId);
 					
 					component = segment.getChild(componentId);
 	
@@ -769,6 +766,70 @@ public class TimersModel extends IdsCheckTreeElement
 		public int getSectionTypeId()
 		{
 			return (int)getId();
+		}
+		
+		public Segment getAddSegment(LogStack logStack, int segmentId)
+		{
+			Segment segment = null;
+			
+			try
+			{
+				segment = (Segment)getChild(segmentId);
+				
+				if (segment == null)
+				{
+					// The data-set is not necessarily ordered by Segment, so we have to add/insert the Segment
+					// nodes into our model in chronological order, based primarily on Segment Start-Time.
+					// Where Segment Start-Times match, we'll order Test-Segments before Component-Segments.
+					// If Segments match in terms of both Start-Time and associated Component, we'll order by SegmentId.
+					
+					CtmRun run = getRun();
+	
+					int startTime = run.helper.getSegmentStartTime(logStack, segmentId);
+					int componentId = run.helper.getSegmentComponent(logStack, segmentId);
+					int segmentIdTmp;
+					int startTimeTmp;
+					int componentIdTmp;
+					int i=0;
+					
+					segment = new Segment(this, segmentId);
+					
+					while (i < children.size())	// We'll break out of this loop when we find the index (i) where we want to insert the new Segment
+					{	
+						segmentIdTmp = (int)((Segment)children.get(i)).getId();
+						startTimeTmp = run.helper.getSegmentStartTime(logStack, segmentIdTmp);
+						
+						if (startTime > startTimeTmp)
+							i++; 
+						else if (startTime == startTimeTmp)
+						{
+							componentIdTmp = run.helper.getSegmentComponent(logStack, segmentIdTmp);
+							
+							if (componentId > componentIdTmp)
+								i++;
+							else if (componentId == componentIdTmp)
+							{
+								if (segmentId > segmentIdTmp)
+									i++;
+								else
+									break;
+							}
+							else
+								break;
+						}
+						else
+							break;
+					}
+					
+					children.add(i, segment);
+				}
+			}
+			catch (ClassCastException e)	// All children should be Segments, and we cast accordingly, but just-in-case... 
+			{
+				children.add(segment = new Segment(this, segmentId));
+			}
+
+			return segment;
 		}
 	}
 	
