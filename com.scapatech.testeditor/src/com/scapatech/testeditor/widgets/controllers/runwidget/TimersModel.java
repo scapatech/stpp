@@ -1053,21 +1053,19 @@ public class TimersModel extends IdsCheckTreeElement
 		long [] divisors = new long[] {86400000, 3600000, 60000, 1000};	// Our basic units as milliseconds
 		
 		for (int i=0; i<divisors.length; i++)
-			if (durationMillis > divisors[i])
+			if (durationMillis >= divisors[i])
 			{
-				double duration = (double)durationMillis/divisors[i];
-
+				double primary = (double)durationMillis/divisors[i];
+				
 				if (i<3)	// Unless our chosen main units is seconds, then we'll present as a pair of units, e.g. 2h 40m 
 				{
-					double fraction = (duration-(long)duration) * (divisors[i+1]/1000);
+					String secondary = roundingFormat.format((primary - (long)primary) * (divisors[i]/divisors[i+1]));
 					
-					String s = roundingFormat.format(fraction);
-					
-					if (!s.equals("0"))
-						return roundingFormat.format(duration) + units[i] + " " + s + units[i+1];
+					if (!secondary.equals("0"))
+						return "" + (long)primary + units[i] + " " + secondary + units[i+1];
 				}
 				
-				return roundingFormat.format(duration) + units[i];
+				return "" + (long)primary + units[i];
 			}
 			
 		return "" + durationMillis + "ms";
