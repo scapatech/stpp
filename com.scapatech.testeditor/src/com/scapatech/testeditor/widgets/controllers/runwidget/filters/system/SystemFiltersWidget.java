@@ -16,6 +16,7 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.controller.SCException;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -34,6 +35,12 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 
 	public SystemCheckTree systemTree;
 	
+	//public AggregationsTable aggregationsTable;
+	
+	// We'll use this static default aggregations object while the unfinished aggregationsTable is switched off.
+	static StppdbAggregations aggregations = new StppdbAggregations();
+	static{aggregations.setToDefaults(false);}
+		
 	Button useSystemButton;
 	
 	ScapaDialogSettings settings;
@@ -77,6 +84,10 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		noTreeMsgText = new Text(systemTreeComposite, SWT.CENTER | SWT.MULTI);
 		noTreeMsgText.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW));
 		
+		//aggregationsTable = new AggregationsTable(this, this, AggregationsTable.BOTH_MODE, false);
+		//aggregationsTable.setLayoutData(new GridData(GridData.FILL_VERTICAL));
+		//((GridData)aggregationsTable.getLayoutData()).widthHint = new GC(this).stringExtent("Aggregations").x + 25;
+		
 		setActive(false);
 	}
 	
@@ -95,11 +106,17 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		setUniqueSettingsId(run.getUniqueSettingsId());
 		
 		systemTree.setRun(run);
+		
+		//aggregationsTable.setUniqueSettingsId(uniqueSettingsId);
+		//aggregationsTable.getSettings().open();
 	}
 	
 	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "updateUI()", true);
+		
+		//if (!automatic)
+		//	aggregationsTable.updateUI();
 		
 		Control topControl = systemTree;
 
@@ -163,6 +180,12 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 	public boolean getUseSystem()
 	{
 		return useSystemButton.getSelection() && !isBlocked();
+	}
+	
+	public StppdbAggregations getSystemMetricAggregations(int mode)
+	{
+		//return aggregationsTable.getAggregations();
+		return aggregations;
 	}
 	
 	private boolean isBlocked()

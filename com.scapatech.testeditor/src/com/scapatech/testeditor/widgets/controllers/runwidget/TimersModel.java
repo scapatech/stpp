@@ -497,29 +497,33 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		public String present(LogStack logStack, int column)
 		{
+			CtmRun run = getRun();
+			
 			if (column == NAME_COLUMN)
 			{
-				int componentId = getRun().helper.getSegmentComponent(logStack, (int)id);
+				int componentId = run.helper.getSegmentComponent(logStack, (int)id);
 			
-				return (componentId > 0 ? (getRun().helper.getComponentName(logStack, componentId) + " - ") : "") + getRun().helper.getSegmentName(logStack, (int)id);
+				return (componentId > 0 ? (run.helper.getComponentName(logStack, componentId) + " - ") : "") + run.helper.getSegmentName(logStack, (int)id);
 			}
 			else if (column == TIME_COLUMN)
 			{
-				long startTime = getRun().helper.getSegmentStartTime(logStack, (int)id);
+				long startTime = run.helper.getSegmentStartTime(logStack, (int)id);
 				
 				if (startTime > 0)
-					return dateFormat.format(new Date(getRun().getStartTime() + startTime));
+					return dateFormat.format(new Date(run.getStartTime() + startTime));
 			}
 			else if (column == DURATION_COLUMN)
 			{
-				long startTime = getRun().helper.getSegmentStartTime(logStack, (int)id);
+				long startTime = run.helper.getSegmentStartTime(logStack, (int)id);
 				
 				if (startTime > 0)
 				{
-					long finishTime = getRun().helper.getSegmentFinishTime(logStack, (int)id);
+					long finishTime = run.helper.getSegmentFinishTime(logStack, (int)id);
 					
 					if (finishTime > startTime)
 						return presentDuration(finishTime - startTime);
+					else if (run.isAbortable())
+						return presentDuration(run.getLastUpdateTime() - (run.getStartTime() + startTime));
 				}
 			}
 			

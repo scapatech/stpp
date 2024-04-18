@@ -15,12 +15,10 @@ import org.eclipse.swt.widgets.TreeItem;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IRunQueryTreeble;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
@@ -190,7 +188,8 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 				items[i].setGrayed(!((IdsCheckTreeElement)data).isTargetIdType());
 			}
 			
-			displayTreeCheckedState(items[i].getItems());
+			if (items[i].getItemCount() > 0)
+				displayTreeCheckedState(items[i].getItems());
 		}
 	}
 	
@@ -263,7 +262,7 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		super.putDialogSettings(dialogSettings);
 		
 		IDialogSettings [] sections = dialogSettings.getSections();
-		
+
 		try
 		{
 			for (int i=0; i<sections.length && checkedNodesFromSettings == null; i++)

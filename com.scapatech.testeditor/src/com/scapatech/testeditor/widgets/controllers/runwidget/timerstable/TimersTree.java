@@ -35,6 +35,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTableW
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ThroughputPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.TimingsPresentationAction;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.system.AggregationsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.ui.widgets.dialogsettings.IDialogSettingsProvider;
 import com.scapatech.ui.widgets.iui.UIElementTreeble;
@@ -567,6 +568,11 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			
 			try
 			{
+				String sql = getSystemMetricsSQL(filters);
+				//System.out.println(sql);
+				rs = run.stppdbQuery(logStack, null, sql, "GetTabularSystemMetrics");
+
+				/*
 				if (filters.getFilterBySegments() && filters.getFilterSegmentIds().length > 0)
 				{
 					String sql = getSystemMetricsSQL(filters);
@@ -575,8 +581,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				else
 				{
 					query = doSamplesReportQuery(logStack, filters);
+					System.out.println(query.getFormattedResultSet("sql"));
 					rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 				}
+				*/
 			}
 			catch (ScapaJapiException e)
 			{
@@ -595,59 +603,87 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	private String getSystemMetricsSQL(IFilters filters)
 	{
 		StringBuffer sql = new StringBuffer();
+		boolean segmented = filters.getFilterBySegments() && filters.getFilterSegmentIds().length > 0;
+			
 		sql.append("SELECT\n");
 		sql.append("\tComponents.ComponentId AS 'Component',\n");
-		sql.append("\tSegments.SegmentId AS 'Segment',\n");
-		//sql.append("\tCASE WHEN ParentSections.SectionId IS NULL THEN Sections.SectionTypeId ELSE ParentSections.SectionTypeId END AS 'Section',\n");
+		if (segmented)
+			sql.append("\tSegments.SegmentId AS 'Segment',\n");
 		sql.append("\tSections.SectionId AS 'Section',\n");
 		sql.append("\tSampledMetrics.SampledMetricId AS 'SampledMetric',\n");
-		//sql.append("\tMetricsLookup.Type AS 'Type',\n");
+		
 		sql.append("\tROUND(AVG(SampledValues.Value), 2) AS 'val Avg'\n");
-		//sql.append("\tCOUNT(SampledValues.SampledValueId) AS 'Cnt'\n");
+		
+		/*
+		StppdbMetric metric = parentRunWidget.getSystemMetricAggregations(AggregationsTable.BOTH_MODE).metrics[0];
+		String [] aggs = metric.getCheckedAggregationIds();
+		
+		for (int i=0; i<aggs.length; i++)
+		{
+			try
+			{
+				sql.append("\t" + StppdbMetrics.getMetricSelectionClause(metric.id, aggs[i], 0) + (i < aggs.length - 1 ? ",":"") + "\n");
+			}
+			catch (Exception e)
+			{
+				e.printStackTrace();
+			}
+		}
+		*/
+
 		sql.append("FROM\n");
 		sql.append("\tSampledMetrics\n");
-		//sql.append("\tJOIN MetricsLookup USING (MetricId)\n");
 		sql.append("\tJOIN SampledValues USING (SampledMetricId)\n");
 		sql.append("\tJOIN Samples USING (SampleId)\n");
 		sql.append("\tJOIN Sections USING (SectionId)\n");
-		sql.append("\tLEFT JOIN Sections AS ParentSections ON (Sections.ParentSectionId = ParentSections.SectionId)\n");
+		if (segmented)
+			sql.append("\tLEFT JOIN Sections AS ParentSections ON (Sections.ParentSectionId = ParentSections.SectionId)\n");
 		sql.append("\tJOIN Components USING (ComponentId)\n");
-		sql.append("\tJOIN Segments ON\n");
-		sql.append("\t(\n");
-		sql.append("\t\t(\n");
-		sql.append("\t\t\t(\n");
-		sql.append("\t\t\t\tSections.ParentSectionId IS NULL\n");
-		sql.append("\t\t\t\tAND\n");
-		sql.append("\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
-		sql.append("\t\t\t)\n");
-		sql.append("\t\t\tOR\n");
-		sql.append("\t\t\t\tSegments.SectionTypeId=ParentSections.SectionTypeId\n");
-		sql.append("\t\t)\n");
-		sql.append("\t\tAND\n");
-		sql.append("\t\t(\n");
-		sql.append("\t\t\tSamples.FinishTime > Segments.StartTime\n");
-		sql.append("\t\t\tAND\n");
-		sql.append("\t\t\t(\n");
-		sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
-		sql.append("\t\t\tOR\n");
-		sql.append("\t\t\t\tSamples.FinishTime <= Segments.FinishTime\n");
-		sql.append("\t\t\t)\n");
-		sql.append("\t\t)\n");
-		sql.append("\t)\n");
+		if (segmented)
+		{
+			sql.append("\tJOIN Segments ON\n");
+			sql.append("\t(\n");
+			sql.append("\t\t(\n");
+			sql.append("\t\t\t(\n");
+			sql.append("\t\t\t\tSections.ParentSectionId IS NULL\n");
+			sql.append("\t\t\t\tAND\n");
+			sql.append("\t\t\t\tSegments.SectionTypeId=Sections.SectionTypeId\n");
+			sql.append("\t\t\t)\n");
+			sql.append("\t\t\tOR\n");
+			sql.append("\t\t\t\tSegments.SectionTypeId=ParentSections.SectionTypeId\n");
+			sql.append("\t\t)\n");
+			sql.append("\t\tAND\n");
+			sql.append("\t\t(\n");
+			sql.append("\t\t\tSamples.FinishTime > Segments.StartTime\n");
+			sql.append("\t\t\tAND\n");
+			sql.append("\t\t\t(\n");
+			sql.append("\t\t\t\tSegments.FinishTime IS NULL\n");
+			sql.append("\t\t\tOR\n");
+			sql.append("\t\t\t\tSamples.FinishTime <= Segments.FinishTime\n");
+			sql.append("\t\t\t)\n");
+			sql.append("\t\t)\n");
+			sql.append("\t)\n");
+		}
+		else
+			sql.append("\tJOIN Runs USING (RunId)\n");
 		sql.append("WHERE\n");
-		sql.append("\tSections.SectionTypeId IN (" + Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)) + ")\n");
-		sql.append("\tAND\n");
 		sql.append("\tSampledMetrics.SampledMetricId IN (" + Reports.serialiseFilters(filters.getFilterMetricIds()) + ")\n");
-		sql.append("\tAND\n");
-		sql.append("\tSegments.SegmentId IN (" + Reports.serialiseFilters(filters.getFilterSegmentIds()) + ")\n");
+		if (segmented)
+		{
+			sql.append("\tAND\n");
+			sql.append("\tSegments.SegmentId IN (" + Reports.serialiseFilters(filters.getFilterSegmentIds()) + ")\n");
+		}
 		sql.append("GROUP BY\n");
-		sql.append("\tSegments.SegmentId,\n");
+		if (segmented)
+			sql.append("\tSegments.SegmentId,\n");
 		sql.append("\tSampledMetrics.SampledMetricId\n");
 		sql.append("ORDER BY\n");
 		sql.append("\tComponents.ComponentId,\n");
-		sql.append("\tSegments.SegmentId,\n");
+		if (segmented)
+			sql.append("\tSegments.SegmentId,\n");
 		sql.append("\tSections.SectionId,\n");
 		sql.append("\tSampledMetrics.SampledMetricId\n");
+		
 		return sql.toString();
 	}
 

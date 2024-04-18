@@ -17,6 +17,7 @@ import org.eclipse.swt.widgets.Label;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.controller.testruntimemodel.ScapaTest;
 import com.scapatech.japi.ScapaJapiException;
@@ -455,6 +456,11 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public RGB getSystemMetricColor(long metricId)
 	{
 		return filtersWidget.getSystemMetricColor(metricId);
+	}
+	
+	public StppdbAggregations getSystemMetricAggregations(int mode)
+	{
+		return filtersWidget.getSystemMetricAggregations(mode);
 	}
 	
 	public long getSelectedTimerId()

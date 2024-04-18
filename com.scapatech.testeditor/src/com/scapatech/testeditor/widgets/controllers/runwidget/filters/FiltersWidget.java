@@ -21,6 +21,7 @@ import org.eclipse.ui.PlatformUI;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -34,7 +35,6 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.filters.logs.LogFi
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentFiltersWidget;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.system.SystemFiltersWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.TimerFiltersWidget;
 import com.scapatech.ui.widgets.PersistedSashForm;
 import com.scapatech.ui.widgets.PersistedTabFolder;
@@ -745,6 +745,11 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 	public StppdbMetrics getMetrics(int mode)
 	{
 		return timersWidget.getMetrics(mode);
+	}
+	
+	public StppdbAggregations getSystemMetricAggregations(int mode)
+	{
+		return systemWidget.getSystemMetricAggregations(mode);
 	}
 	
 	public String getTimersColoursJSON()

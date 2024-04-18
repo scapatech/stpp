@@ -389,6 +389,8 @@ public class StppdbMetrics
 			return "(AVG(Timings.StartConcurrency)/AVG(Timings.FinishTime-Timings.StartTime))";
 		else if (metricId.equalsIgnoreCase(MET_FINI_THRU_ID))
 			return "(AVG(Timings.FinishConcurrency)/AVG(Timings.FinishTime-Timings.StartTime))";
+		else if (metricId.equalsIgnoreCase(StppdbAggregations.MET_SYSTEM_ID))
+			return "SampledValues.Value";
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, "Un-recognised metric '" + metricId + "'");
 	}
