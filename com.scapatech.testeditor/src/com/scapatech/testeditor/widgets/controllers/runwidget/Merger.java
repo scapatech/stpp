@@ -24,7 +24,7 @@ public class Merger
 				TestEditorPlugin.debugger.debug(logStack.methodDesc(), "New-Data:[\n" + newData.getFormattedResultSet("csv") + "\n]");
 			}
 			
-			StringBuffer buf = initBuffer(data);
+			StringBuffer buf = initBuffer(newData);
 			
 			int dataIndex = 0;
 			int newDataIndex = 0;
