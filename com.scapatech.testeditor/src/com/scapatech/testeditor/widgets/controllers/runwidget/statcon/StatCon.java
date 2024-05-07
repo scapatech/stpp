@@ -533,6 +533,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		logStack.startMethod(this, "DrawGraphs");
 		cachedHtml = getGraphsHtml(logStack);
 		browser.setText(cachedHtml);
+		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 		
 		//try{Utilities.stringToFile("c:\\scapa\\temp\\statcon.html", cachedHtml);}catch (Throwable ignore){}	// Send the newly generated html to a file (for debugging)
@@ -1660,7 +1661,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	public void dispose()
 	{
 		if (browser != null && !browser.isDisposed())
+		{
+			browser.setText("about:blank");
 			browser.dispose();
+		}
 		
 		if (valueScales != null && !valueScales.isDisposed())
 			valueScales.dispose();

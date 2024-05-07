@@ -238,7 +238,12 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 	{
 		ControllersView cv = getControllersView();
 		if (cv != null)
-			return enabled(cv.getControllersTree());
+		{
+			ControllersTree ct = cv.getControllersTree();
+			
+			if (ct != null)
+				return enabled(ct);
+		}
 		return false;
 	}
 	
