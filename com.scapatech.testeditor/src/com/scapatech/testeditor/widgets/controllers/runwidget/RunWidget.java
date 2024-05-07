@@ -51,6 +51,8 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public static final String TIMERS_METRICS 		= "timers_metrics";
 	public static final String TIMERS_TIMER_IDS		= "timers_timer_ids";
 	public static final String TIMERS_SEGMENT_IDS	= "timers_segment_ids";
+	public static final String TIMERS_SEGMENT_STARTTIMES	= "timers_segment_starttimes";
+	public static final String TIMERS_SEGMENT_FINISHTIMES	= "timers_segment_finishtimes";
 	public static final String TIMERS_SHOW_SEGMENTS	= "timers_by_segment";
 	public static final String TIMERS_SHOW_TIMERS	= "show_timers";
 	public static final String TIMERS_SHOW_SYSTEM	= "show_system";

@@ -39,6 +39,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentRec
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.SegmentStartAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
 import com.scapatech.testeditor.widgets.testcomponent.taskproperties.BigTextDialog;
+import com.scapatech.ui.iui.element.IUITreeElement;
 import com.scapatech.ui.widgets.dialogs.TextMessageDialog;
 import com.scapatech.ui.widgets.treeble.TreeAdapter;
 import com.scapatech.ui.widgets.treeble.TreebleColumn;
@@ -189,7 +190,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		sql.append("\tPriority>=200\n");
 		sql.append("ORDER BY\n");
 		sql.append("\tSegments.ComponentId,\n");
-		sql.append("\tSegments.SegmentId");
+		sql.append("\tSegments.StartTime");
 		
 		return sql.toString();
 	}
@@ -800,6 +801,20 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 		{
 			return component ? (super.getIdPath(logStack) + TreeAdapter.ITEM_LEVEL_SEPARATOR + startTime) : super.getIdPath(logStack); 
 		}
+		
+		public int getEarlierSiblingsCount()
+		{
+			int count = 0;
+			IUITreeElement [] siblings = getParent().getChildren();
+			
+			for (int i=0; i<siblings.length; i++)
+				if (siblings[i] != this)
+					if (siblings[i] instanceof Segment)
+						if (((Segment)siblings[i]).startTime < startTime)
+							count++;
+								
+			return count;
+		}
 	}
 	
 	public void addSegment(LogStack logStack, boolean openSegment) throws ScapaJapiException, SCException
@@ -898,6 +913,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					}
 					
 					// Refresh the tree
+					flushDataCache();
 					updateUI(logStack, true, false);
 
 					Segment data = ((SegmentsModel)element).getSegment(segmentId);
@@ -939,6 +955,7 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					String sql = "DELETE FROM Segments WHERE SegmentId=" + segmentId;
 					run.stppdbUpdate(cntrlr, sql);
 					
+					flushDataCache();
 					updateUI(logStack, true, false);
 					
 					if (checked)
@@ -993,22 +1010,17 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 	
 		if (seg != null)
 		{
+			int oldPosition = seg.getEarlierSiblingsCount();
+			int newPosition = oldPosition;
+			
 			CtmRun run = parentRunWidget.getRun();
 			ScapaJapiController cntrlr = run.getScapaJapiController();
 
 			seg.startTime = startTime;
 			seg.finishTime = finishTime;
-
-			try
-			{
-				run.helper.setSegmentStartTime(logStack, (int)segmentId, startTime);
-				run.helper.setSegmentFinishTime(logStack, (int)segmentId, finishTime);
-			}
-			catch (Throwable t)
-			{
-				run.helper.refreshSegmentsData(logStack);
-			}
 			
+			newPosition = seg.getEarlierSiblingsCount();
+
 			String sql = "UPDATE Segments SET StartTime=" + startTime + ", FinishTime=" + (finishTime > startTime ? finishTime : "NULL") + " WHERE SegmentId=" + segmentId;
 			run.stppdbUpdate(cntrlr, sql);
 			
@@ -1025,9 +1037,25 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 				run.stppdbUpdate(cntrlr, sql);
 				
 				tmp.close();
+				
+				run.helper.customiseSegmentData(logStack, (int)segmentId, startTime, finishTime, seg.runCount, seg.failCount);
+			}
+			else
+			{
+				run.helper.setSegmentStartTime(logStack, (int)segmentId, startTime);
+				run.helper.setSegmentFinishTime(logStack, (int)segmentId, finishTime);
 			}
 			
-			refresh(seg, false);
+			if (newPosition == oldPosition)
+			{
+				refreshResultSet(logStack);
+				refresh(seg, false);
+			}
+			else
+			{
+				flushDataCache();
+				updateUI(logStack, true, false);
+			}
 		}
 	}
 	

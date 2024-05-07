@@ -108,6 +108,15 @@ public abstract class IdsCheckTree extends UIElementTreeble implements IRunQuery
 		getSettings().save();
 	}
 	
+	public void refreshResultSet(LogStack logStack) throws ScapaJapiException
+	{
+		CtmRun run = parentRunWidget.getRun();
+
+		resultSet = run == null ? null : run.stppdbQuery(logStack, null, getSQL(logStack), getSQLName());
+		
+		getSettings().save();
+	}
+	
 	public void fillContributionManager(IContributionManager manager)
 	{
 		manager.add(new ShowSQLAction(getShell(), this));

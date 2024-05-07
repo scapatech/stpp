@@ -659,6 +659,36 @@ public class CtmRunHelper
 		return segmentData == null ? 0 : segmentData.data[type];
 	}
 	
+	public void customiseSegmentData(LogStack logStack, int id, int startTime, int finishTime, int runCount, int failCount)
+	{
+		logStack.startMethod(this, "customiseSegmentData()");
+		
+		SegmentData segmentData = segments.get(new Integer(id));
+		
+		if (segmentData == null)
+		{
+			try
+			{
+				refreshSegmentsData(logStack);
+				segmentData = segments.get(new Integer(id));
+			}
+			catch (ScapaJapiException e)
+			{
+				e.printStackTrace();
+			}
+		}
+		
+		if (segmentData != null)
+		{
+			segmentData.data[SEG_START_TIME] = startTime;
+			segmentData.data[SEG_FINISH_TIME] = finishTime;
+			segmentData.data[SEG_RUN_COUNT] = runCount;
+			segmentData.data[SEG_FAIL_COUNT] = failCount;
+		}
+		
+		logStack.finishMethod();
+	}
+	
 	public void setSegmentData(LogStack logStack, int type, int id, int newValue)
 	{
 		logStack.startMethod(this, "setSegmentData()");
@@ -671,14 +701,15 @@ public class CtmRunHelper
 			{
 				refreshSegmentsData(logStack);
 				segmentData = segments.get(new Integer(id));
-				
-				segmentData.data[type] = newValue;
 			}
 			catch (ScapaJapiException e)
 			{
 				e.printStackTrace();
 			}
 		}
+		
+		if (segmentData != null)
+			segmentData.data[type] = newValue;
 		
 		logStack.finishMethod();
 	}
