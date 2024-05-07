@@ -83,16 +83,19 @@ public class CtmTestControllers extends Hashtable<Integer, CtmTestController> im
 			{
 				// The TestController does not exist in the cache.
 				
-				testController = new CtmTestController(this, controller, port);
-
 				if (connectedNow)
+				{
+					testController = new CtmTestController(this, controller, port);
+	
 					testController.connect();
-				testController.start();
 
-				put(new Integer(port), testController);
-				
-				if (connectedNow && interactive && !testController.isConnectedNow(interactive))
-					testController = null;
+					testController.start();
+	
+					put(new Integer(port), testController);
+					
+					if (interactive && !testController.isConnectedNow(interactive))
+						testController = null;
+				}
 			}
 			else if (testController.isConnected())
 			{
