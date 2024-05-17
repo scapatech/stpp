@@ -309,6 +309,8 @@ public class DeleteAction extends EditorAction
 								
 								controllersTree.removeFromExpanded(element, true);
 								
+								controllersTree.removeFromCache(element);
+								
 								try
 								{
 									element.deleteSettingsLocation();
@@ -333,6 +335,9 @@ public class DeleteAction extends EditorAction
 						if (element instanceof CtmController)
 						{
 							element.getCtmControllers().removeController((CtmController)element);
+							
+							controllersTree.removeFromCache(element);
+							
 							fullRefresh = true;
 						}
 					}

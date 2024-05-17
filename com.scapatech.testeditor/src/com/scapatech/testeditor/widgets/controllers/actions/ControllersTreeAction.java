@@ -202,6 +202,10 @@ public abstract class ControllersTreeAction extends AbstractHandler implements I
 						exc = new ExecutionException("Unexpected User-Action Problem", t);
 					}
 					
+					postActionRefreshee = null;
+					postActionSelection = null;
+					postActionSelectionParent = null;
+					
 					if (gotConch)
 						controllers.relinquishConch(logStack.methodDesc(), immediateConchRefresh);
 					

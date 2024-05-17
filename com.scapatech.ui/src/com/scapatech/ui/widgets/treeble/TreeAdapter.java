@@ -842,6 +842,12 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 		}
 		catch (Exception e){}
 	}
+	
+	public void removeFromCache(Object modelElement)
+	{
+		if (getTreeViewer() instanceof MyTreeViewer)
+			((MyTreeViewer)getTreeViewer()).removeFromCache(modelElement);
+	}
 
 	protected void addTreebleListeners()
 	{
@@ -924,6 +930,12 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 		public void refresh(Object element)
 		{
 			TreeItem treeItem = getTreeItem(element);
+			
+			if (treeItem == null)
+				elementCache.clear();
+			else
+				removeFromCache(element);
+			
 			TreeItem [] children = treeItem == null ? getTreeViewer().getTree().getItems() : treeItem.getItems();
 			ArrayList<Object> expandedNodeIdsList = new ArrayList<Object>();
 			
@@ -951,6 +963,11 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 			TreeItem treeItem = getTreeItem(element);
 			TreeItem [] children = treeItem == null ? getTreeViewer().getTree().getItems() : treeItem.getItems();
 			ArrayList<Object> expandedNodeIdsList = new ArrayList<Object>();
+			
+			if (treeItem == null)
+				elementCache.clear();
+			else
+				removeFromCache(element);
 			
 			if (!nodePathsAreUnique)
 			{
@@ -982,6 +999,17 @@ public abstract class TreeAdapter extends Treeble implements ITreeContentProvide
 				elementCache.put(parent, children);
 
 			return children;
+		}
+		
+		public void removeFromCache(Object element)
+		{
+			Object [] children = elementCache.get(element);
+			
+			if (children != null)
+				for (int i=0; i<children.length; i++)
+					removeFromCache(children[i]);
+			
+			elementCache.remove(element);
 		}
 	}
 	

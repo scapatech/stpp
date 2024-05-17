@@ -23,7 +23,6 @@ import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.models.dirtiable.IDirtiable;
 import com.scapatech.testeditor.models.dirtiable.IEdit;
 import com.scapatech.testeditor.views.ControllersView;
-import com.scapatech.testeditor.widgets.controllers.actions.ControllersTreeAction;
 import com.scapatech.testeditor.widgets.controllers.model.CtmController;
 import com.scapatech.testeditor.widgets.controllers.model.CtmControllers;
 import com.scapatech.testeditor.widgets.controllers.model.CtmIPollee;
@@ -78,10 +77,21 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 	
 	boolean showRoot = false;
 	
-	public ControllersTree(Composite parent, int style, String title, boolean expandedIsDefault)
+	boolean isMainControllersTree = false;
+	
+	public ControllersTree(Composite parent, IDirtiable dirtiable, IActionPlatform actionPlatform) 
 	{
-		this(parent, style, title, expandedIsDefault, false);
+		super(parent, SWT.MULTI, false);
+		
+		isMainControllersTree = actionPlatform != null && actionPlatform instanceof ControllersView;
+		
+		getTreeViewer().getTree().setHeaderVisible(false); 
+		getTreeViewer().getTree().setLinesVisible(false);
+		
+		parentDirtiable = dirtiable;
+		this.actionPlatform = actionPlatform;
 	}
+	
 	public ControllersTree(Composite parent, int style, String title, boolean expandedIsDefault, boolean showRoot) 
 	{
 		super(parent, style, false, expandedIsDefault);
@@ -97,17 +107,6 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 			getTreeViewer().getTree().setHeaderVisible(false);
 		
  		getTreeViewer().getTree().setLinesVisible(false);
-	}
-	
-	public ControllersTree(Composite parent, IDirtiable dirtiable, IActionPlatform actionPlatform) 
-	{
-		super(parent, SWT.MULTI, false);
-		
-		getTreeViewer().getTree().setHeaderVisible(false); 
-		getTreeViewer().getTree().setLinesVisible(false);
-		
-		parentDirtiable = dirtiable;
-		this.actionPlatform = actionPlatform;
 	}
 	
 	public TreebleColumn [] getColumns()
@@ -723,60 +722,66 @@ public class ControllersTree extends UIElementTreeble implements CtmIPollee
 	
 	public void putDialogSettings(IDialogSettings settings)
 	{
-		((CtmControllers)element).setMinimalTree(ScapaDialogSettings.getBoolean(settings, MINIMAL_TREE, ((CtmControllers)element).getMinimalTree()));
-		
-		((CtmControllers)element).setAutoRefresh(ScapaDialogSettings.getBoolean(settings, AUTO_REFRESH, ((CtmControllers)element).getAutoRefresh()));
-		
-		//((CtmControllers)element).setUseAdvancedRunView(ScapaDialogSettings.getBoolean(settings, USE_ADV_RUN_VIEW, ((CtmControllers)element).getUseAdvancedRunView()));
-		
-		String [] specialFolderNames = settings.getArray(SPECIAL_FOLDERS);
-		if (specialFolderNames != null)
-			((CtmControllers)element).setSpecialFolderNames(settings.getArray(SPECIAL_FOLDERS));
-		
-		String [] controllersNodesStore = settings.getArray(CONTROLLERS);
-		ArrayList<String> uniqueControllers = new ArrayList<String>();
-		
-		if (controllersNodesStore != null)
+		if (isMainControllersTree)
 		{
-			for (int i=0; i<controllersNodesStore.length; i++)
+			((CtmControllers)element).setMinimalTree(ScapaDialogSettings.getBoolean(settings, MINIMAL_TREE, ((CtmControllers)element).getMinimalTree()));
+			
+			((CtmControllers)element).setAutoRefresh(ScapaDialogSettings.getBoolean(settings, AUTO_REFRESH, ((CtmControllers)element).getAutoRefresh()));
+			
+			//((CtmControllers)element).setUseAdvancedRunView(ScapaDialogSettings.getBoolean(settings, USE_ADV_RUN_VIEW, ((CtmControllers)element).getUseAdvancedRunView()));
+			
+			String [] specialFolderNames = settings.getArray(SPECIAL_FOLDERS);
+			if (specialFolderNames != null)
+				((CtmControllers)element).setSpecialFolderNames(settings.getArray(SPECIAL_FOLDERS));
+			
+			String [] controllersNodesStore = settings.getArray(CONTROLLERS);
+			ArrayList<String> uniqueControllers = new ArrayList<String>();
+			
+			if (controllersNodesStore != null)
 			{
-				if (!uniqueControllers.contains(controllersNodesStore[i]))
+				for (int i=0; i<controllersNodesStore.length; i++)
 				{
-					uniqueControllers.add(controllersNodesStore[i]);
+					if (!uniqueControllers.contains(controllersNodesStore[i]))
+					{
+						uniqueControllers.add(controllersNodesStore[i]);
+						
+						HostPort hp = new HostPort(controllersNodesStore[i], SCProtocol.SC_DEFAULT_PORT);
 					
-					HostPort hp = new HostPort(controllersNodesStore[i], SCProtocol.SC_DEFAULT_PORT);
-				
-					if (hp.validate() == null)
-						if (!((CtmControllers)element).isConnected(hp.host, hp.port))
-							((CtmControllers)element).addController(new CtmController((CtmControllers)element, hp.host, hp.port));
+						if (hp.validate() == null)
+							if (!((CtmControllers)element).isConnected(hp.host, hp.port))
+								((CtmControllers)element).addController(new CtmController((CtmControllers)element, hp.host, hp.port));
+					}
 				}
 			}
+			
+			((CtmControllers)element).setZoomee(ScapaDialogSettings.get(settings, ZOOMEE, ((CtmControllers)element).getZoomee()));
 		}
-		
-		((CtmControllers)element).setZoomee(ScapaDialogSettings.get(settings, ZOOMEE, ((CtmControllers)element).getZoomee()));
 		
 		super.putDialogSettings(settings);
 	}
 	
 	public void getDialogSettings(IDialogSettings settings)
 	{
-		settings.put(MINIMAL_TREE, ((CtmControllers)element).getMinimalTree());
-		
-		settings.put(AUTO_REFRESH, ((CtmControllers)element).getAutoRefresh());
-		
-		//settings.put(USE_ADV_RUN_VIEW, ((CtmControllers)element).getUseAdvancedRunView());
-		
-		settings.put(SPECIAL_FOLDERS, ((CtmControllers)element).getSpecialFolderNames());
-		
-		ArrayList<CtmController> controllers = ((CtmControllers)element).getControllers();
-		String [] controllerIDs = new String[controllers.size()];
-		
-		for (int i=0; i<controllers.size(); i++)
-			controllerIDs[i] = controllers.get(i).getID();
-		
-		settings.put(CONTROLLERS,controllerIDs);
-		
-		settings.put(ZOOMEE, ((CtmControllers)element).getZoomee());
+		if (isMainControllersTree)
+		{
+			settings.put(MINIMAL_TREE, ((CtmControllers)element).getMinimalTree());
+			
+			settings.put(AUTO_REFRESH, ((CtmControllers)element).getAutoRefresh());
+			
+			//settings.put(USE_ADV_RUN_VIEW, ((CtmControllers)element).getUseAdvancedRunView());
+			
+			settings.put(SPECIAL_FOLDERS, ((CtmControllers)element).getSpecialFolderNames());
+			
+			ArrayList<CtmController> controllers = ((CtmControllers)element).getControllers();
+			String [] controllerIDs = new String[controllers.size()];
+			
+			for (int i=0; i<controllers.size(); i++)
+				controllerIDs[i] = controllers.get(i).getID();
+			
+			settings.put(CONTROLLERS,controllerIDs);
+			
+			settings.put(ZOOMEE, ((CtmControllers)element).getZoomee());
+		}
 		
 		super.getDialogSettings(settings);
 	}

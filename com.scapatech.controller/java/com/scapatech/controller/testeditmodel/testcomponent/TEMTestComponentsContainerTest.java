@@ -15,13 +15,13 @@ import com.scapatech.utils.document.DocumentHelperException;
 
 public class TEMTestComponentsContainerTest extends TEMTestComponentElement
 {
-	protected ArrayList usecases = new ArrayList();
-	
-	Hashtable applications = new Hashtable();
-	Hashtable declareNavigationIndices = new Hashtable();
-	
 	public static double declareNavigatorMinVisible = 0;
 	public static double declareNavigatorMaxVisible = 128;
+	
+	static Hashtable applications = new Hashtable();
+	
+	protected ArrayList usecases = new ArrayList();
+	Hashtable declareNavigationIndices = new Hashtable();
 	
 	protected String name;
 	protected String description;
@@ -165,19 +165,22 @@ public class TEMTestComponentsContainerTest extends TEMTestComponentElement
 	{
 		try
 		{
-			if (applications.get(name) == null)
+			synchronized (applications)
 			{
-				Application app = new Application(name);
-				
-				applications.put(name, app);
-				
-				String parentConnectorName = app.getParentConnector();
-				
-				if (parentConnectorName != null)
+				if (applications.get(name) == null)
 				{
-					putApplication(parentConnectorName);
+					Application app = new Application(name);
 					
-					getApplication(parentConnectorName).override(app);
+					applications.put(name, app);
+					
+					String parentConnectorName = app.getParentConnector();
+					
+					if (parentConnectorName != null)
+					{
+						putApplication(parentConnectorName);
+						
+						getApplication(parentConnectorName).override(app);
+					}
 				}
 			}
 		}

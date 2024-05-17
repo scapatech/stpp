@@ -45,16 +45,6 @@ public class CtmController extends CtmElement
 		catch (ScapaJapiException e){}
 	}
 	
-	public CtmController(CtmControllers parent, String host)
-	{
-		this(parent, host, SCProtocol.SC_DEFAULT_PORT);
-	}
-
-	public CtmController(CtmControllers parent)
-	{
-		this(parent, "localhost");
-	}
-	
 	private void connect() throws ScapaJapiException
 	{
 		try
@@ -64,9 +54,13 @@ public class CtmController extends CtmElement
 			scapaJapiController = scapaapi().controllerConnect(host, port);
 			connected = true;
 			
-			mediators.populate(scapaJapiController);
-			
-			testControllers = new CtmTestControllers(this);
+			if (getCtmControllers().getMode() == CtmControllers.CLASSIC_MODE)
+			{
+				// We only want to be in here if we're the main Controllers model, which, for now, is identifiable because it's the only one in CLASSIC_MODE
+				
+				mediators.populate(scapaJapiController);
+				testControllers = new CtmTestControllers(this);
+			}
 		}
 		catch (ScapaJapiException e)
 		{
@@ -104,6 +98,8 @@ public class CtmController extends CtmElement
 	public void cleanup()
 	{
 		connected = false;
+		
+		mediators.clear();
 
 		if (scapaJapiController != null)
 		{
@@ -116,7 +112,10 @@ public class CtmController extends CtmElement
 		}
 		
 		if (testControllers != null)
+		{
 			testControllers.stop();
+			testControllers = null;
+		}
 	}
 	
 	public boolean isConnected()
@@ -136,7 +135,7 @@ public class CtmController extends CtmElement
 	
 	public CtmTestControllers getCtmTestControllers()
 	{
-		if (testControllers == null)
+		if (testControllers == null && getCtmControllers().getMode() == CtmControllers.CLASSIC_MODE)
 			testControllers = new CtmTestControllers(this);
 		
 		return testControllers;

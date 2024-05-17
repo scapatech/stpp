@@ -955,7 +955,9 @@ public class SegmentsCheckTree extends IdsCheckTree implements IShowTitles
 					String sql = "DELETE FROM Segments WHERE SegmentId=" + segmentId;
 					run.stppdbUpdate(cntrlr, sql);
 					
+					removeFromCache(selected);
 					flushDataCache();
+					
 					updateUI(logStack, true, false);
 					
 					if (checked)

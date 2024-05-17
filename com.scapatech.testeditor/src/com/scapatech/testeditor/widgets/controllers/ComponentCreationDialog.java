@@ -43,7 +43,7 @@ import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.utils.document.DocumentHelper;
 import com.scapatech.utils.document.DocumentHelperException;
 
-public 	class ComponentCreationDialog extends PersistedBoundsDialog implements ISelectionChangedListener, ModifyListener, SelectionListener, IDialogSettingsProvider
+public class ComponentCreationDialog extends PersistedBoundsDialog implements ISelectionChangedListener, ModifyListener, SelectionListener, IDialogSettingsProvider
 {
 	static final String myUniqueSettingsFolder = ComponentCreationDialog.class.getSimpleName();
 	
@@ -142,10 +142,10 @@ public 	class ComponentCreationDialog extends PersistedBoundsDialog implements I
 
 		stackComposite.setLayout(stackLayout = new StackLayout());
 		
-		standardTemplatesTree = new ControllersTree(stackComposite, SWT.SINGLE, "Standard Templates", true);
+		standardTemplatesTree = new ControllersTree(stackComposite, SWT.SINGLE, "Standard Templates", true, false);
 		standardTemplatesTree.setUIElement(standardTemplatesController.getParent(), standardTemplatesProject.getTasksFolder(), myUniqueSettingsFolder +  "\\StandardTemplatesTree");
 		
-		customTemplatesTree = new ControllersTree(stackComposite, SWT.SINGLE, "Custom Templates", true);
+		customTemplatesTree = new ControllersTree(stackComposite, SWT.SINGLE, "Custom Templates", true, false);
 		customTemplatesTree.setUIElement(customTemplatesController.getParent(), customTemplatesProject.getTasksFolder(), project.getCtmController().getUniqueSettingsId() +  "\\CustomTemplatesTree");
 
 		Composite templatesTypeComposite = new Composite(templatesComposite, SWT.NONE);

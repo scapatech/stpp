@@ -21,7 +21,6 @@ public class CtmControllers extends CtmElement
 	public static final int CLASSIC_MODE	= 0;
 	public static final int EDIT_MODE		= 2;
 	public static final int RUN_MODE		= 3;
-	public static final int ANALYSE_MODE	= 4;
 	
 	short [] specialFolders = new short [] {CtmControllerSpecialFolder.PROJECTS, CtmControllerSpecialFolder.TASKS, CtmControllerSpecialFolder.RESULTS, CtmControllerSpecialFolder.RUNTIME, CtmControllerSpecialFolder.STANDARD_TEMPLATES};
 
@@ -39,7 +38,7 @@ public class CtmControllers extends CtmElement
 	
 	int mode = CLASSIC_MODE;
 	
-	public CtmControllers(int mode)
+	public CtmControllers(int mode, short [] specials, boolean minimalTree)
 	{
 		super(null, "Controllers");
 		
@@ -47,11 +46,6 @@ public class CtmControllers extends CtmElement
 		
 		scapaJapi = new ScapaJapi();
 		//try{scapaJapi.setLogLevel(2);}catch (ScapaJapiException e){e.printStackTrace();}
-	}
-
-	public CtmControllers(int mode, short [] specials, boolean minimalTree)
-	{
-		this(mode);
 		
 		specialFolders = new short[specials.length];
 		System.arraycopy(specials, 0, specialFolders, 0, specials.length);
@@ -170,18 +164,20 @@ public class CtmControllers extends CtmElement
 	public void createSpecialFolders(CtmController controller, ArrayList<IUITreeElement> controllerChildren)
 	{
 		for (int i=0; i<specialFolders.length; i++)
+		{
 			if (specialFolders[i] == CtmControllerSpecialFolder.STANDARD_TEMPLATES)
 			{
 				controllerChildren.add(new CtmControllerTemplatesFolder(controller, CtmControllerSpecialFolder.STANDARD_TEMPLATES, SCController.STANDARD_TEMPLATES_PROJECT_ID));
-				//controllerChildren.add(new CtmControllerSystemTemplatesFolder(controller));
 			}
 			else if (specialFolders[i] == CtmControllerSpecialFolder.CUSTOM_TEMPLATES)
 			{
 				controllerChildren.add(new CtmControllerTemplatesFolder(controller, CtmControllerSpecialFolder.CUSTOM_TEMPLATES, SCController.CUSTOM_TEMPLATES_PROJECT_ID));
-				//controllerChildren.add(new CtmControllerWorkspaceTemplatesFolder(controller));
 			}
 			else
+			{
 				controllerChildren.add(new CtmControllerSpecialFolder(controller, specialFolders[i]));
+			}
+		}
 	}
 	
 	public short [] getSpecialFolders()
@@ -215,13 +211,6 @@ public class CtmControllers extends CtmElement
 
 		for (int i=0; i<specialFolders.length; i++)
 			specialFolders[i] = tmpShorts.get(i).shortValue();
-		
-		/*
-		specialFolders = new short[names.length];
-		
-		for (int i=0; i<specialFolders.length; i++)
-			specialFolders[i] = CtmControllerSpecialFolder.getTypeForName(names[i]);
-		*/
 	}
 
 	public int getSpecialFoldersCount()
