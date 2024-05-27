@@ -77,18 +77,18 @@ public class StppdbMetrics
 	public static final String MET_ITRNS_FAIL_NAME 	= "Failed Iterations";
 	public static final String MET_AGNTS_NAME 		= "Agents";
 	
-	public static final String MET_CONCURRENCY_DESC	= "The number of users concurrently within the timer, calculated from aggregation-period, iterations-count and average-response-time.";
-	public static final String MET_FINI_CONC_DESC 	= "The number of users concurrently within the timer, based on realtime completion monitoring.";
-	public static final String MET_STRT_CONC_DESC 	= "The number of users concurrently within the timer, based on realtime commencement monitoring.";
+	public static final String MET_CONCURRENCY_DESC	= "The number of users concurrently within the timer, calculated from aggregation-period, iterations-count and average-response-time";
+	public static final String MET_FINI_CONC_DESC 	= "The number of users concurrently within the timer, based on runtime completion monitoring";
+	public static final String MET_STRT_CONC_DESC 	= "The number of users concurrently within the timer, based on runtime commencement monitoring";
 	public static final String MET_THROUGHPUT_DESC	= "The number of users performing the timer per unit time, calculated from aggregation-period and iterations-count";
-	public static final String MET_FINI_THRU_DESC	= "The number of users performing the timer per unit time, calculated from average response-time and realtime completion monitoring.";
-	public static final String MET_STRT_THRU_DESC 	= "The number of users performing the timer per unit time, calculated from average response-time and realtime commencement monitoring.";
-	public static final String MET_RESP_TIME_DESC 	= "The time taken for the users to complete the timer, including any wait-time.";
-	public static final String MET_WAIT_TIME_DESC 	= "The amount of time the users spent, within the timer, doing nothing. Aka wait-time or idle-time.";
-	public static final String MET_APIS_FAIL_DESC 	= "The number of API calls failures experienced by the users, within the timer.";
-	public static final String MET_ITRNS_DESC		= "The number of times the users have performed the timer.";
-	public static final String MET_ITRNS_FAIL_DESC 	= "The number of times the users have performed the timer where they experienced one or more api-call-failures.";
-	public static final String MET_AGNTS_DESC 		= "The number of unique users which have performed the timer.";
+	public static final String MET_FINI_THRU_DESC	= "The number of users performing the timer per unit time, calculated from average response-time and runtime completion monitoring";
+	public static final String MET_STRT_THRU_DESC 	= "The number of users performing the timer per unit time, calculated from average response-time and runtime commencement monitoring";
+	public static final String MET_RESP_TIME_DESC 	= "The time taken for the users to complete the timer, including any wait-time";
+	public static final String MET_WAIT_TIME_DESC 	= "The amount of time the users spent, within the timer, doing nothing. Aka wait-time or idle-time";
+	public static final String MET_APIS_FAIL_DESC 	= "The number of API calls failures experienced by the users, within the timer";
+	public static final String MET_ITRNS_DESC		= "The number of times the users have performed the timer";
+	public static final String MET_ITRNS_FAIL_DESC 	= "The number of times the users have performed the timer where they experienced one or more api-call-failures";
+	public static final String MET_AGNTS_DESC 		= "The number of distinct users that have performed the timer";
 	
 	public static final String AGENT_NAME 		= "Agent";
 	public static final String ITERATION_NAME 	= "Iteration";
@@ -193,6 +193,20 @@ public class StppdbMetrics
 		return result == null ? new String[0] : result;
 	}
 	
+	public boolean includesAny()
+	{
+		boolean includesAny = false;
+
+		if (metrics != null)
+			for (int i=0; i<metrics.length && !includesAny; i++)
+			{
+				includesAny = metrics[i].getCheckedAggregationIds().length > 0;
+				break;
+			}
+		
+		return includesAny;
+	}
+	
 	public boolean includes(String metricId)
 	{
 		boolean includes = false;
@@ -233,7 +247,7 @@ public class StppdbMetrics
 		
 		return includes;
 	}
-
+	
 	public void include(String metricId, String aggregationId, boolean include)
 	{
 		boolean found = false;
@@ -389,7 +403,7 @@ public class StppdbMetrics
 			return "(AVG(Timings.StartConcurrency)/AVG(Timings.FinishTime-Timings.StartTime))";
 		else if (metricId.equalsIgnoreCase(MET_FINI_THRU_ID))
 			return "(AVG(Timings.FinishConcurrency)/AVG(Timings.FinishTime-Timings.StartTime))";
-		else if (metricId.equalsIgnoreCase(StppdbAggregations.MET_SYSTEM_ID))
+		else if (metricId.equalsIgnoreCase(StppdbSystemMetrics.MET_SYSTEM_ID))
 			return "SampledValues.Value";
 		else
 			throw new SCException(SCProtocol.USEAGE_ERR, "Un-recognised metric '" + metricId + "'");

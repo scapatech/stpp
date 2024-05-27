@@ -76,7 +76,7 @@ public class ShowGraphWorkingsAction extends Action
 				json = new JSONArray(statCon.getTimersModel().getResultSet().getJSONResultSet()).toString(4);
 			}
 			
-			if (showSystem = (statCon.getFilterShowSystem() && statCon.getFilterMetricIds().length > 0))
+			if (showSystem = (statCon.getFilterShowSystem() && statCon.getFilterSystemMetricIds().length > 0))
 			{
 				try
 				{

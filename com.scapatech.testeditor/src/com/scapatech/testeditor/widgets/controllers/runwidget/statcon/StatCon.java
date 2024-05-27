@@ -365,7 +365,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		StppdbMetrics stppdbMetrics = getReportMetrics();
 		String metrics = stppdbMetrics.serialise();
 		String timers = Reports.serialiseFilters(getFilterTimerIds());
-		String systemMetrics = Reports.serialiseFilters(getFilterMetricIds());
+		String systemMetrics = Reports.serialiseFilters(getFilterSystemMetricIds());
 		
 		if (refreshData || timersModel == null)
 		{
@@ -478,7 +478,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 							}
 							else if (samplesChanged && !timeScaleChanged)
 							{
-								data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterMetricIds());
+								data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterSystemMetricIds());
 							}
 						}
 					}
@@ -1280,7 +1280,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
-		if (filters.getFilterShowSystem() && filters.getFilterMetricIds().length > 0)
+		if (filters.getFilterShowSystem() && filters.getFilterSystemMetricIds().length > 0)
 		{	
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
@@ -1652,10 +1652,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return parentRunWidget.getFilters().getFilterMaxLogs();
 	}
 	
-	public int[] getFilterMetricIds()
+	public int[] getFilterSystemMetricIds()
 	{
 		// inherit
-		return parentRunWidget.getFilters().getFilterMetricIds();
+		return parentRunWidget.getFilters().getFilterSystemMetricIds();
 	}
 	
 	public void dispose()
@@ -2716,7 +2716,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				html.append("\t\tdrawTimers();\n");
 				html.append("\n");
 			}
-			if (getFilterShowSystem() && getFilterMetricIds().length > 0)
+			if (getFilterShowSystem() && getFilterSystemMetricIds().length > 0)
 			{
 				html.append("\t\tdrawSystemMetrics();\n");
 				html.append("\n");
@@ -2724,7 +2724,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		}
 		else
 		{
-			if (getFilterShowSystem() && getFilterMetricIds().length > 0)
+			if (getFilterShowSystem() && getFilterSystemMetricIds().length > 0)
 			{
 				html.append("\t\tdrawSystemMetrics();\n");
 				html.append("\n");
@@ -2813,7 +2813,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 				metricIds[i] = metrics.get(i).intValue();
 		}
 		
-		public int [] getFilterMetricIds()
+		public int [] getFilterSystemMetricIds()
 		{
 			return metricIds;
 		}

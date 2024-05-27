@@ -6,17 +6,19 @@ import org.eclipse.swt.custom.StackLayout;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 
 import com.scapatech.controller.SCException;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -35,12 +37,8 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 
 	public SystemCheckTree systemTree;
 	
-	//public AggregationsTable aggregationsTable;
+	public AggregationsTable aggregationsTable;
 	
-	// We'll use this static default aggregations object while the unfinished aggregationsTable is switched off.
-	static StppdbAggregations aggregations = new StppdbAggregations();
-	static{aggregations.setToDefaults(false);}
-		
 	Button useSystemButton;
 	
 	ScapaDialogSettings settings;
@@ -57,7 +55,7 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		setBackground(parent.getBackground());
 		
-		setLayout(new GridLayout(2, false));
+		setLayout(new GridLayout(3, false));
 		((GridLayout)getLayout()).marginWidth = 0;
 		((GridLayout)getLayout()).marginHeight = 0;
 		((GridLayout)getLayout()).horizontalSpacing = 0;
@@ -79,14 +77,23 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		systemTree = new SystemCheckTree(systemTreeComposite, runWidget);
 		systemTree.getTreeViewer().getTree().addSelectionListener(this);
-		//systemTree.setLayoutData(new GridData(GridData.FILL_BOTH));
 		
 		noTreeMsgText = new Text(systemTreeComposite, SWT.CENTER | SWT.MULTI);
 		noTreeMsgText.setBackground(Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW));
 		
-		//aggregationsTable = new AggregationsTable(this, this, AggregationsTable.BOTH_MODE, false);
-		//aggregationsTable.setLayoutData(new GridData(GridData.FILL_VERTICAL));
-		//((GridData)aggregationsTable.getLayoutData()).widthHint = new GC(this).stringExtent("Aggregations").x + 25;
+		Composite aggregationsComposite = new Composite(this, SWT.NONE);
+		aggregationsComposite.setLayout(new GridLayout());
+		((GridLayout)aggregationsComposite.getLayout()).marginWidth = 3;
+		((GridLayout)aggregationsComposite.getLayout()).marginHeight = 0;
+		((GridLayout)aggregationsComposite.getLayout()).marginTop = 3;
+		aggregationsComposite.setLayoutData(new GridData(GridData.FILL_VERTICAL));
+		
+		Label label = new Label(aggregationsComposite, SWT.NONE);
+		label.setText("Aggregations");
+		
+		aggregationsTable = new AggregationsTable(aggregationsComposite, this, AggregationsTable.BOTH_MODE, false);
+		aggregationsTable.setLayoutData(new GridData(GridData.FILL_VERTICAL));
+		((GridData)aggregationsTable.getLayoutData()).widthHint = new GC(this).stringExtent("Samples").x + 70;
 		
 		setActive(false);
 	}
@@ -107,16 +114,16 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		
 		systemTree.setRun(run);
 		
-		//aggregationsTable.setUniqueSettingsId(uniqueSettingsId);
-		//aggregationsTable.getSettings().open();
+		aggregationsTable.setUniqueSettingsId(uniqueSettingsId);
+		aggregationsTable.getSettings().open();
 	}
 	
 	public void updateUI(LogStack logStack, boolean automatic) throws ScapaJapiException, SCException
 	{
 		logStack.startMethod(this, "updateUI()", true);
 		
-		//if (!automatic)
-		//	aggregationsTable.updateUI();
+		if (!automatic)
+			aggregationsTable.updateUI();
 		
 		Control topControl = systemTree;
 
@@ -162,7 +169,10 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		Color newColour = active ? (parentRunWidget.getTestController() == null ? TestEditorPlugin.SCAPA_DISABLED_BACKGROUND : TestEditorPlugin.SCAPA_ENABLED_BACKGROUND) : Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_LIGHT_SHADOW);
 		
 		if (!newColour.equals(oldColour))
+		{
 			systemTree.getTreeViewer().getTree().setBackground(newColour);
+			aggregationsTable.getTableViewer().getTable().setBackground(newColour);
+		}
 	}
 	
 	public void setUniqueSettingsId(String settingsId)
@@ -182,10 +192,9 @@ public class SystemFiltersWidget extends Composite implements IDialogSettingsPro
 		return useSystemButton.getSelection() && !isBlocked();
 	}
 	
-	public StppdbAggregations getSystemMetricAggregations(int mode)
+	public StppdbSystemMetrics getSystemMetricAggregations(int mode)
 	{
-		//return aggregationsTable.getAggregations();
-		return aggregations;
+		return aggregationsTable.getAggregations();
 	}
 	
 	private boolean isBlocked()

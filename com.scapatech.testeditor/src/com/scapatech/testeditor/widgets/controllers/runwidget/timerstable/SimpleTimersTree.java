@@ -153,7 +153,7 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 		return 0;
 	}
 	
-	public int[] getFilterMetricIds()
+	public int[] getFilterSystemMetricIds()
 	{
 		return null;
 	}

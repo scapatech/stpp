@@ -73,7 +73,8 @@ public class StppdbMetric
 				if (StppdbMetrics.aggregations[i].id.equalsIgnoreCase(aggregationId))
 					if (selectedAggregations[i])
 						return true;
-		
+					else
+						break;
 		return false;
 	}
 		

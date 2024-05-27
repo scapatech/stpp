@@ -44,7 +44,7 @@ public interface IFilters
 	
 	public int getFilterMaxLogs();
 	
-	public int [] getFilterMetricIds();
+	public int [] getFilterSystemMetricIds();
 	
 	public boolean getFilterShowTimers();
 	

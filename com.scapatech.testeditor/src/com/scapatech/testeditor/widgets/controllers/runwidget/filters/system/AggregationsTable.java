@@ -1,14 +1,14 @@
 package com.scapatech.testeditor.widgets.controllers.runwidget.filters.system;
 
-import java.util.Hashtable;
-
 import org.eclipse.jface.action.IContributionManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
+import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
@@ -19,6 +19,8 @@ import com.scapatech.utils.logger.LogStack;
 public class AggregationsTable extends TableAdapter
 {
 	static final String AGGREGATIONS = "aggregations";
+	static final int SAMPLES_ROW_VAL = 100;
+	static final int AGENTS_ROW_VAL = 200;
 
 	public static final int BOTH_MODE = 0;
 	public static final int TABLE_MODE = 1;
@@ -26,7 +28,7 @@ public class AggregationsTable extends TableAdapter
 	
 	SystemFiltersWidget parentSystemFiltersWidget;
 	
-	StppdbAggregations aggregations;
+	StppdbSystemMetrics metrics;
 	
 	TreebleColumn[] columns;
 	
@@ -41,8 +43,11 @@ public class AggregationsTable extends TableAdapter
 		this.mode = mode;
 		this.shared = shared;
 		
-		aggregations = new StppdbAggregations();
-		aggregations.setToDefaults(mode == TABLE_MODE);
+		metrics = new StppdbSystemMetrics();
+		metrics.setToDefaults(mode == TABLE_MODE);
+		
+		getTableViewer().getTable().setLinesVisible(false);
+		getTableViewer().getTable().setHeaderVisible(false);
 		
 		//enablePopupMenu();
 	}
@@ -51,7 +56,7 @@ public class AggregationsTable extends TableAdapter
 	{
 		this.mode = mode;
 		settings = null;
-		aggregations.setToDefaults(mode == TABLE_MODE);
+		metrics.setToDefaults(mode == TABLE_MODE);
 		columns = null;
 	}
 	
@@ -70,7 +75,7 @@ public class AggregationsTable extends TableAdapter
 		{	
 			String metricsConfig = sections[i].get(AGGREGATIONS);
 			if (metricsConfig != null && !metricsConfig.equals(""))
-				aggregations.deserialise(metricsConfig);
+				metrics.deserialise(metricsConfig);
 		}
 	}
 	
@@ -80,7 +85,7 @@ public class AggregationsTable extends TableAdapter
 		
 		IDialogSettings [] sections = dialogSettings.getSections();
 		for (int i=0; i<sections.length; i++)
-			sections[i].put(AGGREGATIONS, aggregations.serialise());
+			sections[i].put(AGGREGATIONS, metrics.serialise());
 	}
 	
 	public void updateUI()
@@ -89,26 +94,26 @@ public class AggregationsTable extends TableAdapter
 		configure();
 	}
 	
-	public StppdbAggregations getAggregations()
+	public StppdbSystemMetrics getAggregations()
 	{
-		return aggregations;
+		return metrics;
 	}
 	
-	public void setAggregations(StppdbAggregations metrics)
+	public void setAggregations(StppdbSystemMetrics newMetrics)
 	{
-		this.aggregations.deserialise(metrics.serialise());
+		metrics.deserialise(newMetrics.serialise());
 		
 		if (mode == GRAPH_MODE)
 		{
 			// Remove (uncheck) median, variance, sd and rsd aggregations from all metrics
 			
-			StppdbMetric [] allMetrics = this.aggregations.metrics;
+			StppdbMetric [] allMetrics = metrics.metrics;
 			for (int i=0; i<allMetrics.length; i++)
 			{	
-				this.aggregations.include(allMetrics[i].id, StppdbMetrics.AGG_MED_ID, false);
-				this.aggregations.include(allMetrics[i].id, StppdbMetrics.AGG_VAR_ID, false);
-				this.aggregations.include(allMetrics[i].id, StppdbMetrics.AGG_SD_ID, false);
-				this.aggregations.include(allMetrics[i].id, StppdbMetrics.AGG_RSD_ID, false);
+				metrics.include(allMetrics[i].id, StppdbMetrics.AGG_MED_ID, false);
+				metrics.include(allMetrics[i].id, StppdbMetrics.AGG_VAR_ID, false);
+				metrics.include(allMetrics[i].id, StppdbMetrics.AGG_SD_ID, false);
+				metrics.include(allMetrics[i].id, StppdbMetrics.AGG_RSD_ID, false);
 			}
 		}
 	}
@@ -129,8 +134,8 @@ public class AggregationsTable extends TableAdapter
 	public TreebleColumn[] getColumns()
 	{
 		if (columns == null || columns.length == 0)
-			columns = new TreebleColumn[] {new TreebleColumn(title(), TreebleColumn.EXPAND_AUTO, false)};
-		
+			columns = new TreebleColumn[] {	new TreebleColumn("", TreebleColumn.EXPAND_USER, false),
+											new TreebleColumn(title(), TreebleColumn.EXPAND_NONE, false)};
 		return columns;
 	}
 	
@@ -144,21 +149,22 @@ public class AggregationsTable extends TableAdapter
 		if (columns != null && columns.length > 0)
 		{
 			String title = title();
-			columns[0].setTitle(title);
+			columns[1].setTitle(title);
 		}
 	}
 
 	public Object[] getElements(Object inputObject)
 	{
-		if (aggregations != null)
-			return new Integer[] {	aggregations.getAggregationIndex(StppdbMetrics.AGG_CNT_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_AVG_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_MAX_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_MIN_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_MED_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_VAR_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_SD_ID),
-									aggregations.getAggregationIndex(StppdbMetrics.AGG_RSD_ID)};
+		if (metrics != null)
+			return new Integer[] {	metrics.getAggregationIndex(StppdbMetrics.AGG_AVG_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_MAX_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_MIN_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_MED_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_VAR_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_SD_ID),
+									metrics.getAggregationIndex(StppdbMetrics.AGG_RSD_ID),
+									new Integer(SAMPLES_ROW_VAL),
+									new Integer(AGENTS_ROW_VAL)};
 		
 
 		return new Object[0];
@@ -166,8 +172,15 @@ public class AggregationsTable extends TableAdapter
 	
 	public int getColumnType(Object element, int column)
 	{
-		return Treeble.BOOLEAN;
+		return column == 0 ? Treeble.LABEL : Treeble.BOOLEAN;
 	}
+	
+	
+	public Image getColumnHeaderImage(int column)
+	{
+		return column == 1 ? TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM) : null;
+	}
+	
 	
 	public String getColumnToolTipText(int column)
 	{
@@ -176,17 +189,69 @@ public class AggregationsTable extends TableAdapter
 	
 	public String getColumnText(Object element, int columnIndex)
 	{
-		return StppdbMetrics.aggregations[((Integer)element).intValue()].id;
+		if (columnIndex == 1)
+		{
+			int v = ((Integer)element).intValue();
+			switch (v)
+			{
+			case SAMPLES_ROW_VAL:
+				return "Samples";
+			case AGENTS_ROW_VAL:
+				return "Agents";
+			default:
+				return StppdbMetrics.aggregations[v].id;
+			}
+		}
+		return super.getColumnText(element, columnIndex);
+	}
+	
+	public Image getColumnImage(Object element, int columnIndex)
+	{
+		if (columnIndex == 0)
+		{
+			int v = ((Integer)element).intValue();
+			switch (v)
+			{
+			case SAMPLES_ROW_VAL:
+				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_ITERATION);
+			case AGENTS_ROW_VAL:
+				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_AGENT);
+			default:
+				return v == StppdbMetrics.AGG_AVG_IDX ? TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM) : null;
+			}
+		}
+		else
+			return super.getColumnImage(element, columnIndex);
 	}
 	
 	public Boolean getBooleanValue(Object element, int column)
 	{
-		return new Boolean(aggregations.metrics[0].selectedAggregations[((Integer)element).intValue()]);
+		int v = ((Integer)element).intValue();
+		switch (v)
+		{
+		case SAMPLES_ROW_VAL:
+			return new Boolean(metrics.metrics[1].isChecked(StppdbMetrics.AGG_CNT_ID));
+		case AGENTS_ROW_VAL:
+			return new Boolean(metrics.metrics[2].isChecked(StppdbMetrics.AGG_CNT_ID));
+		default:
+			return new Boolean(metrics.metrics[0].selectedAggregations[v]);
+		}
 	}
 	
 	public void setBooleanValue(Object element, int column, Boolean newValue)
 	{
-		aggregations.metrics[0].selectedAggregations[((Integer)element).intValue()] = newValue.booleanValue();
+		int v = ((Integer)element).intValue();
+		switch (v)
+		{
+		case SAMPLES_ROW_VAL:
+			metrics.metrics[1].setCheckedAggregationId(StppdbMetrics.AGG_CNT_ID, newValue.booleanValue());
+			break;
+		case AGENTS_ROW_VAL:
+			metrics.metrics[2].setCheckedAggregationId(StppdbMetrics.AGG_CNT_ID, newValue.booleanValue());
+			break;
+		default:
+			metrics.metrics[0].selectedAggregations[v] = newValue.booleanValue();
+		}
 		
 		updateRunWidget(new LogStack(this, "Aggregation_(" + getColumnText(element, column) + ")_" + (newValue.booleanValue()?"SELECTED":"DESELECTED")));
 	}

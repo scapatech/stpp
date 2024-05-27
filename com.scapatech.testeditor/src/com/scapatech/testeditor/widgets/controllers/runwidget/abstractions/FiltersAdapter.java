@@ -108,9 +108,9 @@ public class FiltersAdapter implements IFilters
 		return filters == null ? 0 : filters.getFilterMaxLogs();
 	}
 
-	public int[] getFilterMetricIds()
+	public int[] getFilterSystemMetricIds()
 	{
-		return filters == null ? null : filters.getFilterMetricIds();
+		return filters == null ? null : filters.getFilterSystemMetricIds();
 	}
 
 	public boolean getFilterShowTimers()

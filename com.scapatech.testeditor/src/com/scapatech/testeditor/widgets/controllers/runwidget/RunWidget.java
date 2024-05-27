@@ -17,7 +17,7 @@ import org.eclipse.swt.widgets.Label;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.controller.testruntimemodel.ScapaTest;
 import com.scapatech.japi.ScapaJapiException;
@@ -59,6 +59,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 	public static final String TIMERS_DATA 			= "timers_data";
 	public static final String SYSTEM_DATA 			= "system_data";
 	public static final String SYSTEM_METRIC_IDS	= "system_metric_ids";
+	public static final String SYSTEM_METRIC_AGGS	= "system_metric_aggregations";
 	
 	public static final RGB testColor = new RGB(75,130,230); // A nice blue for the overall test (components have their own custom colours).
 	
@@ -460,7 +461,7 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget.getSystemMetricColor(metricId);
 	}
 	
-	public StppdbAggregations getSystemMetricAggregations(int mode)
+	public StppdbSystemMetrics getSystemMetricAggregations(int mode)
 	{
 		return filtersWidget.getSystemMetricAggregations(mode);
 	}

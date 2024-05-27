@@ -762,7 +762,14 @@ public class StppdbResultSet
 						if (col>0)
 							csv.append(csvResultSetCustomisations.columnSeparator);
 						
-						tmp = navigableResultSet.get(col).get(row);
+						try
+						{
+							tmp = navigableResultSet.get(col).get(row);
+						}
+						catch (IndexOutOfBoundsException e)
+						{
+							tmp = null;
+						}
 						
 						if (csvResultSetCustomisations.dataCellEncoding.equalsIgnoreCase("none"))
 							csv.append(tmp == null ? csvResultSetCustomisations.nullMarker : tmp);

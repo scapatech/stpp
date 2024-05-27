@@ -21,7 +21,7 @@ import org.eclipse.ui.PlatformUI;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbAggregations;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -747,7 +747,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return timersWidget.getMetrics(mode);
 	}
 	
-	public StppdbAggregations getSystemMetricAggregations(int mode)
+	public StppdbSystemMetrics getSystemMetricAggregations(int mode)
 	{
 		return systemWidget.getSystemMetricAggregations(mode);
 	}
@@ -1046,7 +1046,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return iterationFilterWidget == null || iterationFilterWidget.isDisposed() ? new int[0] : new int[]{iterationFilterWidget.getSelectedId()};
 	}
 	
-	public int[] getFilterMetricIds()
+	public int[] getFilterSystemMetricIds()
 	{
 		return systemWidget.getCheckedMetricIds();
 	}

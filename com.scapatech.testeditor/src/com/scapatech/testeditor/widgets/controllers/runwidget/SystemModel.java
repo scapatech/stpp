@@ -63,7 +63,7 @@ public class SystemModel extends IdsCheckTreeElement
 		
 		rowCount = 0;
 		
-		if (filters.getFilterShowSystem() && filters.getFilterMetricIds().length > 0)
+		if (filters.getFilterShowSystem() && filters.getFilterSystemMetricIds().length > 0)
 		{
 			setStppdbResultSet(resultSet);
 			metricScales = runWidget.getMetricScaleIds();

@@ -108,7 +108,7 @@ public class Reports
 																											filters.getFilterPeriodSize(),
 																											filters.getFilterPeriodCount(),
 																											filters.getFilterPeriodMaxTime(),
-																											serialiseFilters(filters.getFilterMetricIds()),
+																											serialiseFilters(filters.getFilterSystemMetricIds()),
 																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											"",//serialiseFilters(filters.getFilterAgentIds()),
@@ -140,7 +140,7 @@ public class Reports
 				{
 					query = run.connectDatabase(run.getScapaJapiController()).stppdbSegmentedSamplesQuery(	myRunId,
 																											segmentsFilter,
-																											serialiseFilters(filters.getFilterMetricIds()),
+																											serialiseFilters(filters.getFilterSystemMetricIds()),
 																											sectionTypesFilter,
 																											"",//serialiseFilters(filters.getFilterComponentIds()),
 																											"",//serialiseFilters(filters.getFilterAgentIds()),
@@ -197,7 +197,7 @@ public class Reports
 					apiDesc.append("\t'" + serialiseFilters(filters.getFilterTimerIds()) + "',\t\t\t\\\\ Timers\n");
 				}
 				else
-					apiDesc.append("\t'" + serialiseFilters(filters.getFilterMetricIds()) + "',\t\t\t\\\\ Sampled Metrics\n");
+					apiDesc.append("\t'" + serialiseFilters(filters.getFilterSystemMetricIds()) + "',\t\t\t\\\\ Sampled Metrics\n");
 				apiDesc.append("\t'" + sectionsFilter + "',\t\t\t\\\\ Sections\n");
 				apiDesc.append("\t'',\t\t\t\\\\ Components\n");
 				apiDesc.append("\t'" + (timers ? serialiseFilters(filters.getFilterAgentIds()) : "") + "',\t\t\t\\\\ Agents\n");
@@ -225,7 +225,7 @@ public class Reports
 					apiDesc.append("\t'" + serialiseFilters(filters.getFilterTimerIds()) + "',\t\t\t\\\\ Timers\n");
 				}
 				else
-					apiDesc.append("\t'" + serialiseFilters(filters.getFilterMetricIds()) + "',\t\t\t\\\\ Sampled Metrics\n");
+					apiDesc.append("\t'" + serialiseFilters(filters.getFilterSystemMetricIds()) + "',\t\t\t\\\\ Sampled Metrics\n");
 				apiDesc.append("\t'" + sectionsFilter + "',\t\t\t\\\\ Sections\n");
 				apiDesc.append("\t'',\t\t\t\\\\ Components\n");
 				apiDesc.append("\t'" + (timers ? serialiseFilters(filters.getFilterAgentIds()) : "") + "',\t\t\t\\\\ Agents\n");

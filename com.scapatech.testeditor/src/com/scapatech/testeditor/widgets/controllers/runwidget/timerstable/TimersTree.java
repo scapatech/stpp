@@ -15,7 +15,6 @@ import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
-import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.Merger;
@@ -66,6 +65,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	String filterCacheMetrics = "";
 	String filterCacheTimerIds = "";
 	String filterCacheSystemMetricIds = "";
+	String filterCacheSystemAggregations = "";
 	String filterCacheSegmentIds = "";
 	String filterCacheSegmentStartTimes = "";
 	String filterCacheSegmentFinishTimes = "";
@@ -77,10 +77,6 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	
 	TimersModel timersModel = null;
 
-	int systemMetricCol = -1;
-	int timestampCol = -1;
-	int durationCol = -1;
-	
 	public TimersTree(Composite parent, RunWidget runWidget)
 	{
 		super(parent, DEFAULT_SWT_STYLE, false, true);
@@ -92,43 +88,10 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	
 	public TreebleColumn[] getColumns()
 	{
-		ArrayList<TreebleColumn> cols = new ArrayList<TreebleColumn>();
-		
-		cols.add(new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true));
-		
-		if (timersModel != null && timersModel.getPeriod() == 0)
-		{
-			cols.add(new TreebleColumn("Start", TreebleColumn.EXPAND_NONE, true));
-			timestampCol = 1;
-			
-			cols.add(new TreebleColumn("Duration", TreebleColumn.EXPAND_NONE, true));
-			durationCol = 2;
-		}
-
-		if (getFilters().getFilterShowTimers() && getFilters().getFilterTimerIds().length > 0)
-		{
-			StppdbMetric[] metrics = getMetrics().metrics;
-			
-			for (int i=0; i<metrics.length; i++)
-			{
-				StppdbMetric metric = metrics[i];
-				
-				String [] aggs = metric.getCheckedAggregationIds();
-				
-				for (int j=0; j<aggs.length; j++)
-					cols.add(new TreebleColumn((getShowTitles() ? metric.name + " " : "") + (aggs[j].equalsIgnoreCase("cnt") ? "" : aggs[j]), TreebleColumn.EXPAND_NONE, true));
-			}
-		}
-		
-		if (getFilters().getFilterShowSystem() && getFilters().getFilterMetricIds().length > 0)
-		{
-			cols.add(new TreebleColumn(getShowTitles() ? "SystemMetricValue" : "", TreebleColumn.EXPAND_NONE, true));
-			systemMetricCol = cols.size() - 1;
-		}
+		if (timersModel != null)
+			return timersModel.columnsModel.getTreebleColumns(getShowTitles());
 		else
-			systemMetricCol = -1;
-		
-		return cols.toArray(new TreebleColumn[cols.size()]);
+			return new TreebleColumn[]{new TreebleColumn("Timers", TreebleColumn.EXPAND_AUTO, true)};
 	}
 	
 	public void getDialogSettings(IDialogSettings dialogSettings)
@@ -189,6 +152,9 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 
 							if (filterCacheSystemMetricIds != null)
 								sections[i].put(RunWidget.SYSTEM_METRIC_IDS, filterCacheSystemMetricIds);
+
+							if (filterCacheSystemAggregations != null)
+								sections[i].put(RunWidget.SYSTEM_METRIC_AGGS, filterCacheSystemAggregations);
 						}
 					}
 				}
@@ -252,6 +218,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 							timersModel.openSystemData(logStack);
 							
 							filterCacheSystemMetricIds = sections[i].get(RunWidget.SYSTEM_METRIC_IDS);
+							
+							filterCacheSystemAggregations = sections[i].get(RunWidget.SYSTEM_METRIC_AGGS);
 						}
 					}
 				}
@@ -285,7 +253,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			String agents = Reports.serialiseFilters(getFilters().getFilterAgentIds());
 			String metrics = getMetrics().serialise();
 			String timers = Reports.serialiseFilters(getFilters().getFilterTimerIds());
-			String systemMetrics = Reports.serialiseFilters(getFilters().getFilterMetricIds());
+			String systemMetrics = Reports.serialiseFilters(getFilters().getFilterSystemMetricIds());
+			String systemAggregations = parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).serialise();
 			
 			int [] iSegmentIds = getFilters().getFilterSegmentIds();
 			int [] iSegmentStartTimes = new int[iSegmentIds.length];
@@ -408,31 +377,34 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		
 											if (timersModel.getSystemResultSet() == null)
 											{
-												if (!showSystem || Utilities.isBlank(filterCacheSystemMetricIds))
+												if (!showSystem || Utilities.isBlank(filterCacheSystemMetricIds) || Utilities.isBlank(filterCacheSystemAggregations))
 													systemStructureChanged = false;
 											}
 											else
 											{
-												boolean systemMetricsChanged = showSystem && (filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics));
-												
-												if (!systemMetricsChanged && !segmentsChanged)
+												if (filterCacheSystemAggregations != null && filterCacheSystemAggregations.equals(systemAggregations))
 												{
-													if (segmentTimesChanged)
-														systemData = refreshSystemElements(logStack, false, showSegments, timeChangedSegmentIds);
-													else
-														systemData = new StppdbResultSet(timersModel.getSystemResultSet().getSerialisedResultSet());
-	
-													systemStructureChanged = false;
-												}
-												else if (!segmentTimesChanged)
-												{
-													if (systemMetricsChanged && !segmentsChanged)
+													boolean systemMetricsChanged = showSystem && (filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics));
+													
+													if (!systemMetricsChanged && !segmentsChanged)
 													{
-														systemData = mergeSystemElements(logStack, true, showSegments, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilters().getFilterMetricIds());
+														if (segmentTimesChanged)
+															systemData = refreshSystemElements(logStack, false, showSegments, timeChangedSegmentIds);
+														else
+															systemData = new StppdbResultSet(timersModel.getSystemResultSet().getSerialisedResultSet());
+		
+														systemStructureChanged = false;
 													}
-													else if (segmentsChanged && !systemMetricsChanged)
+													else if (!segmentTimesChanged)
 													{
-														systemData = mergeSystemElements(logStack, false, showSegments, Reports.deserialiseFilters(filterCacheSegmentIds), getFilters().getFilterSegmentIds());
+														if (systemMetricsChanged && !segmentsChanged)
+														{
+															systemData = mergeSystemElements(logStack, true, showSegments, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilters().getFilterSystemMetricIds());
+														}
+														else if (segmentsChanged && !systemMetricsChanged)
+														{
+															systemData = mergeSystemElements(logStack, false, showSegments, Reports.deserialiseFilters(filterCacheSegmentIds), getFilters().getFilterSegmentIds());
+														}
 													}
 												}
 											}
@@ -504,6 +476,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 			filterCacheMetrics = metrics;
 			filterCacheTimerIds = timers;
 			filterCacheSystemMetricIds = systemMetrics;
+			filterCacheSystemAggregations = systemAggregations;
 			filterCacheAgents = agents;
 			filterCacheIterations = iterations;
 			filterCacheSegmentIds = segments;
@@ -526,6 +499,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		filterCacheMetrics = "";
 		filterCacheTimerIds = "";
 		filterCacheSystemMetricIds = "";
+		filterCacheSystemAggregations = "";
 		filterCacheSegmentIds = "";
 		filterCacheSegmentStartTimes = "";
 		filterCacheSegmentFinishTimes = "";
@@ -699,7 +673,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (filters == null)
 			filters = getFilters();
 		
-		if (filters.getFilterShowSystem() && filters.getFilterMetricIds().length > 0)
+		if (filters.getFilterShowSystem() && filters.getFilterSystemMetricIds().length > 0 && parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).includesAny())
 		{
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
@@ -748,24 +722,55 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (segmented)
 			sql.append("\tSegments.SegmentId AS 'Segment',\n");
 		sql.append("\tSections.SectionId AS 'Section',\n");
-		sql.append("\tSampledMetrics.SampledMetricId AS 'SampledMetric',\n");
+		sql.append("\tSampledMetrics.SampledMetricId AS 'SampledMetric'");
 		
-		sql.append("\tROUND(AVG(SampledValues.Value), 2) AS 'val Avg'\n");
-		
+		StppdbMetric[] metrics = parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).metrics;
+		String [] aggs;
+		for (int i=0; i<metrics.length; i++)
+		{
+			aggs = metrics[i].getCheckedAggregationIds();
+			
+			for (int j=0; j<aggs.length; j++)
+			{
+				try
+				{
+					if (aggs[j].equalsIgnoreCase(StppdbMetrics.AGG_CNT_ID))
+					{
+						if (metrics[i].id.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID))
+							sql.append(",\n\tCOUNT(Samples.SampleId) AS '" + metrics[i].id + " " + aggs[j] + "'");
+						else if (metrics[i].id.equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID))
+							sql.append(",\n\tCOUNT(DISTINCT Samples.AgentId) AS '" + metrics[i].id + " " + aggs[j] + "'");
+					}	
+					else
+					{
+						sql.append(",\n\t" + StppdbMetrics.getMetricSelectionClause(metrics[i].id, aggs[j], 0));
+					}
+				}
+				catch (Exception e)
+				{
+					e.printStackTrace();
+				}
+			}
+		}
+		sql.append("\n");
+
 		/*
-		StppdbMetric metric = parentRunWidget.getSystemMetricAggregations(AggregationsTable.BOTH_MODE).metrics[0];
+		StppdbMetric metric = parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).metrics[0];
 		String [] aggs = metric.getCheckedAggregationIds();
 		
 		for (int i=0; i<aggs.length; i++)
 		{
-			try
-			{
-				sql.append("\t" + StppdbMetrics.getMetricSelectionClause(metric.id, aggs[i], 0) + (i < aggs.length - 1 ? ",":"") + "\n");
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-			}
+			if (aggs[i].equalsIgnoreCase("cnt"))
+				sql.append("\tCOUNT(Samples.SampleId) AS 'val Cnt'" + (i < aggs.length - 1 ? ",":"") + "\n");
+			else
+				try
+				{
+					sql.append("\t" + StppdbMetrics.getMetricSelectionClause(metric.id, aggs[i], 0) + (i < aggs.length - 1 ? ",":"") + "\n");
+				}
+				catch (Exception e)
+				{
+					e.printStackTrace();
+				}
 		}
 		*/
 
@@ -805,7 +810,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		else
 			sql.append("\tJOIN Runs USING (RunId)\n");
 		sql.append("WHERE\n");
-		sql.append("\tSampledMetrics.SampledMetricId IN (" + Reports.serialiseFilters(filters.getFilterMetricIds()) + ")\n");
+		sql.append("\tSampledMetrics.SampledMetricId IN (" + Reports.serialiseFilters(filters.getFilterSystemMetricIds()) + ")\n");
 		if (segmented)
 		{
 			sql.append("\tAND\n");
@@ -990,75 +995,33 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 	
 	public String getSelectionDetail(LogStack logStack)
 	{
+		return "";
+		
+		/*
 		IdsCheckTreeElement selected = (IdsCheckTreeElement)getSelectedObject();
 		StringBuffer buffy = new StringBuffer();
-		TimersModel tm = getTimersModel();
 		
-		if (tm.isTimer(selected))
-			for (int i=0; i<tm.METRIC_COLUMN_COUNT; i++)
+		if (timersModel != null && timersModel.isTimer(selected))
+			for (int i=0; i<timersModel.TIMER_METRICS_COLUMN_COUNT; i++)
 			{
 				if (i==0)
 					buffy.append("\n");
 				
-				buffy.append(getColumn(i + tm.CONTEXT_COLUMN_COUNT).getText() + ": " + selected.present(logStack, i + tm.CONTEXT_COLUMN_COUNT));
+				buffy.append(getColumn(i + timersModel.CONTEXT_COLUMN_COUNT).getText() + ": " + selected.present(logStack, i + timersModel.CONTEXT_COLUMN_COUNT));
 			}
 				
 		return buffy.toString();
+		*/
 	}
 	
 	public Image getColumnHeaderImage(int columnIndex)
 	{
-		if (columnIndex > 0)
-		{
-			if (columnIndex == systemMetricCol)
-				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_SYSTEM);
-			else if (columnIndex == timestampCol)
-				return TestEditorImageManager.INSTANCE.getImage(TestEditorImageManager.IMG_MARK_START);
-			else
-			{
-				TimersModel tm = getTimersModel();
-				
-				if (tm != null)
-				{
-					StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
-					
-					if (metric != null)
-						return MetricsTable.getMetricImage(metric.id);
-				}
-			}
-		}
-
-		return super.getColumnHeaderImage(columnIndex);
+		return timersModel != null ? timersModel.columnsModel.getHeaderImage(columnIndex) : super.getColumnHeaderImage(columnIndex);
 	}
 	
 	public String getColumnToolTipText(int columnIndex)
 	{
-		if (columnIndex == 0)
-			return "Timers - Every Component has 3 fundamental Timers; its Initialisation, Main Loop, and Finalisation API sequences. Within those, Components may define their own, custom 'Sub-Sequence-Timers'";
-		
-		if (columnIndex > 0)
-		{
-			if (columnIndex == systemMetricCol)
-				return "System Metric Value";
-			else if (columnIndex == timestampCol)
-				return "Segment/Section Start-Time";
-			else if (columnIndex == durationCol)
-				return "Segment/Section Duration";
-			else
-			{
-				TimersModel tm = getTimersModel();
-	
-				if (tm != null)
-				{
-					StppdbMetric metric = tm.column2Metric.get(new Integer(columnIndex));
-					
-					if (metric != null)
-						return metric.name + " - " + metric.description;
-				}
-			}
-		}
-
-		return super.getColumnToolTipText(columnIndex);
+		return timersModel != null ? timersModel.columnsModel.getHeaderTooltip(columnIndex) : super.getColumnToolTipText(columnIndex);
 	}
 	
 	public String getJSONName()
@@ -1147,7 +1110,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 				metricIds[i] = metrics.get(i).intValue();
 		}
 		
-		public int [] getFilterMetricIds()
+		public int [] getFilterSystemMetricIds()
 		{
 			return metricIds;
 		}
