@@ -7,6 +7,8 @@ import java.util.Hashtable;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbQuery;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.japi.ScapaJapi;
 import com.scapatech.utils.SQLUtils;
 import com.scapatech.utils.Utilities;
@@ -56,14 +58,17 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 		
 		this.showNames = false; 	// showNames not working yet, so turn it off.
 		
-		try
+		if (connection != null)
 		{
-			new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
-			namedScriptsSupported = true;
+			try
+			{
+				new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+				namedScriptsSupported = true;
+			}
+			catch (SCException e){}
+			
+			sortSampledMetrics(connection);
 		}
-		catch (SCException e){}
-		
-		sortSampledMetrics(connection);
 	}
 	
 	public abstract String generateSql() throws SCException;
@@ -133,9 +138,8 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 	
 	protected String getMetricsSelectionClause(int aggregationPeriodMillis) throws SCException
 	{
-		return "ROUND(AVG(SampledValues.Value), 2) AS 'val Avg'";
+		//return "ROUND(AVG(SampledValues.Value), 2) AS 'val Avg'";
 		
-		/*
 		StringBuffer metricsBuffer = new StringBuffer();
 		boolean started = false;
 
@@ -144,6 +148,8 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 		
 		// Individual Aggregations/Metrics are specified in a comma-separated list 
 		String [] metricStrings = ScapaJapi.string2StringArray(metrics);
+		
+		String metricSelectorExpression = null;
 
 		for (int i=0; i<metricStrings.length; i++)
 		{
@@ -153,47 +159,38 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 			metric = aggregationMetric[1];
 			aggregation = aggregationMetric[0];
 			
-			String metricSelectorExpression = StppdbMetrics.getMetricSelectionClause(metric, aggregation, aggregationPeriodMillis);
-			
-			if (started)
-				metricsBuffer.append(",\n");
-			else
-				started = true;
-		
-			metricsBuffer.append(metricSelectorExpression);
-			
-			if (metric.equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID))
-				includeAgents = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_FAIL_ID))
-				includeFails = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-				includeResponseTime = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_WAIT_TIME_ID))
-				includeWaitTime = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_APIS_FAIL_ID))
-				includeFails = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_STRT_CONC_ID))
-				includeStartConcurrency = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_FINI_CONC_ID))
-				includeFinishConcurrency = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_STRT_THRU_ID))
+			if (metric.equalsIgnoreCase(StppdbSystemMetrics.MET_SYSTEM_ID))
+				metricSelectorExpression = StppdbMetrics.getMetricSelectionClause(metric, aggregation, aggregationPeriodMillis);
+			else if (aggregation.equalsIgnoreCase(StppdbMetrics.AGG_CNT_ID))
 			{
-				includeResponseTime = true;
-				includeStartConcurrency = true;
+				if (metric.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID) )
+				{
+					metricSelectorExpression = "COUNT(SampleId) AS '" + metric + " " + aggregation + "'";
+					includeIterations = true;
+				}
+				else if (metric.equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID))
+				{
+					metricSelectorExpression = "COUNT(DISTINCT(AgentId)) AS '" + metric + " " + aggregation + "'";
+					includeAgents = true;
+				}
+				else
+				{
+					metricSelectorExpression = null; // Unexpected/unsupported.
+				}
 			}
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
+			
+			if (metricSelectorExpression != null)
 			{
-				includeResponseTime = true;
-				includeFinishConcurrency = true;
+				if (started)
+					metricsBuffer.append(",\n");
+				else
+					started = true;
+			
+				metricsBuffer.append(metricSelectorExpression);
 			}
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_CONCURRENCY_ID))
-				includeResponseTime = true;
-			else if (metric.equalsIgnoreCase(StppdbMetrics.MET_THROUGHPUT_ID))
-				includeResponseTime = true;
 		}
 
 		return metricsBuffer.toString();
-		*/
 	}
 	
 	protected String getComponentsMetricsFilteringClause()

@@ -9,6 +9,7 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorPlugin;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -80,6 +81,7 @@ public class Scales extends Composite
 	{
 		String runSettingsId = parentRunWidget.getRun().getUniqueSettingsId();
 		StppdbMetrics metrics = parentRunWidget.getMetrics(MetricsTable.GRAPH_MODE);
+		StppdbSystemMetrics sysMetrics = parentRunWidget.getSystemMetricAggregations(MetricsTable.GRAPH_MODE);
 		
 		boolean modified = false;
 		int showingCount = 0;
@@ -90,7 +92,7 @@ public class Scales extends Composite
 		for (int i=0; i<scales.length; i++)
 			oldShow[i] = scales[i] != null;
 		
-		if (parentRunWidget.getFilters().getFilterShowTimers())
+		if (parentRunWidget.getFilters().getFilterShowTimers() && parentRunWidget.getFilters().getFilterTimerIds().length > 0)
 		{	
 			newShow[CONCURRENCY_SCALE] = metrics.includes(StppdbMetrics.MET_CONCURRENCY_ID) || metrics.includes(StppdbMetrics.MET_STRT_CONC_ID) || metrics.includes(StppdbMetrics.MET_FINI_CONC_ID);
 			newShow[THROUGHPUT_SCALE] =  metrics.includes(StppdbMetrics.MET_THROUGHPUT_ID) || metrics.includes(StppdbMetrics.MET_STRT_THRU_ID) || metrics.includes(StppdbMetrics.MET_FINI_THRU_ID);
@@ -100,13 +102,19 @@ public class Scales extends Composite
 			newShow[AGENTS_SCALE] = metrics.includes(StppdbMetrics.MET_AGNTS_ID);
 		}
 		
-		if (parentRunWidget.getFilters().getFilterShowSystem())
+		if (parentRunWidget.getFilters().getFilterShowSystem() && parentRunWidget.getFilters().getFilterSystemMetricIds().length > 0)
 		{
 			ArrayList<String> requiredSystemScales = parentRunWidget.getRequiredSystemScalesList();
 			
 			if (requiredSystemScales.size() > 0)
 				for (int i=TEST_SCALES_COUNT; i<SCALES_COUNT; i++)
 					newShow[i] = requiredSystemScales.contains(Scales.scaleIds[i - TEST_SCALES_COUNT]);
+			
+			if (!newShow[ITERATIONS_SCALE])
+				newShow[ITERATIONS_SCALE] = sysMetrics.includes(StppdbMetrics.MET_ITRNS_ID);
+
+			if (!newShow[AGENTS_SCALE])
+				newShow[AGENTS_SCALE] = sysMetrics.includes(StppdbMetrics.MET_AGNTS_ID);
 		}
 		
 		for (int i=0; i<scales.length; i++)
@@ -191,7 +199,7 @@ public class Scales extends Composite
 		boolean modified = false;
 		
 		ValueScale scale = null;
-		double min = 0, max = 100, cntrlMax = 0;
+		double min = 0, max = 100, cntrlMax = 0, sysMin, sysMax;
 		
 		TimersModel timersData = getStatCon().getTimersModel();
 		SystemModel systemData = getStatCon().getSystemModel();
@@ -308,12 +316,24 @@ public class Scales extends Composite
 					
 					min = timersData.getMinIterations();
 					max = timersData.getMaxIterations();
+					
+					if ((sysMin = systemData.getMinIterations()) < min)
+						min = sysMin;
+					if ((sysMax = systemData.getMaxIterations()) > max)
+						max = sysMax;
+					
 					break;
 					
 				case AGENTS_SCALE:
 					
 					min = timersData.getMinAgents();
 					max = timersData.getMaxAgents();
+
+					if ((sysMin = systemData.getMinAgents()) < min)
+						min = sysMin;
+					if ((sysMax = systemData.getMaxAgents()) > max)
+						max = sysMax;
+
 					break;
 					
 				default:
@@ -355,18 +375,21 @@ public class Scales extends Composite
 
 	public void configureIndicators(double indicatedTimestamp, int aggregationPeriod)
 	{
-		Hashtable<Long, Hashtable<String, Double>> indicatedValues = getStatCon().getTimersModel().indicate(indicatedTimestamp, aggregationPeriod);
-		
-		for (int i=0; i<TEST_SCALES_COUNT; i++)
-			if (scales[i] != null)
-				scales[i].configureIndicators(indicatedValues);
-		
-		Hashtable<Long, Double> indicatedSystemValues = getStatCon().getSystemModel().indicate(indicatedTimestamp);
+		Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues = getStatCon().getTimersModel().indicate(indicatedTimestamp, aggregationPeriod);
+		Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues2 = getStatCon().getSystemModel().indicate(indicatedTimestamp);
 		Hashtable<Integer,Integer> metrics2Scales = parentRunWidget.getMetricScaleIds();
 		
+		//for (int i=0; i<TEST_SCALES_COUNT; i++)
+		for (int i=0; i<SCALES_COUNT; i++)
+			if (scales[i] != null)
+				scales[i].configureIndicators(indicatedTimerValues, indicatedSystemValues2, metrics2Scales);
+		
+		/*
+		Hashtable<Long, Double> indicatedSystemValues = getStatCon().getSystemModel().indicate(indicatedTimestamp);
 		for (int i=TEST_SCALES_COUNT; i<SCALES_COUNT; i++)
 			if (scales[i] != null)
 				((SystemScale)scales[i]).configureSystemIndicators(indicatedSystemValues, metrics2Scales);
+		*/
 	}
 	
 	public void configureControls(LogStack logStack) throws ScapaJapiException

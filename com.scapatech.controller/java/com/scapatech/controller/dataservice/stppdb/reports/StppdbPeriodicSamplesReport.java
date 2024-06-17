@@ -26,24 +26,33 @@ public class StppdbPeriodicSamplesReport extends StppdbSamplesReport
 		this.periodCount = periodCount;
 		this.periodMaxTime = periodMaxTime;
 		
-		StppdbResultSet runTimes = new StppdbResultSet(connection, "SELECT StartTime, LastUpdateTime FROM Runs WHERE RunGuid=" + runGuid);
-		if (runTimes.getRowCount() > 0)
+		if (connection != null)
 		{
-			runStartTime = runTimes.getCellAsLong(0, 0);
-			runLastUpdateTime = runTimes.getCellAsLong(0, 1);
-			
-			stppdbResultSet = new StppdbResultSet(connection, generateSql());
-			
-			runTimes.close();
+			StppdbResultSet runTimes = new StppdbResultSet(connection, "SELECT StartTime, LastUpdateTime FROM Runs WHERE RunGuid=" + runGuid);
+			if (runTimes.getRowCount() > 0)
+			{
+				runStartTime = runTimes.getCellAsLong(0, 0);
+				runLastUpdateTime = runTimes.getCellAsLong(0, 1);
+				
+				stppdbResultSet = new StppdbResultSet(connection, generateSql());
+				
+				runTimes.close();
+			}
+			else
+			{
+				stppdbResultSet = new StppdbResultSet("");
+				
+				runTimes.close();
+				
+				//throw new SCException(SCProtocol.USEAGE_ERR, "RunGuid:[" + runGuid + "] not found in Runs table");
+			}
 		}
-		else
-		{
-			stppdbResultSet = new StppdbResultSet("");
-			
-			runTimes.close();
-			
-			//throw new SCException(SCProtocol.USEAGE_ERR, "RunGuid:[" + runGuid + "] not found in Runs table");
-		}
+	}
+	
+	public void setRunStartAndLastUpdateTimes(long startTime, long lastUpdateTime)
+	{
+		this.runStartTime = startTime;
+		this.runLastUpdateTime = lastUpdateTime;
 	}
 	
 	public String generateSql() throws SCException
@@ -183,7 +192,7 @@ public class StppdbPeriodicSamplesReport extends StppdbSamplesReport
 			if (includeAgents)
 				sql.append(",\n\t\tSamples.AgentId");
 			if (includeIterations)
-				sql.append(",\n\t\tSamples.Iteration");
+				sql.append(",\n\t\tSamples.SampleId");
 			sql.append(",\n\t\tSampledValues.Value");
 			
 			sql.append("\n\tFROM\n");

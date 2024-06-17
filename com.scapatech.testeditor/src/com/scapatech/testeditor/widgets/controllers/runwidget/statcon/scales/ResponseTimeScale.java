@@ -63,34 +63,34 @@ public class ResponseTimeScale extends ValueScale
 		return scaleValue * parentRunWidget.getTimingsUnitsFactor();
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> systemMetrics2Scales) 
 	{
+		// Response-Time Scale contains indicators representing Timers data only (System data is ignored).
+		
 		boolean updateRequired = false;
-		
-		if(removeDanglingIndicators(indicatedValues, responseTimeIndicators, new String[]{StppdbMetrics.MET_RESP_TIME_ID}))
-			updateRequired = true;
-		
-		if(removeDanglingIndicators(indicatedValues, waitTimeIndicators, new String[]{StppdbMetrics.MET_WAIT_TIME_ID}))
-			updateRequired = true;
-
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		Double responseTime;
-		Double waitTime;
-		
-		while (timerIds.hasMoreElements())
-		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
-			
-			responseTime = values.get(StppdbMetrics.MET_RESP_TIME_ID);
-			waitTime = values.get(StppdbMetrics.MET_WAIT_TIME_ID);
-			
-			if (responseTime != null && updateIndicator(timerId, responseTimeIndicators, getValueInScaleUnits(responseTime.doubleValue()), StppdbMetrics.MET_RESP_TIME_ID))
-				updateRequired = true;
+		Double val;
 
-			if (waitTime != null && updateIndicator(timerId, waitTimeIndicators, getValueInScaleUnits(waitTime.doubleValue()), StppdbMetrics.MET_WAIT_TIME_ID))
-				updateRequired = true;
+		if(removeDanglingIndicators(indicatedTimerValues, responseTimeIndicators, new String[]{StppdbMetrics.MET_RESP_TIME_ID}))
+			updateRequired = true;
+		
+		if(removeDanglingIndicators(indicatedTimerValues, waitTimeIndicators, new String[]{StppdbMetrics.MET_WAIT_TIME_ID}))
+			updateRequired = true;
+
+		ids = indicatedTimerValues.keys();	// Timer Ids
+		while (ids.hasMoreElements())
+		{
+			values = indicatedTimerValues.get(id = ids.nextElement());
+			
+			if ((val = values.get(StppdbMetrics.MET_RESP_TIME_ID)) != null)
+				if (updateIndicator(id, responseTimeIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_RESP_TIME_ID))
+					updateRequired = true;
+
+			if ((val = values.get(StppdbMetrics.MET_WAIT_TIME_ID)) != null)
+				if (updateIndicator(id, waitTimeIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_WAIT_TIME_ID))
+					updateRequired = true;
 		}
 		
 		if (updateRequired)

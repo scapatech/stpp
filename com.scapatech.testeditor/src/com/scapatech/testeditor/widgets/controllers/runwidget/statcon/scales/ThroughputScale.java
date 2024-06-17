@@ -56,54 +56,43 @@ public class ThroughputScale extends ValueScale
 		return parentRunWidget.getThroughputUnitsFactor() / value;
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> systemMetrics2Scales) 
 	{
+		// Throughput Scale contains indicators representing Timers data only (System data is ignored).
+		
 		boolean updateRequired = false;
-		
-		if (removeDanglingIndicators(indicatedValues, monitoredThroughputIndicators, new String[]{StppdbMetrics.MET_FINI_THRU_ID, StppdbMetrics.MET_STRT_THRU_ID}));
-			updateRequired = true;
-			
-		if (removeDanglingIndicators(indicatedValues, calculatedThroughputIndicators, new String[]{StppdbMetrics.MET_THROUGHPUT_ID}));
-			updateRequired = true;
-		
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		double throughput;
-		
-		while (timerIds.hasMoreElements())
+		Double val;
+
+		if (removeDanglingIndicators(indicatedTimerValues, monitoredThroughputIndicators, new String[]{StppdbMetrics.MET_FINI_THRU_ID, StppdbMetrics.MET_STRT_THRU_ID}));
+			updateRequired = true;
+			
+		if (removeDanglingIndicators(indicatedTimerValues, calculatedThroughputIndicators, new String[]{StppdbMetrics.MET_THROUGHPUT_ID}));
+			updateRequired = true;
+
+		ids = indicatedTimerValues.keys();
+		while (ids.hasMoreElements())
 		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
+			values = indicatedTimerValues.get(id = ids.nextElement());
 			
-			throughput = -1;
-			
-			String metricForColor = StppdbMetrics.MET_THROUGHPUT_ID;
-			
-			if (values.get(StppdbMetrics.MET_FINI_THRU_ID) != null)
+			if ((val = values.get(StppdbMetrics.MET_FINI_THRU_ID)) != null)
 			{
-				throughput = values.get(StppdbMetrics.MET_FINI_THRU_ID).doubleValue();
-				metricForColor = StppdbMetrics.MET_FINI_THRU_ID;
+				if (updateIndicator(id, monitoredThroughputIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_FINI_THRU_ID))
+					updateRequired = true;
 			}
-			else if (values.get(StppdbMetrics.MET_STRT_THRU_ID) != null)
+			else if ((val = values.get(StppdbMetrics.MET_STRT_THRU_ID)) != null)
 			{
-				throughput = values.get(StppdbMetrics.MET_STRT_THRU_ID).doubleValue();
-				metricForColor = StppdbMetrics.MET_STRT_THRU_ID;
+				if (updateIndicator(id, monitoredThroughputIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_STRT_THRU_ID))
+					updateRequired = true;
 			}
 			
-			if (throughput >= 0 && updateIndicator(timerId, monitoredThroughputIndicators, getValueInScaleUnits(throughput), metricForColor))
-				updateRequired = true;
-			
-			throughput = -1;
-			
-			if (values.get(StppdbMetrics.MET_THROUGHPUT_ID) != null)
-				throughput = values.get(StppdbMetrics.MET_THROUGHPUT_ID).doubleValue();
-			else
-				throughput = 0;
-			
-			if (throughput >= 0 && updateIndicator(timerId, calculatedThroughputIndicators, getValueInScaleUnits(throughput), metricForColor))
-				updateRequired = true;
+			if ((val = values.get(StppdbMetrics.MET_THROUGHPUT_ID)) != null)
+				if (updateIndicator(id, calculatedThroughputIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_THROUGHPUT_ID))
+					updateRequired = true;
 		}
-		
+			
 		if (updateRequired)
 			slider.updateIndicators();
 	}

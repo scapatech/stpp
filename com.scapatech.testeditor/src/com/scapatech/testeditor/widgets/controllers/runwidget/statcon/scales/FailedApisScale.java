@@ -20,23 +20,28 @@ public class FailedApisScale extends ValueScale
 		slider.setData("failedApis");
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> metrics2Scales) 
 	{
-		boolean updateRequired = removeDanglingIndicators(indicatedValues, failedApisIndicators, new String[]{StppdbMetrics.MET_APIS_FAIL_ID});
+		// Failed-Apis Scale contains indicators representing Timers data only (System data is ignored).
 		
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		boolean updateRequired = false;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		Double failedApis;
+		Double val;
 		
-		while (timerIds.hasMoreElements())
+		if (removeDanglingIndicators(indicatedTimerValues, failedApisIndicators, new String[]{StppdbMetrics.MET_APIS_FAIL_ID}))
+			updateRequired = true;
+		
+		ids = indicatedTimerValues.keys();	// Timer Ids
+		
+		while (ids.hasMoreElements())
 		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
+			values = indicatedTimerValues.get(id = ids.nextElement());
 			
-			failedApis = values.get(StppdbMetrics.MET_APIS_FAIL_ID);
-			
-			if (failedApis != null && updateIndicator(timerId, failedApisIndicators, getValueInScaleUnits(failedApis.doubleValue()), StppdbMetrics.MET_APIS_FAIL_ID))
-				updateRequired = true;
+			if ((val = values.get(StppdbMetrics.MET_APIS_FAIL_ID)) != null)
+				if (updateIndicator(id, failedApisIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_APIS_FAIL_ID))
+					updateRequired = true;
 		}
 		
 		if (updateRequired)

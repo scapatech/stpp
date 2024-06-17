@@ -481,9 +481,14 @@ public class RunWidget extends PersistedSashForm implements ISelectionChangedLis
 		return filtersWidget.getSelectedSampledMetricId();
 	}
 	
-	public long getSelectedMetricId()
+	public long getSelectedSystemMetricId()
 	{
-		return filtersWidget.getSelectedMetricId();
+		return filtersWidget.getSelectedSystemMetricId();
+	}
+	
+	public String getSelectedSystemMetricMetric(int mode)
+	{
+		return filtersWidget.getSelectedSystemMetricMetric(mode);
 	}
 	
 	public SegmentData [] getCheckedSegmentsData(LogStack logStack)

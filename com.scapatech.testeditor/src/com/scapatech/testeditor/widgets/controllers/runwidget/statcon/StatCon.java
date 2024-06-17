@@ -24,6 +24,8 @@ import org.eclipse.swt.widgets.Menu;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
+import com.scapatech.controller.dataservice.stppdb.reports.StppdbPeriodicSamplesReport;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -46,6 +48,7 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitles
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ThroughputPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.TimingsPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentData;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.system.AggregationsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.filters.timers.MetricsTable;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.Scales;
 import com.scapatech.testeditor.widgets.controllers.runwidget.statcon.scales.TimeScale;
@@ -144,6 +147,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 	String filterCacheAgents = "";
 	String filterCacheIterations = "";
 	String filterCacheSystemMetricIds = "";
+	String filterCacheSystemMetricAggregations = "";
 	
 	SimpleDateFormat wallTimeFmt = new SimpleDateFormat("HH:mm:ss");
 	
@@ -228,6 +232,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					
 					if (filterCacheSystemMetricIds != null)
 						settings.put(RunWidget.SYSTEM_METRIC_IDS, filterCacheSystemMetricIds);
+					if (filterCacheSystemMetricAggregations != null)
+						settings.put(RunWidget.SYSTEM_METRIC_AGGS, filterCacheSystemMetricAggregations);
 
 				}
 			}
@@ -284,6 +290,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					StppdbResultSet rs = new StppdbResultSet(data);
 					
 					filterCacheSystemMetricIds = settings.get(RunWidget.SYSTEM_METRIC_IDS);
+					filterCacheSystemMetricAggregations = settings.get(RunWidget.SYSTEM_METRIC_AGGS);
 					
 					samplesModel = new SystemModel(logStack, run, parentRunWidget, this, rs, true);
 				}
@@ -344,6 +351,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		filterCacheAgents = "";
 		filterCacheIterations = "";
 		filterCacheSystemMetricIds = "";
+		filterCacheSystemMetricAggregations = "";
 		
 		timersModel = null;
 		samplesModel = null;
@@ -366,6 +374,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		String metrics = stppdbMetrics.serialise();
 		String timers = Reports.serialiseFilters(getFilterTimerIds());
 		String systemMetrics = Reports.serialiseFilters(getFilterSystemMetricIds());
+		String systemMetricAggregations = parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE).serialise();
 		
 		if (refreshData || timersModel == null)
 		{
@@ -455,30 +464,33 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			{
 				if (viewMax > viewMin) 
 				{
-					// Always do a full SystemModel refresh if the period-size filter has changed.
+					// Always do a full SystemModel refresh if the period-size or system-metric-aggregations filter has changed.
 					if (filterCachePeriodSize > 0 && filterCachePeriodSize == viewPeriod)
 					{
-						double dataMax = samplesModel.getMaxDataTime();
-						double dataMin = samplesModel.getMinDataTime();
-						
-						if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
+						if (filterCacheSystemMetricAggregations != null && filterCacheMetrics.equals(systemMetricAggregations))
 						{
-							boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+							double dataMax = samplesModel.getMaxDataTime();
+							double dataMin = samplesModel.getMinDataTime();
 							
-							boolean samplesChanged = filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics);
-							boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
-							
-							if (!samplesChanged && !timeScaleChanged)
+							if (dataMax > 0 && dataMin < Long.MAX_VALUE && dataMax > dataMin)	// Make sure there is some data (important to avoid setting dataMin to Long.MAX_VALUE or dataMax to 0)  
 							{
-								useExistingModel = true;
-							}
-							else if (timeScaleChanged && !samplesChanged)
-							{
-								data = mergePeriods(logStack, false, forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
-							}
-							else if (samplesChanged && !timeScaleChanged)
-							{
-								data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterSystemMetricIds());
+								boolean forceFetchLatestData = automatic && (timeScale.isAutoScaling() || dataMax < timeScale.getZoomSlider().pixel2Value(browser.getBounds().width));
+								
+								boolean samplesChanged = filterCacheSystemMetricIds == null || !filterCacheSystemMetricIds.equals(systemMetrics);
+								boolean timeScaleChanged = forceFetchLatestData || (filterCachePeriodMax > 0 && filterCachePeriodMax != viewMax) || (filterCachePeriodMin > 0 && filterCachePeriodMin != viewMin);
+								
+								if (!samplesChanged && !timeScaleChanged)
+								{
+									useExistingModel = true;
+								}
+								else if (timeScaleChanged && !samplesChanged)
+								{
+									data = mergePeriods(logStack, false, forceFetchLatestData, dataMin, dataMax, viewMin, viewMax, viewPeriod);
+								}
+								else if (samplesChanged && !timeScaleChanged)
+								{
+									data = mergeElements(logStack, false, Reports.deserialiseFilters(filterCacheSystemMetricIds), getFilterSystemMetricIds());
+								}
 							}
 						}
 					}
@@ -532,6 +544,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 
 		logStack.startMethod(this, "DrawGraphs");
 		cachedHtml = getGraphsHtml(logStack);
+		
+		//try {Utilities.stringToFile("c:\\scapa\\Temp\\statcon.html", cachedHtml);}catch (Throwable t) {t.printStackTrace();}
+		
 		browser.setText(cachedHtml);
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
@@ -550,6 +565,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		filterCacheAgents = agents;
 		filterCacheIterations = iterations;
 		filterCacheSystemMetricIds = systemMetrics;
+		filterCacheSystemMetricAggregations = systemMetricAggregations;
 
 		if (saveSettings)
 			getSettings().save();
@@ -1285,16 +1301,52 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
 			
-			try
-			{
-				query = doSystemReportQuery(logStack, filters);
-				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-				//rs.debug("System Data");
-			}
-			catch (ScapaJapiException e)
-			{
-				exc = e;
-			}
+			boolean doNew = true;
+			
+			if (doNew)
+				
+				try
+				{
+					StppdbPeriodicSamplesReport rep = new StppdbPeriodicSamplesReport(	null,
+																						run.getRunId(),
+																						parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE).serialise(),
+																						Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)),
+																						"",//Reports.serialiseFilters(filters.getFilterComponentIds()),
+																						Reports.serialiseFilters(filters.getFilterSystemMetricIds()),
+																						filters.getFilterPeriodSize(),
+																						filters.getFilterPeriodCount(),
+																						filters.getFilterPeriodMaxTime(),
+																						"",//Reports.serialiseFilters(filters.getFilterAgentIds()),
+																						"",//Reports.serialiseFilters(filters.getFilterIterations()),
+																						true,
+																						false);
+					
+					rep.setRunStartAndLastUpdateTimes(run.getStartTime(), run.getLastUpdateTime());
+					
+					String sql = rep.generateSql();
+					
+					rs = run.stppdbQuery(logStack, null, sql, "GetGraphicalSystemMetrics");
+					
+					//System.out.println(sql);
+					//rs.debug("System Data");
+				}
+				catch (SCException e)
+				{
+					exc = new ScapaJapiException(ScapaJapiException.ERRTYPE_INTERNAL, e);
+				}
+			else
+				try
+				{
+					query = doSystemReportQuery(logStack, filters);
+					rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
+
+					//System.out.println(query.getFormattedResultSet("sql"));
+					//rs.debug("System Data OLD");
+				}
+				catch (ScapaJapiException e)
+				{
+					exc = e;
+				}
 			
 			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
 			
@@ -1461,9 +1513,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return parentRunWidget.getSelectedSampledMetricId();
 	}
 
-	public long getSelectedMetricId()
+	public long getSelectedSystemMetricId()
 	{
-		return parentRunWidget.getSelectedMetricId();
+		return parentRunWidget.getSelectedSystemMetricId();
 	}
 
 	public String getFilterSegmentsMode()
@@ -1752,6 +1804,9 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		long selectedTimerId = 0;
 		long selectedSystemMetricId = 0;
 		
+		boolean iterationsLineFunctionCreated = false;
+		boolean agentsLineFunctionCreated = false;
+		
 		for (int i=0; i<Scales.SCALES_COUNT; i++)
 		{
 			slider = valueScales.getZoomSlider(i);
@@ -1894,6 +1949,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		html.append("\t\tvar selectedTimerText = \"\";\n");
 		html.append("\t\tvar selectedTimerMetric = \"\";\n");
 		html.append("\t\tvar selectedSystemMetricText = \"\";\n");
+		html.append("\t\tvar selectedSystemMetricMetric = \"\";\n");
 		html.append("\t\tvar selectionText = \"\";\t// The text of the top-corner label.\n");
 		html.append("\t\tvar selectionColour = \"black\";\t// The colour of the text of the top-corner label.\n");
 		html.append("\n");
@@ -1980,6 +2036,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 					html.append("\n");
 					
+					iterationsLineFunctionCreated = true;
+					
 					svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
 					svgHtml.append("\n");
 
@@ -2045,6 +2103,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					html.append("\t\t\t\t.y(function(d) { return " + scale + "(d[\"" + metricId + " Cnt\"]); }) // y values represent the count of unique agents which have performed iterations per unit-time (ticks on the x-axis)\n"); 
 					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
 					html.append("\n");
+					
+					agentsLineFunctionCreated = true;
 					
 					svgHtml.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"" + metricId + "\");\n");
 					svgHtml.append("\n");
@@ -2476,7 +2536,28 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		
 		if (getFilterShowSystem())
 		{
+			StppdbMetrics metrics = parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE);
+
 			selectedSystemMetricId = getSelectedSampledMetricId();
+			
+			boolean showAvg = metrics.includes(StppdbSystemMetrics.MET_SYSTEM_ID, StppdbMetrics.AGG_AVG_ID);
+			boolean showMax = metrics.includes(StppdbSystemMetrics.MET_SYSTEM_ID, StppdbMetrics.AGG_MAX_ID);
+			boolean showMin = metrics.includes(StppdbSystemMetrics.MET_SYSTEM_ID, StppdbMetrics.AGG_MIN_ID);
+			
+			String max = null;
+			String min = null;
+			
+			if (showMax)
+				max = "Max";
+			if (showAvg)
+			{
+				if (!showMax)
+					max="Avg";
+				if (!showMin)
+					min="Avg";
+			}
+			if (showMin)
+				min = "Min";
 			
 			html.append("\t\t// ================\n");
 			html.append("\t\t// SYSTEM METRICS\n");
@@ -2486,19 +2567,85 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\t// Create the line and area functions for System Metrics (e.g. Perfmon etc).\n");
 			html.append("\t\t// The functions will be used to plot data for each System Metric in the data set\n");
 			html.append("\n");
-
+			
 			for (int i=Scales.TEST_SCALES_COUNT; i<Scales.SCALES_COUNT; i++)
 			{
 				if (scaleShown[i])
 				{
-					html.append("\t\tvar " + scaleName[i] + "_Value_Line = d3.line()\n");
-					html.append("\t\t\t\t.defined(function (d) { return  d[\"val Avg\"] != null; })\n");
-					html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
-					html.append("\t\t\t\t.y(function(d) { return " + scaleName[i] + "Scale(d[\"val Avg\"]); }) // y values represent the system-metric values\n"); 
-					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
-					html.append("\n");
+					if (showMax)
+					{
+						html.append("\t\tvar " + scaleName[i] + "_Max_Line = d3.line()\n");
+						html.append("\t\t\t\t.defined(function (d) { return  d[\"val Max\"] != null; })\n");
+						html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
+						html.append("\t\t\t\t.y(function(d) { return " + scaleName[i] + "Scale(d[\"val Max\"]); }) // y values represent the system-metric values\n"); 
+						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
+						html.append("\n");
+					}
+
+					if (showAvg)
+					{
+						html.append("\t\tvar " + scaleName[i] + "_Avg_Line = d3.line()\n");
+						html.append("\t\t\t\t.defined(function (d) { return  d[\"val Avg\"] != null; })\n");
+						html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
+						html.append("\t\t\t\t.y(function(d) { return " + scaleName[i] + "Scale(d[\"val Avg\"]); }) // y values represent the system-metric values\n"); 
+						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
+						html.append("\n");
+					}
+
+					if (showMin)
+					{
+						html.append("\t\tvar " + scaleName[i] + "_Min_Line = d3.line()\n");
+						html.append("\t\t\t\t.defined(function (d) { return  d[\"val Min\"] != null; })\n");
+						html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
+						html.append("\t\t\t\t.y(function(d) { return " + scaleName[i] + "Scale(d[\"val Min\"]); }) // y values represent the system-metric values\n"); 
+						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
+						html.append("\n");
+					}
+					
+					if (min != null && max != null && !min.equalsIgnoreCase(max))
+					{
+						html.append("\t\t// " + scaleName[i] + " - Max/Min Area\n");
+						html.append("\t\tvar " + scaleName[i] + "_Area = d3.area()\n");
+						html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); })\n");
+						html.append("\t\t\t\t.y0(function(d) { return " + scaleName[i] + "Scale(parseFloat(d[\"val " + max + "\"]) || 0); })\n"); 
+						html.append("\t\t\t\t.y1(function(d) { return " + scaleName[i] + "Scale(parseFloat(d[\"val " + min + "\"]) || 0); })\n");
+						html.append("\t\t\t\t.curve(d3.curveMonotoneX) // smooth the edges of the area\n");
+						html.append("\n");
+					}
 				}
 			}
+			
+			if (metrics.includes(StppdbMetrics.MET_ITRNS_ID, StppdbMetrics.AGG_CNT_ID))
+			{
+				if (!iterationsLineFunctionCreated)
+				{
+					html.append("\t\tvar iterations_Cnt_Line = d3.line()\n");
+					html.append("\t\t\t\t.defined(function (d) { return  d[\"iterations Cnt\"] != null; })\n");
+					html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
+					html.append("\t\t\t\t.y(function(d) { return iterationsScale(d[\"iterations Cnt\"]); }) // y values represent the system-metric values\n"); 
+					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
+					html.append("\n");
+					
+					iterationsLineFunctionCreated = true;
+				}
+			}
+
+			if (metrics.includes(StppdbMetrics.MET_AGNTS_ID, StppdbMetrics.AGG_CNT_ID))
+			{
+				if (!agentsLineFunctionCreated)
+				{
+					html.append("\t\tvar agents_Cnt_Line = d3.line()\n");
+					html.append("\t\t\t\t.defined(function (d) { return  d[\"agents Cnt\"] != null; })\n");
+					html.append("\t\t\t\t.x(function(d, i) { return timeScale(d.Period); }) // x values represent elapsed-time\n");
+					html.append("\t\t\t\t.y(function(d) { return agentsScale(d[\"agents Cnt\"]); }) // y values represent the system-metric values\n"); 
+					html.append("\t\t\t\t.curve(d3.curveMonotoneX) // apply smoothing to the line\n");
+					html.append("\n");
+					
+					agentsLineFunctionCreated = true;
+				}
+			}
+
+
 			
 			html.append("\t\t// Get the System-Metrics data\n");
 			html.append("\t\tvar systemData = " + samplesModel.getResultSet().getJSONResultSet() + "\n");
@@ -2519,13 +2666,15 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\tvar selectedSystemMetricIndex = -1;\n");
 			if (selectedSystemMetricId > 0)
 			{
-				long metricId = getSelectedMetricId();
+				long metricId = getSelectedSystemMetricId();
 				if (metricId > 0)
+				{
 					html.append("\t\tselectedSystemMetricText = \"" + parentRunWidget.getRun().helper.getSystemMetricName(logStack, (int)metricId) + "\";\n");
+					html.append("\t\tselectedSystemMetricMetric = \"" + parentRunWidget.getSelectedSystemMetricMetric(MetricsTable.GRAPH_MODE) + "\";\n");
+				}
 			}
-
 			html.append("\n");
-
+			
 			html.append("\t\t// Transient variables for re-use as we loop through the System-Metrics.\n");
 			html.append("\t\tvar metricData;\t// This is the entire data-set for one Metric\n");
 			html.append("\t\tvar metricId;\t// This is the SampledMetricId as an integer\n");
@@ -2537,8 +2686,11 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\n");
 			
 			html.append("\t\t// Function draws the line-graph for a particular System-Metric (identified by index).\n");
-			html.append("\t\tfunction drawSystemMetric(metricIndex, lineWidthMultiplier, showLabels)\n");
+			html.append("\t\tfunction drawSystemMetric(metricIndex, lineWidthMultiplier, showLabels, selectedMetric)\n");
 			html.append("\t\t{\n");
+			
+			html.append("\t\t\tvar highlighted = false\n");
+			html.append("\n");
 			
 			html.append("\t\t\tmetricData = metrics[metricIndex].values;\t// This is the entire data-set for one Metric\n");
 			html.append("\t\t\tmetricId = parseInt(metricData[0].SampledMetric);\t// This is the SampledMetricId as an integer\n");
@@ -2553,82 +2705,241 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			{
 				if (scaleShown[i])
 				{
+					if (!started)
+					{
+						html.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"val\");\n");
+						html.append("\n");
+					}
+					
 					html.append("\t\t\t" + (started ? "else ":"") + "if (metricScale==\"" + scaleName[i] + "\")\n");
 					html.append("\t\t\t{\n");
 
-					html.append("\t\t\t\tsvg.append(\"path\")\n");
-					html.append("\t\t\t\t\t.attr(\"fill\", \"none\")\n");
-					html.append("\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
-					html.append("\t\t\t\t\t.attr(\"stroke-width\", metricStrokeWidth * lineWidthMultiplier)\n");
-					html.append("\t\t\t\t\t.attr(\"d\", " + scaleName[i] + "_Value_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
-					html.append("\n");
+					if (showMax)
+					{
+						html.append("\t\t\t\tsvg.append(\"path\")\n");
+						html.append("\t\t\t\t\t.attr(\"fill\", \"none\")\n");
+						html.append("\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+						html.append("\t\t\t\t\t.attr(\"stroke-width\", 1)\n");
+						html.append("\t\t\t\t\t.attr(\"d\", " + scaleName[i] + "_Max_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
+						html.append("\n");
+					}
+
+					if (showMin)
+					{
+						html.append("\t\t\t\tsvg.append(\"path\")\n");
+						html.append("\t\t\t\t\t.attr(\"fill\", \"none\")\n");
+						html.append("\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+						html.append("\t\t\t\t\t.attr(\"stroke-width\", 1)\n");
+						html.append("\t\t\t\t\t.attr(\"d\", " + scaleName[i] + "_Min_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
+						html.append("\n");
+					}
 					
-					html.append("\t\t\t\t// Add a dot for each system-metric Avg value\n");
-					html.append("\t\t\t\tsvg.selectAll(\".dot\")\n");
-					html.append("\t\t\t\t\t.data(metricData, function(d){return d;})\n");
-					html.append("\t\t\t\t\t.enter().append(\"circle\") // Uses the enter().append() method\n");
-					html.append("\t\t\t\t\t.filter(function(d) { return d[\"val Avg\"] != null })\n");
-					html.append("\t\t\t\t\t.attr(\"stroke\", \"#fff\")\n");
-					html.append("\t\t\t\t\t.attr(\"cx\", function(d, i) { return timeScale(d.Period) })\n");
-					html.append("\t\t\t\t\t.attr(\"cy\", function(d) { return " + scaleName[i] + "Scale(d[\"val Avg\"])})\n");
-					html.append("\t\t\t\t\t.attr(\"r\", ((metricStrokeWidth * lineWidthMultiplier) / 2) + 2)\n");
-					html.append("\t\t\t\t\t.on(\"mouseover\", function(a, b, c){ })\n");
-					html.append("\t\t\t\t\t.on(\"mouseout\", function() {  })\n");
-					html.append("\t\t\t\t\t.attr(\"fill\", metricColor);\n");
-					html.append("\n");
+					if (showAvg)
+					{
+						html.append("\t\t\t\tsvg.append(\"path\")\n");
+						html.append("\t\t\t\t\t.attr(\"fill\", \"none\")\n");
+						html.append("\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+						html.append("\t\t\t\t\t.attr(\"stroke-width\", metricStrokeWidth * (highlighted ? lineWidthMultiplier : 1))\n");
+						html.append("\t\t\t\t\t.attr(\"d\", " + scaleName[i] + "_Avg_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\t// Add a dot for each system-metric Avg value\n");
+						html.append("\t\t\t\tsvg.selectAll(\".dot\")\n");
+						html.append("\t\t\t\t\t.data(metricData, function(d){return d;})\n");
+						html.append("\t\t\t\t\t.enter().append(\"circle\") // Uses the enter().append() method\n");
+						html.append("\t\t\t\t\t.filter(function(d) { return d[\"val Avg\"] != null })\n");
+						html.append("\t\t\t\t\t.attr(\"stroke\", \"#fff\")\n");
+						html.append("\t\t\t\t\t.attr(\"cx\", function(d, i) { return timeScale(d.Period) })\n");
+						html.append("\t\t\t\t\t.attr(\"cy\", function(d) { return " + scaleName[i] + "Scale(d[\"val Avg\"])})\n");
+						html.append("\t\t\t\t\t.attr(\"r\", ((metricStrokeWidth * (highlighted ? lineWidthMultiplier : 1)) / 2) + 2)\n");
+						html.append("\t\t\t\t\t.on(\"mouseover\", function(a, b, c){ })\n");
+						html.append("\t\t\t\t\t.on(\"mouseout\", function() {  })\n");
+						html.append("\t\t\t\t\t.attr(\"fill\", metricColor);\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\tif (showLabels != 0 || highlighted)\n");
+						html.append("\t\t\t\t\tfor (var i=metricData.length - 1; i>=0; i--)\n");
+						html.append("\t\t\t\t\t\tif (metricData[i][\"val Avg\"] != null && " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]) < height && timeScale(metricData[i].Period) < (width - 230))\n");
+						html.append("\t\t\t\t\t\t{\n");
+						
+						html.append("\t\t\t\t\t\t\tvar txt = svg.append(\"text\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"y\", " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]))\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+						html.append("\t\t\t\t\t\t\t\t.text(metricLabel);\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\t\t\t\tvar txtRect = txt.node().getBBox();\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\t\t\t\tsvg.append(\"rect\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"fill\", \"white\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\t\t\t\tsvg.append(\"text\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"y\", " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]))\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+						html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+						html.append("\t\t\t\t\t\t\t\t.text(metricLabel);\n");
+						html.append("\n");
+						
+						html.append("\t\t\t\t\t\t\tbreak;\n");
+						html.append("\t\t\t\t\t\t}\n");
+					}
 					
-					html.append("\t\t\t\tif (showLabels != 0 || lineWidthMultiplier > 1)\n");
-					html.append("\t\t\t\t\tfor (var i=metricData.length - 1; i>=0; i--)\n");
-					html.append("\t\t\t\t\t\tif (metricData[i][\"val Avg\"] != null && " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]) < height && timeScale(metricData[i].Period) < (width - 230))\n");
-					html.append("\t\t\t\t\t\t{\n");
-					
-					html.append("\t\t\t\t\t\t\tvar txt = svg.append(\"text\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"y\", " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]))\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", lineWidthMultiplier > 1 ? 16 : 14)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", lineWidthMultiplier > 1 ? \"bold\" : \"normal\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
-					html.append("\t\t\t\t\t\t\t\t.text(metricLabel);\n");
-					html.append("\n");
-					
-					html.append("\t\t\t\t\t\t\tvar txtRect = txt.node().getBBox();\n");
-					html.append("\n");
-					
-					html.append("\t\t\t\t\t\t\tsvg.append(\"rect\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"fill\", \"white\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
-					html.append("\n");
-					
-					html.append("\t\t\t\t\t\t\tsvg.append(\"text\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"y\", " + scaleName[i] + "Scale(metricData[i][\"val Avg\"]))\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", lineWidthMultiplier > 1 ? 16 : 14)\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", lineWidthMultiplier > 1 ? \"bold\" : \"normal\")\n");
-					html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
-					html.append("\t\t\t\t\t\t\t\t.text(metricLabel);\n");
-					html.append("\n");
-					
-					html.append("\t\t\t\t\t\t\tbreak;\n");
-					html.append("\t\t\t\t\t\t}\n");
+					if (min != null && max != null && !min.equalsIgnoreCase(max))
+					{
+						html.append("\t\t\t// " + scaleName[i] + " - Add the area between " + scaleName[i] + " max and min lines\n"); 
+						html.append("\t\t\tsvg.append(\"path\")\n");
+						html.append("\t\t\t\t.datum(metricData)\n");
+						html.append("\t\t\t\t.attr(\"d\", " + scaleName[i] + "_Area)\n");
+						html.append("\t\t\t\t.attr(\"fill\", metricColor)\n");
+						html.append("\t\t\t\t.attr(\"opacity\",\"0.15\");\n");
+						html.append("\n");
+					}
+
 					
 					html.append("\t\t\t}\n");
 
 					started = true;
 				}
 			}
-						
+			
+			if (metrics.includes(StppdbMetrics.MET_ITRNS_ID, StppdbMetrics.AGG_CNT_ID) && iterationsLineFunctionCreated)
+			{
+				html.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"iterations\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\tsvg.append(\"path\")\n");
+				html.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
+				html.append("\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t.attr(\"stroke-width\", " + iterationsStrokeWidth + ")\n");
+				html.append("\t\t\t\t.attr(\"d\", iterations_Cnt_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\tif (showLabels != 0 || highlighted)\n");
+				html.append("\t\t\t\t\tfor (var i=metricData.length - 1; i>=0; i--)\n");
+				html.append("\t\t\t\t\t\tif (metricData[i][\"iterations Cnt\"] != null && iterationsScale(metricData[i][\"iterations Cnt\"]) < height && timeScale(metricData[i].Period) < (width - 230))\n");
+				html.append("\t\t\t\t\t\t{\n");
+				
+				html.append("\t\t\t\t\t\t\tvar txt = svg.append(\"text\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", iterationsScale(metricData[i][\"iterations Cnt\"]))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+				html.append("\t\t\t\t\t\t\t\t.text(metricLabel + \"\\\\Samples\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tvar txtRect = txt.node().getBBox();\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tsvg.append(\"rect\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"fill\", \"white\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tsvg.append(\"text\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", iterationsScale(metricData[i][\"iterations Cnt\"]))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+				html.append("\t\t\t\t\t\t\t\t.text(metricLabel + \"\\\\Samples\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tbreak;\n");
+				html.append("\t\t\t\t\t\t}\n");
+			}
+
+			if (metrics.includes(StppdbMetrics.MET_AGNTS_ID, StppdbMetrics.AGG_CNT_ID) && agentsLineFunctionCreated)
+			{
+				html.append("\t\t\thighlighted = lineWidthMultiplier > 1 && (selectedMetric == \"\" || selectedMetric == \"agents\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\tsvg.append(\"path\")\n");
+				html.append("\t\t\t\t.attr(\"fill\", \"none\")\n");
+				html.append("\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t.attr(\"stroke-width\", " + agentsStrokeWidth + ")\n");
+				html.append("\t\t\t\t.attr(\"d\", agents_Cnt_Line(metricData)); // Configure the line with the data-access-function for metric value\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\tif (showLabels != 0 || highlighted)\n");
+				html.append("\t\t\t\t\tfor (var i=metricData.length - 1; i>=0; i--)\n");
+				html.append("\t\t\t\t\t\tif (metricData[i][\"agents Cnt\"] != null && agentsScale(metricData[i][\"agents Cnt\"]) < height && timeScale(metricData[i].Period) < (width - 230))\n");
+				html.append("\t\t\t\t\t\t{\n");
+				
+				html.append("\t\t\t\t\t\t\tvar txt = svg.append(\"text\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", agentsScale(metricData[i][\"agents Cnt\"]))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+				html.append("\t\t\t\t\t\t\t\t.text(metricLabel + \"\\\\Agents\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tvar txtRect = txt.node().getBBox();\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tsvg.append(\"rect\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", txtRect.x)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", txtRect.y)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"width\", txtRect.width)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"height\", txtRect.height)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"fill\", \"white\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"opacity\", 0.75);\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tsvg.append(\"text\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"x\", timeScale(metricData[i].Period))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"y\", agentsScale(metricData[i][\"agents Cnt\"]))\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dx\", -60)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"dy\", -10)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"stroke\", metricColor)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-size\", highlighted ? 16 : 14)\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-family\", \"Arial\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"font-weight\", highlighted ? \"bold\" : \"normal\")\n");
+				html.append("\t\t\t\t\t\t\t\t.attr(\"text-anchor\", \"start\")\n");
+				html.append("\t\t\t\t\t\t\t\t.text(metricLabel + \"\\\\Agents\");\n");
+				html.append("\n");
+				
+				html.append("\t\t\t\t\t\t\tbreak;\n");
+				html.append("\t\t\t\t\t\t}\n");
+			}
+
 			html.append("\t\t}\n");
 			html.append("\n");
 			
@@ -2649,10 +2960,10 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\t\t\t\t\tselectionColour = \"hsl(\" + metricPresent.hue + \", \" + metricPresent.sat + \"%, \" + metricPresent.lum + \"%)\";\n");
 			html.append("\t\t\t\t}\n");
 			html.append("\t\t\t\telse\n");
-			html.append("\t\t\t\t\tdrawSystemMetric(i, 1, " + (showTitles ? "1" : "0") + ");\n");
+			html.append("\t\t\t\t\tdrawSystemMetric(i, 1, " + (showTitles ? "1" : "0") + ", selectedSystemMetricMetric);\n");
 			html.append("\t\t\t}\n");
 			html.append("\t\t\tif (selectedSystemMetricIndex >= 0)\n");
-			html.append("\t\t\t\tdrawSystemMetric(selectedSystemMetricIndex, 3, " + (showTitles ? "1" : "0") + ");\t// If a selected Timer was found draw it last, i.e. on-top.\n");
+			html.append("\t\t\t\tdrawSystemMetric(selectedSystemMetricIndex, 3, " + (showTitles ? "1" : "0") + ", selectedSystemMetricMetric);\t// If a selected Timer was found draw it last, i.e. on-top.\n");
 			html.append("\t\t}\n");
 			html.append("\n");
 		}

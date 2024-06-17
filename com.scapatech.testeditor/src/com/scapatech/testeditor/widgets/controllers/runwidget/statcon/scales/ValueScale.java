@@ -38,6 +38,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomSliderConfigurationException;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderEvent;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderListener;
 import com.scapatech.ui.widgets.zoomslider.ZoomSliderUtilities;
+import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
 
 public abstract	class ValueScale extends Composite implements ZoomSliderListener, ZoomControlBarListener, SelectionListener, IDialogSettingsProvider
@@ -348,7 +349,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		}
 	}
 	
-	public abstract void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues);
+	public abstract void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> metrics2Scales);
 	
 	protected boolean removeDanglingIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues, Hashtable<Long, ZoomIndicator> existingIndicators, String [] metrics)
 	{
@@ -391,16 +392,19 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		return removees.size() > 0;	// Return true if we removed any indicators.
 	}
 
-	protected boolean updateIndicator(Long timerId, Hashtable<Long, ZoomIndicator> indicators, double value, String metricForColor)
+	protected boolean updateIndicator(Long id, Hashtable<Long, ZoomIndicator> indicators, double value, String timerMetricForColor)
 	{
 		boolean updateRequired = false;
 
-		RGB color = parentRunWidget.getTimerColor(timerId.longValue(), metricForColor, null);
-		
-		ZoomIndicator indicator = indicators.get(timerId);
+		ZoomIndicator indicator = indicators.get(id);
+
+		RGB color = Utilities.isBlank(timerMetricForColor) ? parentRunWidget.getSystemMetricColor(id.longValue()) : parentRunWidget.getTimerColor(id.longValue(), timerMetricForColor, null);
 		
 		if (indicator == null)
-			indicators.put(timerId, indicator = new ZoomIndicator(slider, value, color));
+		{
+			indicators.put(id, indicator = new ZoomIndicator(slider, value, color));
+			updateRequired = true;
+		}
 		else
 		{
 			if (indicator.getValue() != value)
@@ -418,7 +422,7 @@ public abstract	class ValueScale extends Composite implements ZoomSliderListener
 		
 		return updateRequired;
 	}
-	
+
 	protected boolean removeDanglingBars(ArrayList<String> newComponentNames, Hashtable<String, ZoomControlBar> existingBars, boolean testIsControllable)
 	{
 		Enumeration<String> existingBarNames = existingBars.keys();	// Names of existing control bars (component names are used).

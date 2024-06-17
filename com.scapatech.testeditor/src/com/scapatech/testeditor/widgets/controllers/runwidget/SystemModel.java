@@ -7,6 +7,8 @@ import org.eclipse.swt.graphics.Image;
 
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
@@ -44,7 +46,17 @@ public class SystemModel extends IdsCheckTreeElement
 	double scaleMax[] = new double[Scales.SYSTEM_SCALES_COUNT];
 	double scaleMin[] = new double[Scales.SYSTEM_SCALES_COUNT];
 	
-	Hashtable<Long, Double> indicatedSampleValues = new Hashtable<Long, Double>();	
+	double minIterations = Double.MAX_VALUE;
+	double maxIterations = 0;
+
+	double minAgents = Double.MAX_VALUE;
+	double maxAgents = 0;
+	
+	Hashtable<Long, Hashtable<String, Double>> indicatedSampleValues = new Hashtable<Long, Hashtable<String, Double>> ();
+	
+	int valAvgColumn = -1;
+	int itrnsCntColumn = -1;
+	int agntsCntColumn = -1;
 	
 	public SystemModel(LogStack logStack, CtmRun run, RunWidget runWidget, IFilters filters, StppdbResultSet resultSet, boolean showSegments) throws SCException, ScapaJapiException
 	{
@@ -80,6 +92,37 @@ public class SystemModel extends IdsCheckTreeElement
 	{
 		systemData = resultSet;
 		rowCount = resultSet.getRowCount();
+		int colCount = resultSet.getColumnCount();
+		String [] metAgg;
+		
+		valAvgColumn = -1;
+		itrnsCntColumn = -1;
+		agntsCntColumn = -1;
+		
+		for (int i=showSegments?4:3; i<colCount; i++)
+		{
+			try
+			{
+				metAgg = resultSet.getColumnName(i).split(" ");
+				
+				if (metAgg.length == 2)
+				{
+					if (metAgg[0].equalsIgnoreCase(StppdbSystemMetrics.MET_SYSTEM_ID) && metAgg[1].equalsIgnoreCase(StppdbMetrics.AGG_AVG_ID))
+						valAvgColumn = i;
+					else if (metAgg[1].equalsIgnoreCase(StppdbMetrics.AGG_CNT_ID))
+					{
+						if (metAgg[0].equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID))
+							itrnsCntColumn = i;
+						else if (metAgg[0].equalsIgnoreCase(StppdbMetrics.MET_AGNTS_ID))
+							agntsCntColumn = i;
+					}
+				}
+			}
+			catch (Exception ignore)
+			{
+				ignore.printStackTrace();
+			}
+		}
 	}
 
 	public StppdbResultSet getResultSet()
@@ -89,6 +132,8 @@ public class SystemModel extends IdsCheckTreeElement
 	
 	public int open(LogStack logStack, int row) throws SCException
 	{
+		//systemData.debug("System Data");
+		
 		Component component;
 		while (row < rowCount)
 		{
@@ -134,28 +179,45 @@ public class SystemModel extends IdsCheckTreeElement
 		return scaleMax[scale];
 	}
 	
+	public double getMinIterations()
+	{
+		return minIterations;
+	}
+	
+	public double getMaxIterations()
+	{
+		return maxIterations;
+	}
+
+	public double getMinAgents()
+	{
+		return minAgents;
+	}
+	
+	public double getMaxAgents()
+	{
+		return maxAgents;
+	}
+	
 	/**
-	 * Creates and returns a hashtable of strings (which identify metrics/aggregations) with associated Double values for those metrics/aggregations
-	 * for the specified time period.
+	 * Creates and returns a hashtable of hashtables that collectively provide a data-model consisting of a values for a collection of metrics/aggregations for a collection
+	 * of System-Metrics, pertaining to a specified time-period.
 	 * 
-	 * Note: the indicatedPeriod must match the identifying period timestamp of one of the Periods in the model.
-	 * Note: the aggregationPeriod should perhaps not really be needed, however the TimersModel does not yet, strictly speaking, really know what the aggregation period is.
+	 * Note: the indicatedPeriod must match the identifying period timestamp of one of the Periods in this SystemModel.
 	 * 
-	 * @param indicatedPeriod the identifying timestamp of the period whose values are to be indicated
-	 * @param aggregationPeriod the aggregationPeriod used when calculating throughput and concurrency based on aggregationPeriod, iterations-count and response-time-avg.
-	 * @return a hashtable of strings (which identify metrics/aggregations) with associated Double values for those metrics/aggregations, for the specified time period.
+	 * @param indicatedPeriod the identifying timestamp of the period whose values are to be retrieved.
+	 * @return a hashtable (keyed on System-Metric id as a Long) of hashtables each of which is keyed on a String representing a metric and aggregation and maps to a Double value.
 	 */
-	public Hashtable<Long, Double> indicate(double indicatedPeriod)
+	public Hashtable<Long, Hashtable<String, Double>> indicate(double indicatedPeriod)
 	{
 		this.indicatedPeriod = indicatedPeriod;
 		refreshIndicatedMetrics();
 		return indicatedSampleValues;
 	}
-	
+
 	void refreshIndicatedMetrics()
 	{
 		indicatedSampleValues.clear();
-		
 		for (int i=0; i<children.size(); i++)
 			((Component)children.get(i)).updateIndicatedMetrics();
 	}
@@ -328,6 +390,7 @@ public class SystemModel extends IdsCheckTreeElement
 	{
 		int row;
 		double value;
+		int itrns = -1, agnts = -1;
 		boolean containsData;
 		
 		public Sample(IdsCheckTreeElement parent)
@@ -340,28 +403,59 @@ public class SystemModel extends IdsCheckTreeElement
 			this.row = row;
 			id = systemData.getCellAsInt(row, idColumn);
 			
-			String valStr = systemData.getCellAsStringWithDefault(row, idColumn + 1, "<error>");
-			
-			if (!valStr.equals("<error>"))
-			try
+			if (valAvgColumn > -1)
 			{
-				value = Double.parseDouble(valStr);
+				String valStr = systemData.getCellAsStringWithDefault(row, valAvgColumn, "<error>");
 				
-				containsData = true;
+				if (!valStr.equals("<error>"))
+					try
+					{
+						value = Double.parseDouble(valStr);
+						
+						containsData = true;
+						
+						Integer scale = metricScales.get(new Integer((int)id));
+						
+						if (scale != null)
+						{
+							if (value > scaleMax[scale.intValue()])
+								scaleMax[scale.intValue()] = value;
+		
+							if (value < scaleMin[scale.intValue()])
+								scaleMin[scale.intValue()] = value;
+						}
+					}
+					catch (NumberFormatException ignore){}
+			}
+			
+			if (itrnsCntColumn > -1)
+			{
+				itrns = systemData.getCellAsIntWithDefault(row, itrnsCntColumn, -1);
 				
-				Integer scale = metricScales.get(new Integer((int)id));
-				
-				if (scale != null)
+				if (itrns > -1)
 				{
-					if (value > scaleMax[scale.intValue()])
-						scaleMax[scale.intValue()] = value;
-
-					if (value < scaleMin[scale.intValue()])
-						scaleMin[scale.intValue()] = value;
+					if (itrns > maxIterations)
+						maxIterations = itrns;
+					
+					if (itrns < minIterations)
+						minIterations = itrns;
 				}
 			}
-			catch (NumberFormatException ignore){}
 			
+			if (agntsCntColumn > -1)
+			{
+				agnts = systemData.getCellAsIntWithDefault(row, agntsCntColumn, -1);
+				
+				if (agnts > -1)
+				{
+					if (agnts > maxAgents)
+						maxAgents = agnts;
+					
+					if (agnts < minAgents)
+						minAgents = agnts;
+				}
+			}
+
 			return row + 1;
 		}
 		
@@ -382,7 +476,18 @@ public class SystemModel extends IdsCheckTreeElement
 		
 		public void indicate()
 		{
-			indicatedSampleValues.put(new Long(id), new Double(value));
+			Hashtable<String, Double> metrics = new Hashtable<String, Double>();
+			
+			indicatedSampleValues.put(new Long(id), metrics);
+			
+			if (valAvgColumn > -1)
+				metrics.put(StppdbSystemMetrics.MET_SYSTEM_ID, new Double(value));
+			
+			if (itrnsCntColumn > -1 && itrns > -1)
+				metrics.put(StppdbMetrics.MET_ITRNS_ID, new Double(itrns));
+
+			if (agntsCntColumn > -1 && agnts > -1)
+				metrics.put(StppdbMetrics.MET_AGNTS_ID, new Double(agnts));
 		}
 	}
 	

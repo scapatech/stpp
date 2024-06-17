@@ -11,9 +11,11 @@ import org.eclipse.swt.widgets.Composite;
 
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.testeditor.TestEditorImageManager;
 import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
+import com.scapatech.testeditor.widgets.controllers.runwidget.filters.AggregationsWidget;
 import com.scapatech.ui.widgets.dialogsettings.ScapaDialogSettings;
 import com.scapatech.ui.widgets.treeble.TableAdapter;
 import com.scapatech.ui.widgets.treeble.Treeble;
@@ -28,7 +30,7 @@ public class MetricsTable extends TableAdapter
 	public static final int TABLE_MODE = 1;
 	public static final int GRAPH_MODE = 2;
 	
-	TimerFiltersWidget parentTimerFiltersWidget;
+	AggregationsWidget parentMetricAggregationsWidget;
 	
 	StppdbMetrics metrics;
 	
@@ -38,23 +40,26 @@ public class MetricsTable extends TableAdapter
 	
 	int NAME_COL = 0;
 	int CNT_AVG_COL = 1;
-	int UNITS_COL = 2;
+	int UNITS_COL = -1;
 	
 	ArrayList<Integer> supportedAggregationIndices = new ArrayList<Integer>();
 	
 	int mode = BOTH_MODE;	// The table's mode controls whether it applies to the graph view only, the table view only, or both.  
 	boolean shared = false;	// If shared is true then the table may switch between modes
 	
-	public MetricsTable(Composite parent, TimerFiltersWidget parentTimerFiltersWidget, int mode, boolean shared)
+	boolean isSystem = false;
+	
+	public MetricsTable(Composite parent, AggregationsWidget parentMetricAggregationsWidget, int mode, boolean shared)
 	{
 		super(parent, false);
 		
-		this.parentTimerFiltersWidget = parentTimerFiltersWidget;
+		this.parentMetricAggregationsWidget = parentMetricAggregationsWidget;
 		this.mode = mode;
 		this.shared = shared;
+		metrics = parentMetricAggregationsWidget.createMetrics();
+		metrics.setToDefaults(mode == MetricsTable.TABLE_MODE);
 		
-		metrics = new StppdbMetrics();
-		metrics.setToDefaults(mode == TABLE_MODE);
+		isSystem = metrics instanceof StppdbSystemMetrics;
 		
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_CNT_IDX));
 		supportedAggregationIndices.add(new Integer(StppdbMetrics.AGG_AVG_IDX));
@@ -206,7 +211,7 @@ public class MetricsTable extends TableAdapter
 	
 	private String title()
 	{
-		return "Timer-Metrics" + (!shared || mode == BOTH_MODE ? "" : " (" + (mode == GRAPH_MODE ? "Graphs" : "Table") + " View)");
+		return (isSystem?"System":"Timer") + "-Metrics" + (!shared || mode == BOTH_MODE ? "" : " (" + (mode == GRAPH_MODE ? "Graphs" : "Table") + " View)");
 	}
 	
 	public void retitle()
@@ -225,20 +230,25 @@ public class MetricsTable extends TableAdapter
 			StppdbMetric [] allMetrics = metrics.metrics;
 			ArrayList<StppdbMetric> chosenMetrics = new ArrayList<StppdbMetric>();
 			
-			//chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_STRT_CONC_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_FINI_CONC_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_CONCURRENCY_ID)]);
-			
-			//chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_STRT_THRU_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_FINI_THRU_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_THROUGHPUT_ID)]);
-
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_RESP_TIME_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_WAIT_TIME_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_APIS_FAIL_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_ITRNS_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_ITRNS_FAIL_ID)]);
-			chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_AGNTS_ID)]);
+			if (isSystem)
+			{
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbSystemMetrics.MET_SYSTEM_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_ITRNS_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_AGNTS_ID)]);
+			}
+			else
+			{
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_FINI_CONC_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_CONCURRENCY_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_FINI_THRU_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_THROUGHPUT_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_RESP_TIME_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_WAIT_TIME_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_APIS_FAIL_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_ITRNS_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_ITRNS_FAIL_ID)]);
+				chosenMetrics.add(allMetrics[metrics.getMetricIndex(StppdbMetrics.MET_AGNTS_ID)]);
+			}
 			
 			return chosenMetrics.toArray(new StppdbMetric[chosenMetrics.size()]);
 		}
@@ -278,9 +288,14 @@ public class MetricsTable extends TableAdapter
 	public String getColumnToolTipText(int column)
 	{
 		if (column == NAME_COL)
-			return "Timer-Metrics - various metrics are available for each Timer, based on its associated Timings data.";
+		{
+			if (isSystem)
+				return "System-Metrics - there is only really only one 'metric' for each System-Metric, i.e. its Sampled Value, however Samples and Agents counts can also be extracted.";
+			else
+				return "Timer-Metrics - various metrics can be extracted or derived from the underlying Timings data recorded every time a user performs a Timer.";
+		}
 		else if (column == CNT_AVG_COL)
-			return "Select the metric's main data aggregation (either 'Average', or 'Count', depending on the metric's nature)";
+			return "Select the main data aggregation (this will be either 'Average', or 'Count', depending on the metric's nature)";
 		else if (column == UNITS_COL)
 			return "Select units - Some metrics have configurable presentation units.";
 		else
@@ -298,13 +313,18 @@ public class MetricsTable extends TableAdapter
 	public String getStringValue(Object element, int column)
 	{
 		if (column == NAME_COL)
-			return ((StppdbMetric)element).name;
+		{
+			if (isSystem && ((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_ITRNS_ID))
+				return "Samples";
+			else
+				return ((StppdbMetric)element).name;
+		}
 		else if (column == UNITS_COL)
 		{
 			if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-				return parentTimerFiltersWidget.parentRunWidget.getTimingsPresentation();
+				return parentMetricAggregationsWidget.parentRunWidget.getTimingsPresentation();
 			else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-				return parentTimerFiltersWidget.parentRunWidget.getThroughputPresentation();
+				return parentMetricAggregationsWidget.parentRunWidget.getThroughputPresentation();
 		}
 		
 		return "";
@@ -357,9 +377,9 @@ public class MetricsTable extends TableAdapter
 			if (column == UNITS_COL)
 			{
 				if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-					return parentTimerFiltersWidget.parentRunWidget.getTimingsPresentationIndex();
+					return parentMetricAggregationsWidget.parentRunWidget.getTimingsPresentationIndex();
 				else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-					return parentTimerFiltersWidget.parentRunWidget.getThroughputPresentationIndex();
+					return parentMetricAggregationsWidget.parentRunWidget.getThroughputPresentationIndex();
 			}
 		}
 		
@@ -375,9 +395,9 @@ public class MetricsTable extends TableAdapter
 				LogStack logStack = new LogStack(this, "setUnits(Metric:" + ((StppdbMetric)element).id + ", Value:" + newValue + ")");
 				
 				if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_RESP_TIME_ID))
-					parentTimerFiltersWidget.setTimingsPresentation(logStack, RunWidget.responseTimeUnits[newValue.intValue()]);
+					parentMetricAggregationsWidget.setTimingsPresentation(logStack, RunWidget.responseTimeUnits[newValue.intValue()]);
 				else if (((StppdbMetric)element).id.equalsIgnoreCase(StppdbMetrics.MET_FINI_THRU_ID))
-					parentTimerFiltersWidget.setThroughputPresentation(logStack, RunWidget.throughputUnits[newValue.intValue()]);
+					parentMetricAggregationsWidget.setThroughputPresentation(logStack, RunWidget.throughputUnits[newValue.intValue()]);
 			}
 		}
 	}
@@ -410,16 +430,20 @@ public class MetricsTable extends TableAdapter
 			imageId = TestEditorImageManager.IMG_THROUGHPUT;
 		else if (metricId.equalsIgnoreCase(StppdbMetrics.MET_CONCURRENCY_ID))
 			imageId = TestEditorImageManager.IMG_CONCURRENCY;
+		else if (metricId.equalsIgnoreCase(StppdbSystemMetrics.MET_SYSTEM_ID))
+			imageId = TestEditorImageManager.IMG_SYSTEM;
 		
 		return imageId == null ? null : TestEditorImageManager.INSTANCE.getImage(imageId);		
 	}
 	
 	public ScapaDialogSettings getSettings()
 	{
-		if (getUniqueSettingsId() == null || mode == BOTH_MODE)
-			return super.getSettings();
+		if (getUniqueSettingsId() != null)
+			settings = new ScapaDialogSettings(this, getUniqueSettingsId() + "\\" + (isSystem?"System":"Timers") + "_" + getClass().getSimpleName() + (mode == BOTH_MODE ? "" : (mode == GRAPH_MODE ? "_Graphical" : "_Tabular")));
 		else
-			return settings = new ScapaDialogSettings(this, getUniqueSettingsId() + "\\" + getClass().getSimpleName() + (mode == GRAPH_MODE ? "_Graphical" : "_Tabular"));
+			settings = super.getSettings();
+		
+		return settings;
 	}
 	
 	public void fillContributionManager(IContributionManager manager)
@@ -431,12 +455,12 @@ public class MetricsTable extends TableAdapter
 	{
 		public SplitAction()
 		{
-			super((mode == BOTH_MODE ? "Separate" : "Merge") + " Timer-Metrics filtering for Graph and Table presentation.");
+			super((mode == BOTH_MODE ? "Separate" : "Merge") + " " + (isSystem?"System":"Timer") + "-Metric Aggregations filtering for Graph and Table presentation.");
 		}
 		
 		public void run()
 		{
-			parentTimerFiltersWidget.splitMetrics(new LogStack(this, (mode == BOTH_MODE ? "Separate" : "Merge") + "_Timer-Metrics_Filters"), mode == BOTH_MODE);
+			parentMetricAggregationsWidget.splitMetrics(new LogStack(this, (mode == BOTH_MODE ? "Separate" : "Merge") + "_" + (isSystem?"System":"Timer") + "-Metric_Aggregations_Filters"), mode == BOTH_MODE);
 		}
 	}
 
@@ -444,7 +468,7 @@ public class MetricsTable extends TableAdapter
 	{
 		logStack.startMethod(this, "updateRunWidget()");
 		
-		CtmRun run = parentTimerFiltersWidget.parentRunWidget.getRun();
+		CtmRun run = parentMetricAggregationsWidget.parentRunWidget.getRun();
 		
 		if (run != null)
 		{
@@ -460,14 +484,14 @@ public class MetricsTable extends TableAdapter
 				}
 				
 				if (mode != TABLE_MODE)
-					parentTimerFiltersWidget.parentRunWidget.updateStats(logStack, true);
+					parentMetricAggregationsWidget.parentRunWidget.updateStats(logStack, true);
 				
 				if (mode != GRAPH_MODE)
-					parentTimerFiltersWidget.parentRunWidget.updateTable(logStack, true);
+					parentMetricAggregationsWidget.parentRunWidget.updateTable(logStack, true);
 			}
 			catch(Throwable t)
 			{
-				parentTimerFiltersWidget.parentRunWidget.reportUIFailure(t);
+				parentMetricAggregationsWidget.parentRunWidget.reportUIFailure(t);
 			}
 			
 			if (gotConch)

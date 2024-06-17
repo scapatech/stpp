@@ -2,8 +2,8 @@ package com.scapatech.controller.dataservice.stppdb.metrics;
 
 public class StppdbSystemMetrics extends StppdbMetrics
 {
-	public static final String MET_SYSTEM_ID	= "sysval";
-	public static final String MET_SYSTEM_NAME	= "System-Metric Value";
+	public static final String MET_SYSTEM_ID	= "val";
+	public static final String MET_SYSTEM_NAME	= "Sampled Value";
 	public static final String MET_SYSTEM_DESC	= "The sampled value of the system metric.";
 	
 	public StppdbSystemMetrics()

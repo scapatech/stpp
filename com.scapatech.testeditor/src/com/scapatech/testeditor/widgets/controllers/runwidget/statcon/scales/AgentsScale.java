@@ -12,6 +12,7 @@ import com.scapatech.ui.widgets.zoomslider.ZoomIndicator;
 public class AgentsScale extends ValueScale
 {
 	Hashtable<Long, ZoomIndicator> agentsIndicators = new Hashtable<Long, ZoomIndicator>();
+	Hashtable<Long, ZoomIndicator> systemAgentsIndicators = new Hashtable<Long, ZoomIndicator>();
 	
 	public AgentsScale(Composite parent, RunWidget runWidget)
 	{
@@ -20,25 +21,44 @@ public class AgentsScale extends ValueScale
 		slider.setData("agents");
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> systemMetrics2Scales) 
 	{
-		boolean updateRequired = removeDanglingIndicators(indicatedValues, agentsIndicators, new String[]{StppdbMetrics.MET_AGNTS_ID});
+		// Agents Scale contains indicators representing both Timers data and System data.
 		
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		boolean updateRequired = false;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		Double agents;
+		Double val;
+
+		if(removeDanglingIndicators(indicatedTimerValues, agentsIndicators, new String[]{StppdbMetrics.MET_AGNTS_ID}))
+			updateRequired = true;
+
+		if(removeDanglingIndicators(indicatedSystemValues, systemAgentsIndicators, new String[]{StppdbMetrics.MET_AGNTS_ID}))
+			updateRequired = true;
+				
+		ids = indicatedTimerValues.keys();	// Timer Ids
 		
-		while (timerIds.hasMoreElements())
+		while (ids.hasMoreElements())
 		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
-			
-			agents = values.get(StppdbMetrics.MET_AGNTS_ID);
-			
-			if (agents != null && updateIndicator(timerId, agentsIndicators, getValueInScaleUnits(agents.doubleValue()), StppdbMetrics.MET_AGNTS_ID))
-				updateRequired = true;
+			values = indicatedTimerValues.get(id = ids.nextElement());
+
+			if ((val = values.get(StppdbMetrics.MET_AGNTS_ID)) != null)
+				if (updateIndicator(id, agentsIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_AGNTS_ID))
+					updateRequired = true;
 		}
 		
+		ids = indicatedSystemValues.keys();	// System-Metric Ids
+		
+		while (ids.hasMoreElements())
+		{
+			values = indicatedSystemValues.get(id = ids.nextElement());
+			
+			if ((val = values.get(StppdbMetrics.MET_AGNTS_ID)) != null)
+				if (updateIndicator(id, systemAgentsIndicators, getValueInScaleUnits(val.doubleValue()), null))
+					updateRequired = true;
+		}
+
 		if (updateRequired)
 			slider.updateIndicators();
 	}

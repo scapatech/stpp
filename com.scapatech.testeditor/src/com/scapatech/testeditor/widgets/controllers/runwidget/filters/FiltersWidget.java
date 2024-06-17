@@ -617,6 +617,7 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 							if (refreshShown)
 							{
 								timersWidget.configureShown(logStack);
+								systemWidget.configureShown(logStack);
 								parentRunWidget.updateShown(logStack);
 							}
 							else
@@ -1013,12 +1014,20 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return 0;
 	}
 
-	public int getSelectedMetricId()
+	public int getSelectedSystemMetricId()
 	{
 		if (detailTabber.getTabFolder().getSelectionIndex() == 2)
 			return systemWidget.systemTree.getSelectedMetricId();
 		
 		return 0;
+	}
+
+	public String getSelectedSystemMetricMetric(int mode)
+	{
+		if (detailTabber.getTabFolder().getSelectionIndex() == 2)
+			return systemWidget.getSelectedMetricMetric(mode);
+		
+		return "";
 	}
 
 	public int [] getFilterLogLevelIds()

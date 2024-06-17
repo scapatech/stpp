@@ -40,51 +40,42 @@ public class ConcurrencyScale extends ValueScale
 		return dmv;
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> systemMetrics2Scales) 
 	{
+		// Concurrency Scale contains indicators representing Timers data only (System data is ignored).
+		
 		boolean updateRequired = false;
-		
-		if (removeDanglingIndicators(indicatedValues, monitoredConcurrencyIndicators, new String[]{StppdbMetrics.MET_FINI_CONC_ID, StppdbMetrics.MET_STRT_CONC_ID}))
-			updateRequired = true;
-		
-		if (removeDanglingIndicators(indicatedValues, calculatedConcurrencyIndicators, new String[]{StppdbMetrics.MET_CONCURRENCY_ID}))
-			updateRequired = true;
-		
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		double concurrency;
-		String metricForColor;
+		Double val;
 		
-		while (timerIds.hasMoreElements())
+		if (removeDanglingIndicators(indicatedTimerValues, monitoredConcurrencyIndicators, new String[]{StppdbMetrics.MET_FINI_CONC_ID, StppdbMetrics.MET_STRT_CONC_ID}))
+			updateRequired = true;
+		
+		if (removeDanglingIndicators(indicatedTimerValues, calculatedConcurrencyIndicators, new String[]{StppdbMetrics.MET_CONCURRENCY_ID}))
+			updateRequired = true;
+		
+		ids = indicatedTimerValues.keys();	// Timer Ids
+		
+		while (ids.hasMoreElements())
 		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
+			values = indicatedTimerValues.get(id = ids.nextElement());
 			
-			concurrency = 0;
-			
-			metricForColor = StppdbMetrics.MET_CONCURRENCY_ID;
-			
-			if (values.get(StppdbMetrics.MET_FINI_CONC_ID) != null)
+			if ((val = values.get(StppdbMetrics.MET_FINI_CONC_ID)) != null)
 			{
-				concurrency = values.get(StppdbMetrics.MET_FINI_CONC_ID).doubleValue();
-				metricForColor = StppdbMetrics.MET_FINI_CONC_ID;
-			}
-			else if (values.get(StppdbMetrics.MET_STRT_CONC_ID) != null)
-			{
-				concurrency = values.get(StppdbMetrics.MET_STRT_CONC_ID).doubleValue();
-				metricForColor = StppdbMetrics.MET_STRT_CONC_ID;
-			}
-			
-			if (updateIndicator(timerId, monitoredConcurrencyIndicators, getValueInScaleUnits(concurrency), metricForColor))
-				updateRequired = true;
-
-			if (values.get(StppdbMetrics.MET_CONCURRENCY_ID) != null)
-			{
-				concurrency = values.get(StppdbMetrics.MET_CONCURRENCY_ID).doubleValue();
-				
-				if (updateIndicator(timerId, calculatedConcurrencyIndicators, getValueInScaleUnits(concurrency), metricForColor))
+				if (updateIndicator(id, monitoredConcurrencyIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_FINI_CONC_ID))
 					updateRequired = true;
 			}
+			else if ((val = values.get(StppdbMetrics.MET_STRT_CONC_ID)) != null)
+			{
+				if (updateIndicator(id, monitoredConcurrencyIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_STRT_CONC_ID))
+					updateRequired = true;
+			}
+			
+			if ((val = values.get(StppdbMetrics.MET_CONCURRENCY_ID)) != null)
+				if (updateIndicator(id, calculatedConcurrencyIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_CONCURRENCY_ID))
+					updateRequired = true;
 		}
 		
 		if (updateRequired)

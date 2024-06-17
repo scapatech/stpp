@@ -13,6 +13,7 @@ public class IterationsScale extends ValueScale
 {
 	Hashtable<Long, ZoomIndicator> iterationsIndicators = new Hashtable<Long, ZoomIndicator>();
 	Hashtable<Long, ZoomIndicator> failedIterationsIndicators = new Hashtable<Long, ZoomIndicator>();
+	Hashtable<Long, ZoomIndicator> systemIterationsIndicators = new Hashtable<Long, ZoomIndicator>();
 
 	public IterationsScale(Composite parent, RunWidget runWidget)
 	{
@@ -21,34 +22,49 @@ public class IterationsScale extends ValueScale
 		slider.setData("iterations");
 	}
 	
-	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedValues) 
+	public void configureIndicators(Hashtable<Long, Hashtable<String, Double>> indicatedTimerValues, Hashtable<Long, Hashtable<String, Double>> indicatedSystemValues, Hashtable<Integer, Integer> systemMetrics2Scales) 
 	{
+		// Iterations Scale contains indicators representing both Timers data and System data.
+		
 		boolean updateRequired = false;
-		
-		if(removeDanglingIndicators(indicatedValues, iterationsIndicators, new String[]{StppdbMetrics.MET_ITRNS_ID}))
-			updateRequired = true;
-		
-		if(removeDanglingIndicators(indicatedValues, failedIterationsIndicators, new String[]{StppdbMetrics.MET_ITRNS_FAIL_ID}))
-			updateRequired = true;
-
-		Enumeration<Long> timerIds = indicatedValues.keys();
-		Long timerId;
+		Enumeration<Long> ids;
+		Long id;
 		Hashtable<String, Double> values;
-		Double iterations;
-		Double failedIterations;
+		Double val;
 		
-		while (timerIds.hasMoreElements())
-		{
-			values = indicatedValues.get(timerId = timerIds.nextElement());
-			
-			iterations = values.get(StppdbMetrics.MET_ITRNS_ID);
-			failedIterations = values.get(StppdbMetrics.MET_ITRNS_FAIL_ID);
-			
-			if (iterations != null && updateIndicator(timerId, iterationsIndicators, getValueInScaleUnits(iterations.doubleValue()), StppdbMetrics.MET_ITRNS_ID))
-				updateRequired = true;
+		if(removeDanglingIndicators(indicatedTimerValues, iterationsIndicators, new String[]{StppdbMetrics.MET_ITRNS_ID}))
+			updateRequired = true;
+		
+		if(removeDanglingIndicators(indicatedTimerValues, failedIterationsIndicators, new String[]{StppdbMetrics.MET_ITRNS_FAIL_ID}))
+			updateRequired = true;
 
-			if (failedIterations != null && updateIndicator(timerId, failedIterationsIndicators, getValueInScaleUnits(failedIterations.doubleValue()), StppdbMetrics.MET_ITRNS_FAIL_ID))
-				updateRequired = true;
+		if(removeDanglingIndicators(indicatedSystemValues, systemIterationsIndicators, new String[]{StppdbMetrics.MET_ITRNS_ID}))
+			updateRequired = true;
+
+		ids = indicatedTimerValues.keys();	// Timer Ids
+
+		while (ids.hasMoreElements())
+		{
+			values = indicatedTimerValues.get(id = ids.nextElement());
+			
+			if ((val = values.get(StppdbMetrics.MET_ITRNS_ID)) != null)
+				if (updateIndicator(id, iterationsIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_ITRNS_ID))
+					updateRequired = true;
+
+			if ((val = values.get(StppdbMetrics.MET_ITRNS_FAIL_ID)) != null)
+				if (updateIndicator(id, failedIterationsIndicators, getValueInScaleUnits(val.doubleValue()), StppdbMetrics.MET_ITRNS_FAIL_ID))
+					updateRequired = true;
+		}
+		
+		ids = indicatedSystemValues.keys(); // System-Metric Ids
+		
+		while (ids.hasMoreElements())
+		{
+			values = indicatedSystemValues.get(id = ids.nextElement());
+			
+			if ((val = values.get(StppdbMetrics.MET_ITRNS_ID)) != null)
+				if (updateIndicator(id, systemIterationsIndicators, getValueInScaleUnits(val.doubleValue()), null))
+					updateRequired = true;
 		}
 		
 		if (updateRequired)
