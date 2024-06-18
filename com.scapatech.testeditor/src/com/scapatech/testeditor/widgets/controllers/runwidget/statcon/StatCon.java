@@ -26,6 +26,7 @@ import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbSystemMetrics;
 import com.scapatech.controller.dataservice.stppdb.reports.StppdbPeriodicSamplesReport;
+import com.scapatech.controller.dataservice.stppdb.reports.StppdbPeriodicTimingsReport;
 import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
 import com.scapatech.japi.ScapaJapiException;
 import com.scapatech.testeditor.TestEditorImageManager;
@@ -38,12 +39,10 @@ import com.scapatech.testeditor.widgets.controllers.runwidget.SystemModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.TimersModel;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.FiltersAdapter;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IFilters;
-import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowJSON;
-import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowSQL;
 import com.scapatech.testeditor.widgets.controllers.runwidget.abstractions.IShowTitles;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ResolutionHighAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ResolutionLowAction;
-import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowGraphWorkingsAction;
+import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowStatConWorkingsAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ShowTitlesAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.ThroughputPresentationAction;
 import com.scapatech.testeditor.widgets.controllers.runwidget.actions.TimingsPresentationAction;
@@ -65,7 +64,7 @@ import com.scapatech.utils.Utilities;
 import com.scapatech.utils.logger.LogStack;
 import com.scapatech.utils.logger.Logger;
 
-public class StatCon extends Composite implements ControlListener, IFilters, IShowSQL, IShowJSON, IShowTitles, IDialogSettingsProvider
+public class StatCon extends Composite implements ControlListener, IFilters, IShowTitles, IDialogSettingsProvider
 {
 	public static final String HIGH_RES 	= "high_resolution";
 	public static final String SHOW_TITLES 	= "show_titles";
@@ -550,8 +549,6 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		browser.setText(cachedHtml);
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
-		
-		//try{Utilities.stringToFile("c:\\scapa\\temp\\statcon.html", cachedHtml);}catch (Throwable ignore){}	// Send the newly generated html to a file (for debugging)
 		
 		valueScales.configureIndicators(timeScale.getIndicatedValue(), getFilterPeriodSize());
 		
@@ -1250,7 +1247,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			componentMenu.add(new ThroughputPresentationAction(parentRunWidget, RunWidget.PERHOUR,	"Iterations/Hour"));
 			manager.add(componentMenu);
 			
-			manager.add(new ShowGraphWorkingsAction(this));
+			manager.add(new ShowStatConWorkingsAction(this));
 		}
 	}
 
@@ -1264,24 +1261,98 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		browser.setText("");
 	}
 	
+	public String getTimingsSQL(IFilters filters) throws SCException
+	{
+		filters = filters == null ? this : filters;
+		
+		return new StppdbPeriodicTimingsReport(	null,
+												run.getRunId(),
+												getReportMetrics().serialise(),
+												Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)),
+												"",//Reports.serialiseFilters(filters.getFilterComponentIds()),
+												Reports.serialiseFilters(filters.getFilterTimerIds()),
+												filters.getFilterPeriodSize(),
+												filters.getFilterPeriodCount(),
+												filters.getFilterPeriodMaxTime(),
+												Reports.serialiseFilters(filters.getFilterAgentIds()),
+												Reports.serialiseFilters(filters.getFilterIterations()),
+												true,
+												false).generateSql();
+
+	}
+	
 	public StppdbResultSet timingsReport(LogStack logStack, IFilters filters) throws ScapaJapiException
 	{
 		StppdbResultSet rs = new StppdbResultSet("");
 		
-		if (filters.getFilterShowTimers() && filters.getFilterTimerIds().length > 0)
+		if (filters.getFilterShowTimers(true))
+		{
+			ScapaJapiException exc = null;
+			ScapaJapiDatabaseQueryResult query = null;
+
+			try
+			{
+				String sql = getTimingsSQL(filters);
+				//System.out.println(sql);
+				rs = run.stppdbQuery(logStack, null, sql, getClass().getSimpleName() + "GetTimersData");
+				//rs.debug(getClass().getSimpleName() + " Timers Data");
+			}
+			catch (SCException e)
+			{
+				exc = new ScapaJapiException(ScapaJapiException.ERRTYPE_INTERNAL, e);
+			}
+
+			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
+			
+			if (exc != null)
+				throw exc;
+		}
+		
+		return rs;
+	}
+	
+	public String getSystemSQL(IFilters filters) throws SCException
+	{
+		filters = filters == null ? this : filters;
+		
+		StppdbPeriodicSamplesReport rep = new StppdbPeriodicSamplesReport(	null,
+																			run.getRunId(),
+																			parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE).serialise(),
+																			Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)),
+																			"",//Reports.serialiseFilters(filters.getFilterComponentIds()),
+																			Reports.serialiseFilters(filters.getFilterSystemMetricIds()),
+																			filters.getFilterPeriodSize(),
+																			filters.getFilterPeriodCount(),
+																			filters.getFilterPeriodMaxTime(),
+																			"",//Reports.serialiseFilters(filters.getFilterAgentIds()),
+																			"",//Reports.serialiseFilters(filters.getFilterIterations()),
+																			true,
+																			false);
+		
+		rep.setRunStartAndLastUpdateTimes(run.getStartTime(), run.getLastUpdateTime());
+		
+		return rep.generateSql();
+	}
+
+	public StppdbResultSet systemReport(LogStack logStack, IFilters filters) throws ScapaJapiException
+	{
+		StppdbResultSet rs = new StppdbResultSet("");
+		
+		if (filters.getFilterShowSystem(true))
 		{	
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
 			
 			try
 			{
-				query = doTimingsReportQuery(logStack, filters);
-				rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
-				//rs.debug("Timers Data");
+				String sql = getSystemSQL(filters);
+				//System.out.println(sql);
+				rs = run.stppdbQuery(logStack, null, sql, "GetGraphicalSystemData");
+				//rs.debug("StatCon System Data");
 			}
-			catch(ScapaJapiException e)
+			catch (SCException e)
 			{
-				exc = e;
+				exc = new ScapaJapiException(ScapaJapiException.ERRTYPE_INTERNAL, e);
 			}
 			
 			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
@@ -1291,139 +1362,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		}
 		return rs;
 	}
-	
-	public StppdbResultSet systemReport(LogStack logStack, IFilters filters) throws ScapaJapiException
-	{
-		StppdbResultSet rs = new StppdbResultSet("");
-		
-		if (filters.getFilterShowSystem() && filters.getFilterSystemMetricIds().length > 0)
-		{	
-			ScapaJapiException exc = null;
-			ScapaJapiDatabaseQueryResult query = null;
-			
-			boolean doNew = true;
-			
-			if (doNew)
-				
-				try
-				{
-					StppdbPeriodicSamplesReport rep = new StppdbPeriodicSamplesReport(	null,
-																						run.getRunId(),
-																						parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE).serialise(),
-																						Reports.serialiseFilters(filters.getFilterSectionTypeIds(false)),
-																						"",//Reports.serialiseFilters(filters.getFilterComponentIds()),
-																						Reports.serialiseFilters(filters.getFilterSystemMetricIds()),
-																						filters.getFilterPeriodSize(),
-																						filters.getFilterPeriodCount(),
-																						filters.getFilterPeriodMaxTime(),
-																						"",//Reports.serialiseFilters(filters.getFilterAgentIds()),
-																						"",//Reports.serialiseFilters(filters.getFilterIterations()),
-																						true,
-																						false);
-					
-					rep.setRunStartAndLastUpdateTimes(run.getStartTime(), run.getLastUpdateTime());
-					
-					String sql = rep.generateSql();
-					
-					rs = run.stppdbQuery(logStack, null, sql, "GetGraphicalSystemMetrics");
-					
-					//System.out.println(sql);
-					//rs.debug("System Data");
-				}
-				catch (SCException e)
-				{
-					exc = new ScapaJapiException(ScapaJapiException.ERRTYPE_INTERNAL, e);
-				}
-			else
-				try
-				{
-					query = doSystemReportQuery(logStack, filters);
-					rs = new StppdbResultSet(query.getFormattedResultSet("scapa"));
 
-					//System.out.println(query.getFormattedResultSet("sql"));
-					//rs.debug("System Data OLD");
-				}
-				catch (ScapaJapiException e)
-				{
-					exc = e;
-				}
-			
-			CtmRun.destroyQueryResult(logStack.methodDesc(), query);
-			
-			if (exc != null)
-				throw exc;
-		}
-		return rs;
-	}
-
-	public String getJSONName()
-	{
-		return "Statistical Report JSON Resultset";
-	}
-
-	public String getJSON(LogStack logStack)
-	{
-		logStack.startMethod(this, "getJSON()");
-
-		String json = "";
-		ScapaJapiDatabaseQueryResult query = null;
-		
-		try
-		{
-			query = doTimingsReportQuery(logStack, this);
-			json = query.getFormattedResultSet("json");
-		}
-		catch (Exception e){}
-		
-		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
-
-		logStack.finishMethod();
-		
-		return json;
-	}
-	
-	public String getSQLName()
-	{
-		return "Statistical Report SQL Query";
-	}
-	
-	public String getSQL(LogStack logStack) 
-	{
-		String sql = "";
-		ScapaJapiDatabaseQueryResult query = null;
-
-		try
-		{
-			query = doTimingsReportQuery(logStack, this);
-			sql = query.getFormattedResultSet("sql");
-		}
-		catch (ScapaJapiException e){}
-		
-		CtmRun.destroyQueryResult(logStack.methodDesc(), query);
-		
-		return sql;
-	}
-	
-	public ScapaJapiDatabaseQueryResult doTimingsReportQuery(LogStack logStack, IFilters filters) throws ScapaJapiException
-	{
-		return Reports.doReportQuery(logStack, run, getReportMetrics(), filters == null ? this : filters, true, false, true);
-	}
-	
-	public String getTimingsApiDesc() throws ScapaJapiException
-	{
-		return Reports.describeReportQuery(run, getReportMetrics(), this, true, false, true);
-	}
-	
-	public ScapaJapiDatabaseQueryResult doSystemReportQuery(LogStack logStack, IFilters filters) throws ScapaJapiException
-	{
-		return Reports.doReportQuery(logStack, run, null, filters == null ? this : filters, true, false, false);
-	}
-
-	public String getSystemApiDesc() throws ScapaJapiException
-	{
-		return Reports.describeReportQuery(run, null, this, true, false, false);
-	}
-	
 	public SystemModel getSystemModel()
 	{
 		return samplesModel;
@@ -1493,14 +1432,14 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		return parentRunWidget.getFilters().getFilterBySegments();
 	}
 
-	public boolean getFilterShowTimers()
+	public boolean getFilterShowTimers(boolean timersSelected)
 	{
-		return parentRunWidget.getFilters().getFilterShowTimers();
+		return parentRunWidget.getFilters().getFilterShowTimers(timersSelected);
 	}
 
-	public boolean getFilterShowSystem()
+	public boolean getFilterShowSystem(boolean metricsSelected)
 	{
-		return parentRunWidget.getFilters().getFilterShowSystem();
+		return parentRunWidget.getFilters().getFilterShowSystem(metricsSelected);
 	}
 	
 	public long getSelectedTimerId()
@@ -1954,7 +1893,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		html.append("\t\tvar selectionColour = \"black\";\t// The colour of the text of the top-corner label.\n");
 		html.append("\n");
 		
-		if (getFilterShowTimers())
+		if (getFilterShowTimers(true))
 		{
 			StppdbMetrics metrics = parentRunWidget.getMetrics(MetricsTable.GRAPH_MODE);
 			String [] metricIds = metrics.getMetricIds();
@@ -2534,7 +2473,7 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			html.append("\n");
 		}
 		
-		if (getFilterShowSystem())
+		if (getFilterShowSystem(true))
 		{
 			StppdbMetrics metrics = parentRunWidget.getSystemMetricAggregations(AggregationsTable.GRAPH_MODE);
 
@@ -3022,12 +2961,12 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 
 		if (selectedSystemMetricId > 0 && selectedTimerId <= 0)
 		{
-			if (getFilterShowTimers())
+			if (getFilterShowTimers(true))
 			{
 				html.append("\t\tdrawTimers();\n");
 				html.append("\n");
 			}
-			if (getFilterShowSystem() && getFilterSystemMetricIds().length > 0)
+			if (getFilterShowSystem(true))
 			{
 				html.append("\t\tdrawSystemMetrics();\n");
 				html.append("\n");
@@ -3035,27 +2974,17 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 		}
 		else
 		{
-			if (getFilterShowSystem() && getFilterSystemMetricIds().length > 0)
+			if (getFilterShowSystem(true))
 			{
 				html.append("\t\tdrawSystemMetrics();\n");
 				html.append("\n");
 			}
-			if (getFilterShowTimers())
+			if (getFilterShowTimers(true))
 			{
 				html.append("\t\tdrawTimers();\n");
 				html.append("\n");
 			}
 		}	
-
-		/*
-		html.append("\t\tsvg.append(\"text\")\n");
-		html.append("\t\t\t.attr(\"x\", width - 30)\n");
-		html.append("\t\t\t.attr(\"y\", 30)\n");
-		html.append("\t\t\t.attr(\"text-anchor\", \"end\")\n");
-		html.append("\t\t\t.attr(\"fill\", selectionColour)\n");
-		html.append("\t\t\t.text(selectionText);\n");
-		html.append("\n");
-		*/
 
 		html.append("\t</script>\n");
 		html.append("\n");

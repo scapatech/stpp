@@ -22,7 +22,8 @@ public class StppdbPeriodicTimingsReport extends StppdbTimingsReport
 		this.periodCount = periodCount;
 		this.periodMaxTime = periodMaxTime;
 		
-		stppdbResultSet = new StppdbResultSet(connection, generateSql());
+		if (connection != null)
+			stppdbResultSet = new StppdbResultSet(connection, generateSql());
 	}
 	
 	public String generateSql() throws SCException

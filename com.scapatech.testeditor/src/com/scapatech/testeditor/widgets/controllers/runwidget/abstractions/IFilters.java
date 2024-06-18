@@ -46,7 +46,7 @@ public interface IFilters
 	
 	public int [] getFilterSystemMetricIds();
 	
-	public boolean getFilterShowTimers();
+	public boolean getFilterShowTimers(boolean timersSelected);
 	
-	public boolean getFilterShowSystem();
+	public boolean getFilterShowSystem(boolean metricsSelected);
 }

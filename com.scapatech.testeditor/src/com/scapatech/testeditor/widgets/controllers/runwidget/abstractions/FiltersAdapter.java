@@ -113,13 +113,13 @@ public class FiltersAdapter implements IFilters
 		return filters == null ? null : filters.getFilterSystemMetricIds();
 	}
 
-	public boolean getFilterShowTimers()
+	public boolean getFilterShowTimers(boolean timersSelected)
 	{
-		return filters == null ? false : filters.getFilterShowTimers();
+		return filters == null ? false : filters.getFilterShowTimers(timersSelected);
 	}
 
-	public boolean getFilterShowSystem()
+	public boolean getFilterShowSystem(boolean metricsSelected)
 	{
-		return filters == null ? false : filters.getFilterShowSystem();
+		return filters == null ? false : filters.getFilterShowSystem(metricsSelected);
 	}
 }

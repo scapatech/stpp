@@ -15,8 +15,6 @@ import com.scapatech.utils.Utilities;
 
 public abstract class StppdbSamplesReport extends StppdbQuery
 {
-	protected boolean namedScriptsSupported = false; // If the Sections table has been upgraded (to support Named Scripts) then it will have 2 extra columns (ParentSectionId and Name).
-	
 	// The essential parameters of the samples report
 	protected String runGuid;
 	protected String metrics;
@@ -38,15 +36,11 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 	protected boolean includeAgents = false;
 	protected boolean includeIterations = false;
 	
-	//protected boolean filterByComponentsOrMetrics = false;
-	
 	public StppdbSamplesReport(Connection connection, String runGuid, String metricsBuffer, String sectionsFilter, String componentsFilter, String sampledMetricsFilter, String agentsFilter, String iterationsFilter, boolean showEmptyTimers, boolean showNames) throws SCException
 	{
 		super();
 		
 		this.runGuid = runGuid;
-		//metrics = new StppdbMetrics();
-		//metrics.deserialise(metricsBuffer);
 		this.metrics = metricsBuffer;
 		this.sectionsFilter = sectionsFilter;
 		this.componentsFilter = componentsFilter;
@@ -59,16 +53,7 @@ public abstract class StppdbSamplesReport extends StppdbQuery
 		this.showNames = false; 	// showNames not working yet, so turn it off.
 		
 		if (connection != null)
-		{
-			try
-			{
-				new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
-				namedScriptsSupported = true;
-			}
-			catch (SCException e){}
-			
 			sortSampledMetrics(connection);
-		}
 	}
 	
 	public abstract String generateSql() throws SCException;

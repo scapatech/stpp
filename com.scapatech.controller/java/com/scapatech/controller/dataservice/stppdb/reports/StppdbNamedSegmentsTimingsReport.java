@@ -14,6 +14,8 @@ import com.scapatech.utils.Utilities;
 
 public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 {
+	protected boolean namedScriptsSupported = false; // If the Sections table has been upgraded (to support Named Scripts) then it will have 2 extra columns (ParentSectionId and Name).
+	
 	String segmentsFilter;
 	
 	// Structures to help arrange the segments filters wrt their components.
@@ -30,11 +32,21 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		
 		this.segmentsFilter = segmentsFilter;
 
-		sortSegments(connection);
-		
-		mainSegmentTypeIds = getMainSegmentTypeIds(connection);
+		if (connection != null)
+		{
+			try
+			{
+				new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
+				namedScriptsSupported = true;
+			}
+			catch (SCException e){}
 
-		stppdbResultSet = new StppdbResultSet(connection, generateSql());
+			sortSegments(connection);
+			
+			mainSegmentTypeIds = getMainSegmentTypeIds(connection);
+	
+			stppdbResultSet = new StppdbResultSet(connection, generateSql());
+		}
 	}
 	
 	public String generateSql() throws SCException

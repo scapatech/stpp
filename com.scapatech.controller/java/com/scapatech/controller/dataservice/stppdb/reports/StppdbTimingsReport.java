@@ -7,7 +7,6 @@ import java.util.Hashtable;
 import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.StppdbQuery;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
-import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetric;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
 import com.scapatech.japi.ScapaJapi;
 import com.scapatech.utils.SQLUtils;
@@ -15,10 +14,7 @@ import com.scapatech.utils.Utilities;
 
 public abstract class StppdbTimingsReport extends StppdbQuery
 {
-	protected boolean namedScriptsSupported = false; // If the Sections table has been upgraded (to support Named Scripts) then it will have 2 extra columns (ParentSectionId and Name).
-	
 	// The essential parameters of the timings report
-	//protected StppdbMetrics metrics = new StppdbMetrics();
 	protected String runGuid;
 	protected String metrics;
 	protected String sectionsFilter;
@@ -49,8 +45,6 @@ public abstract class StppdbTimingsReport extends StppdbQuery
 		super();
 		
 		this.runGuid = runGuid;
-		//metrics = new StppdbMetrics();
-		//metrics.deserialise(metricsBuffer);
 		this.metrics = metricsBuffer;
 		this.sectionsFilter = sectionsFilter;
 		this.componentsFilter = componentsFilter;
@@ -60,14 +54,8 @@ public abstract class StppdbTimingsReport extends StppdbQuery
 		this.showEmptyTimers = showEmptyTimers;
 		this.showNames = showNames;
 		
-		try
-		{
-			new StppdbResultSet(connection, "SELECT ParentSectionId, Name FROM Sections LIMIT 1").close();
-			namedScriptsSupported = true;
-		}
-		catch (SCException e){}
-		
-		sortTimers(connection);
+		if (connection != null)
+			sortTimers(connection);
 	}
 	
 	public abstract String generateSql() throws SCException;

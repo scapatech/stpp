@@ -900,14 +900,14 @@ public 	class FiltersWidget extends Composite implements IFilters, IDialogSettin
 		return getFilterSegmentsMode() == IFilters.SELECTED_MODE ? segmentsWidget.getCheckedComponentSegmentIds(componentId) : new int[0];
 	}
 
-	public boolean getFilterShowTimers()
+	public boolean getFilterShowTimers(boolean timersSelected)
 	{
-		return timersWidget.getUseTimers();
+		return timersWidget.getUseTimers() && (!timersSelected || getFilterTimerIds().length > 0);
 	}
 	
-	public boolean getFilterShowSystem()
+	public boolean getFilterShowSystem(boolean metricsSelected)
 	{
-		return systemWidget.getUseSystem();
+		return systemWidget.getUseSystem() && (!metricsSelected || getFilterSystemMetricIds().length > 0);
 	}
 	
 	private boolean [] includeSections()

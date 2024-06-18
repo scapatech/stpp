@@ -246,8 +246,8 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		else
 		{
 			boolean showSegments = getFilters().getFilterBySegments();
-			boolean showTimers = getFilters().getFilterShowTimers();
-			boolean showSystem = getFilters().getFilterShowSystem();
+			boolean showTimers = getFilters().getFilterShowTimers(false);
+			boolean showSystem = getFilters().getFilterShowSystem(false);
 			int period = getFilters().getFilterSegmentsMode().equalsIgnoreCase(IFilters.PERIODIC_MODE) ? getFilters().getFilterPeriodSize() : 0;
 			String iterations = Reports.serialiseFilters(getFilters().getFilterIterations());
 			String agents = Reports.serialiseFilters(getFilters().getFilterAgentIds());
@@ -642,7 +642,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (filters == null)
 			filters = getFilters();
 		
-		if (filters.getFilterShowTimers() && (filters.getFilterTimerIds() == null || filters.getFilterTimerIds().length > 0))
+		if (filters.getFilterShowTimers(true))
 		{
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;
@@ -673,7 +673,7 @@ public class TimersTree extends UIElementTreeble implements IRunQueryTreeble, IS
 		if (filters == null)
 			filters = getFilters();
 		
-		if (filters.getFilterShowSystem() && filters.getFilterSystemMetricIds().length > 0 && parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).includesAny())
+		if (filters.getFilterShowSystem(true) && parentRunWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE).includesAny())
 		{
 			ScapaJapiException exc = null;
 			ScapaJapiDatabaseQueryResult query = null;

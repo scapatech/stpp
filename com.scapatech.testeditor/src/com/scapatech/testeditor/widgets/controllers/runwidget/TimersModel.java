@@ -96,8 +96,8 @@ public class TimersModel extends IdsCheckTreeElement
 		
 		columnsModel = new TimersColumns(	period > 0,
 											runWidget.getFilters().getFilterBySegments(),
-											runWidget.getFilters().getFilterShowTimers() && runWidget.getFilters().getFilterTimerIds().length > 0 ? reportMetrics : null,
-											runWidget.getFilters().getFilterShowSystem() && runWidget.getFilters().getFilterSystemMetricIds().length > 0 ? runWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE) : null);
+											runWidget.getFilters().getFilterShowTimers(true) ? reportMetrics : null,
+											runWidget.getFilters().getFilterShowSystem(true) ? runWidget.getSystemMetricAggregations(AggregationsTable.TABLE_MODE) : null);
 
 		setTimingsResultSet(resultSet);
 		open(logStack, 0);

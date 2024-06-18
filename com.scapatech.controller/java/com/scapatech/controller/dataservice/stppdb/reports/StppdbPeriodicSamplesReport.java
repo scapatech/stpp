@@ -3,7 +3,6 @@ package com.scapatech.controller.dataservice.stppdb.reports;
 import java.sql.Connection;
 
 import com.scapatech.controller.SCException;
-import com.scapatech.controller.SCProtocol;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.utils.Utilities;
 
@@ -29,23 +28,18 @@ public class StppdbPeriodicSamplesReport extends StppdbSamplesReport
 		if (connection != null)
 		{
 			StppdbResultSet runTimes = new StppdbResultSet(connection, "SELECT StartTime, LastUpdateTime FROM Runs WHERE RunGuid=" + runGuid);
+
 			if (runTimes.getRowCount() > 0)
 			{
 				runStartTime = runTimes.getCellAsLong(0, 0);
 				runLastUpdateTime = runTimes.getCellAsLong(0, 1);
 				
 				stppdbResultSet = new StppdbResultSet(connection, generateSql());
-				
-				runTimes.close();
 			}
 			else
-			{
 				stppdbResultSet = new StppdbResultSet("");
-				
-				runTimes.close();
-				
-				//throw new SCException(SCProtocol.USEAGE_ERR, "RunGuid:[" + runGuid + "] not found in Runs table");
-			}
+			
+			runTimes.close();
 		}
 	}
 	

@@ -159,12 +159,12 @@ public class SimpleTimersTree extends TimersTree implements IFilters, IUpdateabl
 	}
 	
 
-	public boolean getFilterShowTimers()
+	public boolean getFilterShowTimers(boolean timersSelected)
 	{
 		return true;
 	}
 
-	public boolean getFilterShowSystem()
+	public boolean getFilterShowSystem(boolean metricsSelected)
 	{
 		return false;
 	}

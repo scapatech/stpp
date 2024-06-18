@@ -92,7 +92,7 @@ public class Scales extends Composite
 		for (int i=0; i<scales.length; i++)
 			oldShow[i] = scales[i] != null;
 		
-		if (parentRunWidget.getFilters().getFilterShowTimers() && parentRunWidget.getFilters().getFilterTimerIds().length > 0)
+		if (parentRunWidget.getFilters().getFilterShowTimers(true))
 		{	
 			newShow[CONCURRENCY_SCALE] = metrics.includes(StppdbMetrics.MET_CONCURRENCY_ID) || metrics.includes(StppdbMetrics.MET_STRT_CONC_ID) || metrics.includes(StppdbMetrics.MET_FINI_CONC_ID);
 			newShow[THROUGHPUT_SCALE] =  metrics.includes(StppdbMetrics.MET_THROUGHPUT_ID) || metrics.includes(StppdbMetrics.MET_STRT_THRU_ID) || metrics.includes(StppdbMetrics.MET_FINI_THRU_ID);
@@ -102,7 +102,7 @@ public class Scales extends Composite
 			newShow[AGENTS_SCALE] = metrics.includes(StppdbMetrics.MET_AGNTS_ID);
 		}
 		
-		if (parentRunWidget.getFilters().getFilterShowSystem() && parentRunWidget.getFilters().getFilterSystemMetricIds().length > 0)
+		if (parentRunWidget.getFilters().getFilterShowSystem(true))
 		{
 			ArrayList<String> requiredSystemScales = parentRunWidget.getRequiredSystemScalesList();
 			
