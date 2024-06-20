@@ -863,6 +863,8 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 					long testStartTime = getRunWidget().getRun().getStartTime();
 					
 					bar1.setValue(testStartTime + data.startTime);
+					bar1.setImage(startImage, null);
+					bar1.setToolTipText(data.name + " - Start");
 					
 					if (data.finishTime > data.startTime)
 					{
@@ -870,11 +872,15 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						{
 							bar2 = new ZoomImageBar(timeScale.getZoomSlider(), testStartTime + data.finishTime, finishImage, null, 12);
 							bar2.setColor(getBarColor(data.componentId > 0 ? parentRunWidget.getControlColour(data.componentId, StppdbMetrics.MET_CONCURRENCY_ID) : RunWidget.testColor));
-							bar2.setToolTipText(data.name);
+							bar2.setToolTipText(data.name + " - Finish");
 							bar2.addZoomControlBarListener(this);
 						}
 						else
+						{
 							bar2.setValue(testStartTime + data.finishTime);
+							bar2.setImage(finishImage, null);
+							bar2.setToolTipText(data.name + " - Finish");
+						}
 					}
 					else if (bar2 != null)
 					{
@@ -882,7 +888,6 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						bar2.getZoomSlider().removeZoomControlBar(bar2);
 						bar2 = null;
 					}
-						 
 				}				
 			}
 			else
@@ -904,14 +909,14 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 			
 			bar1 = new ZoomImageBar(timeScale.getZoomSlider(), testStartTime + data.startTime, startImage, null, 12);
 			bar1.setColor(getBarColor(data.componentId > 0 ? parentRunWidget.getControlColour(data.componentId, StppdbMetrics.MET_CONCURRENCY_ID) : RunWidget.testColor));
-			bar1.setToolTipText(data.name);
+			bar1.setToolTipText(data.name + " - Start");
 			bar1.addZoomControlBarListener(this);
 			
 			if (data.finishTime > data.startTime)
 			{
 				bar2 = new ZoomImageBar(timeScale.getZoomSlider(), testStartTime + data.finishTime, finishImage, null, 12);
 				bar2.setColor(getBarColor(data.componentId > 0 ? parentRunWidget.getControlColour(data.componentId, StppdbMetrics.MET_CONCURRENCY_ID) : RunWidget.testColor));
-				bar2.setToolTipText(data.name);
+				bar2.setToolTipText(data.name + " - Finish");
 				bar2.addZoomControlBarListener(this);
 			}
 		}
@@ -1033,10 +1038,16 @@ public class StatCon extends Composite implements ControlListener, IFilters, ISh
 						try
 						{
 							if (startBar != null && startBar.getImage() != startImage)
+							{
 								startBar.setImage(startImage, null);
+								startBar.setToolTipText(data.name + " - Start");
+							}
 							
 							if (finishBar != null && finishBar.getImage() != finishImage)
+							{
 								finishBar.setImage(finishImage, null);
+								finishBar.setToolTipText(data.name + " - Finish");
+							}
 							
 							data.startTime = (long)start;
 							data.finishTime = (long)finish;
