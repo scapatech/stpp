@@ -35,8 +35,6 @@ import com.scapatech.testeditor.widgets.controllers.model.projects.tests.CtmTest
 import com.scapatech.testeditor.widgets.controllers.model.results.CtmStppdb;
 import com.scapatech.testeditor.widgets.controllers.model.tasks.CtmTask;
 import com.scapatech.testeditor.widgets.controllers.runwidget.RunWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.filters.segments.SegmentFiltersWidget;
-import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.SimpleTimersTree;
 import com.scapatech.testeditor.widgets.testcomponent.toggle.TestComponentToggleWidget;
 import com.scapatech.utils.logger.LogStack;
 
@@ -207,18 +205,11 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 						
 						((TestComponentToggleWidget)widget).setCtmTask((ITestComponentWrapper)model);
 					}
-					else*/ if (model instanceof CtmStppdb)
+					else*/
+					if (model instanceof CtmStppdb)
 					{
-						if (model.getCtmControllers().getUseAdvancedRunView())
-						{
-							widget = new RunWidget(widgetParent);
-							((RunWidget)widget).setRun(((CtmStppdb)model).getCtmRun());
-						}
-						else
-						{
-							widget = new SimpleTimersTree(widgetParent);
-							((SimpleTimersTree)widget).setRun(((CtmStppdb)model).getCtmRun());
-						}
+						widget = new RunWidget(widgetParent);
+						((RunWidget)widget).setRun(((CtmStppdb)model).getCtmRun());
 					}
 					else if (model instanceof CtmProject)
 					{
@@ -260,15 +251,6 @@ public class ConsoleWidget extends Composite implements ISelectionListener, IEdi
 		
 		if (widget instanceof RunWidget)
 			((RunWidget)widget).updateUI(false);
-		else if (widget instanceof SimpleTimersTree)
-			try
-			{
-				((SimpleTimersTree)widget).updateUI(logStack, true, false);
-			}
-			catch (Exception e)
-			{
-				e.printStackTrace();
-			}
 		
 		logStack.finishMethod(TestEditorPlugin.debugger);
 	}

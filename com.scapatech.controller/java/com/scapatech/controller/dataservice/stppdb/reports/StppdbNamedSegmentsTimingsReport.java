@@ -9,6 +9,7 @@ import com.scapatech.controller.SCException;
 import com.scapatech.controller.dataservice.stppdb.STPPDB;
 import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
 import com.scapatech.controller.dataservice.stppdb.metrics.StppdbMetrics;
+import com.scapatech.japi.ScapaJapi;
 import com.scapatech.utils.SQLUtils;
 import com.scapatech.utils.Utilities;
 
@@ -24,8 +25,6 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 	
 	boolean showSegments = false;
 	
-	String mainSegmentTypeIds = "";
-
 	public StppdbNamedSegmentsTimingsReport(Connection connection, String runGuid, String metricsBuffer, String sectionsFilter, String componentsFilter, String timersFilter, String segmentsFilter, String agentsFilter, String iterationsFilter, boolean showEmptyTimers, boolean showNames) throws SCException
 	{
 		super(connection, runGuid, metricsBuffer, sectionsFilter, componentsFilter, timersFilter, agentsFilter, iterationsFilter, showEmptyTimers, showNames);
@@ -43,10 +42,18 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 
 			sortSegments(connection);
 			
-			mainSegmentTypeIds = getMainSegmentTypeIds(connection);
-	
 			stppdbResultSet = new StppdbResultSet(connection, generateSql());
 		}
+	}
+	
+	public void setNamedScriptsSupported(boolean namedScriptsSupported)
+	{
+		this.namedScriptsSupported = namedScriptsSupported;
+	}
+	
+	public int[] getFilterSegmentIds() 
+	{
+		return Utilities.getIntArray(ScapaJapi.string2StringArray(segmentsFilter));
 	}
 	
 	public String generateSql() throws SCException
@@ -71,28 +78,52 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		StppdbMetrics m = new StppdbMetrics();
 		m.deserialise(metrics);
 		
-		if (includeDurations = m.includes(StppdbMetrics.MET_CONCURRENCY_ID) || m.includes(StppdbMetrics.MET_THROUGHPUT_ID))
+		includeDurations = m.includes(StppdbMetrics.MET_CONCURRENCY_ID) || m.includes(StppdbMetrics.MET_THROUGHPUT_ID);
+		
+		if (showSegments)
 		{
-			if (showSegments)
+			sql.append("WITH\n");
+			sql.append("\tMainSegmentTypes AS\n");
+			sql.append("\t(\n");
+			sql.append("\t\t-- Main Segment Types\n");
+			sql.append("\t\t--\tFor efficiency, cache the SegmentTypeIds of the test's main, structural segments (as opposed to custom or control-change\n");
+			sql.append("\t\t--\tsegments) in a temporary table. Timings can be matched to such segments purely using ids, i.e. without matching timestamps,\n");
+			sql.append("\t\t--\twhich is more efficient. This temp table just provides an efficient way to identify those particular segments.\n\n");
+			sql.append("\t\tSELECT\n");
+			sql.append("\t\t\tSegmentTypeId\n");
+			sql.append("\t\tFROM\n");
+			sql.append("\t\t\tSegmentTypesLookup\n");
+			sql.append("\t\tWHERE\n");
+			sql.append("\t\t\tDescription IN (");
+			for (int i=0; i<STPPDB.mainSegmentTypeNames.size(); i++)
+				sql.append((i==0?"":",") + "'" + STPPDB.mainSegmentTypeNames.get(i) + "'");
+			sql.append(")\n");
+			sql.append("\t)");
+			
+			if (includeDurations)
 			{
-				sql.append("WITH Durations(SegmentId, Duration) AS\n");
-				sql.append("(\n");
-				sql.append("\t-- Segment Durations\n");
-				sql.append("\t--\tSince calculated metrics; " + StppdbMetrics.MET_CONCURRENCY_NAME + " and/or " + StppdbMetrics.MET_THROUGHPUT_NAME + " are selected\n");
-				sql.append("\t--\twe need to create a temporary 'Durations' table to hold the durations of the selected Segments, for use in calculating those metric values.\n\n");
-				sql.append(Utilities.indent(getSegmentDurationsSql(segmentsClause), 1));
-				sql.append(")\n");
+				sql.append(",\n");
+				sql.append("\tDurations(SegmentId, Duration) AS\n");
+				sql.append("\t(\n");
+				sql.append("\t\t-- Segment Durations\n");
+				sql.append("\t\t--\tSince calculated metrics; " + StppdbMetrics.MET_CONCURRENCY_NAME + " and/or " + StppdbMetrics.MET_THROUGHPUT_NAME + " are selected\n");
+				sql.append("\t\t--\twe need to create a temporary 'Durations' table to hold the durations of the selected Segments, for use in calculating those metric values.\n\n");
+				sql.append(Utilities.indent(getSegmentDurationsSql(segmentsClause), 2));
+				sql.append("\t)\n");
 			}
 			else
-			{
-				sql.append("WITH Durations(SectionId, Duration) AS\n");
-				sql.append("(\n");
-				sql.append("\t-- Section Durations\n");
-				sql.append("\t--\tSince calculated metrics " + StppdbMetrics.MET_CONCURRENCY_NAME + " and/or " + StppdbMetrics.MET_THROUGHPUT_NAME + " are selected\n");
-				sql.append("\t--\twe need to create a temporary table to hold the durations of the selected Sections, for use in calculating those metric values.\n\n");
-				sql.append(Utilities.indent(getSectionDurationsSql(sectionsClause), 1));
-				sql.append(")\n");
-			}
+				sql.append("\n");
+		}
+		else if (includeDurations)
+		{
+			sql.append("WITH\n");
+			sql.append("\tDurations(SectionId, Duration) AS\n");
+			sql.append("\t(\n");
+			sql.append("\t\t-- Section Durations\n");
+			sql.append("\t\t--\tSince calculated metrics " + StppdbMetrics.MET_CONCURRENCY_NAME + " and/or " + StppdbMetrics.MET_THROUGHPUT_NAME + " are selected\n");
+			sql.append("\t\t--\twe need to create a temporary table to hold the durations of the selected Sections, for use in calculating those metric values.\n\n");
+			sql.append(Utilities.indent(getSectionDurationsSql(sectionsClause), 2));
+			sql.append("\t)\n");
 		}
 		
 		sql.append("SELECT\n");
@@ -416,7 +447,8 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			sql.append("\t\t\t(\n");
 			sql.append("\t\t\t\t-- For the test's main structural Segments (Test Run, Test Initialisation, Component Initialisation, Test MainLoop, Test\n");
 			sql.append("\t\t\t\t-- Finalisation, and Component Finalisation), it is enough to match Timings by RunId, SectionType and ComponentId.\n\n");
-			sql.append("\t\t\t\tSegments.SegmentTypeID IN (" + mainSegmentTypeIds + ")\n");
+			//sql.append("\t\t\t\tSegments.SegmentTypeId IN (" + mainSegmentTypeIds + ")\n");
+			sql.append("\t\t\t\tSegments.SegmentTypeId IN MainSegmentTypes\n");
 			sql.append("\t\t\t\tOR\n");
 			sql.append("\t\t\t\t(\n");
 			sql.append("\t\t\t\t\t-- For all other Segments (i.e. Control-Change and Custom Segments contained by the Test Main-Loop Segment), Timings\n");
@@ -496,32 +528,31 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 		// Filtering by Segments
 		ArrayList<String> segmentIds = new ArrayList<String>();
 		
-		int [] segments = getFilterTestSegmentIds();
-		if (segments != null)
-			for (int i=0; i<segments.length; i++)
-				segmentIds.add(String.valueOf(segments[i]));
+		if ((testSegmentsFilter != null && testSegmentsFilter.size() > 0) || (componentSegmentsFilter != null && componentSegmentsFilter.size() > 0))
+		{
+			int [] segments = Utilities.getIntArray(testSegmentsFilter);
+			if (segments != null)
+				for (int i=0; i<segments.length; i++)
+					segmentIds.add(String.valueOf(segments[i]));
+	
+			Enumeration<Integer> componentIds = componentSegmentsFilter.keys();
+			while(componentIds.hasMoreElements())
+			{
+				segments =  Utilities.getIntArray(componentSegmentsFilter.get(componentIds.nextElement()));  //   getFilterComponentSegmentIds(componentIds.nextElement());
+				
+				if (segments != null)
+					for (int j=0; j<segments.length; j++)
+						segmentIds.add(String.valueOf(segments[j]));
+			}
+		}
+		else if (!segmentsFilter.equals(""))
+		{
+			int [] segments = getFilterSegmentIds();
 
-		Enumeration<Integer> componentIds = componentSegmentsFilter.keys();
-		while(componentIds.hasMoreElements())
-		{
-			segments = getFilterComponentSegmentIds(componentIds.nextElement());
-			
 			if (segments != null)
-				for (int j=0; j<segments.length; j++)
-					segmentIds.add(String.valueOf(segments[j]));
+				for (int i=0; i<segments.length; i++)
+					segmentIds.add(String.valueOf(segments[i]));
 		}
-		
-		/*
-		int [] components = getFilterComponentIds();
-		for (int i=0; i<components.length; i++)
-		{
-			segments = getFilterComponentSegmentIds(components[i]);
-			
-			if (segments != null)
-				for (int j=0; j<segments.length; j++)
-					segmentIds.add(String.valueOf(segments[j]));
-		}
-		*/
 		
 		if (showSegments = segmentIds.size() > 0)
 			segmentsClause.append(SQLUtils.getSQLClause("Segments.SegmentId", segmentIds.toArray(new String[segmentIds.size()])));
@@ -564,43 +595,6 @@ public class StppdbNamedSegmentsTimingsReport extends StppdbTimingsReport
 			
 			tmp.close();
 		}
-	}
-	
-	private String getMainSegmentTypeIds(Connection connection) throws SCException
-	{
-		StppdbResultSet tmp = new StppdbResultSet(connection, "SELECT SegmentTypeId, Description FROM SegmentTypesLookup");
-		
-		StringBuffer buf = new StringBuffer();
-		
-		int sz = tmp.getRowCount();
-		
-		boolean started = false;
-		
-		for (int i=0; i<sz; i++)
-		{
-			if (STPPDB.mainSegmentTypeNames.contains(tmp.getCell(i, 1)))
-			{
-				if (started)
-					buf.append(",");
-				
-				buf.append(tmp.getCell(i, 0));
-				
-				started = true;
-			}
-		}		
-		
-		return buf.toString();
-	}
-
-	public int[] getFilterTestSegmentIds()
-	{
-		return Utilities.getIntArray(testSegmentsFilter);
-	}
-
-
-	public int[] getFilterComponentSegmentIds(int componentId) 
-	{
-		return Utilities.getIntArray(componentSegmentsFilter.get(new Integer(componentId)));
 	}
 	
 	protected String getSegmentDurationsSql(String segmentsClause)

@@ -28,7 +28,7 @@ public class CtmControllers extends CtmElement
 	boolean showEmptyFolders = true;
 	boolean showIds = false;
 	boolean autoRefresh = true;
-	boolean useAdvancedRunView = true;
+
 	String zoomee = "";
 	
 	CtmPoller poller;
@@ -309,16 +309,6 @@ public class CtmControllers extends CtmElement
 	public boolean isVisibleInMinimalTree()
 	{
 		return false;
-	}
-	
-	public void setUseAdvancedRunView(boolean useAdvancedRunView)
-	{
-		this.useAdvancedRunView = useAdvancedRunView;
-	}
-	
-	public boolean getUseAdvancedRunView()
-	{
-		return useAdvancedRunView;
 	}
 	
 	public void setZoomee(String zoomee)

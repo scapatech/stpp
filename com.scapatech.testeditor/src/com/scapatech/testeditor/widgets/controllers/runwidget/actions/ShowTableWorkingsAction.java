@@ -3,27 +3,26 @@ package com.scapatech.testeditor.widgets.controllers.runwidget.actions;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardDialog;
-import org.eclipse.jface.wizard.WizardPage;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Text;
 
-import com.scapatech.japi.ScapaJapiDatabaseQueryResult;
-import com.scapatech.testeditor.widgets.controllers.model.projects.CtmRun;
+import com.scapatech.controller.dataservice.stppdb.StppdbResultSet;
+import com.scapatech.testeditor.widgets.controllers.runwidget.actions.wizard.BigTextWizardPage;
+import com.scapatech.testeditor.widgets.controllers.runwidget.actions.wizard.QueryResultWizardPage;
 import com.scapatech.testeditor.widgets.controllers.runwidget.timerstable.TimersTree;
 import com.scapatech.utils.Utilities;
-import com.scapatech.utils.json.JSONArray;
 import com.scapatech.utils.logger.LogStack;
 
 public class ShowTableWorkingsAction extends Action
 {
 	TimersTree timersTree;
-	String api = "";
-	String sql = "";
-	String json = "";
-
+	
+	boolean showTimers = false;
+	boolean showSystem = false;
+	
+	String timingsSql = "";
+	StppdbResultSet timingsResultSet = null;
+	String systemSql = "";
+	StppdbResultSet systemResultSet = null;
+	
 	public ShowTableWorkingsAction(TimersTree timersTree)
 	{
 		super("Show Workings");
@@ -34,34 +33,43 @@ public class ShowTableWorkingsAction extends Action
 	public void run()
 	{
 		LogStack logStack = new LogStack(this, getText());
+		
 		boolean useConch = false;
 		boolean gotConch = false;
 		
 		try
 		{
-			ScapaJapiDatabaseQueryResult reportQuery = null;
-			
 			if (useConch)
 			{
 				timersTree.getRunWidget().getRun().getCtmControllers().requestConch(logStack.methodDesc());
 				gotConch = true;
 			}
 			
-			api = timersTree.getTimingsApiDesc();
-			
-			try
+			if (showTimers = timersTree.getFilters().getFilterShowTimers(true))
 			{
-				reportQuery = timersTree.doTimingsReportQuery(logStack, null);
-				sql = reportQuery.getFormattedResultSet("sql");
+				try
+				{
+					timingsSql = timersTree.getTimingsSQL(logStack, null);
+					timingsResultSet = timersTree.getTimersModel().getResultSet();
+				}
+				catch (Exception e)
+				{
+					timingsSql = "Failed to get Timers SQL - " + Utilities.describeThrowable(e);
+				}
 			}
-			catch (Exception e)
+			
+			if (showSystem = timersTree.getFilters().getFilterShowSystem(true))
 			{
-				sql = "Failed to get Timers SQL - " + Utilities.describeThrowable(e);
+				try
+				{
+					systemSql = timersTree.getSystemSQL(logStack, null);
+					systemResultSet = timersTree.getTimersModel().getSystemResultSet();
+				}
+				catch (Exception e)
+				{
+					systemSql = "Failed to get System-Metrics SQL - " + Utilities.describeThrowable(e);
+				}
 			}
-			
-			CtmRun.destroyQueryResult(logStack.methodDesc(), reportQuery);
-			
-			json = new JSONArray(timersTree.getTimersModel().getResultSet().getJSONResultSet()).toString(4);
 			
 			new WizardDialog(timersTree.getShell(), new WorkingsWizard()).open();
 		}
@@ -76,60 +84,37 @@ public class ShowTableWorkingsAction extends Action
 	
 	class WorkingsWizard extends Wizard
 	{
-		BigTextPage apiPage;
-		BigTextPage sqlPage;
-		BigTextPage jsonPage;
+		QueryResultWizardPage timingsPage, systemPage;
 		
 		public void addPages()
 		{
 			super.addPages();
 			
-			setWindowTitle("Timers Table - Workings");
+			setWindowTitle("Table View - Workings");
 			
-			apiPage = new BigTextPage("api", "1. API", "The Scapa Console issues a Scapa API call against the Scapa Controller.", api);
-			addPage(apiPage);
-
-			sqlPage = new BigTextPage("sql", "2. SQL", "The Scapa Controller services the Scapa API Call by generating a SQL query and executing it against the specified Snapshot database.", sql);
-			addPage(sqlPage);
-
-			jsonPage = new BigTextPage("json", "3. JSON", "The Scapa Console uses the Scapa API to fetch the query result-set in JSON format.", json);
-			addPage(jsonPage);
+			if (showTimers || showSystem)
+			{
+				int pageNum = 1;
+				
+				if (showTimers)
+				{
+					timingsPage = new QueryResultWizardPage("Timings", "" + pageNum++ + ". Fetch Timings Data", "Timings Data is the result of a SQL query issued against the Timings table in the Run's Results-Database.", timingsSql, timingsResultSet);
+					addPage(timingsPage);
+				}
+				
+				if (showSystem)
+				{
+					systemPage = new QueryResultWizardPage("System", "" + pageNum++ + ". Fetch System Data", "System Data is the result of a SQL query issued against the Samples table in the Run's Results-Database.", systemSql, systemResultSet);
+					addPage(systemPage);
+				}
+			}
+			else
+				addPage(new BigTextWizardPage("Empty", "No Data", "No data selected for display", null, "Both 'Timers' and 'System' data are either deactivated/hidden entirely, or\nno specific Timers or System-Metrics are selected for inclusion."));
 		}
 
 		public boolean performFinish() 
 		{
 			return true;
-		}
-	}
-	
-	class BigTextPage extends WizardPage
-	{
-		String content;
-		
-		protected BigTextPage(String pageName, String title, String description, String content)
-		{
-			super(pageName);
-			
-			setTitle(title);
-			setDescription(description);
-			
-			this.content = content;
-		}
-
-		public void createControl(Composite parent)
-		{
-			Composite composite = new Composite(parent, SWT.NONE);
-			
-			composite.setLayout(new GridLayout());
-			
-			Text text = new Text(composite, SWT.BORDER | SWT.MULTI | SWT.V_SCROLL | SWT.H_SCROLL);
-			text.setLayoutData(new GridData(GridData.FILL_BOTH));
-			((GridData)text.getLayoutData()).widthHint = 500;
-			((GridData)text.getLayoutData()).heightHint = 500;
-			
-			text.setText(content);
-			
-			setControl(composite);
 		}
 	}
 }
