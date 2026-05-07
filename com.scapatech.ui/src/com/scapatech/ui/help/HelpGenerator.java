@@ -48,6 +48,8 @@ public class HelpGenerator
 	
 	String tocFilePath;
 	
+	String standaloneFilePath;
+	
 	HashMap <String, String> helpFilesMap = new HashMap<String, String>();			
 	
 	public HelpGenerator(boolean standalone) throws Throwable
@@ -89,10 +91,16 @@ public class HelpGenerator
 					pluginsFolder = new File(pluginsPath);
 					
 					tocFilePath = pluginPath + "help/generated_toc/toc.xml";
+					
+					standaloneFilePath = pluginPath + "stpp_help.html";
 	
 					logger.log(methodDesc, "Plugins:[" + pluginsPath + "]");
 					logger.log(methodDesc, "Plugin:[" + pluginPath + "]");
 					logger.log(methodDesc, "TOC:[" + tocFilePath + "]");
+					
+					if (standalone)
+						logger.log(methodDesc, "StandaloneRoot:[" + standaloneFilePath + "]");
+					
 				}
 				else
 					throw new Exception(ScapaUIPlugin.getString("HELPGENERATOR_INVALID_PLUGIN_LOCATION", pluginPath));
@@ -100,19 +108,15 @@ public class HelpGenerator
 				Utilities.deleteFile(new File(pluginPath + "help"));	// Delete the old generated help files
 				
 				String absoluteDoc = buildMap(methodDesc, help, "");
-				
 				logger.log(methodDesc, "AbsolutePath:[" + absoluteDoc + "]");
 				
 				String temp1 = absoluteDoc.substring(absoluteDoc.indexOf(targetPlugin));
-				
 				String relativeToEditorPluginDoc = temp1.substring(temp1.indexOf("/")+1);
-				
 				logger.log(methodDesc, "RelativePath:[" + relativeToEditorPluginDoc + "]");
 
 				generateHTML(methodDesc, help, true, "", 0, null);
 				
 				StringBuffer TOCXML = new StringBuffer();
-				
 				TOCXML.append("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\r\n");
 				TOCXML.append("<?NLS TYPE=\"org.eclipse.help.toc\"?>\r\n");
 				TOCXML.append("<toc label=\"");
@@ -120,13 +124,36 @@ public class HelpGenerator
 				TOCXML.append("\">\r\n");
 				//TOCXML.append("\t<topic label=\"Wobble\" href=\"");
 				//TOCXML.append(relativeToEditorPluginDoc);
-				//TOCXML.append("\">\r\n");																																										
+				//TOCXML.append("\">\r\n");
+				
+				StringBuffer treeHtml = null;
+				
+				if (standalone)
+				{		
+					treeHtml = new StringBuffer();
+					
+					treeHtml.append("<html lang=\"en\">\n");
+					treeHtml.append("\n");
+					treeHtml.append("\t<head>\n");
+					treeHtml.append("\t\t<meta charset=\"UTF-8\" />\n");
+					treeHtml.append("\t\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE-Edge\" />\n");
+					treeHtml.append("\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n");
+					treeHtml.append("\t\t<title>Scapa Test and Performance Platform</title>\n");
+					treeHtml.append("\t\t<link rel=\"stylesheet\" href=\"style.css\" />\n");
+					treeHtml.append("\t</head>\n");
+					treeHtml.append("\n");
+					treeHtml.append("\t<body>\n");
+					treeHtml.append("\t\t<div style=\"display:block; width:100%\">\n");
+					treeHtml.append("\t\t\t<div style=\"display:inline-block; float:left; width:30%;\">\n");
+					treeHtml.append("\t\t\t\t<ul class=\"tree\">\n");
+				}
 				
 				ArrayList <String> subTopics = help.getHelpSubTopics();
 				
 				if(subTopics != null)
 				{	
 					String subTopicClassName;
+					Class<?> testCls;
 					
 					for(int i=0; i<subTopics.size(); i++)
 					{
@@ -134,18 +161,10 @@ public class HelpGenerator
 						
 						try
 						{
-							Class<?> testCls = Class.forName(subTopicClassName);
+							testCls = Class.forName(subTopicClassName);
 							
 							if(IHelp.class.isAssignableFrom(testCls))
-							{
-								StringBuffer tempBuffy = new StringBuffer();
-								
-								IHelp kidHelp = (IHelp)testCls.newInstance();
-								
-								processHelpProvider(methodDesc, tempBuffy, kidHelp, Utilities.fileSafeName(help.getHelpTitle()), 0);
-								
-								TOCXML.append(tempBuffy);
-							}
+								processHelpProvider(methodDesc, TOCXML, treeHtml, (IHelp)testCls.newInstance(), Utilities.fileSafeName(help.getHelpTitle()), 0);
 						}
 						catch(Throwable t)
 						{
@@ -166,11 +185,7 @@ public class HelpGenerator
 						
 						try
 						{
-							StringBuffer tempBuffy = new StringBuffer();
-							
-							processHelpProvider(methodDesc, tempBuffy, hp, Utilities.fileSafeName(help.getHelpTitle()), 0);
-							
-							TOCXML.append(tempBuffy);						
+							processHelpProvider(methodDesc, TOCXML, treeHtml, hp, Utilities.fileSafeName(help.getHelpTitle()), 0);
 						}
 						catch(Throwable t)
 						{
@@ -183,6 +198,19 @@ public class HelpGenerator
 				
 				if(!standalone)
 					Utilities.stringToFile(tocFilePath, TOCXML.toString());
+				else if (treeHtml != null)
+				{
+					treeHtml.append("\t\t\t\t</ul>\n");
+					treeHtml.append("\t\t\t</div>\n");
+					treeHtml.append("\t\t\t<div style=\"display:inline-block; float:left; width:70%;\">\n");
+					treeHtml.append("\t\t\t\t<iframe name=\"displayArea\" width=\"100%\" height=\"100%\"/>\n");
+					treeHtml.append("\t\t\t</div>\n");
+					treeHtml.append("\t\t</div>\n");
+					treeHtml.append("\t</body>\n");
+					treeHtml.append("\n");
+					treeHtml.append("</html>");
+					Utilities.stringToFile(standaloneFilePath, treeHtml);
+				}
 			}
 		}
 		catch(Throwable t)
@@ -198,89 +226,103 @@ public class HelpGenerator
 			throw exception;
 	}
 	
-	private void processHelpProvider(String methodDesc, StringBuffer TOCXML, IHelp help, String category, int indentCount) throws Throwable	
+	private void processHelpProvider(String methodDesc, StringBuffer tocXml, StringBuffer treeHtml, IHelp help, String category, int indentCount) throws Throwable	
 	{
 		methodDesc += ".processHelpProvider('" + help.getHelpTitle() + "')";
-		
-		StringBuffer tocHtml = new StringBuffer();
-		tocHtml.append("<!--");
-		tocHtml.append(category != null && category.length() > 0 ? category : "");
-		tocHtml.append("-->\r\n");
-		tocHtml.append("<topic label=\"");
-		tocHtml.append(Utilities.fileSafeName(help.getHelpTitle()));
-		tocHtml.append("\" href=\"");
-		
-		StringBuffer relativeFileName = new StringBuffer();			
-		relativeFileName.append("help/");
-		relativeFileName.append((standalone ? "generated_standalone" : "generated_html") + "/");
-		if(category != null && category.length() > 0)
-		{
-		   //relativeFileName.append(Utilities.encodeURLPath(category) + "/");
-			relativeFileName.append(category + "/");
-		}
-		//relativeFileName.append(Utilities.encodeURLPath(Utilities.fileSafeName(help.getHelpTitle())) + ".xhtml");			
-		relativeFileName.append(Utilities.fileSafeName(help.getHelpTitle()) + ".xhtml");
 
+		StringBuffer relativeFileName = new StringBuffer("help/generated_" + (standalone?"standalone":"html") + "/");			
+		if(!Utilities.isBlank(category))
+			relativeFileName.append(category + "/");
+		relativeFileName.append(Utilities.fileSafeName(help.getHelpTitle()) + ".xhtml");
 		logger.log(methodDesc, "RelativeHelpFile:[" + relativeFileName + "]");
 		
-		tocHtml.append(relativeFileName);
-		tocHtml.append("\">\r\n");					
-											
-		StringBuffer newCategory = new StringBuffer();
-		
-		if(category != null && category.length() > 0)
-			newCategory.append(category + "/");
-		
-		newCategory.append(Utilities.fileSafeName(help.getHelpTitle()));
-		
 		ArrayList <String> subTopics = help.getHelpSubTopics();
-		if(subTopics != null)
-		{	
-			String subTopic;
-			
-			for(int a=0; a<subTopics.size(); a++)
-			{
-				subTopic = subTopics.get(a);
-				
-				try
-				{
-					Class<?> testCls = Class.forName(subTopic);
-					
-					if(IHelp.class.isAssignableFrom(testCls))
-						processHelpProvider(methodDesc, tocHtml, (IHelp)testCls.newInstance(), newCategory.toString(), indentCount);
-				}
-				catch(Throwable t)
-				{
-					logger.error(methodDesc, "Failed on Sub-Topic_Class:[" + subTopic + "]", t);
-				}
-			}
-		}
-		
 		ArrayList <IHelp> subTopicProviders = help.getHelpSubTopicHelpProviders();
-		if(subTopicProviders != null)
+		
+		String indentTabs = Utilities.indent("", indentCount + 1);
+		String treeIndentTabs = Utilities.indent("", (indentCount * 3) + 5);
+		
+		tocXml.append(indentTabs + "<topic label=\"" + Utilities.fileSafeName(help.getHelpTitle()) + "\" href=\"" + relativeFileName + "\"");
+		
+		if ((subTopics == null || subTopics.size() == 0) && (subTopicProviders == null || subTopicProviders.size() == 0))
 		{
-			IHelp subTopicProvider;
+			// No children
 			
-			for(int a=0; a<subTopicProviders.size(); a++)
+			tocXml.append(" />\r\n");
+			
+			//treeHtml.append(treeIndentTabs + "<li>" + Utilities.fileSafeName(help.getHelpTitle()) + "</li>\n");
+			
+			if (treeHtml != null)
+				treeHtml.append(treeIndentTabs + "<li><a href=\"" + relativeFileName + "\" target=\"displayArea\">" + Utilities.fileSafeName(help.getHelpTitle()) + "</a></li>\n");
+		}
+		else
+		{
+			tocXml.append(">\r\n");
+			
+			StringBuffer newCategory = new StringBuffer();
+			if(!Utilities.isBlank(category))
+				newCategory.append(category + "/");
+			newCategory.append(Utilities.fileSafeName(help.getHelpTitle()));
+			
+			if (treeHtml != null)
 			{
-				subTopicProvider = subTopicProviders.get(a);
+				treeHtml.append(treeIndentTabs + "<li>\n");
+				treeHtml.append(treeIndentTabs + "\t<details><summary>" + Utilities.fileSafeName(help.getHelpTitle()) + "</summary>\n");
+				treeHtml.append(treeIndentTabs + "\t\t<ul>\n");
+			}
+
+			if(subTopics != null)
+			{	
+				String subTopic;
 				
-				try
+				for(int i=0; i<subTopics.size(); i++)
 				{
-					processHelpProvider(methodDesc, tocHtml, subTopicProvider, newCategory.toString(), indentCount);
+					subTopic = subTopics.get(i);
+					
+					try
+					{
+						Class<?> testCls = Class.forName(subTopic);
+						
+						if(IHelp.class.isAssignableFrom(testCls))
+							processHelpProvider(methodDesc, tocXml, treeHtml, (IHelp)testCls.newInstance(), newCategory.toString(), indentCount + 1);
+					}
+					catch(Throwable t)
+					{
+						logger.error(methodDesc, "Failed on Sub-Topic_Class:[" + subTopic + "]", t);
+					}
 				}
-				catch(Throwable t)
+			}
+			
+			if(subTopicProviders != null)
+			{
+				IHelp subTopicProvider;
+				
+				for(int a=0; a<subTopicProviders.size(); a++)
 				{
-					logger.error(methodDesc, "Failed on Sub-Topic_HelpProvider:[" + subTopicProvider.getHelpTitle() + "]", t);
+					subTopicProvider = subTopicProviders.get(a);
+					
+					try
+					{
+						processHelpProvider(methodDesc, tocXml, treeHtml, subTopicProvider, newCategory.toString(), indentCount + 1);
+					}
+					catch(Throwable t)
+					{
+						logger.error(methodDesc, "Failed on Sub-Topic_HelpProvider:[" + subTopicProvider.getHelpTitle() + "]", t);
+					}
 				}
+			}
+			
+			tocXml.append(indentTabs + "</topic>\r\n");
+			
+			if (treeHtml != null)
+			{
+				treeHtml.append(treeIndentTabs + "\t\t</ul>\n");
+				treeHtml.append(treeIndentTabs + "\t</details>\n");
+				treeHtml.append(treeIndentTabs + "</li>\n");
 			}
 		}
 		
-		tocHtml.append("</topic>\r\n");
-		
-		TOCXML.append(tocHtml);		
-		
-		generateHTML(methodDesc, help, true, category, indentCount, null);			
+		generateHTML(methodDesc, help, true, category, 0, null);			
 	}
 	
 	private void generateRelatedKidHTML(String methodDesc, String category, IHelp parentHelp, IHelp kidHelp, StringBuffer relatedHTML, String indent) throws Throwable
