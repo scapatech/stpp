@@ -103,7 +103,6 @@ com.scapatech.hyades.core/applications/com.scapatech.microsoft.commandline/comma
 com.scapatech.console/help/
 
 #3rdParty Jars
-com.scapatech.sdom/runtime/comsunxml.jar
 com.scapatech.utils/runtime/sqlite-jdbc-3.42.0.0.jar
 com.scapatech.hyades.core/runtime/commons-codec-1.15.jar
 com.scapatech.hyades.core/runtime/commons-logging-1.2.jar
