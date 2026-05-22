@@ -41,6 +41,24 @@ public class LicenseManager
         LicenseStreamHelper help = new LicenseStreamHelper();
         
         //
+        // Hard-code in an unrestricted license as part of the move to open-source.
+        //
+        License unrestrictedLicense = new License();
+        unrestrictedLicense.setOrganisation("");
+        unrestrictedLicense.setFirstName("");
+        unrestrictedLicense.setLastName("");
+        unrestrictedLicense.setAddress("");
+        unrestrictedLicense.setEmail("");
+        unrestrictedLicense.setDemonstrateScapa(true);
+        unrestrictedLicense.setEvaluateOwned(true);
+        unrestrictedLicense.setEvaluateOwnedOthers(true);
+        unrestrictedLicense.setEvaluateScapa(true);
+        unrestrictedLicense.setPerfmon(true);
+        unrestrictedLicense.setPublishEvaluation(true);
+        unrestrictedLicense.setSDKCreate(true);
+        valid_licenses.add(unrestrictedLicense);
+        
+        //
         // decode all the licenses in the license directory
         //
         for (int i = 0; i < license_files.length; i++) {

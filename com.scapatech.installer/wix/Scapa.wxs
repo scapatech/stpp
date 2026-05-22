@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi' xmlns:util='http://schemas.microsoft.com/wix/UtilExtension'>
 
-	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.21' Manufacturer='!(loc.CompanyLong)'>
+	<Product 	Name='!(loc.ProductLong)' Id='939C16F7-83D1-42A9-8852-729E21E0BE6A' UpgradeCode='C74AE7A7-F1B9-42EF-93D5-7E1E0A7207AD' Language='1033' Codepage='1252' Version='3.5.0.22' Manufacturer='!(loc.CompanyLong)'>
 
 		<Package	Id='*' Keywords='Installer'	Description="!(loc.Installer)" Comments='!(loc.Trademark)' InstallerVersion='405' Languages='1033'	Compressed='yes' SummaryCodepage='1252' Manufacturer='!(loc.CompanyLong)' InstallScope='perMachine' />
 	
 		<Media	Id='1' Cabinet='Sample.cab' EmbedCab='yes'	DiskPrompt="CD-ROM #1" />
 	
-		<WixVariable Id="WixUILicenseRtf" Value="../com.scapatech.product/eclipse/feature/license.rtf" />
+		<WixVariable Id="WixUILicenseRtf" Value="../com.scapatech.product/license.rtf" />
 		<WixVariable Id="WixUIDialogBmp"  Value="img/installer_dialog.bmp" />
 		<WixVariable Id="WixUIBannerBmp"  Value="img/installer_banner.bmp" />
 	
@@ -126,7 +126,7 @@
 	
 		<ComponentGroup Id='COMMON'>
 			<Component Id='License' Guid='364DAC48-A6DC-418C-A070-A0AA524A56E2' Directory='INSTALLDIR'>
-				<File Id='LICENSE_HTML' Name='license.html' DiskId='1' Source='../!(wix.Product)/eclipse/feature/License.html' KeyPath='yes' />
+				<File Id='LICENSE_TXT' Name='license.txt' DiskId='1' Source='../License.txt' KeyPath='yes' />
 				<Environment Id="Envar__SCAPA_INST" Action="create" Name="SCAPA_INST" System="yes" Value="[INSTALLDIR]" />
 				<Environment Id="Envar__SCAPA_ROOT" Action="create" Name="SCAPA_ROOT" System="yes" Value="[Dir__PLUGIN_CORE]" />
 				<RegistryValue Id="Reg__SCAPA_INSTALL_MARKER" Root="HKLM" Key="SOFTWARE\[Manufacturer]\[ProductName]" Type="integer" Name="Installed" Value="1" />

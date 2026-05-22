@@ -15,14 +15,18 @@ public class License
      * This method checks whether a particular invoker is licensed
      */
     public boolean isLicensedForInvoker(String invoker) {
-        for (int i = 0; i < invokers.size(); i++) {
-            try {
-                if (invoker.equalsIgnoreCase((String)invokers.get(i))) {
-                    return true;
-                }//end if
-            } catch (Exception e) {}
-        }//end for
-        return false;
+        if (invokers.size() > 0)
+        {
+	    	for (int i = 0; i < invokers.size(); i++) {
+	            try {
+	                if (invoker.equalsIgnoreCase((String)invokers.get(i))) {
+	                    return true;
+	                }//end if
+	            } catch (Exception e) {}
+	        }//end for
+	        return false;
+        }
+        return true;
     }//end method
     
     /**
@@ -160,7 +164,7 @@ public class License
 	    if (!isInDate(start_date, finish_date))
 	    	return false;
 
-	    if (getServerLimit() < requestedServerNames.size())
+	    if (getServerLimit() > 0 && getServerLimit() < requestedServerNames.size())
 	    	return false;
 
 	    if (getServers().size() > 0)
@@ -633,22 +637,21 @@ public class License
         //
         //
         StringBuffer terms = new StringBuffer();
+        StringBuffer licenseeName = new StringBuffer();
         
-        terms.append("By introducing this licence key into the Software you, on behalf of and with the authority of ");
+        if (organisation != null && !organisation.trim().equals(""))
+        	licenseeName.append(organisation);
+        else if (firstname != null && !firstname.trim().equals("") && lastname != null && !lastname.trim().equals(""))
+        	licenseeName.append(firstname + " " + lastname);
         
-        //
-        // organisation can be null, in which case we append firstname lastname
-        //
-        if (organisation.equals("")) {
-            terms.append(firstname);
-            terms.append(" ");
-            terms.append(lastname);
-        } else {
-            terms.append(organisation);
-        }//end if
-        terms.append(" (the Licensee), agree to use the Software in accordance with the undernoted provisions of use, which provisions shall be in addition to the provisions of use notified to the Licensee with previous licence keys and to the provisions contained within the Scapa Software License Agreement.\n\n");
+        terms.append("By introducing this licence key into the Software you");
+        if (licenseeName.length() > 0)
+        	terms.append(", on behalf of and with the authority of " + licenseeName + " (the Licensee),");
+        else
+        	terms.append(" (the Licensee)");
+        terms.append(" agree to use the Software in accordance with the undernoted provisions of use, which provisions shall be in addition to the provisions of use notified to the Licensee with previous licence keys and to the provisions contained within the Scapa Software License Agreement.\n\n");
 
-        terms.append("The software may only be installed on 1 workstation at any time.\n\n");
+        //terms.append("The software may only be installed on 1 workstation at any time.\n\n");
 
         if (start_date_day == 0 &&
             start_date_month == 0 && 

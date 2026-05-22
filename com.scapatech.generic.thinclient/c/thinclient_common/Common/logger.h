@@ -1,7 +1,7 @@
 #ifndef __LOGGER_H_
 #define __LOGGER_H_
 
-#define SCAPA_VERSION "Scapa TPP 3.5.0.21"
+#define SCAPA_VERSION "Scapa TPP 3.5.0.22"
 
 #define LOG_ERROR		0x00000000
 #define LOG_WARNING		0x00000001
