@@ -149,7 +149,7 @@
       <SubSystem>Console</SubSystem>
       <OutputFile>..\..\..\..\com.scapatech.hyades.core\runtime\scapa_helper.dll</OutputFile>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\sun\jdk_1_5_0_09\lib\jvm.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -192,7 +192,7 @@
       <SubSystem>Console</SubSystem>
       <OutputFile>..\..\..\..\com.scapatech.hyades.core\runtime\scapa_helper.dll</OutputFile>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\sun\jdk_1_5_0_09\lib\jvm.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -233,7 +233,7 @@
       <LinkDLL>true</LinkDLL>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.hyades.core\lib\jvm.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -273,7 +273,7 @@
       <LinkDLL>true</LinkDLL>
       <SubSystem>Console</SubSystem>
       <ImportLibrary>..\lib\$(TargetName).lib</ImportLibrary>
-      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.hyades.core\lib\jvm.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\..\..\com.scapatech.engine\C\lib\component.lib;..\..\..\..\com.scapatech.engine\C\lib\system.lib;..\..\..\..\com.scapatech.boost\lib\scapaboost.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>../../../../pdbs/$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
