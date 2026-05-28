@@ -120,23 +120,23 @@ com.scapatech.console/help/
 
 
 #3rdParty Native
-com.scapatech.hyades.core/runtime/freebl3.dll
-com.scapatech.hyades.core/runtime/nspr4.dll
-com.scapatech.hyades.core/runtime/nss3.dll
-com.scapatech.hyades.core/runtime/nssckbi.dll
-com.scapatech.hyades.core/runtime/nssdbm3.dll
-com.scapatech.hyades.core/runtime/nssutil3.dll
-com.scapatech.hyades.core/runtime/plc4.dll
-com.scapatech.hyades.core/runtime/plds4.dll
-com.scapatech.hyades.core/runtime/smime3.dll
-com.scapatech.hyades.core/runtime/softokn3.dll
-com.scapatech.hyades.core/runtime/sqlite3.dll
-com.scapatech.hyades.core/runtime/ssl3.dll
-com.scapatech.hyades.core/runtime/certutil.exe
-com.scapatech.hyades.core/runtime/extensions.dll
-com.scapatech.hyades.core/runtime/percentile.dll
-com.scapatech.hyades.core/runtime/client.exe
-com.scapatech.hyades.core/runtime/jss4.dll
+#com.scapatech.hyades.core/runtime/freebl3.dll
+#com.scapatech.hyades.core/runtime/nspr4.dll
+#com.scapatech.hyades.core/runtime/nss3.dll
+#com.scapatech.hyades.core/runtime/nssckbi.dll
+#com.scapatech.hyades.core/runtime/nssdbm3.dll
+#com.scapatech.hyades.core/runtime/nssutil3.dll
+#com.scapatech.hyades.core/runtime/plc4.dll
+#com.scapatech.hyades.core/runtime/plds4.dll
+#com.scapatech.hyades.core/runtime/smime3.dll
+#com.scapatech.hyades.core/runtime/softokn3.dll
+#com.scapatech.hyades.core/runtime/sqlite3.dll
+#com.scapatech.hyades.core/runtime/ssl3.dll
+#com.scapatech.hyades.core/runtime/certutil.exe
+#com.scapatech.hyades.core/runtime/extensions.dll
+#com.scapatech.hyades.core/runtime/percentile.dll
+#com.scapatech.hyades.core/runtime/client.exe
+#com.scapatech.hyades.core/runtime/jss4.dll
 
 
 #Java
