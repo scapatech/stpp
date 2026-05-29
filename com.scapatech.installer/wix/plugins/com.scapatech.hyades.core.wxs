@@ -296,7 +296,7 @@
       </Component>
 	  -->
       <Component Id="Cmp__D3_MIN_JS" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D4640373-BCED-4A51-98CE-D77B74DEF61D">
-        <File Id="File__D3_MIN_JS" KeyPath="yes" Source="!(wix.D3Source)/d3.min.js" />
+        <File Id="File__D3_MIN_JS" KeyPath="yes" Source="../!(wix.Core)/runtime/d3.min.js" />
       </Component>
       <Component Id="Comp__PLUGIN_CORE_LICENSES_FOLDER" Directory="Dir__PLUGIN_CORE_LICENSES" Guid="2D25392B-C13D-42BB-A3DD-E7D65DF54E94">
         <CreateFolder>
