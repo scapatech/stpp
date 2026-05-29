@@ -63,53 +63,61 @@ There is a hard-coded path to metagent in ThinClient source file: "%SCAPA_DEV%\c
 
 In fact there are two paths; one for installation and one for development. Make sure the path described as the "Installed version of metagent" IS NOT commented out and the one described as the "Development version of metagent" IS commented out.   
 
-3. Clean
-========
+3. Clean The Workspace
+=======================
 
 Delete all existing build components from the workspace.
 
-2.1 To delete all native components (exe and dll files) run the batch file...
+3.1 To delete all native assemblies (exe and dll files), run the batch files...
 
 	"/com.scapatech.hyades.core/CleanAllC.bat"
+and
+	"/com.scapatech.hyades.core/CleanAllCx64.bat"
 
-2.2 To force a refresh of all java classes, first refresh the entire Workspace and then select Project/Clean... from the Eclipse menu.
+3.2 To force a refresh of all java classes, first refresh the entire Workspace and then select Project->Clean... from the Eclipse menu.
 
-Note: Technically, cleaning is probably not strictly necessary.
-Note: After cleaning all projects, some java compile dependencies will be temporarily broken. Eclipse may fix it automatically eventually, but refreshing the workspace should fix it immediately.
+Note: Technically, cleaning is probably not strictly necessary (Eclipse is supposed to keep all .class files up to date automatically), but its good to force a full refresh.
+Note: After cleaning all projects, some java compile dependencies will be temporarily broken. Eclipse should fix it automatically eventually, but refreshing the Workspace again should fix it immediately.
 
 
-4. Build
-========
+4. Build Everything
+===================
 
-Build all build components in the workspace.
+Build all assemblies in the workspace.
 
-3.1 To build all native components, run the batch file...
+4.1 To build all native assemblies, run the batch file...
 
 	"/com.scapatech.hyades.core/BuildAllC.bat"
+and
+	"/com.scapatech.hyades.core/BuildAllCx64.bat"	
 
-After running the batch file (which should take a few minutes) look at BuildAllC.log and scan through it to make sure all projects were built successfully.
 
-3.2 to build all java jar files, run the ant script...
+After running the batch files (which may take a good few minutes) look at BuildAllC.log and BuildAllCx64.log and scan through them to make sure all projects were built successfully.
+
+4.2 to build all java jar files, run the ant script...
 
 	"/com.scapatech.hyades.core/build.xml"
 	
 	
-5. Build Installer
+5. Generate CRCs
+================
+
+Generate validating .crc files for the application.xml files that define the various Connectors (if necessary), by running the batch file...
+
+	"/com.scapatech.hyades.core/CRCCreator.bat"
+	
+
+6. Build Installer
 ==================
 
-Create the Windows Installer Package (.msi file) by running the batch file...
+The Windows Installer Package (.msi file) is created by the batch file...
 
 	"/com.scapatech.installer/BuildInstaller.bat"
 	
-Before running the batch file choose where the msi file will be created by editing its last line (specfically the file path specified in the light.exe command's '-out' parameter).
+Before running the batch file, edit it to specify the required paths for the .msi and .exe files that are to be generated (the '-out' parameters of the 2 light.exe commands).
+
+NB: The same path (to the generated .msi file) must also be correctly specified in the file...
+
+	"/com.scapatech.installer/wix/ScapaBurn.wxs"
 
 Note: As well as a few warnings, light.exe generates a few non-fatal LGHT0204 errors, which can be ignored. 
-
-
-
-
-
-
-
-
-
