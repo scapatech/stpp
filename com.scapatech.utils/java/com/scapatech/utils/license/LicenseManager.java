@@ -23,57 +23,72 @@ public class LicenseManager
 
     protected ArrayList<License> getAllValidLicenses(String dir) throws LicenseHelperException
 	{
-        File license_dir = new File(dir);
-        
-        if (DEBUG_DIR) System.out.println(""+license_dir.getAbsolutePath());
-        
-        if (license_dir.exists() == false) {
-            throw new LicenseHelperException("licenses directory not found");
-        }//end if
-        if (license_dir.isDirectory() == false) {
-            throw new LicenseHelperException("invalid license directory");
-        }//end if
-        
-        File[] license_files = license_dir.listFiles(new DotTextOnlyFilter());
-        
         ArrayList<License> valid_licenses = new ArrayList<License>();
+    	boolean unrestricted = true;
+	
+        if (unrestricted)
+        {
+	        //
+	        // Hard-code in an unrestricted license.
+	        //
+	        License unrestrictedLicense = new License();
+	        unrestrictedLicense.setOrganisation("");
+	        unrestrictedLicense.setFirstName("");
+	        unrestrictedLicense.setLastName("");
+	        unrestrictedLicense.setAddress("");
+	        unrestrictedLicense.setEmail("");
+	        unrestrictedLicense.setDemonstrateScapa(true);
+	        unrestrictedLicense.setEvaluateOwned(true);
+	        unrestrictedLicense.setEvaluateOwnedOthers(true);
+	        unrestrictedLicense.setEvaluateScapa(true);
+	        unrestrictedLicense.setPerfmon(true);
+	        unrestrictedLicense.setPublishEvaluation(true);
+	        unrestrictedLicense.setSDKCreate(true);
+	        
+	        valid_licenses.add(unrestrictedLicense);
+        }
+
+        if (!Utilities.isBlank(dir)) 
+        {		
+        	File license_dir = new File(dir);
         
-        LicenseStreamHelper help = new LicenseStreamHelper();
+       		if (DEBUG_DIR)
+       			System.out.println(""+license_dir.getAbsolutePath());
         
-        //
-        // Hard-code in an unrestricted license as part of the move to open-source.
-        //
-        License unrestrictedLicense = new License();
-        unrestrictedLicense.setOrganisation("");
-        unrestrictedLicense.setFirstName("");
-        unrestrictedLicense.setLastName("");
-        unrestrictedLicense.setAddress("");
-        unrestrictedLicense.setEmail("");
-        unrestrictedLicense.setDemonstrateScapa(true);
-        unrestrictedLicense.setEvaluateOwned(true);
-        unrestrictedLicense.setEvaluateOwnedOthers(true);
-        unrestrictedLicense.setEvaluateScapa(true);
-        unrestrictedLicense.setPerfmon(true);
-        unrestrictedLicense.setPublishEvaluation(true);
-        unrestrictedLicense.setSDKCreate(true);
-        valid_licenses.add(unrestrictedLicense);
-        
-        //
-        // decode all the licenses in the license directory
-        //
-        for (int i = 0; i < license_files.length; i++) {
-            try {
-                String hex = help.fileToHexString(license_files[i]);
-                License l = help.decodeLicense(hex,false);
-                l.setFile(new File(license_files[i].getAbsolutePath()));
-                valid_licenses.add(l);
-            } catch (Throwable e) {
-                if (DEBUG) System.out.println("invalid license found "+license_files[i]);
-            }//end try catch
-        }//end for
-        
+	        if (license_dir.exists() && license_dir.isDirectory())
+	        {
+	            File[] license_files = license_dir.listFiles(new DotTextOnlyFilter());
+	            
+	            if (license_files.length > 0)
+	            {
+	                LicenseStreamHelper help = new LicenseStreamHelper();
+
+	                //
+	                // decode all the licenses in the license directory
+	                //
+	                for (int i=0; i<license_files.length; i++)
+	                {
+	                    try
+	                    {
+	                        String hex = help.fileToHexString(license_files[i]);
+	                        License l = help.decodeLicense(hex,false);
+	                        l.setFile(new File(license_files[i].getAbsolutePath()));
+	                        valid_licenses.add(l);
+	                    }
+	                    catch (Throwable e)
+	                    {
+	                        if (DEBUG)
+	                        	System.out.println("invalid license found "+license_files[i]);
+	                    }
+	                }
+	            }
+	        }
+	        else if (!unrestricted)
+	        	throw new LicenseHelperException((license_dir.exists()?"invalid":"non-existent") + " license directory");
+        }
+
         return valid_licenses;
-    }//end method
+    }
 
     public ArrayList<License> getAllValidLicenses() throws LicenseHelperException {
         return getAllValidLicenses(licenses_directory);

@@ -712,7 +712,7 @@ public class STCTest extends ScapaTest
      */
     public void runFailed(String methodDesc) throws SCException
     {
-    	uiHarness.stopGraphing();
+   		uiHarness.stopGraphing();
         
       	for (int i=0; i<modalities.size(); i++)
       	    getModality(i).stopPadder();
@@ -721,16 +721,17 @@ public class STCTest extends ScapaTest
           	
       	stopConditionLogger();
       	
-      	stppdbHarness.runFailed(methodDesc, estimatedEngineTime());
+      	if (stppdbHarness != null)
+      		stppdbHarness.runFailed(methodDesc, estimatedEngineTime());
       	//stppdbHarness.close();
       	
       	if (localRDBConnectionId > 0 && getEventCoordinator().scController != null && dummyConnection != null)
       		getEventCoordinator().scController.resultsDatabases.disconnect(methodDesc, dummyConnection, localRDBConnectionId);
-      	else
+      	else if (stppdbHarness != null)
       		stppdbHarness.close();
       		
-      	
-      	telegrafHarness.close();
+      	if (telegrafHarness != null)
+      		telegrafHarness.close();
       	
         prepareForConfiguration();
     }
