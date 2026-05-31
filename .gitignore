@@ -103,41 +103,42 @@ com.scapatech.hyades.core/applications/com.scapatech.microsoft.commandline/comma
 com.scapatech.console/help/
 
 #3rdParty Jars
-#com.scapatech.utils/runtime/sqlite-jdbc-3.42.0.0.jar
-#com.scapatech.hyades.core/runtime/commons-codec-1.15.jar
-#com.scapatech.hyades.core/runtime/commons-logging-1.2.jar
-#com.scapatech.hyades.core/runtime/httpclient-4.5.13.jar
-#com.scapatech.hyades.core/runtime/httpclient-cache-4.5.13.jar
-#com.scapatech.hyades.core/runtime/httpcore-4.4.15.jar
-#com.scapatech.hyades.core/runtime/httpmime-4.5.13.jar
-#com.scapatech.hyades.core/runtime/jna-5.12.1.jar
-#com.scapatech.hyades.core/runtime/jna-platform-5.12.1.jar
-#com.scapatech.hyades.core/runtime/bcpkix-jdk18on-172.jar
-#com.scapatech.hyades.core/runtime/bcprov-ext-jdk18on-172.jar
-#com.scapatech.hyades.core/runtime/bcprov-jdk18on-172.jar
-#com.scapatech.hyades.core/runtime/bctls-jdk18on-172.jar
-#com.scapatech.hyades.core/runtime/bcutil-jdk18on-172.jar
-
+com.scapatech.utils/runtime/sqlite-jdbc-3.42.0.0.jar
+com.scapatech.hyades.core/runtime/commons-codec-1.15.jar
+com.scapatech.hyades.core/runtime/commons-logging-1.2.jar
+com.scapatech.hyades.core/runtime/httpclient-4.5.13.jar
+com.scapatech.hyades.core/runtime/httpclient-cache-4.5.13.jar
+com.scapatech.hyades.core/runtime/httpcore-4.4.15.jar
+com.scapatech.hyades.core/runtime/httpmime-4.5.13.jar
+com.scapatech.hyades.core/runtime/jna-5.12.1.jar
+com.scapatech.hyades.core/runtime/jna-platform-5.12.1.jar
+com.scapatech.hyades.core/runtime/bcpkix-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-ext-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcprov-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bctls-jdk18on-172.jar
+com.scapatech.hyades.core/runtime/bcutil-jdk18on-172.jar
 
 #3rdParty Native
-#com.scapatech.hyades.core/runtime/freebl3.dll
-#com.scapatech.hyades.core/runtime/nspr4.dll
-#com.scapatech.hyades.core/runtime/nss3.dll
-#com.scapatech.hyades.core/runtime/nssckbi.dll
-#com.scapatech.hyades.core/runtime/nssdbm3.dll
-#com.scapatech.hyades.core/runtime/nssutil3.dll
-#com.scapatech.hyades.core/runtime/plc4.dll
-#com.scapatech.hyades.core/runtime/plds4.dll
-#com.scapatech.hyades.core/runtime/smime3.dll
-#com.scapatech.hyades.core/runtime/softokn3.dll
-#com.scapatech.hyades.core/runtime/sqlite3.dll
-#com.scapatech.hyades.core/runtime/ssl3.dll
-#com.scapatech.hyades.core/runtime/certutil.exe
-#com.scapatech.hyades.core/runtime/extensions.dll
-#com.scapatech.hyades.core/runtime/percentile.dll
-#com.scapatech.hyades.core/runtime/client.exe
-#com.scapatech.hyades.core/runtime/jss4.dll
+com.scapatech.hyades.core/runtime/freebl3.dll
+com.scapatech.hyades.core/runtime/nspr4.dll
+com.scapatech.hyades.core/runtime/nss3.dll
+com.scapatech.hyades.core/runtime/nssckbi.dll
+com.scapatech.hyades.core/runtime/nssdbm3.dll
+com.scapatech.hyades.core/runtime/nssutil3.dll
+com.scapatech.hyades.core/runtime/plc4.dll
+com.scapatech.hyades.core/runtime/plds4.dll
+com.scapatech.hyades.core/runtime/smime3.dll
+com.scapatech.hyades.core/runtime/softokn3.dll
+com.scapatech.hyades.core/runtime/sqlite3.dll
+com.scapatech.hyades.core/runtime/ssl3.dll
+com.scapatech.hyades.core/runtime/certutil.exe
+com.scapatech.hyades.core/runtime/extensions.dll
+com.scapatech.hyades.core/runtime/percentile.dll
+com.scapatech.hyades.core/runtime/client.exe
+com.scapatech.hyades.core/runtime/jss4.dll
 
+#3rdParty Misc
+com.scapatech.hyades.core/runtime/d3.min.js
 
 #Java
 # Compiled class file
