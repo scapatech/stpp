@@ -67,18 +67,18 @@ Download [STPP3P.zip](https://github.com/scppatechnologies/stpp/releases/STPP3P.
 > %SCAPA_DEV%\\..\3rdParty\abbot\abbot.jar
 
 #### Copy 3rd-Party Binaries to `SCAPA_DEV`
-Various 3rd-party binary files must be copied into specific stpp project sub-directories in the `SCAPA_DEV` directory...
+Various 3rd-party binary files must be copied into specific stpp project sub-directories...
 
-| Description | Files | From | To |
+| Description | Files | From: `%SCAPA_DEV%\..\3rdParty` | To: `%SCAPA_DEV%` |
 | --- | --- | --- |  -- |
-| Apache <br>Java<br>Client | `commons-codec-1.15.jar`, `commons-logging-1.2.jar`, `httpclient-4.5.13.jar`, `httpclient-cache-4.5.13.jar`, `httpcore-4.4.15.jar`, `httpmime-4.5.13.jar`, `jna-5.12.1.jar`, `jna-platform-5.12.1.jar` | %SCAPA_DEV%\\..\3rdParty\apache | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| Bouncy<br>Castle | `bcpkix-jdk18on-172.jar`, `bcprov-ext-jdk18on-172.jar`, `bcprov-jdk18on-172.jar`, `bctls-jdk18on-172.jar`, and `bcutil-jdk18on-172.jar` |  %SCAPA_DEV%\\..\3rdParty\bouncycastle | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| d3 | `d3.min.js` | %SCAPA_DEV%\\..\3rdParty\d3 | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| NSS | `freebl3.dll`, `nspr4.dll`, `nss3.dll`, `nssckbi.dll`, `nssdbm3.dll`, `nssutil3.dll`, `plc4.dll`, `plds4.dll`, `smime3.dll`, `softokn3.dll`, `sqlite3.dll`, and `ssl3.dll` | %SCAPA_DEV%\\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\lib | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| | `certutil.exe` | %SCAPA_DEV%\\..\3rdParty\nss-3.84\dist\WIN954.0_OPT.OBJ\bin | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| Sqlite | `sqlite-jdbc-3.42.0.0.jar` | %SCAPA_DEV%\\..\3rdParty\sqlite-jdbc | %SCAPA_DEV%\\com.scapatech.utils\runtime |
-| | `percentile.dll` | %SCAPA_DEV%\\..\3rdParty\sqlite-jdbc | %SCAPA_DEV%\\com.scapatech.hyades.core\runtime |
-| Sun XML<br>Parser | `comsunxml.jar` | %SCAPA_DEV%\\..\3rdParty\sun | %SCAPA_DEV%\\com.scapatech.sdom\runtime |
+| Apache <br>Java<br>Client | `commons-codec-1.15.jar`, <br> `commons-logging-1.2.jar`, <br>`httpclient-4.5.13.jar`, <br>`httpclient-cache-4.5.13.jar`, <br>`httpcore-4.4.15.jar`, <br>`httpmime-4.5.13.jar`, <br>`jna-5.12.1.jar`, <br>`jna-platform-5.12.1.jar` | \apache | \com.scapatech.hyades.core\runtime |
+| Bouncy<br>Castle | `bcpkix-jdk18on-172.jar`,<br> `bcprov-ext-jdk18on-172.jar`, <br>`bcprov-jdk18on-172.jar`, <br>`bctls-jdk18on-172.jar`,<br> `bcutil-jdk18on-172.jar` |  \bouncycastle | \com.scapatech.hyades.core\runtime |
+| d3 | `d3.min.js` | \d3 | \com.scapatech.hyades.core\runtime |
+| NSS | `freebl3.dll`, `nspr4.dll`, <br>`nss3.dll`, `nssckbi.dll`, <br>`nssdbm3.dll`, `nssutil3.dll`, <br>`plc4.dll`, `plds4.dll`, <br>`smime3.dll`, `softokn3.dll`, <br>`sqlite3.dll`, `ssl3.dll` | \nss-3.84\dist\WIN954.0_OPT.OBJ\lib | \com.scapatech.hyades.core\runtime |
+| | `certutil.exe` | \nss-3.84\dist\WIN954.0_OPT.OBJ\bin | \com.scapatech.hyades.core\runtime |
+| Sqlite | `sqlite-jdbc-3.42.0.0.jar` | \sqlite-jdbc | \com.scapatech.utils\runtime |
+| | `percentile.dll` | \sqlite-jdbc | \com.scapatech.hyades.core\runtime |
+| Sun XML<br>Parser | `comsunxml.jar` | \sun | \com.scapatech.sdom\runtime |
 
 ### Download Java Runtime Environment 1.8 (32-bit)
 The JRE is used to run the Eclipse IDE for developing STPP and is also distributed in the STPP Installer.
@@ -88,14 +88,17 @@ Download [jre-8u162-windows-i586.tar.gz](https://www.oracle.com/uk/java/technolo
 > %SCAPA_DEV%\\..\3rdParty\jre8\bin\javaw.exe
 
 ### Download Eclipse IDE for Java Developers 4.8.0 (32-bit)
-The Eclipse IDE for Java Developers is used to develop all STPP source projects. A sub-set of it (enough to support Eclipse RCP) is distributed in the STPP installer..
+The Eclipse IDE for Java Developers is used to develop all STPP projects.
 
 Download [eclipse-java-photon-R-win32.zip](https://www.eclipse.org/downloads/packages/release/photon/r/eclipse-ide-java-developers) from eclipse.org and extract it into the `3rdParty` directory such that this path is valid...
 
 > %SCAPA_DEV%\\..\3rdParty\eclipse\eclipse.exe
 
-#### Configure Eclipse IDE to use JRE 8
-Configure Eclipse to use JRE 8 by modifying it's `eclipse.ini` file; adding in the `-vm` switch, just before the `-vmargs` switch, e.g...
+#### Configure Eclipse to use JRE 8
+Modify the `eclipse.ini` file...
+> %SCAPA_DEV%\\..\3rdParty\eclipse\eclipse.ini
+
+Add in the `-vm` switch, just before the `-vmargs` switch, e.g...
 
 >...  
 >--launcher.appendVmargs  
