@@ -5,7 +5,7 @@ exit /b
 :redirect
 
 REM ### SETTING UP VISUAL STUDIO 2017 CMD-LINE TOOLS
-call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Professional\VC\Auxiliary\Build\vcvars32.bat"
+call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars32.bat"
 
 REM ### CLEANING CORE ###
 msbuild ..\com.scapatech.installer\C\InstallerUtils.sln /p:Configuration=Release /p:Platform=Win32 /t:CustomActions:Clean
@@ -24,8 +24,8 @@ msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Clean
 
 REM ### CLEANUP percentile.dll ###
-cd runtime
-del percentile.dll
+REM cd runtime
+REM del percentile.dll
 
 exit /b
 

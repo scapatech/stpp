@@ -5,7 +5,7 @@ exit /b
 :redirect
 
 REM ### SETTING UP VISUAL STUDIO CMD-LINE TOOLS
-call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Professional\VC\Auxiliary\Build\vcvars64.bat"
+call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
 
 REM ### BUILDING THINLAUNCHER DLL ###
 REM cd %SCAPA_DEV%\com.scapatech.generic.thinclient\c\thinclient_replay\Launcher
