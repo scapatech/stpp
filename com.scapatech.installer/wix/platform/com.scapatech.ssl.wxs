@@ -41,6 +41,9 @@
       </Component>
       <Component Id="cmp5574730F082E3165AA49DDFC97C1B63B" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="5C880633-22ED-4025-A284-56B928347B47">
         <File Id="filC61BFA280B4858D66C69EB8BCCCE20A9" KeyPath="yes" Source="!(wix.NSSSource)/lib/ssl3.dll" />
+      </Component> 
+      <Component Id="Comp__NSPR_LICENSE" Directory="Dir__3PLicNSPR" Guid="282CF2EF-C126-4190-99E5-405B195D9B93">
+        <File Id="FILE__NSPR_LICENSE" KeyPath="yes" Source="!(wix.NSPRSource)/LICENSE" />
       </Component>
       <!--<Component Id="CMP__VCRUNTIME140_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="97430948-849A-4AF2-A08D-1CD1A8B11A3C">
         <File Id="FILE__VCRUNTIME140_DLL" KeyPath="yes" Source="!(wix.NSSSource)/vcruntime140.dll" />

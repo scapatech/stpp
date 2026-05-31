@@ -55,6 +55,9 @@
             <!--<Component Id="Comp__X64_SCAPABOOST_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME_X64" Guid="C2E2B918-C107-49F3-B2B5-2936B8F4359A">
                 <File Id="File__X64_SCAPABOOST_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/x64/scapaboost.dll" />
             </Component>-->
+            <Component Id="Comp__BOOST_LICENSE" Directory="Dir__3PLicBoost" Guid="41116A92-E455-4FED-94E0-8016943A9F38">
+                <File Id="FILE__BOOST_LICENSE" KeyPath="yes" Source="!(wix.BoostSource)/LICENSE_1_0.txt" />
+            </Component>
 			<Component Id="Cmp__BCPKIX_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="952E06F5-D465-4B7E-80E0-427F163BB6B5">
 				<File Id="File__BCPKIX_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcpkix-jdk18on-172.jar" />
 			</Component>
@@ -70,6 +73,10 @@
 			<Component Id="Cmp__BCUTIL_DLL" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="E7809877-5801-4334-9878-2484EAB367E0">
 				<File Id="File__BCUTIL_DLL" KeyPath="yes" Source="../!(wix.Core)/runtime/bcutil-jdk18on-172.jar" />
 			</Component>
+			<Component Id="Comp__BC_LICENSE" Directory="Dir__3PLicBouncyCastle" Guid="5963AFF9-FC62-4C64-9C34-22F80E4D4706">
+                <File Id="FILE__BC_LICENSE" KeyPath="yes" Source="!(wix.BouncyCastleSource)/LICENSE" />
+            </Component>
+	
             <Component Id="Comp__SERVICEINSTALLER_EXE" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="F093124A-7F3E-4a96-8F12-EF8E36EECE85">
                 <File Id="File__SERVICEINSTALLER_EXE" KeyPath="yes" Source="../!(wix.Core)/runtime/ServiceInstaller.exe" />
 				
@@ -298,6 +305,9 @@
       <Component Id="Cmp__D3_MIN_JS" Directory="Dir__PLUGIN_CORE_RUNTIME" Guid="D4640373-BCED-4A51-98CE-D77B74DEF61D">
         <File Id="File__D3_MIN_JS" KeyPath="yes" Source="!(wix.D3Source)/d3.min.js" />
       </Component>
+	  <Component Id="Cmp__D3_LICENSE" Directory="Dir__3PLicD3" Guid="22207009-1173-4D73-A2F2-9AA94E50DD2E">
+	      <File Id="File__D3_LICENSE" KeyPath="yes" Source="!(wix.D3Source)/LICENSE" />
+	  </Component>
       <Component Id="Comp__PLUGIN_CORE_LICENSES_FOLDER" Directory="Dir__PLUGIN_CORE_LICENSES" Guid="2D25392B-C13D-42BB-A3DD-E7D65DF54E94">
         <CreateFolder>
           <util:PermissionEx User="Users" GenericAll="yes"/>

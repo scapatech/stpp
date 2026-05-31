@@ -23,9 +23,12 @@
 		<WixVariable Id="EclipseP2Source"         Value="../../3rdParty/eclipse/p2" />
 		<WixVariable Id="EclipsePluginsSource"    Value="../../3rdParty/eclipse/console_plugins" />
 		<WixVariable Id="EclipseReadmeSource"     Value="../../3rdParty/eclipse/readme" />
+		<WixVariable Id="NSPRSource"              Value="../../3rdParty/nss-3.84/nspr" />
 		<WixVariable Id="NSSSource"               Value="../../3rdParty/nss-3.84/dist/WIN954.0_OPT.OBJ" />
 		<WixVariable Id="D3Source"                Value="../../3rdParty/d3" />
 		<WixVariable Id="ApacheSource"            Value="../../3rdParty/apache" />
+		<WixVariable Id="BoostSource"             Value="../../3rdParty/boost_1_80_0" />
+		<WixVariable Id="SqliteSource"            Value="../../3rdParty/sqlite-jdbc" />
 		<WixVariable Id="ScapaCertSource"         Value="../com.scapatech.hyades.core/certificates" />
 		<WixVariable Id="ScapaUISource"           Value="../com.scapatech.ui" />
 		<WixVariable Id="ScapaTestEditorSource"   Value="../com.scapatech.testeditor" />
@@ -79,8 +82,13 @@
 				<Directory Id='INSTALLDIR' Name='!(loc.Product)'>
 					<Directory Id='APPLICATIONS' Name='applications' />
 					<Directory Id='SAMPLES' Name='Samples' />
-					<Directory Id='Dir__3PTools' Name='3ptools'>
-						<Directory Id='Dir__3PToolsApache' Name='apache' />
+					<Directory Id='Dir__3PLic' Name='3rd-party-licenses'>
+						<Directory Id='Dir__3PLicApache' Name='apache' />
+						<Directory Id='Dir__3PLicBoost' Name='boost' />
+						<Directory Id='Dir__3PLicBouncyCastle' Name='bouncycastle' />
+						<Directory Id='Dir__3PLicD3' Name='d3' />
+						<Directory Id='Dir__3PLicNSPR' Name='nspr' />
+						<Directory Id='Dir__3PLicSqlite' Name='sqlite' />
 					</Directory>
 					<Directory Id='Dir__Eclipse' Name='eclipse'>
 						<Directory Id='ECLIPSE_JRE' Name='jre' />

@@ -22,7 +22,10 @@
             <Component Id="Comp__SQLITE_JDBC_JAR" Directory="Dir__PLUGIN_UTILS_RUNTIME" Guid="77A9DF37-9DF0-44f4-A89C-44E82CF34629">
                 <File Id="File__SQLITE_JDBC_JAR" KeyPath="yes" Source="../!(wix.Utils)/runtime/sqlite-jdbc-3.42.0.0.jar" />
             </Component>
-            <Component Id="Comp__APACHE_LICENSE_2_0" Directory="Dir__3PToolsApache" Guid="DC03FD1D-F4CE-424E-87F6-125DBA0F80B0">
+            <Component Id="Comp__SQLITE_LICENSE" Directory="Dir__3PLicSqlite" Guid="4A03A8EB-8258-4800-B754-AD15E2CC4177">
+                <File Id="FILE__SQLITE_LICENSE" KeyPath="yes" Source="!(wix.SqliteSource)/LICENSE" />
+            </Component>
+            <Component Id="Comp__APACHE_LICENSE_2_0" Directory="Dir__3PLicApache" Guid="DC03FD1D-F4CE-424E-87F6-125DBA0F80B0">
                 <File Id="FILE__APACHE_LICENSE_2_0" KeyPath="yes" Source="!(wix.ApacheSource)/license/LICENSE" />
             </Component>
             <Component Id='Comp__UTILS_SCAPAAPI_JAR' Directory='Dir__PLUGIN_UTILS_RUNTIME' Guid='B12FEBF3-9B44-4E70-81C5-4FB7204924E2'>
