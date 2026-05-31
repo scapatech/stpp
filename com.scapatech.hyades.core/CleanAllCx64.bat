@@ -5,7 +5,7 @@ exit /b
 :redirect
 
 REM ### SETTING UP VISUAL STUDIO 2017 CMD-LINE TOOLS
-call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Professional\VC\Auxiliary\Build\vcvars64.bat"
+call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
 
 REM ### CLEANING CORE ###
 REM msbuild ..\com.scapatech.installer\C\InstallerUtils.sln /p:Configuration=Release /p:Platform=x64 /t:CustomActions:Clean

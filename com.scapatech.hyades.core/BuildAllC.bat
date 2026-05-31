@@ -5,7 +5,7 @@ exit /b
 :redirect
 
 REM ### SETTING UP VISUAL STUDIO CMD-LINE TOOLS
-call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Professional\VC\Auxiliary\Build\vcvars32.bat"
+call "c:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars32.bat"
 
 REM ### BUILDING THINLAUNCHER DLL ###
 REM cd %SCAPA_DEV%\com.scapatech.generic.thinclient\c\thinclient_replay\Launcher
@@ -32,14 +32,14 @@ msbuild ..\com.scapatech.generic.web\native\web.sln /p:Configuration=Release /p:
 msbuild ..\com.scapatech.microsoft.CommandLine\c\CommandLine.sln /p:Configuration=Release /p:Platform=Win32 /t:CommandClient:Rebuild
 
 REM ### BUILD percentile.dll ###
-cl "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite\ext\misc\percentile.c" -I "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite-amalgamation-3400000" -link -dll -out:runtime\percentile.dll
+REM cl "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite\ext\misc\percentile.c" -I "%SCAPA_DEV%\..\3rdParty\sqlite-3.40\sqlite-amalgamation-3400000" -link -dll -out:runtime\percentile.dll
 
 REM ### CLEANUP percentile.dll ###
-cd runtime
-del percentile.lib
-del percentile.exp
-cd ..
-del percentile.obj
+REM cd runtime
+REM del percentile.lib
+REM del percentile.exp
+REM cd ..
+REM del percentile.obj
 
 exit /b
 
