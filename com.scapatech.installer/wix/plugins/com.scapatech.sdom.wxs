@@ -17,6 +17,9 @@
             <Component Id="Comp__COMSUNXML_JAR" Directory="Dir__PLUGIN_SDOM_RUNTIME" Guid="D10D53C1-E391-4B63-8E71-42C8A8D5F521">
                 <File Id="File__COMSUNXML_JAR" KeyPath="yes" Source="../!(wix.SDOM)\runtime\comsunxml.jar" />
             </Component>
+            <Component Id="Comp__COMSUNXML_LICENSE" Directory="Dir__3PLicSun" Guid="13988BC1-F79C-43EC-83CA-21C7E049C527">
+                <File Id="File__COMSUNXML_LICENSE" KeyPath="yes" Source="!(wix.SunSource)\LICENSE" />
+            </Component>
 		</ComponentGroup>
     </Fragment>
 
