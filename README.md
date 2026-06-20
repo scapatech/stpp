@@ -4,7 +4,7 @@ Scapa Test And Performance Platform (STPP) is a Windows-based, load-testing and 
 
 ## History
 
-All releases of STPP from version 3.5.0.1 in July 2022 to 3.5.0.21 in April 2025, were built from this codebase.
+All releases of STPP from version 3.5.0.1 in July 2022 to 3.5.0.24 in June 2026, were built from this codebase.
 
 ## Contents
 
@@ -14,11 +14,11 @@ STPP comprises source-code for multiple logical 'components', each consisting of
 | --- | --- | --- | --- |
 | Scapa Engine | A programmable, distributable load-testing engine that is massively-parallel, runtime-interactive, super-efficient, and low-footprint. | C | com.scapatech.engine |
 | Scapa Controller | A headless mid-tier/service that provides a managed Workspace and access to the Scapa Engine via a network protocol. | Java | com.scapatech.controller |
-| Scapa API | A dynamic-link-library that communicates with the Scapa Controller (via its network protocol) and provides access to it's funtionality as a rich set of easy-to-use functions. | C++ | com.scapatech.api |
+| Scapa API | A dynamic-link-library that communicates with the Scapa Controller (via its network protocol) and provides access to its functionality as a rich set of easy-to-use functions. | C++ | com.scapatech.api |
 | Scapa JAPI | A Java wrapper around the Scapa API allowing it to be invoked from Java programs. | Java | com.scapatech.api |
 | Scapa API Connector | Allows STPP to manifest each test-user's runtime activity as an extended Scapa API transaction. | C/C++ and Java | com.scapatech.hyades.core,  <br>com.scapatech.api, <br>com.scapatech.scapapapi |
 | ThinClient Connector | Allows STPP to manifest each test-user's runtime activity as the controlled and monitored execution of an arbitrary external Script within a controlled/monitored RDP or ICA session. | C/C++ and Java | com.scapatech.hyades.core,  <br>com.scapatech.generic.ThinClient, <br>com.scapatech.bbextern |
-| Web Connector | Allows STPP to capture, mediate and replay each test-users behaviour as an extended HTTPS transaction. | C/C++ and Java | com.scapatech.hyades.core,  <br>com.scapatech.generic.Web |
+| Web Connector | Allows STPP to capture, mediate and replay each test-user's behaviour as an extended HTTPS transaction. | C/C++ and Java | com.scapatech.hyades.core,  <br>com.scapatech.generic.Web |
 | CommandLine Connector | Allows STPP to manifest each test-user's runtime activity as a sequence of Windows Command executions. | C/C++ | com.scapatech.hyades.core,  <br>com.scapatech.microsoft.CommandLine |
 | Scapa Console | A universal STPP GUI that uses the Scapa JAPI to navigate, present, control, and monitor the contents of the Scapa Controller's Workspace. | Eclipse RCP | com.scapatech.console |
 | Scapa Installer | An installer program that installs all the other Components onto a Windows machine. | Wix | com.scapatech.installer, <br>com.scapatech.product |
@@ -139,7 +139,7 @@ Visual Studio is used to develop and build all of STPP's C/C++ code.
   
     * Visual C++ MFC for x86 and x64
 
-### Install Windows Softare Development Kit 10.0.22000
+### Install Windows Software Development Kit 10.0.22000
 All STPP Visual Studio solutions/projects are configured to use this Windows SDK.
 
 https://winstall.app/apps/Microsoft.WindowsSDK.10.0.22000
