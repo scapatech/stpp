@@ -136,7 +136,7 @@
 	
 		<ComponentGroup Id='COMMON'>
 			<Component Id='License' Guid='364DAC48-A6DC-418C-A070-A0AA524A56E2' Directory='INSTALLDIR'>
-				<File Id='LICENSE_TXT' Name='license.txt' DiskId='1' Source='../License.txt' KeyPath='yes' />
+				<File Id='LICENSE_TXT' Name='license.txt' DiskId='1' Source='../LICENSE' KeyPath='yes' />
 				<Environment Id="Envar__SCAPA_INST" Action="create" Name="SCAPA_INST" System="yes" Value="[INSTALLDIR]" />
 				<Environment Id="Envar__SCAPA_ROOT" Action="create" Name="SCAPA_ROOT" System="yes" Value="[Dir__PLUGIN_CORE]" />
 				<RegistryValue Id="Reg__SCAPA_INSTALL_MARKER" Root="HKLM" Key="SOFTWARE\[Manufacturer]\[ProductName]" Type="integer" Name="Installed" Value="1" />
